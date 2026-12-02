@@ -2,7 +2,7 @@
 id: 011
 title: Build articles list, reader and admin endpoints
 status: idea
-depends: [004, 005]
+depends: [004, 005, 006]
 created: 2026-12-02
 updated: 2026-12-02
 ---
@@ -70,10 +70,7 @@ Rejected: a rich-text editor storing HTML (larger attack surface). Parsing Markd
 
 ## 7. Risks and notes
 
-- Admin routes need `requireAdmin` (006 `core/auth/guards.ts`). This plan adds `core/http/require-same-origin.ts` and `core/audit/write-audit.ts`, and 015 reuses them. ROADMAP lists 011 → [004, 005] only. docs change needed: add 006 to 011's dependencies.
-- docs change needed: security.md:29 says rich text is sanitized before storage. This plan stores Markdown and sanitizes the rendered HTML. Update the line.
-- docs change needed: backend.md core layout lacks `core/revalidate/` and `core/audit/`. backend.md:30 sets a 100 kb JSON limit, and the admin article routes need 300 kb.
-- docs change needed: api.md should list the admin article paths and `/articles/preview`.
+- Admin routes need `requireAdmin` (006 `core/auth/guards.ts`). This plan adds `core/http/require-same-origin.ts` and `core/audit/write-audit.ts`, and 015 reuses them.
 - spec/08-admin.md:84 says `/maqola/<slug>`. seo.md and this plan use `/maqolalar/[slug]`.
 - The `#maqola=art1..3` → slug client redirect is plan 017. This plan provides the slugs.
 - Cover images (`cover_path`, uploads in security.md:30) are out of scope. Cards show a category tile. Owner to confirm.

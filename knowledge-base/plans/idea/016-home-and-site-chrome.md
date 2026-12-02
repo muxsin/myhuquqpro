@@ -33,18 +33,18 @@ updated: 2026-12-02
 
 ## 4. Steps
 
-- [ ] `feat(backend): add search module with trigram indexes` (migration: `pg_trgm`, `mhp_normalize()` SQL function, GIN indexes; `GET /search?q=` Zod: q 2–100 chars after trim; limits 5/4/4/3/4; rate limit 30/min per IP; Redis `mhp:search:<locale>:<q>` 60 s)
-- [ ] `test(backend): search success, 422, rate limit, no answer fields`
-- [ ] `feat(backend): add ticker read endpoint` in `site` module with `parseTickerLine()` shared with admin write (plan 015); Redis `mhp:site:ticker` 300 s, invalidated on write
-- [ ] `feat(front): finish site footer` (contacts only from `shared/config/contacts.ts` of plan 005, add Instagram and card holder there if missing; sources strip: Lex.uz, Huquqiyportal.uz, Regulation.gov.uz, My.gov.uz, Telegram, Instagram; columns: brand + "Huquqiy maslahatchi: Nodirbek Jalilov", contacts, donate card with copy button; "Developed by Muxsinjon" link to `/dev`)
-- [ ] `feat(front): finish site header` (nav per patterns.md, `LanguageSwitch`, `CoinBalance` + rank chip when signed in, sheet below 1024)
-- [ ] `feat(front): add news ticker widget with reduced-motion fallback`
-- [ ] `feat(front): add telegram help button` (bottom-left, 16 px above `MobileTabBar` on < 768, hidden on `/admin/*` and `/dev`)
-- [ ] `feat(front): add dtm calculator` (`calcDtmScore()` pure function + unit tests, then UI)
-- [ ] `feat(front): add home test entry, quick stats and topic grid`
-- [ ] `feat(front): add global search feature`
-- [ ] `feat(front): add home leaderboard, faq with FAQPage json-ld, sections hub`
-- [ ] `test(front): home and chrome states, e2e at 1440/768/390`
+- [ ] `feat: add search module with trigram indexes` (migration: `pg_trgm`, `mhp_normalize()` SQL function, GIN indexes; `GET /search?q=` Zod: q 2–100 chars after trim; limits 5/4/4/3/4; rate limit 30/min per IP; Redis `mhp:search:<locale>:<q>` 60 s)
+- [ ] `test: search success, 422, rate limit, no answer fields`
+- [ ] `feat: add ticker read endpoint` in `site` module with `parseTickerLine()` shared with admin write (plan 015); Redis `mhp:site:ticker` 300 s, invalidated on write
+- [ ] `feat: finish site footer` (contacts only from `shared/config/contacts.ts` of plan 005, add Instagram and card holder there if missing; sources strip: Lex.uz, Huquqiyportal.uz, Regulation.gov.uz, My.gov.uz, Telegram, Instagram; columns: brand + "Huquqiy maslahatchi: Nodirbek Jalilov", contacts, donate card with copy button; "Developed by Muxsinjon" link to `/dev`)
+- [ ] `feat: finish site header` (nav per patterns.md, `LanguageSwitch`, `CoinBalance` + rank chip when signed in, sheet below 1024)
+- [ ] `feat: add news ticker widget with reduced-motion fallback`
+- [ ] `feat: add telegram help button` (bottom-left, 16 px above `MobileTabBar` on < 768, hidden on `/admin/*` and `/dev`)
+- [ ] `feat: add dtm calculator` (`calcDtmScore()` pure function + unit tests, then UI)
+- [ ] `feat: add home test entry, quick stats and topic grid`
+- [ ] `feat: add global search feature`
+- [ ] `feat: add home leaderboard, faq with FAQPage json-ld, sections hub`
+- [ ] `test: home and chrome states, e2e at 1440/768/390`
 - [ ] `docs: update spec 09, architecture/api.md and codebase map`
 
 ## 5. Files
@@ -84,9 +84,6 @@ updated: 2026-12-02
 
 ## 7. Risks and notes
 
-- docs change needed: `api.md` `GET /auth/me` must also return `attempts_count`, `best_percent`, `best_grade` (columns exist in `users`) for quick stats.
-- docs change needed: `backend.md` L24 domain list lacks `search`.
-- docs change needed: spec 09 does not list the 4 FAQ texts; take them from legacy L548 (grep that range only), drop stale counts and demo codes, owner reviews in plan 021.
 - Question hits match question text only, not explanations, so search cannot hint answers (ADR 0008 over spec 03 L11).
 - Plan 015 validates ticker writes (`url` https only); this plan owns `GET /ticker` and re-checks URLs on read (http and https, per spec 09), so old rows stay safe.
 - Footer label for Nodirbek Jalilov changes from "Loyiha rahbari" to his real role per `standards/ui-copy.md`.

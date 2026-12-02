@@ -103,3 +103,10 @@ Global chrome on every page of the single-page app: top info bar, sticky header 
 - Keep the donate card block in footer/home/articles?
 - Keep the 6 static SEO landing pages as-is (migrate to Next.js routes with same URLs)?
 - Keep Instagram lex_line24 and the "Ekspertlar jamoasi" placeholder slots on home?
+
+## FAQ (home, 4 items, legacy L548)
+1. How many questions in the national certificate exam: 45 tasks, 90 min; 1–32 closed (Y-1), 33–35 case (Y-2), 36–45 short open answers (O), per the BMBA guide.
+2. How to get the course certificate: per law area, read the lecture, score ≥ 80% on the 15-question midterm, ≥ 90% on the 20-question final.
+3. Can I redo my mistakes later: yes, wrong answers go to the mistakes notebook automatically; "Saqlash" stars any question.
+4. How to activate PRO: legacy says "enter a promo code in PRO / Admin, or write to @Nodirbek_Jalilov". Rebuild: "enter the code you get from @Nodirbek_Jalilov on the PRO page" (no public codes, Q2).
+Rebuild: keep the 4 items, translated, with FAQPage JSON-LD (plan 016).

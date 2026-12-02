@@ -80,7 +80,5 @@ Ordered checklist, run top to bottom. Tick each when done.
 ## 7. Risks and notes
 
 - Keep a root console session (Contabo VNC) open until step 4 is proven; a bad sshd config locks the server.
-- docs change needed: `deployment.md` names no Ubuntu, Postgres or Node major; this plan uses 24.04, 16 and the LTS current at setup.
-- docs change needed: the staging hostname and DNS host (eskiz.uz) are not documented.
 - Never paste env values into chat or commits; agents do not read `/etc/myhuquqpro/*`.
 - Owner question: which off-server backup target (B2, S3-compatible, or the owner's machine).

@@ -73,9 +73,6 @@ Rejected: a client call to "settle" the duel after finishing (a client could ski
 
 ## 7. Risks and notes
 
-- docs change needed: api.md must add GET `/me/duels` and the `duel` field on GET `/attempts/:id`.
-- docs change needed: database.md `duels.winner_id` should say it is a user id (spec/05 says participant).
-- ADR 0010:6 says both scores show "when the second finishes", but Q13 shows the creator's score first. Update the ADR line if Q13 holds.
 - Self-duels with two accounts only earn first-time-correct rewards per account, so no farming is possible.
 - Open-answer questions are excluded (MCQ only), unlike legacy. Owner to confirm.
 - If the creator never finishes, the duel expires after 7 days. The creator's own attempt still counts as normal.

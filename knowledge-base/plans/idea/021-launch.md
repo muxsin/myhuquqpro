@@ -30,10 +30,10 @@ Smoke tests are Playwright specs tagged `@smoke` that run against any `BASE_URL`
 
 ## 4. Steps
 
-- [ ] `test(e2e): add smoke suite for uz, ru, en` (`front/e2e/smoke/`: home, `/testlar`, a topic, `/maqolalar` and one article, `/shpargalka`, `/legal-english`, `/maslahat`, `/dokon`, `/pro`, `/dev`, the 6 landing pages, `/kirish`; per locale: `<html lang>`, title, hreflang count, no console errors, no 4xx/5xx requests; guest demo starts and the first answer gets feedback)
-- [ ] `feat(scripts): add launch preflight` (`scripts/launch/preflight.sh <base-url>`: TLS valid > 30 days, HSTS present, `http://` → 301 `https://`, `www` → 301 apex, `check-legacy-urls.sh`, `check-dev-frame.sh`, robots has no `Disallow: /` line, sitemap URLs all on `https://myhuquqpro.uz`, `/api/health/ready` 200)
-- [ ] `feat(deploy): add staging noindex snippet` (`deploy/nginx/snippets/staging-noindex.conf`: `X-Robots-Tag: noindex, nofollow` and `location = /robots.txt` returning `Disallow: /`; included only in the staging server block)
-- [ ] `feat(front): add maqola 301s from the live host list` (fills `legacy-redirects.ts` from plan 017; skip if the list is empty)
+- [ ] `test: add e2e smoke suite for uz, ru, en` (`front/e2e/smoke/`: home, `/testlar`, a topic, `/maqolalar` and one article, `/shpargalka`, `/legal-english`, `/maslahat`, `/dokon`, `/pro`, `/dev`, the 6 landing pages, `/kirish`; per locale: `<html lang>`, title, hreflang count, no console errors, no 4xx/5xx requests; guest demo starts and the first answer gets feedback)
+- [ ] `feat: add launch preflight` (`scripts/launch/preflight.sh <base-url>`: TLS valid > 30 days, HSTS present, `http://` → 301 `https://`, `www` → 301 apex, `check-legacy-urls.sh`, `check-dev-frame.sh`, robots has no `Disallow: /` line, sitemap URLs all on `https://myhuquqpro.uz`, `/api/health/ready` 200)
+- [ ] `feat: add staging noindex snippet` (`deploy/nginx/snippets/staging-noindex.conf`: `X-Robots-Tag: noindex, nofollow` and `location = /robots.txt` returning `Disallow: /`; included only in the staging server block)
+- [ ] `feat: add maqola 301s from the live host list` (fills `legacy-redirects.ts` from plan 017; skip if the list is empty)
 - [ ] Staging gate (no commit): smoke suite and preflight green on staging; plan 019 staging run green; owner content review signed below.
 - [ ] Owner content review (no commit): home copy and FAQ in uz/ru/en; 4 ticker lines; 6 landing pages; 3 articles; 15 shop items and prices; 4 consulting cases; footer contacts and card; PRO offer text; no demo codes, no "Coming soon", no counts that differ from the database.
 - [ ] Data reset on the VPS (no commit): drop and recreate the database, migrate, seed content and owner; remove load-test users and attempts.
@@ -76,5 +76,4 @@ Announcement guidance (Telegram channel, site ticker line, 3 languages, owner wr
 - Say how to get PRO now: codes from the admin through Telegram; legacy demo codes no longer work (Q2).
 - One link to `https://myhuquqpro.uz`, no tracking parameters.
 
-- docs change needed: no doc says how legacy paying PRO users are treated after the reset.
 - Staging keeps `APP_URL=https://staging.myhuquqpro.uz` so admin `Origin` checks pass there; it changes to the apex at cutover (server plan).

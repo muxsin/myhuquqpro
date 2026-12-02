@@ -71,4 +71,3 @@ Rollback (any time in the first 30 days):
 - Netlify keeps trying to renew its certificate for the domain and will fail; harmless. Do not delete the Netlify site or remove the custom domain there for 30 days.
 - If eskiz.uz cannot set TTL below 3600, plan the switch with a 1 h tail and keep Netlify serving the old site meanwhile.
 - Google sign-in fails if step 3 is skipped; plan 021 smoke tests do not cover it, the owner pass does.
-- docs change needed: DNS host (eskiz.uz), current Netlify records and the staging hostname are not in `deployment.md`.

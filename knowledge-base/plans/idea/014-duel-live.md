@@ -73,8 +73,6 @@ Rejected: a free race over 25 questions (Q12 chose rounds). Postgres-only state 
 
 ## 7. Risks and notes
 
-- realtime.md:13 starts the countdown on opponent join. spec/05:66 and this plan use a ready step. docs change needed: realtime.md step 2.
 - spec/05:72 says in-memory room state, realtime.md:20 says Redis, and backend.md:38 makes Redis optional. Plan: Redis is required for live mode, and POST `/duels { mode: 'live' }` returns 503 when Redis is down.
-- ADR 0010:7 says ties go to "first to finish all questions", which does not fit rounds. Use total answer time. docs change needed in the ADR.
 - An API restart ends live duels in progress (boot recovery marks them `abandoned`). This is accepted for one process. Several processes would need the Redis adapter and a new ADR.
 - No correct-answer reveal between rounds. Review happens on the result page. Owner may want a per-round reveal.

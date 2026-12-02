@@ -24,4 +24,4 @@ Target: 20–50 concurrent users normally, ~1000 at peak, on one VPS. Budgets ar
 
 ## Load testing
 
-k6 scripts in `backend/load/`: browse public pages, run a practice session, finish an exam, play a link duel. Run against a staging copy on the VPS before launch and after big changes.
+k6 scripts in `backend/load/`: browse public pages, run a practice session, finish an exam, play a link duel. Run against staging (`staging.myhuquqpro.uz`) after the first deploy (plan 020-server), before launch and after big changes.

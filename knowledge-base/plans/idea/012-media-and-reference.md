@@ -72,9 +72,7 @@ Rejected: building questions per attempt with a separate key store (a second sco
 
 ## 7. Risks and notes
 
-- docs change needed: database.md `questions.bank` must add `legal_en`. Note also the generated rows and their exclusion from practice, duel and search.
-- docs change needed: security.md CSP must add `img-src i.ytimg.com` and `frame-src www.youtube-nocookie.com`.
-- `/lectures` reads course data, and 012 does not depend on 009. This plan owns the read endpoint in `media`. 009 reuses the exported service. docs change needed: api.md owner note.
+- `/lectures` reads course data, and 012 does not depend on 009. This plan owns the read endpoint in `media`. 009 reuses the exported service.
 - Browser uz voices are rare, so speech may use a default voice. That is accepted per Q8.
 - Video empty-state copy must not say "coming soon" (ui-copy.md). The legacy text "tez orada" is replaced.
 - Laws have no per-law URL in legacy data. `laws.url` stays null, and the page shows one lex.uz link.

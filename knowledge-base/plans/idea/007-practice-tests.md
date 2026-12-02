@@ -86,10 +86,6 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 
 ## 7. Risks and notes
 
-- docs change needed: api.md `GET /attempts/active`, `DELETE /me/notebook/wrong/:questionId`, `DELETE /me/notebook?tab`, `POST /attempts` body `source` and `retryOf`, `/flag` body `{ position }`.
-- docs change needed: database.md `attempts.source`, `retry_of`, `timer_minutes`; status `expired` means abandoned, not timed out.
-- docs change needed: backend.md L39 names `coin_ledger`, `xp_ledger`; database.md has one `ledger` table. This plan uses `ledger`.
-- docs change needed: security.md guest cookie `mhp_guest` (httpOnly, 30 days); guest attempts deleted after 7 days (job in plan 020).
 - Owner question: which attempts update best % and grade? Recommend demo, practice, exam, course_s2, course_s3; not notebook, duel, legal_en (a 1-question notebook run gives 100% today).
 - Retry ("Qayta ishlash") creates a new attempt with `retryOf`: same question ids, new option order, the original timer.
 - Rank icon mapping (graduation-cap, notebook-pen, scale, briefcase, stamp, shield, search, shield-check, gavel, landmark, scroll-text, award) needs design review.

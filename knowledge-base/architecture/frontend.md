@@ -30,6 +30,7 @@ front/
 
 - Server components fetch the API with `API_INTERNAL_URL` and `next: { revalidate, tags }`. Admin writes call the front's revalidate route with a secret.
 - Client components use `shared/api/http-client.ts`: JSON, `credentials: 'include'`, one refresh on 401, typed `ApiError`.
+- `middleware.ts` sets the page CSP with a per-request nonce (sources in [security.md](security.md)). Env vars: [deployment.md](deployment.md).
 
 ## Session
 

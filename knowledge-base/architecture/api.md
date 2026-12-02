@@ -1,6 +1,6 @@
 # API
 
-Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cookie. Lists take `?page&size` (size ≤ 50) or a cursor. Zod schemas in each module's `.schema.ts` are the contract.
+Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cookie. Lists take `?page&size` (size ≤ 50) or a cursor. Zod schemas in each module's `.schema.ts` are the contract. PRO-gated routes also pass admins ([security.md](security.md)).
 
 ## Auth and account
 
@@ -11,45 +11,57 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 | POST `/auth/google` | guest | Google ID token → session |
 | POST `/auth/refresh` · `/auth/logout` | any | rotate · revoke |
 | POST `/auth/password/forgot` · `/auth/password/reset` | guest | email link · new password |
-| GET `/auth/me` | user | user, role, coins, xp, rank, pro_until |
+| GET `/auth/me` | user | user, role, coins, xp, rank, pro_until, attempts_count, best_percent, best_grade |
 | PATCH `/me` | user | name, locale |
 | GET `/me/results` · `/me/notebook?tab=wrong\|saved` | user | results history · notebook |
 | PUT/DELETE `/me/notebook/saved/:questionId` | user | star / unstar |
+| DELETE `/me/notebook/wrong/:questionId` · `/me/notebook?tab` | user | remove one · clear a tab |
+| GET `/me/duels?page` | user | my duels: opponent, scores, result, status |
 
 ## Tests
 
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
 | GET `/topics` | any | topics with question counts |
-| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes? }` → attempt with questions, no keys |
-| GET `/attempts/:id` | owner of attempt | resume state |
+| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → attempt with `serverNow`, `deadlineAt`, items (exam: `section`), no keys |
+| GET `/attempts/active` | any | my active attempt, if any (guests by `mhp_guest` cookie) |
+| GET `/attempts/:id` | owner of attempt | resume state, same shape; `duel { slug }` for duel attempts |
 | POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: correct + explanation; exam: saved |
-| POST `/attempts/:id/flag` | owner | toggle flag |
+| POST `/attempts/:id/flag` | owner | `{ position }` → toggle flag |
 | POST `/attempts/:id/finish` | owner | score, grade, rewards, review |
 | GET `/leaderboard` | any | top 10 by XP + my place |
 
 ## Course
 
-GET `/course` (progress per topic) · GET `/course/:topicId` (lecture, stages) · POST `/course/:topicId/read` · stage attempts via POST `/attempts` with `course_s2` / `course_s3` · GET `/certificates/:code` (public verify) · GET `/me/certificates`.
+GET `/course` (progress per topic) · GET `/course/:topicId` (lecture paragraphs as heading + body, stage state, `certificateCode`) · POST `/course/:topicId/read` · stage attempts via POST `/attempts` with `course_s2` / `course_s3` (403 `STAGE_LOCKED` out of order) · GET `/certificates/:code` (public verify, 30/min per IP) · GET `/me/certificates`.
 
 ## Duel
 
-POST `/duels` `{ mode }` · GET `/duels/:slug` · POST `/duels/:slug/join` · link mode plays through its attempt endpoints · live mode uses Socket.IO ([realtime.md](realtime.md)).
+POST `/duels` `{ mode }` (live without Redis: 503 `LIVE_UNAVAILABLE`) · GET `/duels/:slug` · POST `/duels/:slug/join` · link mode plays through its attempt endpoints · live mode uses Socket.IO ([realtime.md](realtime.md)).
 
 ## PRO, shop, content
 
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
-| POST `/pro/redeem` | user | code → pro_until |
-| POST `/pro/buy-with-coins` | user | 5 000 coins → PRO |
+| POST `/pro/redeem` | user | `{ code }` → pro_until; 422 `PRO_CODE_INVALID`, 409 `PRO_CODE_ALREADY_USED` |
+| POST `/pro/buy-with-coins` | user | `{ requestId }` (uuid, ledger `ref_id`) → 5 000 coins for PRO; 409 `NOT_ENOUGH_COINS` |
 | GET `/shop` | any | 15 items |
 | GET `/articles` · `/articles/:slug` | any | published only |
-| GET `/videos` · `/lectures` · `/cheatsheet` · `/laws` · `/legal-english` · `/consulting` · `/landing/:slug` · `/ticker` | any | cached reads |
+| GET `/videos` · `/lectures` · `/cheatsheet` · `/laws` · `/legal-english` · `/consulting` · `/landing/:slug` · `/ticker` | any | cached reads; `/lectures` is owned by `media`, `course` reuses its service |
 | GET `/search?q=` | any | questions, articles, cheatsheet, laws, terms |
 
-## Admin (`/admin/*`, role admin, `Origin` checked, audited)
+## Admin (`/admin/*`, role admin, `Origin` checked on writes, audited)
 
-Users (list, search, block, grant/revoke PRO days) · PRO codes (create → shown once, list, revoke) · questions (CRUD, import/export JSON) · topics · lectures · articles (draft/publish) · videos · cheatsheet · laws · legal terms · consulting cases · landing pages · shop items · ticker · audit log (read).
+| Area | Paths |
+| ---- | ----- |
+| Users | GET `/admin/users?q&role&status&page&size` · POST `/:id/block` · `/:id/unblock` · `/:id/pro { action: grant \| revoke, days }` |
+| PRO codes | POST `/admin/pro-codes` (plaintext shown once) · GET `?status&page` · POST `/:id/revoke` |
+| Questions | GET `/admin/questions?topic&bank&type&q&active&page` · GET/POST/PATCH/DELETE `/:id` · POST `/import?dryRun` · GET `/export?topic&bank` |
+| Topics, lectures | `/admin/topics` (POST, PATCH; DELETE 409 while in use) · `/admin/lectures` CRUD + reorder per topic |
+| Articles | GET `/admin/articles?status&q&page` · GET/PATCH/DELETE `/:id` · POST `/` · POST `/:id/publish` · `/:id/unpublish` · POST `/preview` |
+| Simple content | `/admin/{videos,cheatsheet,laws,legal-terms,collocations,consulting}` CRUD + POST `/reorder { ids }` |
+| Landing, shop, ticker | PATCH `/admin/landing-pages/:slug` · `/admin/shop` PATCH, active toggle, reorder · PUT `/admin/ticker` · POST `/admin/ticker/reset` |
+| Audit log | GET `/admin/audit-log?actorId&entity&action&from&to&cursor` (keyset, 50) |
 
 Every admin write calls the front revalidate route for affected tags.
 

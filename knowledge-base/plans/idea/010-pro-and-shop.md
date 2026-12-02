@@ -80,9 +80,6 @@ Alternatives: plain-text codes (ADR 0009); refusing coin purchase while PRO (leg
 
 ## 7. Risks and notes
 
-- docs change needed: api.md `POST /pro/buy-with-coins` body `{ requestId }` (uuid) used as ledger `ref_id`; error codes `PRO_CODE_INVALID`, `PRO_CODE_ALREADY_USED`, `NOT_ENOUGH_COINS`.
-- docs change needed: database.md `ledger.ref_id` must allow a client `requestId` for `pro_purchase` (attempt id for `quiz_reward`).
-- docs change needed: api.md and security.md: admins pass PRO checks (legacy "admin is always PRO"); confirm with the owner.
 - Owner question: Telegram prefilled-text link as the order confirm (recommended) or copy-only. Older Telegram clients ignore `?text`, hence the clipboard copy.
 - Owner question: Q16 keeps donate cards in the footer only; this plan keeps the card number inside the order dialog because it is the payment step, not a donate block.
 - Codes are created by admins in plan 015; until then tests and staging call `pro.service.createCode`.

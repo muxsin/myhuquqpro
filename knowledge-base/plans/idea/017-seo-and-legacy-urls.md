@@ -32,14 +32,14 @@ Every legacy URL answers as before, every public route has complete metadata and
 
 ## 4. Steps
 
-- [ ] `feat(front): add metadata helper and json-ld builders` (`buildMetadata`, `breadcrumbJsonLd`, `websiteJsonLd`, `organizationJsonLd`, `legalServiceJsonLd`)
-- [ ] `feat(front): apply metadata to every public route` (noindex on `/test`, `/natija`, `/duel`, `/profil`, auth, `/sertifikat`, `/admin`)
-- [ ] `feat(front): render landing pages at legacy .html paths` (rewrite, page, internal links between landing pages and to `/testlar`, `/maqolalar`, `/maslahat`)
-- [ ] `chore(front): copy verification file, icons and logo from legacy` (`cp`, then `cmp`; manifest via `app/manifest.ts` with name, short_name, start_url `/`, standalone, colors from `design-system/tokens.md`)
-- [ ] `feat(front): generate sitemap and robots`
-- [ ] `feat(front): redirect legacy hash links`
-- [ ] `feat(scripts): add legacy url checker` (`scripts/seo/check-legacy-urls.sh <base-url>`: 200 and no `Location` for 6 landing pages, verification file sha256, robots lines, sitemap parses, icons 200)
-- [ ] `feat(front): add maqola 301 map` (`front/src/shared/config/legacy-redirects.ts` → `redirects()` with `statusCode: 301`; empty until the live check below)
+- [ ] `feat: add metadata helper and json-ld builders` (`buildMetadata`, `breadcrumbJsonLd`, `websiteJsonLd`, `organizationJsonLd`, `legalServiceJsonLd`)
+- [ ] `feat: apply metadata to every public route` (noindex on `/test`, `/natija`, `/duel`, `/profil`, auth, `/sertifikat`, `/admin`)
+- [ ] `feat: render landing pages at legacy .html paths` (rewrite, page, internal links between landing pages and to `/testlar`, `/maqolalar`, `/maslahat`)
+- [ ] `chore: copy verification file, icons and logo from legacy` (`cp`, then `cmp`; manifest via `app/manifest.ts` with name, short_name, start_url `/`, standalone, colors from `design-system/tokens.md`)
+- [ ] `feat: generate sitemap and robots`
+- [ ] `feat: redirect legacy hash links`
+- [ ] `feat: add legacy url checker` (`scripts/seo/check-legacy-urls.sh <base-url>`: 200 and no `Location` for 6 landing pages, verification file sha256, robots lines, sitemap parses, icons 200)
+- [ ] `feat: add maqola 301 map` (`front/src/shared/config/legacy-redirects.ts` → `redirects()` with `statusCode: 301`; empty until the live check below)
 - [ ] `docs: update seo.md, spec 10 and codebase map`
 
 Live host check (before plan 021 cutover): list `maqola-*.html` from the Netlify deploy file browser (site `myhuquqprouz`), Search Console Pages report filtered by `maqola-`, and `site:myhuquqpro.uz inurl:maqola`. Each hit maps to its article slug, or to `/maqolalar` if the article was Firestore-only (ADR 0015).
@@ -78,9 +78,5 @@ Live host check (before plan 021 cutover): list `maqola-*.html` from the Netlify
 
 ## 7. Risks and notes
 
-- Contradiction: `seo.md` L34 disallows `/test`, which as a prefix also blocks `/testlar`; this plan uses `/test/`. docs change needed.
-- docs change needed: `seo.md` robots list has no `/ru/…` and `/en/…` variants; `deployment.md` L13 says legacy URLs are "redirected", `seo.md` L21 says 200 same path (this plan follows `seo.md`).
-- docs change needed: the slugs for `art1`–`art3` are not documented; take them from the plan 004 seed into `shared/config/legacy.ts`.
-- docs change needed: front env vars (`API_INTERNAL_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`, `REVALIDATE_SECRET`) are not listed in any architecture doc. `NEXT_PUBLIC_*` are build-time.
 - Consent notice for GA4 stays out (spec 09 note) unless the owner asks.
 - Search Console checks run in plan 021 (same property, HTML-file verification, sitemap resubmit).

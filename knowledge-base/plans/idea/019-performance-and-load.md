@@ -48,16 +48,16 @@ Images and fonts: `next/image` with `sizes` everywhere; no public image > 200 kB
 
 ## 4. Steps
 
-- [ ] `feat(backend): add cache helper with prefix invalidation` + tests (Redis down → direct DB read, no error)
-- [ ] `refactor(backend): move every cached read to the key table` (one constant file `backend/src/core/cache/keys.ts`)
-- [ ] `test(backend): every admin write invalidates its keys and tags`
-- [ ] `perf(backend): check hot queries` (`EXPLAIN (ANALYZE)` on leaderboard, attempt create, answer, finish, article list, search; no `Seq Scan` on tables > 1000 rows; add indexes in a migration if needed)
-- [ ] `chore(front): add bundle analyzer` (`ANALYZE=true npm run build`)
+- [ ] `feat: add cache helper with prefix invalidation` + tests (Redis down → direct DB read, no error)
+- [ ] `refactor: move every cached read to the key table` (one constant file `backend/src/core/cache/keys.ts`)
+- [ ] `test: every admin write invalidates its keys and tags`
+- [ ] `perf: check hot queries` (`EXPLAIN (ANALYZE)` on leaderboard, attempt create, answer, finish, article list, search; no `Seq Scan` on tables > 1000 rows; add indexes in a migration if needed)
+- [ ] `chore: add bundle analyzer` (`ANALYZE=true npm run build`)
 - [ ] `ci: add lighthouse ci` (`front/lighthouserc.json`, mobile preset, 3 runs, median; URLs: `/`, `/ru`, `/en`, `/testlar`, `/testlar/konstitutsiya`, `/maqolalar`, one article, `/shpargalka`, `/legal-english`, `/huquq-milliy-sertifikat.html`; `/dev` excluded)
-- [ ] `test(load): add k6 config and auth helpers` (`backend/load/lib/{config,auth}.js`; `BASE_URL` env; logs in pre-seeded users in `setup()`)
-- [ ] `feat(backend): add load-test user seed` (`backend/src/seed/load-users.ts`: 1000 users, 100 with PRO; refuses to run unless `ALLOW_LOAD_SEED=true` and `APP_URL` is not `https://myhuquqpro.uz`)
-- [ ] `test(load): add browse, practice, exam finish and link duel scripts`
-- [ ] `test(load): add 1000-user peak scenario`
+- [ ] `test: add k6 config and auth helpers` (`backend/load/lib/{config,auth}.js`; `BASE_URL` env; logs in pre-seeded users in `setup()`)
+- [ ] `feat: add load-test user seed` (`backend/src/seed/load-users.ts`: 1000 users, 100 with PRO; refuses to run unless `ALLOW_LOAD_SEED=true` and `APP_URL` is not `https://myhuquqpro.uz`)
+- [ ] `test: add browse, practice, exam finish and link duel scripts`
+- [ ] `test: add 1000-user peak scenario`
 - [ ] `docs: update performance.md and codebase map`
 
 k6 scenarios (`backend/load/`):
@@ -96,7 +96,6 @@ k6 scenarios (`backend/load/`):
 
 ## 7. Risks and notes
 
-- Contradiction: `performance.md` L3 says budgets are checked in "plan 018"; ROADMAP has this as 019. Also `performance.md` L27 needs a staging copy on the VPS, which only exists after plan 020; the staging acceptance item runs after 020-server. docs change needed.
 - All k6 traffic comes from few IPs and hits per-IP rate limits. Staging sets `RATE_LIMIT_PER_MINUTE` high in its own env only; production values are never changed for a test.
 - Run k6 off the VPS so the generator does not steal CPU; a laptop on a slow link may itself cap throughput, so record the client bandwidth.
 - 1000 argon2 logins in `setup()` are CPU-heavy; spread them over 2 min before the measured window.

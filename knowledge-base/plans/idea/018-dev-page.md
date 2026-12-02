@@ -30,12 +30,12 @@ updated: 2026-12-02
 
 ## 4. Steps
 
-- [ ] `feat(front): add dev page route and metadata` (title "Muxsinjon — MyHuquqPro.uz", description, canonical, hreflang via plan 017 helper if present, else plain `metadata`)
-- [ ] `feat(front): add dev frame with loading and fallback`
-- [ ] `feat(front): allow muxsinjon.uz in frame-src`
-- [ ] `feat(front): link footer credit to /dev` (uz "Muxsinjon tomonidan ishlab chiqilgan", ru "Разработано Muxsinjon", en "Developed by Muxsinjon")
-- [ ] `feat(scripts): add dev frame header check` (`scripts/check-dev-frame.sh`: fails if the response has `X-Frame-Options` or a `frame-ancestors` that excludes `https://myhuquqpro.uz`; run by hand and in plan 021, not on every push)
-- [ ] `test(front): dev page states and e2e`
+- [ ] `feat: add dev page route and metadata` (title "Muxsinjon — MyHuquqPro.uz", description, canonical, hreflang via plan 017 helper if present, else plain `metadata`)
+- [ ] `feat: add dev frame with loading and fallback`
+- [ ] `feat: allow muxsinjon.uz in frame-src`
+- [ ] `feat: link footer credit to /dev` (uz "Muxsinjon tomonidan ishlab chiqilgan", ru "Разработано Muxsinjon", en "Developed by Muxsinjon")
+- [ ] `feat: add dev frame header check` (`scripts/check-dev-frame.sh`: fails if the response has `X-Frame-Options` or a `frame-ancestors` that excludes `https://myhuquqpro.uz`; run by hand and in plan 021, not on every push)
+- [ ] `test: dev page states and e2e`
 
 ## 5. Files
 
@@ -66,5 +66,4 @@ updated: 2026-12-02
 ## 7. Risks and notes
 
 - If muxsinjon.uz later sends `X-Frame-Options` or `frame-ancestors`, the frame goes blank; the bar link still works. Owner controls both sites, so the fix is on muxsinjon.uz.
-- docs change needed: `security.md` L27 puts the CSP in helmet, which runs in the Express API and does not set headers on Next pages; the page CSP lives in Next middleware or nginx (decided in plan 005).
 - Lighthouse for `/dev` measures a third-party page; plan 019 excludes it from score budgets.

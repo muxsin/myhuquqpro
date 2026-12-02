@@ -1,6 +1,6 @@
 # Live duel (real time)
 
-Socket.IO on the API process, path `/socket.io`. Used only by `live` duels ([ADR 0010](../decisions/0010-duel-modes.md)).
+Socket.IO on the API process, path `/socket.io`. Used only by `live` duels ([ADR 0010](../decisions/0010-duel-modes.md)). Live mode requires Redis: without it POST `/duels { mode: 'live' }` returns 503 `LIVE_UNAVAILABLE`.
 
 ## Handshake
 
@@ -10,10 +10,10 @@ Socket.IO on the API process, path `/socket.io`. Used only by `live` duels ([ADR
 ## Flow
 
 1. Creator makes a live duel (REST) and gets an invite link. Status `waiting`.
-2. Opponent opens the link and joins. Both get `duel:ready`; a 3 s countdown starts.
-3. Server sends one question at a time (`duel:question`, no correct answer). Each player answers (`duel:answer`).
-4. Server checks, sends each player `duel:progress` (both players' counts and scores). Next question when both answered or the per-question timer ends.
-5. After the last question: `duel:finished` with scores and winner. Results saved to Postgres in one transaction.
+2. Opponent opens the link and joins the lobby. Each player marks ready (`duel:ready`); when both are ready a 3 s countdown starts.
+3. Server sends one question at a time (`duel:question`, no correct answer). Each player answers (`duel:answer`). Rounds are 30 s.
+4. Server checks, sends each player `duel:progress` (both players' counts and scores). Next question when both answered or the round timer ends. No correct-answer reveal between rounds; review is on the result page.
+5. After the last question: `duel:finished` with scores and winner. Winner: more correct, then lower total answer time (30 s per unanswered), else draw. Results saved to Postgres in one transaction.
 
 ## State and failure
 

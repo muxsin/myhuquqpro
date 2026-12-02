@@ -1,6 +1,6 @@
 # Spec
 
-What the product does. Files 02–10 describe the legacy site as it works today, with "Rebuild notes" for what changes. Where a rebuild note and an owner answer disagree, the owner's answer in [11-scope.md](11-scope.md) wins.
+What the product does. Files 02–10 describe the legacy site as it works today, with "Rebuild notes" for what changes. Where a rebuild note disagrees with an owner answer ([11-scope.md](11-scope.md)) or with `architecture/` and `decisions/`, those win.
 
 | File | Area |
 | ---- | ---- |

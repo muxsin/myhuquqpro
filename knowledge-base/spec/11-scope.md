@@ -32,6 +32,18 @@ Plans use the recommended default until answered.
 | Q14 | Admins | Owner + jnbek93@gmail.com (Nodirbek Jalilov) |
 | Q15 | Top bar weather and live clock | Drop for a calmer header |
 | Q16 | Donate card blocks (home, footer, articles) | Keep footer only |
+| Q17 | Legacy built-in content becomes seed data (ADR 0007) | Yes |
+| Q18 | Which attempts update best % and grade | Demo, practice, exam, course stages; not notebook, duel, Legal English |
+| Q19 | Exam Y-1 pool includes practice MCQs | Yes, without open-answer items |
+| Q20 | Certificate wording and signature | "Sertifikat", no seal or signature |
+| Q21 | Shop order button | Opens Telegram with the order text filled in and copies it; card number stays in the dialog |
+| Q22 | Admins pass PRO checks | Yes |
+| Q23 | Duels use multiple-choice only | Yes |
+| Q24 | Off-server backup target | rclone remote, encrypted with an `age` key only the owner holds |
+| Q25 | People who paid for PRO on the old site | Admin gives them new codes on request through Telegram |
+| Q26 | ru/en versions of the 6 landing pages | Uzbek only |
+| Q27 | Staging hostname | staging.myhuquqpro.uz |
+| Q28 | Footer credit language | Translated per language |
 
 ## Fixed in the rebuild, not ported
 

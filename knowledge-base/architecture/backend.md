@@ -10,10 +10,12 @@ backend/src/
   core/
     config/        env.ts (Zod, fails fast, never prints values), constants
     logger/        pino with redaction
-    http/          AppError, error handler, validate(), async handler
+    http/          AppError, error handler, validate(), async handler, require-same-origin.ts
     db/            drizzle client, schema/, migrations/, transaction helper
     cache/         redis client (optional), cache helpers, rate-limit store
     auth/          sessions, tokens, cookies, requireAuth, requireAdmin, password, google
+    audit/         write-audit.ts (audit_log row inside the write's transaction)
+    revalidate/    revalidate.ts (posts tags to the front), tags.ts (entity → tags)
     mail/          SMTP sender and templates
     realtime/      Socket.IO server, auth handshake
   modules/<domain>/
@@ -21,13 +23,13 @@ backend/src/
   seed/            content/ (JSON, from legacy), dev owner seed
 ```
 
-Domains: `auth`, `users`, `topics`, `questions`, `practice`, `exams`, `course`, `duels`, `progress` (xp, coins, leaderboard), `pro`, `shop`, `articles`, `media` (video, audio), `cheatsheets`, `legal-english`, `consulting`, `site` (ticker, settings), `admin`.
+Domains: `auth`, `users`, `topics`, `questions`, `practice`, `exams`, `course`, `duels`, `progress` (xp, coins, leaderboard), `pro`, `shop`, `articles`, `media` (video, audio), `cheatsheets`, `legal-english`, `consulting`, `site` (ticker, settings), `search`, `admin`.
 
 Modules never import each other's internals. Shared needs move to `core/`. A module may call another module's exported service.
 
 ## Request pipeline
 
-`helmet` → rate limit (Redis store, memory fallback) → `express.json` (100 kb) → `cookie-parser` → `pino-http` (server-generated request id) → routes → 404 → error handler.
+`helmet` (API headers only; page CSP is in Next, [security.md](security.md)) → rate limit (Redis store, memory fallback) → `express.json` (100 kb default; per route: question import 5 MB, admin articles 300 kb) → `cookie-parser` → `pino-http` (server-generated request id) → routes → 404 → error handler.
 
 ## Errors
 
@@ -35,8 +37,8 @@ Modules never import each other's internals. Shared needs move to `core/`. A mod
 
 ## Data rules
 
-- Postgres is the source of truth. Redis is optional: the API starts and serves without it, slower.
-- Coins, XP, PRO and scores change only inside a transaction with a `ledger` row.
+- Postgres is the source of truth. Redis is optional: the API starts and serves without it, slower. Live duels need it (503 `LIVE_UNAVAILABLE` without it).
+- Coins, XP and PRO change only inside a transaction that writes a `ledger` or `pro_events` row (one `ledger` table for coins and XP).
 - Soft delete for users and content. `created_at`/`updated_at` from the server.
 - Admin writes are logged in `audit_log` (actor, action, entity, before/after).
 

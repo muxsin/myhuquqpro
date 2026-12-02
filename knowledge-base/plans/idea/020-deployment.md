@@ -30,15 +30,15 @@ A push to `main` that passes CI ships a release to the VPS with migrations, heal
 
 ## 4. Steps
 
-- [ ] `feat(deploy): add nginx site config` (`deploy/nginx/myhuquqpro.conf`: 80 → 301 https; `www` → 301 apex; HTTP/2; certbot paths; HSTS `max-age=31536000` without preload; `client_max_body_size 3m`; proxy headers `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`; `/socket.io/` upgrade, `proxy_read_timeout 120s`; `/_next/static/` alias to `current/front/.next/static/` immutable 1 year; `/uploads/` from `shared/uploads`, no scripts, `X-Content-Type-Options nosniff`; gzip for text types)
-- [ ] `feat(deploy): add systemd units` (`Restart=on-failure`, `EnvironmentFile`, `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`, `ReadWritePaths` for uploads and `.next/cache`, `MemoryMax=1G` api / `768M` web; web binds `HOSTNAME=127.0.0.1 PORT=3000`)
-- [ ] `feat(deploy): add env templates` (`deploy/env/{api,web,ops}.env.example`; api matches `backend/.env.example`; web: `API_INTERNAL_URL=http://127.0.0.1:4000/api`, `REVALIDATE_SECRET`; api: `REVALIDATE_URL=http://127.0.0.1:3000/api/revalidate` (direct to Next, because nginx sends public `/api/` to the API); build-time `NEXT_PUBLIC_*` live in GitHub variables)
-- [ ] `feat(deploy): add release, receive and rollback scripts` (`set -euo pipefail`, shellcheck clean)
-- [ ] `feat(deploy): add sudoers rule` (deploy may run only the two `systemctl restart` lines and `systemctl is-active`)
+- [ ] `feat: add nginx site config` (`deploy/nginx/myhuquqpro.conf`: 80 → 301 https; `www` → 301 apex; HTTP/2; certbot paths; HSTS `max-age=31536000` without preload; `client_max_body_size 3m`; proxy headers `Host`, `X-Forwarded-For`, `X-Forwarded-Proto`; `/socket.io/` upgrade, `proxy_read_timeout 120s`; `/_next/static/` alias to `current/front/.next/static/` immutable 1 year; `/uploads/` from `shared/uploads`, no scripts, `X-Content-Type-Options nosniff`; gzip for text types)
+- [ ] `feat: add systemd units` (`Restart=on-failure`, `EnvironmentFile`, `NoNewPrivileges`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`, `ReadWritePaths` for uploads and `.next/cache`, `MemoryMax=1G` api / `768M` web; web binds `HOSTNAME=127.0.0.1 PORT=3000`)
+- [ ] `feat: add env templates` (`deploy/env/{api,web,ops}.env.example`; api matches `backend/.env.example`; web: `API_INTERNAL_URL=http://127.0.0.1:4000/api`, `REVALIDATE_SECRET`; api: `REVALIDATE_URL=http://127.0.0.1:3000/api/revalidate` (direct to Next, because nginx sends public `/api/` to the API); build-time `NEXT_PUBLIC_*` live in GitHub variables)
+- [ ] `feat: add release, receive and rollback scripts` (`set -euo pipefail`, shellcheck clean)
+- [ ] `feat: add sudoers rule` (deploy may run only the two `systemctl restart` lines and `systemctl is-active`)
 - [ ] `ci: add deploy workflow` (secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`; `StrictHostKeyChecking=yes`; GitHub environment `production`)
-- [ ] `feat(deploy): add backup script and timer` (`pg_dump -Fc` as `myhuquqpro` to `backups/myhuquqpro-<UTC stamp>.dump`, mode 600, delete files older than 14 days; timer 03:00 Asia/Tashkent; weekly: encrypt with `age` to the owner's public key, upload with `rclone` to the remote in `ops.env`)
-- [ ] `feat(deploy): add telegram notify script and journald limits` (`deploy/journald/myhuquqpro.conf`: `SystemMaxUse=1G`, `MaxRetentionSec=30day`)
-- [ ] `docs(deploy): add runbook and restore drill` (`deploy/README.md`: first deploy, routine release, manual rollback, rotate secrets; `deploy/restore-drill.md`: restore latest dump into `myhuquqpro_restore`, row counts for `users`, `questions`, `articles`, `attempts`, `ledger` match the source, drop the copy, record date and duration)
+- [ ] `feat: add backup script and timer` (`pg_dump -Fc` as `myhuquqpro` to `backups/myhuquqpro-<UTC stamp>.dump`, mode 600, delete files older than 14 days; timer 03:00 Asia/Tashkent; weekly: encrypt with `age` to the owner's public key, upload with `rclone` to the remote in `ops.env`)
+- [ ] `feat: add telegram notify script and journald limits` (`deploy/journald/myhuquqpro.conf`: `SystemMaxUse=1G`, `MaxRetentionSec=30day`)
+- [ ] `docs: add runbook and restore drill` (`deploy/README.md`: first deploy, routine release, manual rollback, rotate secrets; `deploy/restore-drill.md`: restore latest dump into `myhuquqpro_restore`, row counts for `users`, `questions`, `articles`, `attempts`, `ledger` match the source, drop the copy, record date and duration)
 
 ## 5. Files
 
@@ -68,9 +68,6 @@ A push to `main` that passes CI ships a release to the VPS with migrations, heal
 
 ## 7. Risks and notes
 
-- Contradiction: `deployment.md` L3 says the runbook is "plan 019"; ROADMAP numbers it 020. docs change needed.
-- docs change needed: the off-server backup target (provider, region, encryption key holder) is not in any doc; the owner picks it (default: rclone remote + `age` key held only by the owner).
-- docs change needed: front env vars and the build-time nature of `NEXT_PUBLIC_*` are not in `deployment.md`.
 - ISR cache lives in each release's `.next/cache`, so it starts cold after every deploy; acceptable at this traffic.
 - A failed migration stops the release before the symlink switch; the old release keeps serving.
 - Brotli needs an extra nginx module; if not packaged for the VPS Ubuntu release, gzip only.

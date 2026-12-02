@@ -1,16 +1,26 @@
 # Deployment
 
-One Ubuntu VPS (Contabo) ([ADR 0013](../decisions/0013-vps-deployment.md)). Runbook steps are in `deploy/README.md` (plan 019).
+One Ubuntu 24.04 VPS (Contabo) ([ADR 0013](../decisions/0013-vps-deployment.md)). Runbook steps are in `deploy/README.md` (plan 020; server steps in 020-server).
 
 ## Host
 
-- PostgreSQL and Redis on localhost. nginx on 80/443, certbot for TLS.
+- PostgreSQL 16 and Redis on localhost. Node LTS current at setup. nginx on 80/443, certbot for TLS.
 - systemd: `myhuquqpro-api` (Node, :4000), `myhuquqpro-web` (Next standalone, :3000). Both run as an unprivileged `myhuquqpro` user.
 - ufw: 22, 80, 443 only. SSH keys only, no root login, fail2ban.
 
 ## Request path
 
-nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything else → :3000. Static `/_next/static/` cached 1 year. Legacy URLs redirected per `seo.md`.
+nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything else → :3000. Static `/_next/static/` cached 1 year. Legacy URLs listed in [seo.md](seo.md) answer 200 at the same path, never redirected.
+
+## DNS and hosts
+
+- DNS host: eskiz.uz (`ns1/ns2.eskiz.uz`). Before launch: apex A `75.2.60.5` (Netlify), `www` CNAME `myhuquqprouz.netlify.app`.
+- Staging: `staging.myhuquqpro.uz` (A record to the VPS). Production: apex, `www` → 301 apex.
+
+## Env
+
+- API: [backend.md](backend.md). Secrets in `/etc/myhuquqpro/{api,web,ops}.env`.
+- Front runtime: `API_INTERNAL_URL`, `REVALIDATE_SECRET`. Front build-time (GitHub variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`.
 
 ## Releases
 
@@ -20,7 +30,8 @@ nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything el
 
 ## Backups
 
-- Nightly `pg_dump -Fc` to `/srv/myhuquqpro/backups`, 14 days kept; weekly copy off the server.
+- Nightly `pg_dump -Fc` to `/srv/myhuquqpro/backups`, 14 days kept.
+- Weekly off-server copy: encrypted with an `age` key held only by the owner, uploaded to an rclone remote (pending Q24).
 - Restore tested once before launch and after any schema-heavy change.
 
 ## Monitoring

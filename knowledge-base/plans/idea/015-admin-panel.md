@@ -73,10 +73,6 @@ Rejected: one big admin module that reaches into other modules' repositories (br
 
 ## 7. Risks and notes
 
-- docs change needed: api.md lists admin areas without paths. Add the paths above.
-- docs change needed: database.md `pro_events.days` must allow negative values for admin revoke (or add source `admin_revoke`).
-- docs change needed: backend.md:30 sets JSON at 100 kb. The import route needs 5 MB and the articles route 300 kb.
-- docs change needed: backend.md:39 names `coin_ledger`/`xp_ledger`, but database.md:41 has one `ledger`.
 - The landing pages' public rendering is plan 017, after this plan. The block schema is defined here, and 017 reuses it.
 - Article admin routes come from 011, and `pro.service.createCode` comes from 010. This plan adds `pro.admin.routes.ts` and the UI.
 - Editing a question's key changes the review of old attempts but not their stored scores. The UI warns about this.

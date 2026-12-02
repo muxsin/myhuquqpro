@@ -80,8 +80,6 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 
 ## 7. Risks and notes
 
-- docs change needed: api.md `POST /attempts` response and `GET /attempts/:id` add `serverNow`, `deadlineAt`, per-item `section`; `retryOf` in body (shared with 007).
-- docs change needed: database.md has no order column for questions inside a scenario set; this plan orders by question id (`c_y2_S_N`). Add `scenario_position` if admins will edit sets (plan 015).
 - Owner question: does the Y-1 pool include practice-bank MCQs (today: yes) or only the 44 `cert_y1` items? Default: keep today's pool, open items excluded.
 - Leak paths to close in later plans: `/search` (016) and admin export must not expose `cert_*` banks to non-admins; the course pool (009) uses `cert_y1` by topic, as today.
 - Admins pass the PRO gate (today the admin is always PRO); confirm in plan 010.

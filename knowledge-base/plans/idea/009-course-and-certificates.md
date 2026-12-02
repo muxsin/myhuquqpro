@@ -75,8 +75,6 @@ Alternatives: server PNG/PDF with resvg/pdfkit (native deps and fonts on the VPS
 
 ## 7. Risks and notes
 
-- docs change needed: database.md unique `certificates (user_id, topic_id)`; one certificate per topic, first pass.
-- docs change needed: api.md `GET /course/:topicId` shape (lecture paragraphs, stage state, `certificateCode`), 403 `STAGE_LOCKED`, rate limit on `GET /certificates/:code`.
 - Owner question: certificate wording. spec/04 calls it "Namunaviy Sertifikat" and draws a seal with the project lead name. Default: title "Sertifikat", line "MyHuquqPro.uz o'quv kursi", no seal and no signature until the owner names who signs.
 - Owner question: open-answer questions in stage tests (today yes, feedback now fixed). Default: keep.
 - Read step stays a button (no time or scroll check) and retakes stay unlimited, as today.

@@ -6,6 +6,7 @@ Security wins over speed and convenience.
 
 - Zod validation of params, query and body; unknown fields stripped.
 - `requireAuth` / `requireAdmin` where needed. Ownership checks: a user reads and writes only their own attempts, results and profile.
+- PRO checks pass when `pro_until > now()` or role is admin (pending Q22).
 - Tests: success, 401, 403, 404, 422, and abuse (other users' ids, oversized input, double submit).
 
 ## Auth
@@ -19,21 +20,23 @@ Security wins over speed and convenience.
 
 - Correct answers never reach the client before the answer is submitted ([ADR 0008](../decisions/0008-server-side-scoring.md)).
 - Exam time enforced by the server. Answer endpoints rate-limited per user.
-- Coin and XP awards are idempotent per attempt (unique constraint), so a replayed request awards nothing.
+- Coin and XP changes are idempotent: unique `ledger (user_id, reason, ref_id)`, so a replayed request awards or debits nothing.
+- Guests are tracked by the `mhp_guest` cookie (random, httpOnly, 30 days; stored hashed). Guest attempts are deleted after 7 days.
 - PRO codes hashed, redemption rate-limited ([ADR 0009](../decisions/0009-pro-codes.md)).
 
 ## Web
 
-- helmet with a strict CSP: self, Google Identity, Google Analytics, YouTube embeds, `www.muxsinjon.uz` (dev page frame). No inline scripts except Next's nonce.
+- Page CSP is set by Next middleware with a per-request nonce: self, Google Identity, Google Analytics, `img-src i.ytimg.com`, `frame-src www.youtube-nocookie.com www.muxsinjon.uz`. No inline scripts without the nonce.
+- API headers are set by helmet. nginx adds no CSP or other header that conflicts with these.
 - Cookies httpOnly, Secure, SameSite=Lax. Admin writes require `Origin` = `APP_URL`.
-- Admin-written rich text (articles) is sanitized on the server (allowlist) before storage.
-- Uploads (article images): type sniffed, size capped (2 MB), re-encoded, random file names, served from a static folder without execution.
+- Articles are stored as Markdown. The server renders it (raw HTML off) and sanitizes the HTML with an allowlist before sending it.
+- No uploads in v1 (no article covers). If added: type sniffed, size capped (2 MB), re-encoded, random file names, served without execution.
 
 ## Secrets and data
 
 - Secrets only in env. `.env` files are never committed or read by agents.
 - Logs redact cookies, tokens, passwords, codes.
-- Postgres and Redis listen on localhost only. Backups encrypted at rest off the server.
+- Postgres and Redis listen on localhost only. Backups encrypted off the server ([deployment.md](deployment.md)).
 
 ## Known legacy issues fixed by the rebuild
 
