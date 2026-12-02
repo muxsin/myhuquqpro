@@ -1,0 +1,49 @@
+# Backend architecture
+
+Express 5 app built by `createApp(deps)` in `src/app.ts`; `src/server.ts` wires Postgres, Redis, Socket.IO and graceful shutdown. Dependencies are injected so tests run without real services.
+
+## Layout
+
+```
+backend/src/
+  app.ts, server.ts
+  core/
+    config/        env.ts (Zod, fails fast, never prints values), constants
+    logger/        pino with redaction
+    http/          AppError, error handler, validate(), async handler
+    db/            drizzle client, schema/, migrations/, transaction helper
+    cache/         redis client (optional), cache helpers, rate-limit store
+    auth/          sessions, tokens, cookies, requireAuth, requireAdmin, password, google
+    mail/          SMTP sender and templates
+    realtime/      Socket.IO server, auth handshake
+  modules/<domain>/
+    <domain>.routes.ts · .controller.ts · .service.ts · .repository.ts · .schema.ts · tests
+  seed/            content/ (JSON, from legacy), dev owner seed
+```
+
+Domains: `auth`, `users`, `topics`, `questions`, `practice`, `exams`, `course`, `duels`, `progress` (xp, coins, leaderboard), `pro`, `shop`, `articles`, `media` (video, audio), `cheatsheets`, `legal-english`, `consulting`, `site` (ticker, settings), `admin`.
+
+Modules never import each other's internals. Shared needs move to `core/`. A module may call another module's exported service.
+
+## Request pipeline
+
+`helmet` → rate limit (Redis store, memory fallback) → `express.json` (100 kb) → `cookie-parser` → `pino-http` (server-generated request id) → routes → 404 → error handler.
+
+## Errors
+
+`AppError(code, message, details?)` maps to status. Response: `{ error: { code, message, details? } }`. Anything else is a logged 500 with a generic message.
+
+## Data rules
+
+- Postgres is the source of truth. Redis is optional: the API starts and serves without it, slower.
+- Coins, XP, PRO and scores change only inside a transaction with a ledger row (`coin_ledger`, `xp_ledger`).
+- Soft delete for users and content. `created_at`/`updated_at` from the server.
+- Admin writes are logged in `audit_log` (actor, action, entity, before/after).
+
+## Env
+
+Every var is validated in `core/config/env.ts` and listed in `.env.example`: `NODE_ENV`, `PORT`, `API_HOST`, `DATABASE_URL`, `REDIS_URL`, `TRUST_PROXY`, `LOG_LEVEL`, `JWT_ACCESS_SECRET`, `ACCESS_TOKEN_TTL_MINUTES`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `GOOGLE_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `APP_URL`, `REVALIDATE_URL`, `REVALIDATE_SECRET`, `OWNER_EMAIL`, `OWNER_PASSWORD`, `RATE_LIMIT_PER_MINUTE`.
+
+## Health
+
+`GET /api/health/live` (process up), `GET /api/health/ready` (Postgres and Redis booleans, 503 if Postgres is down).
