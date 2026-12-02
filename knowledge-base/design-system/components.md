@@ -22,7 +22,7 @@ Not ported (no use here): money, quantity, colour, FIFO, import, source and prin
 | -------------------- | ------------------------------ | ----- |
 | `SiteHeader`         | `widgets/site-header`          | Logo, nav, language switch (UZ RU EN), sign in or user menu |
 | `SiteFooter`         | `widgets/site-footer`          | Links, Telegram support, "Developed by Muxsinjon" link to `/dev` |
-| `MobileTabBar`       | `widgets/mobile-tab-bar`       | 4 items: Tests, Articles, Rating, Profile; < 768 only |
+| `MobileTabBar`       | `widgets/mobile-tab-bar`       | 4 items: Home, Tests, Articles, Profile; < 768 only |
 | `TopicCard`          | `entities/topic`               | Icon chip, title, question count, progress bar, PRO lock badge |
 | `QuestionCard`       | `widgets/question-card`        | Topic badge, counter, question, options A–D, explanation; states below |
 | `AnswerOption`       | `entities/question`            | idle, hover, selected, correct (green + check), wrong (red + x), disabled |

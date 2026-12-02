@@ -1,0 +1,60 @@
+# Database
+
+PostgreSQL with Drizzle ([ADR 0004](../decisions/0004-postgres-drizzle.md)). Schema in `backend/src/core/db/schema/`, one file per area. Ids are UUID v7 unless noted; content seeded from legacy keeps its legacy id as a text key.
+
+Translatable text is `jsonb` `{ "uz": "...", "ru"?: "...", "en"?: "..." }` (type `I18nText`); `uz` is required.
+
+## Accounts
+
+| Table | Key columns |
+| ----- | ----------- |
+| `users` | email (citext, unique, null for none), password_hash (null for Google-only), google_sub (unique, null), name, role (`user` \| `admin`), is_owner, locale, pro_until, coins, xp, attempts_count, best_percent, best_grade, blocked_at, timestamps, deleted_at |
+| `refresh_tokens` | user_id, family_id, token_hash, expires_at, revoked_at, replaced_by, ip, user_agent |
+| `password_resets` | user_id, token_hash, expires_at, used_at |
+
+## Learning content
+
+| Table | Key columns |
+| ----- | ----------- |
+| `topics` | id (text: `konstitutsiya` …), sort, icon (lucide name), name, description |
+| `questions` | id (text, legacy ids kept), topic_id, type (`mcq` \| `open`), bank (`practice` \| `cert_y1` \| `cert_y2` \| `cert_open`), scenario_set_id, scenario_text, text, options (I18nText[4]), correct_index, accepted_answers (text[]), display_answer, explanation, is_active, timestamps, deleted_at |
+| `scenario_sets` | id (text), topic_id |
+| `lectures` | topic_id, position, heading, body |
+| `cheatsheet_items` | position, topic, metric, rule |
+| `laws` | position, number, title, url |
+| `legal_terms` | id (slug of the English term), en, translation (I18nText), category, example, position |
+| `collocations` | position, phrase, meaning |
+| `consulting_cases` | position, badge, title, solution |
+| `articles` | legacy_id, slug (unique), category, related_topic_id, title, summary, body (Markdown per locale), author_name, status (`draft` \| `published`), published_at, reading_minutes, cover_path, created_by, timestamps, deleted_at |
+| `videos` | title, topic_id, youtube_id, position, created_by, timestamps, deleted_at |
+| `landing_pages` | slug (`huquq-milliy-sertifikat` …), title, description, keywords, pill, h1, lead, blocks (jsonb), updated_at |
+| `shop_items` | id (text `sp1` …), category, title, description, price_uzs (int), position, is_active |
+| `site_settings` | key (`ticker` …), value (jsonb), updated_by, updated_at |
+
+## Activity
+
+| Table | Key columns |
+| ----- | ----------- |
+| `attempts` | user_id (null for guests), guest_token_hash, kind (`demo` \| `practice` \| `exam` \| `notebook` \| `course_s2` \| `course_s3` \| `duel` \| `legal_en`), topic_id, status (`active` \| `finished` \| `expired`), started_at, deadline_at, finished_at, question_count, correct_count, percent, grade, coins_awarded, xp_awarded |
+| `attempt_items` | attempt_id + position (pk), question_id, option_order (smallint[]), answer (jsonb), is_correct, answered_at, flagged |
+| `user_question_state` | user_id + question_id (pk), seen_at, solved_at, wrong_at, saved_at |
+| `ledger` | user_id, coins_delta, xp_delta, reason (`quiz_reward` \| `pro_purchase`), ref_id; unique (user_id, reason, ref_id) |
+| `course_progress` | user_id + topic_id (pk), read_at, s2_best, s2_passed_at, s3_best, s3_passed_at |
+| `certificates` | public_code (unique, `MHP-XXXX-XXXX`), user_id, topic_id, attempt_id (unique), holder_name, percent, issued_at |
+| `duels` | slug (unique, random 10 chars), mode (`link` \| `live`), status (`waiting` \| `in_progress` \| `finished` \| `expired` \| `abandoned`), creator_id, question_ids (text[]), option_orders (jsonb), seconds_per_question, created_at, expires_at, finished_at, winner_id |
+| `duel_participants` | duel_id + seat (pk), user_id, attempt_id, correct_count, duration_ms, result (`win` \| `lose` \| `draw`) |
+
+## PRO and admin
+
+| Table | Key columns |
+| ----- | ----------- |
+| `pro_codes` | code_hash (unique), code_hint (last 4), duration_days, max_uses, uses_count, expires_at, note, created_by, created_at, revoked_at |
+| `pro_events` | user_id, source (`code` \| `coins` \| `admin`), code_id, days, pro_until_after, created_by, created_at; unique (code_id, user_id) |
+| `audit_log` | actor_id, action, entity, entity_id, before, after, ip, created_at (append-only) |
+
+## Indexes and rules
+
+- Every foreign key indexed. `users (xp desc) where deleted_at is null` for the leaderboard.
+- `questions (topic_id, bank) where is_active`. `attempts (user_id, finished_at desc)`. `articles (status, published_at desc)`.
+- `coins`, `xp`, `pro_until` change only in a transaction that also writes `ledger` or `pro_events`.
+- `coins >= 0` check constraint.

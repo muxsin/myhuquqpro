@@ -16,7 +16,7 @@ Target: 20–50 concurrent users normally, ~1000 at peak, on one VPS. Budgets ar
 
 - Public pages static/ISR; nginx caches static assets for a year (hashed names).
 - Redis cache (`mhp:<domain>:<view>:<params>`, TTL always set, invalidated on write): topic list, question ids per topic, article lists, leaderboards (30 s). Never coins, PRO, or attempts in progress.
-- Postgres: indexes for every list filter and every foreign key; leaderboard reads from a summary table updated in the scoring transaction, not from a scan.
+- Postgres: indexes for every list filter and every foreign key; the leaderboard is an index scan on `users (xp desc)`, cached 30 s.
 - Pagination everywhere (keyset for long lists). No unbounded queries.
 - Question sets for a quiz are picked in one query (`ORDER BY random()` replaced by precomputed shuffles or `TABLESAMPLE` for large tables).
 - Fonts self-hosted with `display: swap`; images through `next/image`; no client-side Tailwind CDN.
