@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://myhuquqpro.uz/sitemap.xml
