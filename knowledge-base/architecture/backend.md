@@ -36,7 +36,7 @@ Modules never import each other's internals. Shared needs move to `core/`. A mod
 ## Data rules
 
 - Postgres is the source of truth. Redis is optional: the API starts and serves without it, slower.
-- Coins, XP, PRO and scores change only inside a transaction with a ledger row (`coin_ledger`, `xp_ledger`).
+- Coins, XP, PRO and scores change only inside a transaction with a `ledger` row.
 - Soft delete for users and content. `created_at`/`updated_at` from the server.
 - Admin writes are logged in `audit_log` (actor, action, entity, before/after).
 

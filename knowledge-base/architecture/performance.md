@@ -1,6 +1,6 @@
 # Performance and caching
 
-Target: 20–50 concurrent users normally, ~1000 at peak, on one VPS. Budgets are checked before launch (plan 018).
+Target: 20–50 concurrent users normally, ~1000 at peak, on one VPS. Budgets are checked before launch (plan 019).
 
 ## Budgets
 
