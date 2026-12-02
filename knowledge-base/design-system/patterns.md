@@ -1,0 +1,51 @@
+# Patterns
+
+## Public shell
+
+```
+┌ SiteHeader card: logo · nav · UZ RU EN · Kirish ┐
+├ page content (max 1200, cards on canvas, 16–32 gutters)
+└ SiteFooter
+  MobileTabBar fixed at the bottom on phones
+```
+
+- Nav: Testlar, Kurs, Duel, Maqolalar, Media, Ko'proq (dropdown: Cheatsheet, Legal English, Maslahat, Do'kon). Active item: primary-soft pill.
+- Pages do not repeat the page title in the header.
+
+## Admin shell
+
+Reference-kit app shell: sidebar card (270px) + header card + toolbar + `DataTable`. Admin only, `/admin/*`, not indexed.
+
+## Test flow
+
+- Topic list → mode choice (Mashq / Imtihon) → `QuestionCard`.
+- Practice: select an option → the server answers → correct/wrong state + explanation → Next. Keyboard: 1–4 or A–D select, Enter next.
+- Exam: `ExamBar` sticky on top, no feedback until finish, confirm dialog on finish with unanswered count, then `ResultSummary`.
+- Refresh resumes the attempt from the server.
+
+## Reading
+
+Articles and lectures: reading width 720, `text-reading`, headings from the type scale, table of contents on wide screens, reading time, related articles at the end.
+
+## Forms
+
+- Floating-label fields stacked with 12–16 gaps; errors under the field; server error in `FormError` above the actions.
+- Primary action full width on phones. Submit uses `loading`.
+
+## Feedback
+
+Success → toast. Recoverable error → toast with retry. Destructive → `ConfirmDialog`. Locked by PRO → `ProLock`, never a dead button.
+
+## States
+
+Loading = skeletons of final size · empty = `EmptyState` with a next step · error = `ErrorState` with retry · offline answer submit = retry kept, answer not lost.
+
+## Numbers and dates
+
+Scores `23 / 30`, percent without decimals, coins with thin-space thousands (`1 240`), dates `DD.MM.YYYY`, durations `mm:ss`. All with `tabular-nums`.
+
+## Responsive
+
+- ≥ 1024: header nav inline; topic grid 3 columns.
+- 768: 2 columns; nav collapses into a sheet.
+- < 768: 1 column, `MobileTabBar`, sticky bottom action on question screens.
