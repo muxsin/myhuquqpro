@@ -44,8 +44,16 @@ Modules never import each other's internals. Shared needs move to `core/`. A mod
 
 ## Env
 
-Every var is validated in `core/config/env.ts` and listed in `.env.example`: `NODE_ENV`, `PORT`, `API_HOST`, `DATABASE_URL`, `REDIS_URL`, `TRUST_PROXY`, `LOG_LEVEL`, `JWT_ACCESS_SECRET`, `ACCESS_TOKEN_TTL_MINUTES`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `GOOGLE_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `APP_URL`, `REVALIDATE_URL`, `REVALIDATE_SECRET`, `OWNER_EMAIL`, `OWNER_PASSWORD`, `RATE_LIMIT_PER_MINUTE`.
+Every var is validated in `core/config/env.ts` and listed in `.env.example`. Env files load via Node `--env-file-if-exists=.env` (`dev`, `start`).
+
+Now (plan 002): `NODE_ENV`, `PORT`, `API_HOST`, `DATABASE_URL` (optional until 003), `REDIS_URL`, `TRUST_PROXY`, `LOG_LEVEL`, `RATE_LIMIT_PER_MINUTE`.
+
+Later plans add: `JWT_ACCESS_SECRET`, `ACCESS_TOKEN_TTL_MINUTES`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `GOOGLE_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `APP_URL`, `REVALIDATE_URL`, `REVALIDATE_SECRET`, `OWNER_EMAIL`, `OWNER_PASSWORD`.
+
+## Tests
+
+Shared fakes (test app, fake Redis, captured logger) live in `backend/tests/helpers/`; see [codebase-map/backend.md](../codebase-map/backend.md).
 
 ## Health
 
-`GET /api/health/live` (process up), `GET /api/health/ready` (Postgres and Redis booleans, 503 if Postgres is down).
+`GET /api/health/live` (process up), `GET /api/health/ready` (Postgres and Redis booleans, 503 if Postgres is down). Until plan 003 `ready` reports Redis only.

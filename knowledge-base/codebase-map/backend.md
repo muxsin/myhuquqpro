@@ -1,0 +1,56 @@
+# Backend map (`backend/`)
+
+Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths relative to `backend/`.
+
+## Project
+
+| Path | Purpose |
+| ---- | ------- |
+| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:watch`, `test:coverage` |
+| `tsconfig.json` | Strict TS; `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
+| `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
+| `vitest.config.ts` | Tests `src/**/*.test.ts`; v8 coverage, thresholds 90% lines / 85% branches (also on `src/core/**`); `server.ts` excluded |
+| `.env.example` | Every env var with comments |
+| `docker-compose.yml` | Dev Postgres 18 (user and db `mhp`) and Redis 8 (no persistence), both on 127.0.0.1 |
+| `README.md` | Run locally and command table |
+
+## App
+
+| Path | Purpose |
+| ---- | ------- |
+| `src/app.ts` | `createApp({ env, logger, redis })`: helmet, global rate limit, json 100 kb, cookie-parser, pino-http (UUID in `x-request-id`), routes, 404, error handler |
+| `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
+
+## Core
+
+| Path | Purpose |
+| ---- | ------- |
+| `src/core/config/env.ts` | Zod env schema, `parseEnv()`, `EnvError` lists variable names only |
+| `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown timings, log redact paths |
+| `src/core/logger/logger.ts` | pino with redaction; pino-pretty in development |
+| `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map, `AppError`, `toErrorBody()` |
+| `src/core/http/error-handler.ts` | Maps body-parser errors (413, 400, 415) and AppError; anything else logged 500 with generic message |
+| `src/core/http/validate.ts` | `validate({ params, query, body })`: Zod parse, 422 `VALIDATION_ERROR` with issues, replaces parsed parts |
+| `src/core/http/not-found.ts` | 404 `NOT_FOUND` |
+| `src/core/http/rate-limit.ts` | `createRateLimit()`: express-rate-limit, draft-8 headers, 429 `RATE_LIMITED` |
+| `src/core/http/graceful-shutdown.ts` | `createShutdown()`: close HTTP then closers (Redis), timeout, exit code |
+| `src/core/cache/redis.ts` | `createRedis()`: optional ioredis handle, background reconnect with backoff, `ping()` with timeout, `close()` |
+| `src/core/cache/rate-limit-store.ts` | `FallbackRateLimitStore`: Redis Lua counter, memory fallback on missing, not ready or 300 ms timeout |
+| `src/core/cache/with-timeout.ts` | `withTimeout()`, `TimeoutError` |
+
+## Modules
+
+| Path | Purpose |
+| ---- | ------- |
+| `src/modules/health/` | `GET /api/health/live` `{ status }`, `GET /api/health/ready` `{ status, redis }`, `no-store`; routes, controller, service, schema, tests |
+
+## Tests
+
+Unit and route tests sit next to the code as `*.test.ts`. Shared fakes in `tests/helpers/`:
+
+| Path | Purpose |
+| ---- | ------- |
+| `tests/helpers/test-app.ts` | `buildTestApp()`: real `createApp` with captured logger and optional fake Redis |
+| `tests/helpers/fake-redis.ts` | `FakeRedisClient` (ok, fail, hang modes), `fakeRedisHandle()` |
+| `tests/helpers/capture-logger.ts` | `captureLogger()` collects JSON log lines; `LEVEL` numbers |
+| `tests/helpers/http.ts` | `errorBody()` typed error response |
