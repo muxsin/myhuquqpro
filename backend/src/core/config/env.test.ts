@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { EnvError, parseEnv } from './env.js';
 
+const DATABASE_URL = 'postgres://127.0.0.1:5432/mhp';
+
 function errorOf(source: Record<string, string | undefined>): EnvError {
   try {
-    parseEnv(source);
+    parseEnv({ DATABASE_URL, ...source });
   } catch (error) {
     if (error instanceof EnvError) return error;
     throw error;
@@ -13,7 +15,8 @@ function errorOf(source: Record<string, string | undefined>): EnvError {
 
 describe('parseEnv', () => {
   it('applies defaults for an empty environment', () => {
-    expect(parseEnv({})).toEqual({
+    expect(parseEnv({ DATABASE_URL })).toEqual({
+      DATABASE_URL,
       NODE_ENV: 'development',
       PORT: 4000,
       API_HOST: '127.0.0.1',
@@ -41,10 +44,13 @@ describe('parseEnv', () => {
     expect(env.DATABASE_URL).toBe('postgres://127.0.0.1:5432/mhp');
   });
 
-  it('treats empty optional urls as unset', () => {
-    const env = parseEnv({ REDIS_URL: '', DATABASE_URL: '' });
-    expect(env.REDIS_URL).toBeUndefined();
-    expect(env.DATABASE_URL).toBeUndefined();
+  it('treats an empty redis url as unset', () => {
+    expect(parseEnv({ REDIS_URL: '', DATABASE_URL }).REDIS_URL).toBeUndefined();
+  });
+
+  it('requires DATABASE_URL', () => {
+    expect(errorOf({ DATABASE_URL: undefined }).variables).toEqual(['DATABASE_URL']);
+    expect(errorOf({ DATABASE_URL: '' }).variables).toEqual(['DATABASE_URL']);
   });
 
   it('reports every invalid variable by name, sorted', () => {
@@ -70,7 +76,9 @@ describe('parseEnv', () => {
   });
 
   it('accepts an explicit zero TRUST_PROXY in production', () => {
-    expect(parseEnv({ NODE_ENV: 'production', TRUST_PROXY: '0' }).TRUST_PROXY).toBe(0);
+    expect(parseEnv({ DATABASE_URL, NODE_ENV: 'production', TRUST_PROXY: '0' }).TRUST_PROXY).toBe(
+      0,
+    );
   });
 
   it('reports a missing production TRUST_PROXY together with other invalid variables', () => {
@@ -81,7 +89,7 @@ describe('parseEnv', () => {
   });
 
   it('defaults TRUST_PROXY to 0 outside production', () => {
-    expect(parseEnv({ NODE_ENV: 'test' }).TRUST_PROXY).toBe(0);
+    expect(parseEnv({ DATABASE_URL, NODE_ENV: 'test' }).TRUST_PROXY).toBe(0);
   });
 
   it('rejects non-integer and out-of-range numbers', () => {

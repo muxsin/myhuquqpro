@@ -2,6 +2,7 @@ import { createApp } from './app.js';
 import { createRedis } from './core/cache/redis.js';
 import { SHUTDOWN_TIMEOUT_MS } from './core/config/constants.js';
 import { EnvError, parseEnv } from './core/config/env.js';
+import { createDb } from './core/db/client.js';
 import type { Env } from './core/config/env.js';
 import { createShutdown } from './core/http/graceful-shutdown.js';
 import type { Closer } from './core/http/graceful-shutdown.js';
@@ -22,7 +23,9 @@ const logger = createLogger({ level: env.LOG_LEVEL, pretty: env.NODE_ENV === 'de
 const redis = env.REDIS_URL ? createRedis({ url: env.REDIS_URL, logger }) : null;
 if (!redis) logger.warn('REDIS_URL not set, running without redis');
 
-const app = createApp({ env, logger, redis });
+const database = createDb({ url: env.DATABASE_URL, logger });
+
+const app = createApp({ env, logger, redis, db: database });
 const server = app.listen(env.PORT, env.API_HOST, (error) => {
   if (error) {
     logger.fatal({ err: error }, 'failed to start');
@@ -31,7 +34,7 @@ const server = app.listen(env.PORT, env.API_HOST, (error) => {
   logger.info({ host: env.API_HOST, port: env.PORT }, 'api listening');
 });
 
-const closers: Closer[] = [];
+const closers: Closer[] = [{ name: 'postgres', close: database.close }];
 if (redis) closers.push({ name: 'redis', close: redis.close });
 
 const shutdown = createShutdown({

@@ -5,8 +5,9 @@ export const liveResponseSchema = z.object({
 });
 
 export const readyResponseSchema = z.object({
-  status: z.literal('ok'),
+  status: z.enum(['ok', 'unavailable']),
   redis: z.boolean(),
+  postgres: z.boolean(),
 });
 
 export type LiveResponse = z.infer<typeof liveResponseSchema>;

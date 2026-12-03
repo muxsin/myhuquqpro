@@ -8,13 +8,18 @@ import type { CapturedLogger } from './capture-logger.js';
 export type TestApp = { app: Express } & CapturedLogger;
 
 export function buildTestApp(
-  options: { redis?: RedisHandle | null; env?: Partial<AppDeps['env']> } = {},
+  options: {
+    redis?: RedisHandle | null;
+    db?: AppDeps['db'];
+    env?: Partial<AppDeps['env']>;
+  } = {},
 ): TestApp {
   const captured = captureLogger();
   const app = createApp({
     env: { TRUST_PROXY: 0, RATE_LIMIT_PER_MINUTE: 1000, ...options.env },
     logger: captured.logger,
     redis: options.redis ?? null,
+    db: options.db ?? { ping: () => Promise.resolve(true) },
   });
   return { app, ...captured };
 }

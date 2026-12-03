@@ -12,7 +12,11 @@ export function createHealthController(service: HealthService): HealthController
       res.set('Cache-Control', 'no-store').json(service.live());
     },
     ready: async (_req, res) => {
-      res.set('Cache-Control', 'no-store').json(await service.ready());
+      const body = await service.ready();
+      res
+        .set('Cache-Control', 'no-store')
+        .status(body.postgres ? 200 : 503)
+        .json(body);
     },
   };
 }

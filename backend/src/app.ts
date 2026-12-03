@@ -12,6 +12,7 @@ import {
   REQUEST_ID_HEADER,
 } from './core/config/constants.js';
 import type { Env } from './core/config/env.js';
+import type { DbHandle } from './core/db/client.js';
 import { createErrorHandler } from './core/http/error-handler.js';
 import { notFound } from './core/http/not-found.js';
 import { createRateLimit } from './core/http/rate-limit.js';
@@ -23,9 +24,10 @@ export type AppDeps = {
   env: Pick<Env, 'TRUST_PROXY' | 'RATE_LIMIT_PER_MINUTE'>;
   logger: Logger;
   redis: RedisHandle | null;
+  db: Pick<DbHandle, 'ping'>;
 };
 
-export function createApp({ env, logger, redis }: AppDeps): Express {
+export function createApp({ env, logger, redis, db }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
@@ -59,7 +61,7 @@ export function createApp({ env, logger, redis }: AppDeps): Express {
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
 
-  app.use(`${API_PREFIX}/health`, createHealthRouter(redis));
+  app.use(`${API_PREFIX}/health`, createHealthRouter(redis, db));
 
   app.use(notFound);
   app.use(createErrorHandler(logger));

@@ -73,7 +73,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['vitest.config.ts'],
+    files: ['vitest.config.ts', 'drizzle.config.ts'],
     rules: { 'import-x/no-default-export': 'off' },
   },
   {
