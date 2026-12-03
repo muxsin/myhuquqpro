@@ -1,6 +1,6 @@
 # 0007 · Built-in content as seed data
 
-Status: proposed, waiting for the owner's confirmation.
+Status: accepted (2026-12-03).
 
 **Context.** The legacy page embeds questions, lectures, articles, cheatsheets, Legal English terms, consulting cases, shop items and ticker lines. User data starts from zero (0015), but this content is the product.
 

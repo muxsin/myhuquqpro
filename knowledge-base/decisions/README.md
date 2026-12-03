@@ -10,7 +10,7 @@ One file per durable decision: Context, Decision, Consequences. Closed decisions
 | [0004](0004-postgres-drizzle.md)       | PostgreSQL with Drizzle, UUID v7, migrations in git              |
 | [0005](0005-design-language.md)        | Light only, cobalt + flag green, Geologica, banned colors        |
 | [0006](0006-rendering-and-caching.md)  | Static/ISR public pages, client app areas, Redis for hot reads   |
-| [0007](0007-content-as-seed-data.md)   | Built-in legacy content becomes seed data (proposed)             |
+| [0007](0007-content-as-seed-data.md)   | Built-in legacy content becomes seed data (accepted)             |
 | [0008](0008-server-side-scoring.md)    | Answers, scores, XP and coins computed only on the server        |
 | [0009](0009-pro-codes.md)              | Admin-made hashed PRO codes with duration and max uses           |
 | [0010](0010-duel-modes.md)             | Duel modes `link` (async) and `live` (Socket.IO)                 |
