@@ -27,4 +27,4 @@ Entry point for people and agents. Open only the doc the task needs. Rules for k
 - [plans/README.md](plans/README.md) · [ROADMAP](plans/ROADMAP.md) · `plans/idea/` · `plans/inprogress/`
 
 ## Codebase map
-- `codebase-map/` — added in plan 001; where every file lives
+- [codebase-map/README.md](codebase-map/README.md) — where every file lives, repo root and harness

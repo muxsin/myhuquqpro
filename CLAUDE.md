@@ -7,13 +7,14 @@ Law-learning platform for Uzbekistan: topic tests and a national-certificate exa
 - Docs index: `knowledge-base/README.md`. Open only the doc the task needs.
 - What to build: `knowledge-base/spec/`. How: `knowledge-base/architecture/`. Rules: `knowledge-base/standards/`. UI: `knowledge-base/design-system/`.
 - Current work: `knowledge-base/plans/inprogress/`, then `plans/ROADMAP.md`.
-- The legacy site (`legacy/` after plan 001, repo root before it) is reference only. Never read `index.html` whole: it has 300k+ char lines.
+- The legacy site in `legacy/` is reference only; agents do not open it (scripts do). Never read `legacy/index.html` whole: it has 300k+ char lines.
+- Where code lives: `knowledge-base/codebase-map/`. Agents, hooks, skills: `.claude/`, routing in `knowledge-base/workflow/agents.md`.
 
 ## Status
 
 Planning phase. No app code until the owner approves the plans.
 
-## Projects (after plan 001)
+## Projects
 
 | Folder            | What                                            |
 | ----------------- | ----------------------------------------------- |

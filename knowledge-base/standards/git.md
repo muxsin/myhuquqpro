@@ -5,10 +5,10 @@
 - One concern per commit (schema → service → routes → tests → docs).
 - Push after each finished step. Never force-push `main`, never skip hooks, never commit `.env`.
 
-## Hooks (Husky, plan 001)
+## Hooks (Husky)
 
 | Hook       | Runs |
 | ---------- | ---- |
-| pre-commit | block `.env`; secretlint; Prettier + ESLint on staged files; typecheck of changed projects |
+| pre-commit | block env files; secretlint; Prettier + ESLint on staged files; typecheck of changed projects |
 | commit-msg | commitlint |
-| pre-push   | `scripts/gate.sh changed`: typecheck, lint, related tests, build, `npm audit --omit=dev --audit-level=high` |
+| pre-push   | refuse deleting or rewriting `main`; clean tree; `scripts/gate.sh changed`: typecheck, lint, related tests, build, audit, mapped E2E |

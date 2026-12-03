@@ -9,6 +9,7 @@ The knowledge base must stay cheap to read as the project grows. An agent should
 - Short lines. Tables only for real tables; no paragraphs inside table cells.
 - Say a fact once. Elsewhere, link to it.
 - Exact numbers and names over prose. No intros, recaps or filler.
+- Tables stay unpadded (`| a | b |`). Markdown is not run through Prettier, because padding costs tokens.
 
 ## Where things go
 
