@@ -6,7 +6,8 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:watch`, `test:coverage` |
+| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio` |
+| `drizzle.config.ts` | drizzle-kit config for `db:*` scripts |
 | `tsconfig.json` | Strict TS; `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
 | `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
 | `vitest.config.ts` | Tests `src/**/*.test.ts`; v8 coverage, thresholds 90% lines / 85% branches (also on `src/core/**`); `server.ts` excluded |
@@ -34,6 +35,12 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/http/not-found.ts` | 404 `NOT_FOUND` |
 | `src/core/http/rate-limit.ts` | `createRateLimit()`: express-rate-limit, draft-8 headers, 429 `RATE_LIMITED` |
 | `src/core/http/graceful-shutdown.ts` | `createShutdown()`: close HTTP then closers (Redis), timeout, exit code |
+| `src/core/db/client.ts` | `createDatabase()`: pg pool with timeouts, Drizzle handle, `ping()`, `close()` |
+| `src/core/db/types.ts` | Shared DB types (`I18nText` and column helpers) |
+| `src/core/db/tx.ts` | `withTx()`, `Tx`, `Executor`, `RootDatabase` |
+| `src/core/db/errors.ts` | `PG_ERROR` codes, `isPgError()` |
+| `src/core/db/schema/` | `accounts.ts`, `content.ts`, `activity.ts`, `pro.ts`, `audit.ts`; see [database](../architecture/database.md) |
+| `src/core/db/migrations/` | `0000_init.sql`, `0001_audit_log_append_only.sql`, drizzle `meta/` |
 | `src/core/cache/redis.ts` | `createRedis()`: optional ioredis handle, background reconnect with backoff, `ping()` with timeout, `close()` |
 | `src/core/cache/rate-limit-store.ts` | `FallbackRateLimitStore`: Redis Lua counter, memory fallback on missing, not ready or 300 ms timeout |
 | `src/core/cache/with-timeout.ts` | `withTimeout()`, `TimeoutError` |
@@ -54,3 +61,13 @@ Unit and route tests sit next to the code as `*.test.ts`. Shared fakes in `tests
 | `tests/helpers/fake-redis.ts` | `FakeRedisClient` (ok, fail, hang modes), `fakeRedisHandle()` |
 | `tests/helpers/capture-logger.ts` | `captureLogger()` collects JSON log lines; `LEVEL` numbers |
 | `tests/helpers/http.ts` | `errorBody()` typed error response |
+| `tests/helpers/fake-db.ts` | Fake database handle for unit tests |
+| `tests/helpers/db-fixtures.ts` | Row factories for DB tests |
+
+DB tests are `src/**/*.db.test.ts`, vitest project `db` (run `npm run test:db`); `unit` is the other project. Setup in `tests/setup/`:
+
+| Path | Purpose |
+| ---- | ------- |
+| `global-setup.ts` | Starts the Postgres container (testcontainers) once |
+| `postgres.ts` | Container start and connection URL |
+| `db.ts` | Per-worker database, migrations, cleanup between tests |

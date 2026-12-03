@@ -57,6 +57,11 @@ Translatable text is `jsonb` `{ "uz": "...", "ru"?: "...", "en"?: "..." }` (type
 - Every foreign key indexed. `users (xp desc) where deleted_at is null` for the leaderboard.
 - `questions (topic_id, bank) where is_active`. `attempts (user_id, finished_at desc)`. `articles (status, published_at desc)`.
 - `coins`, `xp`, `pro_until` change only in a transaction that also writes `ledger` or `pro_events`.
-- `coins >= 0` check constraint.
+- Check constraints: `users.coins >= 0`, `users.xp >= 0`; `attempts` has exactly one of `user_id` or `guest_token_hash`; `pro_codes` `duration_days > 0`, `max_uses > 0`, `uses_count` between 0 and `max_uses`.
+- `audit_log` is append-only: a trigger rejects UPDATE, DELETE and TRUNCATE (migration `0001`). Test cleanup disables it with `session_replication_role`.
+- `withTx(db, work, { retries })` (`core/db/tx.ts`) takes the root database only, never a `Tx`. It retries on serialization failure and deadlock, at most 2 retries with 20-80 ms jitter.
+- Pool: connect timeout 2 s, idle-in-transaction 10 s, statement 5 s (constants in `core/config/constants.ts`).
+- Migrations: `0000_init.sql` may be edited only until a real database has applied it; after that, new migrations only.
+- Open for deploy: the app DB role must not own the tables (the owner can bypass the audit trigger). Set up in `deploy/`.
 - `legal_en` questions are generated from `legal_terms` (one row per term, fixed wrong options) and excluded from practice, duel and search.
 - Questions in a scenario set are ordered by id (`c_y2_<set>_<n>`).

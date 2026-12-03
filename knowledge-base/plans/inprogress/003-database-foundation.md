@@ -57,3 +57,4 @@ One schema file per area under `core/db/schema/`. A shared `I18nText` column typ
 
 - Tables for later features exist from the start; plans 006–015 may add columns through new migrations, never by editing old ones.
 - `citext` and `pgcrypto` extensions enabled in the first migration.
+- Known gaps: DB tests (`npm run test:db`) not yet run, no Docker on the dev machine; the logger filters only the `err` key; some Postgres error messages can echo input values.
