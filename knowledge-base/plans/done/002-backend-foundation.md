@@ -1,7 +1,7 @@
 ---
 id: 002
 title: Build the backend foundation
-status: inprogress
+status: done
 depends: [001]
 created: 2026-12-02
 updated: 2026-12-03
@@ -56,3 +56,4 @@ ADR 0001, 0002, architecture/backend.md, security.md, standards/code.md, standar
 
 - Postgres health needs the DB client from plan 003; until then `ready` checks Redis only and 003 adds the DB check.
 - `server.ts` closes HTTP and Redis; 003 adds the DB pool to its shutdown closers.
+- Shipped in `583cdee..6b144c8`. The Postgres 503 criterion moves to plan 003.

@@ -23,7 +23,7 @@ One schema file per area under `core/db/schema/`. A shared `I18nText` column typ
 
 ## 4. Steps
 
-- [ ] `drizzle.config.ts`, `core/db/client.ts` (pool 10, statement timeout 5 s), `core/db/tx.ts`, health ready check for Postgres.
+- [ ] `drizzle.config.ts`, `core/db/client.ts` (pool 10, statement timeout 5 s), `core/db/tx.ts`, health ready check for Postgres (503 when down), DB pool added to `server.ts` shutdown closers.
 - [ ] `core/db/types.ts`: `I18nText`, UUID v7 default, timestamps helper, soft-delete helper.
 - [ ] Schema: `accounts.ts` (users, refresh_tokens, password_resets).
 - [ ] Schema: `content.ts` (topics, questions, scenario_sets, lectures, cheatsheet_items, laws, legal_terms, collocations, consulting_cases, articles, videos, landing_pages, shop_items, site_settings).
