@@ -57,6 +57,24 @@ describe('graceful shutdown', () => {
     expect(lines.some((l) => l['step'] === 'http')).toBe(true);
   });
 
+  it.each(['uncaughtException', 'unhandledRejection'])(
+    'exits 1 after %s even when every step succeeds',
+    async (reason) => {
+      const exit = vi.fn();
+      const db = vi.fn(() => Promise.resolve());
+      const shutdown = createShutdown({
+        server: server(),
+        closers: [{ name: 'db', close: db }],
+        logger: captureLogger().logger,
+        timeoutMs: 1000,
+        exit,
+      });
+      await shutdown(reason);
+      expect(db).toHaveBeenCalled();
+      expect(exit).toHaveBeenCalledWith(1);
+    },
+  );
+
   it('runs only once', async () => {
     const exit = vi.fn();
     const shutdown = createShutdown({

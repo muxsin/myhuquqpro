@@ -1,5 +1,7 @@
 import type { Logger } from '../logger/logger.js';
 
+const GRACEFUL_SIGNALS: ReadonlySet<string> = new Set(['SIGTERM', 'SIGINT']);
+
 export type Closer = { name: string; close: () => Promise<void> };
 
 export type ClosableServer = { close: (callback: (error?: Error) => void) => unknown };
@@ -49,6 +51,6 @@ export function createShutdown(options: ShutdownOptions): (signal: string) => Pr
 
     clearTimeout(timer);
     logger.info('shutdown complete');
-    exit(failed ? 1 : 0);
+    exit(failed || !GRACEFUL_SIGNALS.has(signal) ? 1 : 0);
   };
 }
