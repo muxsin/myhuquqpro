@@ -62,6 +62,28 @@ describe('parseEnv', () => {
     expect(JSON.stringify(error)).not.toContain('s3cret');
   });
 
+  it('requires TRUST_PROXY to be set explicitly in production', () => {
+    const error = errorOf({ NODE_ENV: 'production' });
+    expect(error.variables).toEqual(['TRUST_PROXY']);
+    expect(error.message).toBe('Invalid environment variables: TRUST_PROXY');
+    expect(errorOf({ NODE_ENV: 'production', TRUST_PROXY: '' }).variables).toEqual(['TRUST_PROXY']);
+  });
+
+  it('accepts an explicit zero TRUST_PROXY in production', () => {
+    expect(parseEnv({ NODE_ENV: 'production', TRUST_PROXY: '0' }).TRUST_PROXY).toBe(0);
+  });
+
+  it('reports a missing production TRUST_PROXY together with other invalid variables', () => {
+    expect(errorOf({ NODE_ENV: 'production', PORT: 'abc' }).variables).toEqual([
+      'PORT',
+      'TRUST_PROXY',
+    ]);
+  });
+
+  it('defaults TRUST_PROXY to 0 outside production', () => {
+    expect(parseEnv({ NODE_ENV: 'test' }).TRUST_PROXY).toBe(0);
+  });
+
   it('rejects non-integer and out-of-range numbers', () => {
     expect(errorOf({ PORT: '40.5' }).variables).toEqual(['PORT']);
     expect(errorOf({ TRUST_PROXY: '-1' }).variables).toEqual(['TRUST_PROXY']);
