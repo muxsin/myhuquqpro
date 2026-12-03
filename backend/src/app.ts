@@ -16,7 +16,7 @@ import type { DbHandle } from './core/db/client.js';
 import { createErrorHandler } from './core/http/error-handler.js';
 import { notFound } from './core/http/not-found.js';
 import { createRateLimit } from './core/http/rate-limit.js';
-import { serializeRequest } from './core/logger/logger.js';
+import { serializeError, serializeRequest } from './core/logger/logger.js';
 import type { Logger } from './core/logger/logger.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 
@@ -41,7 +41,7 @@ export function createApp({ env, logger, redis, db }: AppDeps): Express {
         res.setHeader(REQUEST_ID_HEADER, id);
         return id;
       },
-      serializers: { req: serializeRequest },
+      serializers: { req: serializeRequest, err: serializeError },
       customLogLevel: (_req, res, error) => {
         if (error || res.statusCode >= 500) return 'error';
         if (res.statusCode >= 400) return 'warn';

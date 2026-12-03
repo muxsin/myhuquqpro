@@ -1,7 +1,11 @@
+import { DrizzleQueryError } from 'drizzle-orm';
+import pg from 'pg';
+import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
 import { captureLogger } from '../../../tests/helpers/capture-logger.js';
 import { LOG_SENSITIVE_FIELDS } from '../config/constants.js';
-import { createLogger, loggerOptions, serializeRequest } from './logger.js';
+import { AppError } from '../http/app-error.js';
+import { createLogger, loggerOptions, serializeError, serializeRequest } from './logger.js';
 
 const SECRET = 'sensitive-value-123';
 
@@ -53,6 +57,95 @@ describe('logger redaction', () => {
     const { logger, lines } = captureLogger();
     logger.error({ err: error }, 'failed');
     expect(lines[0]?.['err']).toMatchObject({ code: 'ECONNREFUSED' });
+  });
+});
+
+describe('error serializer', () => {
+  const EMAIL = 'leak@example.uz';
+  const HASH = '$argon2id$v=19$m=65536$leakedhash';
+  const TOKEN = 'refresh-token-leak-value';
+
+  function queryError(): DrizzleQueryError {
+    const cause = new pg.DatabaseError(
+      'duplicate key value violates unique constraint "users_email_key"',
+      0,
+      'error',
+    );
+    cause.code = '23505';
+    cause.constraint = 'users_email_key';
+    cause.detail = `Key (email)=(${EMAIL}) already exists.`;
+    return new DrizzleQueryError(
+      'insert into "users" ("email", "password_hash", "token") values ($1, $2, $3)',
+      [EMAIL, HASH, TOKEN],
+      cause,
+    );
+  }
+
+  function expectClean(output: string) {
+    for (const leaked of [EMAIL, HASH, TOKEN, 'params:', 'already exists', '"detail"']) {
+      expect(output).not.toContain(leaked);
+    }
+  }
+
+  it('drops bound params, the query field and pg detail from a logged query error', () => {
+    const { logger, lines, raw } = captureLogger();
+    logger.error({ err: queryError() }, 'failed');
+    expectClean(raw.join(''));
+    const err = lines[0]?.['err'] as Record<string, unknown>;
+    expect(err).not.toHaveProperty('query');
+    expect(err).not.toHaveProperty('params');
+    expect(err['type']).toBe('DrizzleQueryError');
+    expect(err['message']).toBe(
+      'Failed query: insert into "users" ("email", "password_hash", "token") values ($1, $2, $3)',
+    );
+    expect(err['stack']).toMatch(/^DrizzleQueryError: Failed query: .*\n\s+at /);
+    expect(err['cause']).toMatchObject({
+      type: 'DatabaseError',
+      code: '23505',
+      constraint: 'users_email_key',
+      message: 'duplicate key value violates unique constraint "users_email_key"',
+    });
+    expect(err['cause']).not.toHaveProperty('detail');
+  });
+
+  it('cleans the default message when no message is given', () => {
+    const { logger, lines, raw } = captureLogger();
+    logger.error(queryError());
+    logger.error({ err: queryError() });
+    expectClean(raw.join(''));
+    expect(lines.map((line) => line.msg)).toEqual([
+      expect.stringMatching(/^Failed query: insert into "users"/),
+      expect.stringMatching(/^Failed query: insert into "users"/),
+    ]);
+  });
+
+  it('keeps an explicit message and format arguments', () => {
+    const { logger, lines } = captureLogger();
+    logger.error({ err: new Error('x') }, 'failed %s', 'twice');
+    logger.error({ err: new Error('x'), msg: 'own' });
+    expect(lines.map((line) => line.msg)).toEqual(['failed twice', 'own']);
+  });
+
+  it('cleans an error already passed through the std serializer, as pino-http does', () => {
+    const serialized = serializeError(pino.stdSerializers.err(queryError()));
+    expectClean(JSON.stringify(serialized));
+    expect(serialized).toMatchObject({ type: 'DrizzleQueryError', cause: { code: '23505' } });
+  });
+
+  it('keeps the status and code of an app error and drops its details', () => {
+    const error = new AppError('CONFLICT', 'taken', { email: EMAIL });
+    const serialized = serializeError(error);
+    expect(serialized).toMatchObject({ type: 'AppError', code: 'CONFLICT', status: 409 });
+    expect(JSON.stringify(serialized)).not.toContain(EMAIL);
+  });
+
+  it('serializes aggregate errors and passes non-errors through', () => {
+    const inner = Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' });
+    expect(serializeError(new AggregateError([inner], 'all failed'))).toMatchObject({
+      type: 'AggregateError',
+      errors: [{ code: 'ECONNREFUSED' }],
+    });
+    expect(serializeError('plain')).toBe('plain');
   });
 });
 
