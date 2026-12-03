@@ -1,7 +1,7 @@
 ---
 id: 001
 title: Set up the repo and the agent harness
-status: inprogress
+status: done
 depends: []
 created: 2026-12-02
 updated: 2026-12-03
@@ -60,3 +60,4 @@ Port the owner's reference harness and adapt it: names, paths (`front/` is Next.
 - The live legacy site is hosted elsewhere; moving files in the repo does not affect it.
 - Hooks need `jq`; `session-start.sh` warns if it is missing.
 - The repo mentions no other product or project by name.
+- Shipped in ebe512f..458f7d5. Markdown is excluded from Prettier (unpadded tables, standards/docs.md).
