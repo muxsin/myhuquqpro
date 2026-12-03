@@ -1,10 +1,10 @@
 ---
 id: 004
 title: Extract legacy content into seed data
-status: idea
+status: inprogress
 depends: [003]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # 004 · Content extraction and seed
@@ -47,6 +47,6 @@ A one-time script parses `legacy/index.html` with a JS parser (acorn), finds the
 
 ## 7. Risks and notes
 
-- Waiting on the owner's confirmation of ADR 0007.
+- ADR 0007 accepted 2026-12-03. No Docker: DB tests (seed twice) are written but skipped, per owner.
 - Uzbek apostrophes: content keeps its original characters; the `oʻ`/`gʻ` rule applies to new UI copy only, to avoid changing legal text.
 - Duplicate or near-duplicate questions are reported by the script, not removed.
