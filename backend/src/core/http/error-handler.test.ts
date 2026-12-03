@@ -15,6 +15,9 @@ function appThrowing(error: unknown) {
     await Promise.resolve();
     throw error;
   });
+  app.get('/x/:id', (_req, res) => {
+    res.json({ ok: true });
+  });
   app.get('/sent', (_req, res) => {
     res.status(200).write('partial');
     throw new Error('after headers');
@@ -48,16 +51,19 @@ describe('toAppError', () => {
     expect(toAppError({ type: 'charset.unsupported' })?.code).toBe('UNSUPPORTED_MEDIA_TYPE');
   });
 
-  it('maps other exposed client errors to a generic bad request', () => {
-    expect(toAppError({ type: 'request.aborted', status: 400, expose: true })?.code).toBe(
-      'BAD_REQUEST',
-    );
+  it('maps any 4xx status or statusCode to a generic bad request', () => {
+    expect(toAppError({ type: 'request.aborted', status: 400 })?.code).toBe('BAD_REQUEST');
+    expect(toAppError({ status: 404, expose: false })?.code).toBe('BAD_REQUEST');
+    expect(toAppError({ statusCode: 400 })?.code).toBe('BAD_REQUEST');
+    expect(toAppError({ statusCode: 499 })?.status).toBe(400);
   });
 
   it('leaves unknown and server errors unmapped', () => {
     expect(toAppError(new Error('x'))).toBeUndefined();
     expect(toAppError({ status: 500, expose: true })).toBeUndefined();
-    expect(toAppError({ status: 404, expose: false })).toBeUndefined();
+    expect(toAppError({ statusCode: 503 })).toBeUndefined();
+    expect(toAppError({ status: '400' })).toBeUndefined();
+    expect(toAppError({ status: 399 })).toBeUndefined();
     expect(toAppError('string error')).toBeUndefined();
     expect(toAppError(null)).toBeUndefined();
   });
@@ -89,6 +95,14 @@ describe('error handler', () => {
     expect(JSON.stringify(res.body)).not.toContain('hunter2');
     const logged = lines.find((l) => l.msg === 'unhandled error');
     expect(logged?.level).toBe(LEVEL.error);
+  });
+
+  it('answers a malformed path parameter with 400, not 500', async () => {
+    const { app, lines } = appThrowing(new Error('unused'));
+    const res = await request(app).get('/x/%ZZ');
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: { code: 'BAD_REQUEST', message: 'Bad request' } });
+    expect(lines.filter((l) => l.level >= LEVEL.error)).toHaveLength(0);
   });
 
   it('delegates to express when headers are already sent', async () => {

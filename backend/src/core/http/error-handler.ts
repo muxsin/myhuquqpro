@@ -2,7 +2,7 @@ import type { ErrorRequestHandler } from 'express';
 import type { Logger } from '../logger/logger.js';
 import { AppError, toErrorBody } from './app-error.js';
 
-type HttpLikeError = { type?: unknown; status?: unknown; expose?: unknown };
+type HttpLikeError = { type?: unknown; status?: unknown; statusCode?: unknown };
 
 const BODY_PARSER_ERRORS: Readonly<Record<string, () => AppError>> = {
   'entity.too.large': () => new AppError('PAYLOAD_TOO_LARGE', 'Request body is too large'),
@@ -23,12 +23,8 @@ export function toAppError(error: unknown): AppError | undefined {
     const known = BODY_PARSER_ERRORS[error.type];
     if (known) return known();
   }
-  if (
-    error.expose === true &&
-    typeof error.status === 'number' &&
-    error.status >= 400 &&
-    error.status < 500
-  ) {
+  const status = typeof error.status === 'number' ? error.status : error.statusCode;
+  if (typeof status === 'number' && status >= 400 && status < 500) {
     return new AppError('BAD_REQUEST', 'Bad request');
   }
   return undefined;
