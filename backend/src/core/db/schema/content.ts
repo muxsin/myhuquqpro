@@ -73,6 +73,7 @@ export const questions = pgTable(
     ...softDelete(),
   },
   (t) => [
+    index('questions_topic_id_idx').on(t.topicId),
     index('questions_topic_bank_idx')
       .on(t.topicId, t.bank)
       .where(sql`${t.isActive}`),

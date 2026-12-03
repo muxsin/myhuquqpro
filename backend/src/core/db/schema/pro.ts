@@ -1,4 +1,5 @@
-import { index, integer, pgEnum, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { check, index, integer, pgEnum, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, timestamptz } from '../types.js';
 import { users } from './accounts.js';
 
@@ -19,7 +20,12 @@ export const proCodes = pgTable(
     createdAt: createdAt(),
     revokedAt: timestamptz('revoked_at'),
   },
-  (t) => [index('pro_codes_created_by_idx').on(t.createdBy)],
+  (t) => [
+    check('pro_codes_duration_days_check', sql`${t.durationDays} > 0`),
+    check('pro_codes_max_uses_check', sql`${t.maxUses} > 0`),
+    check('pro_codes_uses_count_check', sql`${t.usesCount} between 0 and ${t.maxUses}`),
+    index('pro_codes_created_by_idx').on(t.createdBy),
+  ],
 );
 
 export const proEvents = pgTable(
@@ -38,7 +44,7 @@ export const proEvents = pgTable(
   },
   (t) => [
     index('pro_events_user_created_idx').on(t.userId, t.createdAt.desc()),
-    index('pro_events_code_id_idx').on(t.codeId),
+    unique('pro_events_code_user_key').on(t.codeId, t.userId),
     index('pro_events_created_by_idx').on(t.createdBy),
   ],
 );

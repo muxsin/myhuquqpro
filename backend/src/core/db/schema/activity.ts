@@ -10,6 +10,7 @@ import {
   primaryKey,
   smallint,
   text,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt, id, timestamptz } from '../types.js';
@@ -132,7 +133,10 @@ export const ledger = pgTable(
     refId: uuid('ref_id').notNull(),
     createdAt: createdAt(),
   },
-  (t) => [index('ledger_user_created_idx').on(t.userId, t.createdAt.desc())],
+  (t) => [
+    unique('ledger_user_reason_ref_key').on(t.userId, t.reason, t.refId),
+    index('ledger_user_created_idx').on(t.userId, t.createdAt.desc()),
+  ],
 );
 
 export const courseProgress = pgTable(
@@ -175,7 +179,8 @@ export const certificates = pgTable(
     issuedAt: timestamptz('issued_at').notNull().defaultNow(),
   },
   (t) => [
-    index('certificates_user_id_idx').on(t.userId),
+    unique('certificates_attempt_id_key').on(t.attemptId),
+    unique('certificates_user_topic_key').on(t.userId, t.topicId),
     index('certificates_topic_id_idx').on(t.topicId),
   ],
 );

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   pgEnum,
@@ -35,6 +36,8 @@ export const users = pgTable(
     ...softDelete(),
   },
   (t) => [
+    check('users_coins_check', sql`${t.coins} >= 0`),
+    check('users_xp_check', sql`${t.xp} >= 0`),
     uniqueIndex('users_email_key')
       .on(t.email)
       .where(sql`${t.deletedAt} is null`),

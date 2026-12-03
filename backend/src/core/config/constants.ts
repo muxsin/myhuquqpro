@@ -48,3 +48,4 @@ export const LOG_REDACT_PATHS: readonly string[] = [
 export const DB_POOL_MAX = 10;
 export const DB_STATEMENT_TIMEOUT_MS = 5_000;
 export const DB_PING_TIMEOUT_MS = 1_000;
+export const DB_TX_MAX_RETRIES = 2;
