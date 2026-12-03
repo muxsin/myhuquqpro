@@ -1,10 +1,10 @@
 ---
 id: 001
 title: Set up the repo and the agent harness
-status: idea
+status: inprogress
 depends: []
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 ---
 
 # 001 · Repo and harness
