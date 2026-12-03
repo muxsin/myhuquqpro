@@ -1,7 +1,7 @@
 ---
 id: 003
 title: Create the database schema and migrations
-status: idea
+status: inprogress
 depends: [002]
 created: 2026-12-02
 updated: 2026-12-02
