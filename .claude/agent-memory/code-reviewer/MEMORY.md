@@ -1,0 +1,1 @@
+- [Grep hook](feedback_grep_hook.md) — recursive grep needs --exclude='.env*' or guard-bash blocks it
