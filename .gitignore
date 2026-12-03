@@ -1,5 +1,37 @@
-.DS_Store
+# Dependencies
 node_modules/
+
+# Builds and caches
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.eslintcache
+next-env.d.ts
+
+# Test output
+playwright-report/
+test-results/
+blob-report/
+
+# Env (only .env.example is committed)
 .env
 .env.*
 !.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local state
+.claude/worktrees/
+.claude/settings.local.json
+.claude/agent-memory-local/

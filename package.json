@@ -1,0 +1,26 @@
+{
+  "name": "myhuquqpro",
+  "private": true,
+  "description": "Repo tooling only (git hooks, formatting, commit rules). App code lives in front/ and backend/.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "bash scripts/verify.sh all",
+    "verify:changed": "bash scripts/verify.sh changed",
+    "gate": "bash scripts/gate.sh changed",
+    "gate:full": "bash scripts/gate.sh full"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "secretlint": "^14.1.0"
+  }
+}

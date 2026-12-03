@@ -1,0 +1,8 @@
+bash scripts/check-push-refs.sh || exit 1
+
+if [ -n "$(git status --porcelain)" ]; then
+  echo "pre-push: commit or stash your changes first; the gate must check exactly what is pushed." >&2
+  exit 1
+fi
+
+bash scripts/gate.sh "${GATE:-changed}" || exit 1
