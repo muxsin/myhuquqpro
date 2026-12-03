@@ -45,7 +45,13 @@ export const LOG_REDACT_PATHS: readonly string[] = [
   ...LOG_SENSITIVE_FIELDS.filter((field) => field !== 'code'),
 ];
 
+export const LOG_ERROR_MAX_DEPTH = 5;
+
 export const DB_POOL_MAX = 10;
 export const DB_STATEMENT_TIMEOUT_MS = 5_000;
 export const DB_PING_TIMEOUT_MS = 1_000;
 export const DB_TX_MAX_RETRIES = 2;
+export const DB_TX_RETRY_BACKOFF_MIN_MS = 20;
+export const DB_TX_RETRY_BACKOFF_MAX_MS = 80;
+export const DB_CONNECTION_TIMEOUT_MS = 2_000;
+export const DB_IDLE_IN_TX_TIMEOUT_MS = 10_000;

@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   foreignKey,
   index,
   integer,
@@ -68,6 +69,7 @@ export const attempts = pgTable(
       columns: [t.retryOf],
       foreignColumns: [t.id],
     }).onDelete('set null'),
+    check('attempts_owner_check', sql`(${t.userId} is null) <> (${t.guestTokenHash} is null)`),
     index('attempts_user_finished_idx').on(t.userId, t.finishedAt.desc()),
     index('attempts_user_status_idx').on(t.userId, t.status),
     index('attempts_guest_token_hash_idx')

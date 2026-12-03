@@ -1,13 +1,17 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { getTableName, is, sql } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
 import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, inject } from 'vitest';
 import { createDb, schema } from '../../src/core/db/client.js';
 import type { Database, DbHandle } from '../../src/core/db/client.js';
+import { PG_ERROR, isPgError } from '../../src/core/db/errors.js';
 import { captureLogger } from '../helpers/capture-logger.js';
 import { withDatabase } from './postgres.js';
 
 const WORKER_DB_LOCK_KEY = 3_000_001;
+const CREATE_DB_ATTEMPTS = 10;
+const CREATE_DB_RETRY_MS = 100;
 
 export const SCHEMA_TABLES: readonly string[] = Object.values(schema)
   .filter((value) => is(value, PgTable))
@@ -17,6 +21,23 @@ function workerDatabaseName(): string {
   const poolId = process.env['VITEST_POOL_ID'] ?? '0';
   if (!/^\d+$/.test(poolId)) throw new Error(`unexpected VITEST_POOL_ID: ${poolId}`);
   return `mhp_test_w${poolId}`;
+}
+
+export async function createFromTemplate(
+  admin: Pick<pg.Client, 'query' | 'escapeIdentifier'>,
+  name: string,
+  template: string,
+): Promise<void> {
+  const statement = `create database ${admin.escapeIdentifier(name)} template ${admin.escapeIdentifier(template)}`;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await admin.query(statement);
+      return;
+    } catch (error) {
+      if (attempt >= CREATE_DB_ATTEMPTS || !isPgError(error, PG_ERROR.objectInUse)) throw error;
+    }
+    await sleep(CREATE_DB_RETRY_MS * attempt);
+  }
 }
 
 async function ensureWorkerDatabase(): Promise<string> {
@@ -29,9 +50,7 @@ async function ensureWorkerDatabase(): Promise<string> {
     await admin.query('select pg_advisory_lock($1)', [WORKER_DB_LOCK_KEY]);
     const existing = await admin.query('select 1 from pg_database where datname = $1', [name]);
     if (existing.rowCount === 0) {
-      await admin.query(
-        `create database ${admin.escapeIdentifier(name)} template ${admin.escapeIdentifier(template)}`,
-      );
+      await createFromTemplate(admin, name, template);
     }
   } finally {
     await admin.end();

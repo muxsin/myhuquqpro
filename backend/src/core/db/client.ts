@@ -2,7 +2,13 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import { withTimeout } from '../cache/with-timeout.js';
-import { DB_PING_TIMEOUT_MS, DB_POOL_MAX, DB_STATEMENT_TIMEOUT_MS } from '../config/constants.js';
+import {
+  DB_CONNECTION_TIMEOUT_MS,
+  DB_IDLE_IN_TX_TIMEOUT_MS,
+  DB_PING_TIMEOUT_MS,
+  DB_POOL_MAX,
+  DB_STATEMENT_TIMEOUT_MS,
+} from '../config/constants.js';
 import type { Logger } from '../logger/logger.js';
 import * as accounts from './schema/accounts.js';
 import * as activity from './schema/activity.js';
@@ -25,12 +31,18 @@ export type CreateDbOptions = {
   logger: Logger;
 };
 
-export function createDb({ url, logger }: CreateDbOptions): DbHandle {
-  const pool = new pg.Pool({
+export function poolConfig(url: string): pg.PoolConfig {
+  return {
     connectionString: url,
     max: DB_POOL_MAX,
+    connectionTimeoutMillis: DB_CONNECTION_TIMEOUT_MS,
     statement_timeout: DB_STATEMENT_TIMEOUT_MS,
-  });
+    idle_in_transaction_session_timeout: DB_IDLE_IN_TX_TIMEOUT_MS,
+  };
+}
+
+export function createDb({ url, logger }: CreateDbOptions): DbHandle {
+  const pool = new pg.Pool(poolConfig(url));
   pool.on('error', (error) => {
     logger.error({ err: error }, 'postgres pool error');
   });

@@ -13,7 +13,7 @@ import {
 import { useTestDb } from '../../../tests/setup/db.js';
 import { PG_ERROR } from './errors.js';
 import { users } from './schema/accounts.js';
-import { certificates, ledger } from './schema/activity.js';
+import { attempts, certificates, ledger } from './schema/activity.js';
 import { topics } from './schema/content.js';
 import { proCodes, proEvents } from './schema/pro.js';
 
@@ -148,6 +148,53 @@ describe('pro_codes', () => {
       PG_ERROR.checkViolation,
       'pro_codes_max_uses_check',
     );
+  });
+});
+
+describe('attempts', () => {
+  it('accepts a user attempt and a guest attempt', async () => {
+    const user = await insertUser(t.db);
+    const own = await insertAttempt(t.db, { userId: user.id });
+    const guest = await insertAttempt(t.db, { guestTokenHash: 'guest-hash' });
+    expect(own.guestTokenHash).toBeNull();
+    expect(guest.userId).toBeNull();
+  });
+
+  it('rejects an attempt with neither a user nor a guest token', async () => {
+    await expectPgError(
+      insertAttempt(t.db, { userId: null, guestTokenHash: null }),
+      PG_ERROR.checkViolation,
+      'attempts_owner_check',
+    );
+  });
+
+  it('rejects an attempt with both a user and a guest token', async () => {
+    const user = await insertUser(t.db);
+    await expectPgError(
+      insertAttempt(t.db, { userId: user.id, guestTokenHash: 'guest-hash' }),
+      PG_ERROR.checkViolation,
+      'attempts_owner_check',
+    );
+  });
+
+  it('rejects an update that leaves a guest attempt without an owner', async () => {
+    const guest = await insertAttempt(t.db, { guestTokenHash: 'guest-hash' });
+    await expectPgError(
+      t.db.update(attempts).set({ guestTokenHash: null }).where(eq(attempts.id, guest.id)),
+      PG_ERROR.checkViolation,
+      'attempts_owner_check',
+    );
+  });
+
+  it('allows claiming a guest attempt by swapping the token for a user in one update', async () => {
+    const user = await insertUser(t.db);
+    const guest = await insertAttempt(t.db, { guestTokenHash: 'guest-hash' });
+    const [claimed] = await t.db
+      .update(attempts)
+      .set({ userId: user.id, guestTokenHash: null })
+      .where(eq(attempts.id, guest.id))
+      .returning();
+    expect(claimed).toMatchObject({ userId: user.id, guestTokenHash: null });
   });
 });
 

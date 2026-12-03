@@ -1,6 +1,6 @@
 {
-  "id": "00ef43b9-22d6-4c52-b394-67a9c135673c",
-  "prevId": "7e08d4f1-2f89-4ea9-8f20-0243be2aed71",
+  "id": "de8f6739-ff4f-49f5-8c50-2a7dce6a9b06",
+  "prevId": "adfd28e8-a70a-49b1-a557-e1f668e7f5f4",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -744,7 +744,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "attempts_owner_check": {
+          "name": "attempts_owner_check",
+          "value": "(\"attempts\".\"user_id\" is null) <> (\"attempts\".\"guest_token_hash\" is null)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.certificates": {

@@ -41,7 +41,12 @@ export async function insertAttempt(
 ): Promise<Attempt> {
   const [row] = await db
     .insert(attempts)
-    .values({ kind: 'exam', questionCount: 10, ...values })
+    .values({
+      kind: 'exam',
+      questionCount: 10,
+      ...(values.userId ? {} : { guestTokenHash: randomUUID() }),
+      ...values,
+    })
     .returning();
   return row!;
 }

@@ -1,5 +1,5 @@
 {
-  "id": "7e08d4f1-2f89-4ea9-8f20-0243be2aed71",
+  "id": "adfd28e8-a70a-49b1-a557-e1f668e7f5f4",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -744,7 +744,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "attempts_owner_check": {
+          "name": "attempts_owner_check",
+          "value": "(\"attempts\".\"user_id\" is null) <> (\"attempts\".\"guest_token_hash\" is null)"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.certificates": {

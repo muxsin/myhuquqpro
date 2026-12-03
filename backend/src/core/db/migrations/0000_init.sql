@@ -89,7 +89,8 @@ CREATE TABLE "attempts" (
 	"percent" integer,
 	"grade" text,
 	"coins_awarded" integer DEFAULT 0 NOT NULL,
-	"xp_awarded" integer DEFAULT 0 NOT NULL
+	"xp_awarded" integer DEFAULT 0 NOT NULL,
+	CONSTRAINT "attempts_owner_check" CHECK (("attempts"."user_id" is null) <> ("attempts"."guest_token_hash" is null))
 );
 --> statement-breakpoint
 CREATE TABLE "certificates" (

@@ -7,6 +7,7 @@ export const PG_ERROR = {
   invalidTextRepresentation: '22P02',
   serializationFailure: '40001',
   deadlockDetected: '40P01',
+  objectInUse: '55006',
   raiseException: 'P0001',
 } as const;
 
