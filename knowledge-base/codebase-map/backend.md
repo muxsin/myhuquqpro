@@ -18,7 +18,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis })`: helmet, global rate limit, json 100 kb, cookie-parser, pino-http (UUID in `x-request-id`), routes, 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis })`: helmet, pino-http (UUID in `x-request-id`) before rate limit and json, routes, 404, error handler |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -27,7 +27,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | ---- | ------- |
 | `src/core/config/env.ts` | Zod env schema, `parseEnv()`, `EnvError` lists variable names only |
 | `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown timings, log redact paths |
-| `src/core/logger/logger.ts` | pino with redaction; pino-pretty in development |
+| `src/core/logger/logger.ts` | pino with explicit redact paths, `serializeRequest` (path without query); pino-pretty in development |
 | `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map, `AppError`, `toErrorBody()` |
 | `src/core/http/error-handler.ts` | Maps body-parser errors (413, 400, 415) and AppError; anything else logged 500 with generic message |
 | `src/core/http/validate.ts` | `validate({ params, query, body })`: Zod parse, 422 `VALIDATION_ERROR` with issues, replaces parsed parts |
