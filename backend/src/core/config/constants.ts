@@ -15,20 +15,32 @@ export const SHUTDOWN_TIMEOUT_MS = 10_000;
 
 export const REQUEST_ID_HEADER = 'x-request-id';
 
-export const LOG_REDACT_PATHS = [
-  'req.headers.cookie',
-  'req.headers.authorization',
-  'req.headers["x-revalidate-secret"]',
-  'res.headers["set-cookie"]',
-  '*.password',
-  '*.newPassword',
-  '*.currentPassword',
-  '*.token',
-  '*.accessToken',
-  '*.refreshToken',
-  '*.idToken',
-  '*.code',
-  '*.secret',
-  '*.cookie',
-  '*.cookies',
+export const LOG_SENSITIVE_FIELDS = [
+  'password',
+  'newPassword',
+  'currentPassword',
+  'code',
+  'token',
+  'accessToken',
+  'refreshToken',
+  'idToken',
+  'secret',
 ] as const;
+
+const LOG_BODY_PREFIXES = ['body', 'body.*', 'req.body', 'req.body.*'] as const;
+
+const LOG_SENSITIVE_HEADERS = ['cookie', 'authorization', '["x-revalidate-secret"]'] as const;
+
+export const LOG_REDACT_PATHS: readonly string[] = [
+  ...LOG_SENSITIVE_HEADERS.flatMap((header) => [
+    `req.headers.${header}`.replace('.[', '['),
+    `headers.${header}`.replace('.[', '['),
+  ]),
+  'res.headers["set-cookie"]',
+  'req.cookies',
+  'cookies',
+  ...LOG_BODY_PREFIXES.flatMap((prefix) =>
+    LOG_SENSITIVE_FIELDS.map((field) => `${prefix}.${field}`),
+  ),
+  ...LOG_SENSITIVE_FIELDS.filter((field) => field !== 'code'),
+];

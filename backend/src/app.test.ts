@@ -2,7 +2,9 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { FakeRedisClient, fakeRedisHandle } from '../tests/helpers/fake-redis.js';
 import { errorBody } from '../tests/helpers/http.js';
+import { LEVEL } from '../tests/helpers/capture-logger.js';
 import { buildTestApp } from '../tests/helpers/test-app.js';
+import type { TestApp } from '../tests/helpers/test-app.js';
 
 describe('app pipeline', () => {
   it('returns the 404 error shape for unknown routes', async () => {
@@ -27,6 +29,47 @@ describe('app pipeline', () => {
     expect(id).toMatch(/^[0-9a-f-]{36}$/);
     const logged = lines.find((l) => l.msg === 'request completed');
     expect(logged?.['req']).toMatchObject({ id });
+  });
+
+  it.each([
+    {
+      status: 400,
+      send: (app: TestApp['app']) =>
+        request(app).post('/api/health/live').set('Content-Type', 'application/json').send('{"a":'),
+    },
+    {
+      status: 413,
+      send: (app: TestApp['app']) =>
+        request(app)
+          .post('/api/health/live')
+          .send({ text: 'x'.repeat(101 * 1024) }),
+    },
+  ])('logs a $status rejected before routing with its request id', async ({ status, send }) => {
+    const { app, lines } = buildTestApp();
+    const res = await send(app);
+    expect(res.status).toBe(status);
+    const line = lines.find((l) => l.msg === 'request completed');
+    expect(line?.level).toBe(LEVEL.warn);
+    expect(line?.['req']).toMatchObject({ id: res.headers['x-request-id'] });
+    expect(line?.['res']).toMatchObject({ statusCode: status });
+  });
+
+  it('logs a 429 with its request id', async () => {
+    const { app, lines } = buildTestApp({ env: { RATE_LIMIT_PER_MINUTE: 1 } });
+    await request(app).get('/api/health/live');
+    const res = await request(app).get('/api/health/live');
+    expect(res.status).toBe(429);
+    const line = lines.filter((l) => l.msg === 'request completed').at(-1);
+    expect(line?.['req']).toMatchObject({ id: res.headers['x-request-id'] });
+    expect(line?.['res']).toMatchObject({ statusCode: 429 });
+  });
+
+  it('logs the path without the query string', async () => {
+    const { app, lines, raw } = buildTestApp();
+    await request(app).get('/api/health/live?token=leaked-token&email=a@b.uz');
+    const line = lines.find((l) => l.msg === 'request completed');
+    expect(line?.['req']).toMatchObject({ method: 'GET', path: '/api/health/live' });
+    expect(raw.join('')).not.toContain('leaked-token');
   });
 
   it('redacts cookies in request logs', async () => {

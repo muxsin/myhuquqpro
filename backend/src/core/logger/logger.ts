@@ -23,6 +23,24 @@ export function loggerOptions(config: LoggerConfig): LoggerOptions {
   return options;
 }
 
+export type SerializedRequestInput = {
+  id: unknown;
+  method: string;
+  url: string | undefined;
+  headers: Record<string, unknown>;
+  remoteAddress?: string | undefined;
+};
+
+export function serializeRequest(req: SerializedRequestInput) {
+  return {
+    id: req.id,
+    method: req.method,
+    path: req.url?.split('?')[0],
+    headers: req.headers,
+    remoteAddress: req.remoteAddress,
+  };
+}
+
 export function createLogger(config: LoggerConfig, destination?: DestinationStream): Logger {
   const options = loggerOptions(config);
   if (destination) {

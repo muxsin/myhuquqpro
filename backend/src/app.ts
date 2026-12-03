@@ -15,6 +15,7 @@ import type { Env } from './core/config/env.js';
 import { createErrorHandler } from './core/http/error-handler.js';
 import { notFound } from './core/http/not-found.js';
 import { createRateLimit } from './core/http/rate-limit.js';
+import { serializeRequest } from './core/logger/logger.js';
 import type { Logger } from './core/logger/logger.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 
@@ -31,6 +32,22 @@ export function createApp({ env, logger, redis }: AppDeps): Express {
 
   app.use(helmet());
   app.use(
+    pinoHttp({
+      logger,
+      genReqId: (_req, res) => {
+        const id = randomUUID();
+        res.setHeader(REQUEST_ID_HEADER, id);
+        return id;
+      },
+      serializers: { req: serializeRequest },
+      customLogLevel: (_req, res, error) => {
+        if (error || res.statusCode >= 500) return 'error';
+        if (res.statusCode >= 400) return 'warn';
+        return 'info';
+      },
+    }),
+  );
+  app.use(
     createRateLimit({
       name: 'global',
       limit: env.RATE_LIMIT_PER_MINUTE,
@@ -41,21 +58,6 @@ export function createApp({ env, logger, redis }: AppDeps): Express {
   );
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
-  app.use(
-    pinoHttp({
-      logger,
-      genReqId: (_req, res) => {
-        const id = randomUUID();
-        res.setHeader(REQUEST_ID_HEADER, id);
-        return id;
-      },
-      customLogLevel: (_req, res, error) => {
-        if (error || res.statusCode >= 500) return 'error';
-        if (res.statusCode >= 400) return 'warn';
-        return 'info';
-      },
-    }),
-  );
 
   app.use(`${API_PREFIX}/health`, createHealthRouter(redis));
 
