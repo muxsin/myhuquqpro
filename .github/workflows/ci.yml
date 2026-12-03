@@ -1,0 +1,72 @@
+name: CI
+
+# Runs on every push to main: commit rules for the pushed range, then typecheck, lint, build and
+# audit for each project that exists. Tests and E2E run locally in the pre-push gate.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  conventions:
+    name: Commit rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Commit messages of this push
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+            || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            npx commitlint --from "$AFTER~1" --to "$AFTER"
+          else
+            npx commitlint --from "$BEFORE" --to "$AFTER"
+          fi
+
+  verify:
+    name: ${{ matrix.project }} - typecheck, lint, build, audit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [front, backend]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Project exists
+        id: exists
+        run: |
+          if [ -f "${{ matrix.project }}/package.json" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "${{ matrix.project }}/ does not exist yet, skipped"
+          fi
+      - if: steps.exists.outputs.yes == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+      - if: steps.exists.outputs.yes == 'true'
+        working-directory: ${{ matrix.project }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+          npm run lint
+          npm run build
+          npm audit --omit=dev --audit-level=high
