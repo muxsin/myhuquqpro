@@ -1,6 +1,16 @@
+import { execSync } from 'node:child_process';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 const DB_TESTS = 'src/**/*.db.test.ts';
+
+const hasContainerRuntime = (): boolean => {
+  try {
+    execSync('docker info', { stdio: 'ignore', timeout: 15_000 });
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 export default defineConfig({
   test: {
@@ -15,16 +25,20 @@ export default defineConfig({
           exclude: [...configDefaults.exclude, DB_TESTS],
         },
       },
-      {
-        extends: true,
-        test: {
-          name: 'db',
-          include: [DB_TESTS],
-          globalSetup: ['tests/setup/global-setup.ts'],
-          hookTimeout: 120_000,
-          testTimeout: 20_000,
-        },
-      },
+      ...(hasContainerRuntime()
+        ? [
+            {
+              extends: true as const,
+              test: {
+                name: 'db',
+                include: [DB_TESTS],
+                globalSetup: ['tests/setup/global-setup.ts'],
+                hookTimeout: 120_000,
+                testTimeout: 20_000,
+              },
+            },
+          ]
+        : []),
     ],
     coverage: {
       provider: 'v8',
