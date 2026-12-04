@@ -1,5 +1,7 @@
 # 0006 · Rendering and caching
 
+Partially superseded by [ADR 0016](0016-dynamic-ssr-nonce-csp.md) (built-HTML clause replaced by Dynamic SSR + Data Cache).
+
 **Context.** The site must stay fast at peak (~1000 users) on one VPS. Most traffic is public content and tests.
 
 **Decision.**

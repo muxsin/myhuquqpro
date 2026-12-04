@@ -21,7 +21,7 @@ nginx (TLS, static cache, gzip/brotli)
 - The API is the only source of truth. The front validates responses with Zod.
 - Permissions are enforced by the API; the front only hides what the user cannot do.
 - Scores, XP, coins and PRO are computed only on the server ([ADR 0008](../decisions/0008-server-side-scoring.md)).
-- Public pages are static or ISR; user areas are client-rendered ([ADR 0006](../decisions/0006-rendering-and-caching.md)).
+- Public pages use Dynamic SSR + Data Cache ([ADR 0016](../decisions/0016-dynamic-ssr-nonce-csp.md)); user areas are client-rendered ([ADR 0006](../decisions/0006-rendering-and-caching.md)).
 
 ## Local development
 

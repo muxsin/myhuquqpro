@@ -26,7 +26,7 @@ Security wins over speed and convenience.
 
 ## Web
 
-- Page CSP is set by Next middleware with a per-request nonce: self, Google Identity, Google Analytics, `img-src i.ytimg.com`, `frame-src www.youtube-nocookie.com www.muxsinjon.uz`. No inline scripts without the nonce.
+- Page CSP is set by `front/proxy.ts` (`shared/config/csp.ts`) with a per-request nonce: self, Google Identity, Google Analytics, `img-src i.ytimg.com`, `frame-src www.youtube-nocookie.com www.muxsinjon.uz`. No inline scripts without the nonce.
 - API headers are set by helmet. nginx adds no CSP or other header that conflicts with these.
 - Cookies httpOnly, Secure, SameSite=Lax. Admin writes require `Origin` = `APP_URL`.
 - Articles are stored as Markdown. The server renders it (raw HTML off) and sanitizes the HTML with an allowlist before sending it.

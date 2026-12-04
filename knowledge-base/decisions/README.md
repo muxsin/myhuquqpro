@@ -9,7 +9,7 @@ One file per durable decision: Context, Decision, Consequences. Closed decisions
 | [0003](0003-sessions.md)               | httpOnly cookie sessions, access JWT + rotating refresh          |
 | [0004](0004-postgres-drizzle.md)       | PostgreSQL with Drizzle, UUID v7, migrations in git              |
 | [0005](0005-design-language.md)        | Light only, cobalt + flag green, Geologica, banned colors        |
-| [0006](0006-rendering-and-caching.md)  | Static/ISR public pages, client app areas, Redis for hot reads   |
+| [0006](0006-rendering-and-caching.md)  | Public caching, client app areas, Redis (HTML superseded by [0016](0016-dynamic-ssr-nonce-csp.md)) |
 | [0007](0007-content-as-seed-data.md)   | Built-in legacy content becomes seed data (accepted)             |
 | [0008](0008-server-side-scoring.md)    | Answers, scores, XP and coins computed only on the server        |
 | [0009](0009-pro-codes.md)              | Admin-made hashed PRO codes with duration and max uses           |
@@ -19,3 +19,4 @@ One file per durable decision: Context, Decision, Consequences. Closed decisions
 | [0013](0013-vps-deployment.md)         | One Ubuntu VPS, host services, nginx, systemd, nightly backups   |
 | [0014](0014-git-flow.md)               | Commit to `main` for now, small conventional commits             |
 | [0015](0015-start-from-zero.md)        | No Firebase, no data migration                                   |
+| [0016](0016-dynamic-ssr-nonce-csp.md)  | Dynamic SSR HTML with per-request nonce CSP + Data Cache (`revalidateTag`) |

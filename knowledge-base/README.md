@@ -12,7 +12,7 @@ Entry point for people and agents. Open only the doc the task needs. Rules for k
 - [performance](architecture/performance.md) · [realtime](architecture/realtime.md) · [seo](architecture/seo.md) · [deployment](architecture/deployment.md)
 
 ## Decisions
-- [decisions/README.md](decisions/README.md) — ADR 0001–0015
+- [decisions/README.md](decisions/README.md) — ADR 0001–0016
 
 ## Design system
 - [README](design-system/README.md) · [tokens](design-system/tokens.md) · [components](design-system/components.md) · [patterns](design-system/patterns.md)

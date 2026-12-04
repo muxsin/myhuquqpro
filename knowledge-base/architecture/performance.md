@@ -14,7 +14,7 @@ Target: 20–50 concurrent users normally, ~1000 at peak, on one VPS. Budgets ar
 
 ## How
 
-- Public pages static/ISR; nginx caches static assets for a year (hashed names).
+- Public pages use Dynamic SSR + Data Cache ([ADR 0016](../decisions/0016-dynamic-ssr-nonce-csp.md)); nginx caches `/_next/static/` for a year (hashed names) and never caches HTML.
 - Redis cache (`mhp:<domain>:<view>:<params>`, TTL always set, invalidated on write): topic list, question ids per topic, article lists, leaderboards (30 s). Never coins, PRO, or attempts in progress.
 - Postgres: indexes for every list filter and every foreign key; the leaderboard is an index scan on `users (xp desc)`, cached 30 s.
 - Pagination everywhere (keyset for long lists). No unbounded queries.

@@ -4,18 +4,18 @@
 
 | Path | Page | Render |
 | ---- | ---- | ------ |
-| `/` | Home | ISR |
-| `/testlar`, `/testlar/[topic]` | Topics, topic page | ISR |
-| `/imtihon` | National exam intro | ISR |
+| `/` | Home | Dynamic SSR + Data Cache |
+| `/testlar`, `/testlar/[topic]` | Topics, topic page | Dynamic SSR + Data Cache |
+| `/imtihon` | National exam intro | Dynamic SSR + Data Cache |
 | `/test/[attemptId]`, `/natija/[attemptId]` | Quiz, result | client, noindex |
-| `/kurs`, `/kurs/[topic]` | Course list, workspace | ISR shell + client progress |
+| `/kurs`, `/kurs/[topic]` | Course list, workspace | Dynamic SSR shell + client progress |
 | `/duel`, `/duel/[slug]` | Duel | client, noindex |
-| `/maqolalar`, `/maqolalar/[slug]` | Articles | ISR |
-| `/video`, `/audio`, `/shpargalka`, `/legal-english`, `/maslahat`, `/dokon`, `/pro` | Sections | ISR |
+| `/maqolalar`, `/maqolalar/[slug]` | Articles | Dynamic SSR + Data Cache |
+| `/video`, `/audio`, `/shpargalka`, `/legal-english`, `/maslahat`, `/dokon`, `/pro` | Sections | Dynamic SSR + Data Cache |
 | `/profil`, `/profil/xatolar`, `/profil/natijalar` | Account | client, noindex |
-| `/sertifikat/[code]` | Certificate check | SSR, noindex |
-| `/kirish`, `/royxatdan-otish`, `/parol-tiklash` | Auth | static, noindex |
-| `/dev` | Owner page frame | static |
+| `/sertifikat/[code]` | Certificate check | Dynamic SSR, noindex |
+| `/kirish`, `/royxatdan-otish`, `/parol-tiklash` | Auth | Dynamic SSR, noindex |
+| `/dev` | Owner page frame | Dynamic SSR |
 | `/admin/*` | Admin | client, noindex, disallowed |
 
 ## Legacy URLs (must answer 200, same path)

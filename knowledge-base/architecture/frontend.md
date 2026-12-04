@@ -6,7 +6,9 @@ Next.js App Router + Feature-Sliced Design ([ADR 0002](../decisions/0002-repo-st
 
 ```
 front/
-  app/[locale]/...        Next routes only: thin files that render a views slice, plus metadata
+  proxy.ts                Next 16 proxy: next-intl locale routing + per-request nonce CSP
+  app/[locale]/...        Thin routes rendering views slices, metadata, `[...rest]` notFound()
+  app/api/revalidate/     Data Cache tag revalidation route (x-revalidate-secret)
   src/
     app/                  providers, global styles (tokens), fonts, root layout pieces
     views/                one screen per slice (FSD "pages")
@@ -25,12 +27,13 @@ front/
 
 | Area                                        | Mode                                   |
 | ------------------------------------------- | -------------------------------------- |
-| Home, topics, articles, cheatsheets, Legal English terms, SEO pages, dev page | Static / ISR, server components |
+| Home, topics, articles, cheatsheets, Legal English terms, SEO pages, dev page | Dynamic SSR + Data Cache (`revalidateTag`), server components |
 | Quiz, exam, course, duel, results, profile, shop, admin | Client components, TanStack Query |
 
-- Server components fetch the API with `API_INTERNAL_URL` and `next: { revalidate, tags }`. Admin writes call the front's revalidate route with a secret.
-- Client components use `shared/api/http-client.ts`: JSON, `credentials: 'include'`, one refresh on 401, typed `ApiError`.
-- `middleware.ts` sets the page CSP with a per-request nonce (sources in [security.md](security.md)). Env vars: [deployment.md](deployment.md).
+- `app/[locale]/layout.tsx` calls `await connection()` ([ADR 0016](../decisions/0016-dynamic-ssr-nonce-csp.md)) and reads `x-nonce` from `headers()` for `<Ga4Analytics nonce={nonce} />`. `app/[locale]/[...rest]/page.tsx` calls `notFound()` for unmatched paths inside `[locale]`.
+- Server components fetch the API with `shared/api/server-fetch.ts` (`API_INTERNAL_URL`, `next: { revalidate, tags }`, Zod validation). Admin writes call `app/api/revalidate/route.ts` with `x-revalidate-secret` (`revalidateTag`).
+- Client components use `shared/api/http-client.ts`: JSON, `credentials: 'include'`, `Accept-Language`, one refresh on 401, typed `ApiError`.
+- `proxy.ts` runs `next-intl` routing and sets the page CSP with a per-request nonce via `shared/config/csp.ts` (sources in [security.md](security.md)). Env vars: [deployment.md](deployment.md).
 
 ## Session
 

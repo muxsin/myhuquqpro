@@ -2,8 +2,8 @@
 
 Where everything lives, so nobody explores the tree. Update it in the same change that adds, moves or removes a file, slice, module or route.
 
-- `front.md` — web app (`front/`), added in plan 005
-- `backend.md` — API (`backend/`), added in plan 002
+- [front.md](front.md) — web app (`front/`), added in plan 005
+- [backend.md](backend.md) — API (`backend/`), added in plan 002
 
 ## Format
 

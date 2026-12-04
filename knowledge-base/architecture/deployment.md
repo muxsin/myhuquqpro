@@ -10,7 +10,7 @@ One Ubuntu 24.04 VPS (Contabo) ([ADR 0013](../decisions/0013-vps-deployment.md))
 
 ## Request path
 
-nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything else → :3000. Static `/_next/static/` cached 1 year. Legacy URLs listed in [seo.md](seo.md) answer 200 at the same path, never redirected.
+nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything else → :3000. Static `/_next/static/` cached 1 year; HTML never cached. Legacy URLs listed in [seo.md](seo.md) answer 200 at the same path, never redirected.
 
 ## DNS and hosts
 
@@ -20,7 +20,7 @@ nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything el
 ## Env
 
 - API: [backend.md](backend.md). Secrets in `/etc/myhuquqpro/{api,web,ops}.env`.
-- Front runtime: `API_INTERNAL_URL`, `REVALIDATE_SECRET`. Front build-time (GitHub variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`.
+- Front runtime: `API_INTERNAL_URL`, `REVALIDATE_SECRET`. Front build-time (GitHub variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
 
 ## Releases
 
