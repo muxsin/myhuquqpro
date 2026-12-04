@@ -6,7 +6,7 @@ Tests are how agents check their own work. Every change ships with tests that co
 
 | Project   | Tools |
 | --------- | ----- |
-| backend   | Vitest, Supertest, real Postgres in Docker (testcontainers) per worker, Redis mock |
+| backend | Vitest, Supertest, real Postgres (`TEST_DATABASE_URL`, testcontainers, or local Postgres) per worker, Redis mock |
 | front     | Vitest, Testing Library (jsdom) |
 | E2E       | Playwright in Chrome, 1440 / 768 / 390 |
 | load      | k6 (`backend/load/`) |

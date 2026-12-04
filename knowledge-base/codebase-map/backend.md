@@ -10,7 +10,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `drizzle.config.ts` | drizzle-kit config for `db:*` scripts |
 | `tsconfig.json` | Strict TS; `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
 | `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
-| `vitest.config.ts` | Tests `src/**/*.test.ts`; v8 coverage, thresholds 90% lines / 85% branches (also on `src/core/**`); `server.ts` excluded |
+| `vitest.config.ts` | Tests `src/**/*.test.ts` (`unit`, plus `db` when Postgres is available); v8 coverage 90% lines / 85% branches (`src/core/**` too); `server.ts` excluded |
 | `.env.example` | Every env var with comments |
 | `docker-compose.yml` | Dev Postgres 18 (user and db `mhp`) and Redis 8 (no persistence), both on 127.0.0.1 |
 | `README.md` | Run locally and command table |
@@ -68,6 +68,6 @@ DB tests are `src/**/*.db.test.ts`, vitest project `db` (run `npm run test:db`);
 
 | Path | Purpose |
 | ---- | ------- |
-| `global-setup.ts` | Starts the Postgres container (testcontainers) once |
-| `postgres.ts` | Container start and connection URL |
+| `global-setup.ts` | Migrates `mhp_template` (via `TEST_DATABASE_URL`, testcontainers, or local Postgres) and drops `mhp_template`/`mhp_test_w*` on teardown |
+| `postgres.ts` | Resolves DB test target (`TEST_DATABASE_URL`, Docker, or `127.0.0.1:5432` TCP probe) and rewrites DB URLs |
 | `db.ts` | Per-worker database, migrations, cleanup between tests |

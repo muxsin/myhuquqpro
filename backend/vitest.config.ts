@@ -1,16 +1,8 @@
-import { execSync } from 'node:child_process';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { resolvePgTarget } from './tests/setup/postgres.js';
 
 const DB_TESTS = 'src/**/*.db.test.ts';
-
-const hasContainerRuntime = (): boolean => {
-  try {
-    execSync('docker info', { stdio: 'ignore', timeout: 15_000 });
-    return true;
-  } catch {
-    return false;
-  }
-};
+const hasDb = (await resolvePgTarget()) !== undefined;
 
 export default defineConfig({
   test: {
@@ -25,7 +17,7 @@ export default defineConfig({
           exclude: [...configDefaults.exclude, DB_TESTS],
         },
       },
-      ...(hasContainerRuntime()
+      ...(hasDb
         ? [
             {
               extends: true as const,
