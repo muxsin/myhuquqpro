@@ -267,26 +267,60 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
             if (byEmail.googleSub !== null && byEmail.googleSub !== googleUser.sub) {
               return { status: 'conflict' as const };
             }
-            const linked =
-              byEmail.googleSub === null
-                ? ((await linkUserGoogleSub(tx, byEmail.id, googleUser.sub)) ?? byEmail)
-                : byEmail;
+
+            let activeUser: AuthUser = byEmail;
+            if (byEmail.googleSub === null) {
+              await invalidateUnusedPasswordResets(tx, byEmail.id, currentTime);
+              const linked = await linkUserGoogleSub(tx, byEmail.id, googleUser.sub);
+              if (linked) {
+                await revokeAllUserSessions(tx, linked.id, currentTime);
+                await writeAudit(tx, {
+                  actorId: linked.id,
+                  action: 'auth.google_link',
+                  entity: 'user',
+                  entityId: linked.id,
+                  after: { method: 'google' },
+                  ip: meta.ip,
+                });
+                activeUser = linked;
+              } else {
+                const refetched = await findLiveUserByEmail(tx, googleUser.email);
+                if (!refetched || Boolean(refetched.blockedAt)) {
+                  if (refetched) {
+                    await writeAudit(tx, {
+                      actorId: refetched.id,
+                      action: 'auth.login_failed',
+                      entity: 'auth',
+                      entityId: refetched.id,
+                      after: { method: 'google', reason: 'blocked' },
+                      ip: meta.ip,
+                    });
+                  }
+                  return { status: 'blocked' as const };
+                }
+                if (refetched.googleSub !== googleUser.sub) {
+                  return { status: 'conflict' as const };
+                }
+                activeUser = refetched;
+              }
+            }
+
             const refresh = await issueRefreshToken(tx, {
-              userId: linked.id,
+              userId: activeUser.id,
               ttlDays: deps.env.REFRESH_TOKEN_TTL_DAYS,
               ip: meta.ip,
               userAgent: meta.userAgent,
               now: currentTime,
             });
             await writeAudit(tx, {
-              actorId: linked.id,
+              actorId: activeUser.id,
               action: 'auth.login',
               entity: 'user',
-              entityId: linked.id,
+              entityId: activeUser.id,
               after: { method: 'google' },
               ip: meta.ip,
             });
-            return { status: 'ok' as const, user: linked, refreshToken: refresh.token };
+            return { status: 'ok' as const, user: activeUser, refreshToken: refresh.token };
           }
 
           const created = await insertAuthUser(tx, {

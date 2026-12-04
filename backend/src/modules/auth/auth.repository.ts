@@ -64,8 +64,15 @@ export async function linkUserGoogleSub(
 ): Promise<AuthUser | undefined> {
   const [updated] = await executor
     .update(users)
-    .set({ googleSub })
-    .where(and(eq(users.id, userId), isNull(users.deletedAt), isNull(users.googleSub)))
+    .set({ googleSub, passwordHash: null })
+    .where(
+      and(
+        eq(users.id, userId),
+        isNull(users.deletedAt),
+        isNull(users.blockedAt),
+        isNull(users.googleSub),
+      ),
+    )
     .returning(AUTH_USER_COLUMNS);
   return updated;
 }

@@ -324,7 +324,7 @@ describe('POST /api/auth/google (postgres)', () => {
     });
   });
 
-  it('links to an existing password user with the same verified email', async () => {
+  it('links to an existing password user, clears password/resets/sessions, and allows post-link reset', async () => {
     const now = new Date('2026-01-01T00:00:00Z');
     const passwordHash = await hashPassword('existing-pass-1');
     const existing = await insertUser(t.db, {
@@ -334,7 +334,7 @@ describe('POST /api/auth/google (postgres)', () => {
       name: 'Existing User',
     });
 
-    const { app } = createAuthApp({
+    const { app, transport } = createAuthApp({
       clock: () => now,
       googlePayload: {
         iss: 'accounts.google.com',
@@ -347,6 +347,16 @@ describe('POST /api/auth/google (postgres)', () => {
       },
     });
 
+    const preLogin = await request(app).post('/api/auth/login').send({
+      email: 'linked@example.uz',
+      password: 'existing-pass-1',
+    });
+    expect(preLogin.status).toBe(200);
+    const oldRefresh = extractCookie(preLogin, REFRESH_COOKIE_NAME)!;
+
+    await request(app).post('/api/auth/password/forgot').send({ email: 'linked@example.uz' });
+    const oldResetToken = extractResetToken(transport.sent[0]!.text);
+
     const res = await request(app).post('/api/auth/google').send({ credential: 'id-token' });
     expect(res.status).toBe(200);
     expect(sessionUserSchema.parse(res.body)).toMatchObject({
@@ -357,7 +367,111 @@ describe('POST /api/auth/google (postgres)', () => {
 
     const [reloaded] = await t.db.select().from(users).where(eq(users.id, existing.id));
     expect(reloaded!.googleSub).toBe('google-sub-linked');
-    expect(reloaded!.passwordHash).toBe(passwordHash);
+    expect(reloaded!.passwordHash).toBeNull();
+
+    expect(
+      (
+        await request(app).post('/api/auth/login').send({
+          email: 'linked@example.uz',
+          password: 'existing-pass-1',
+        })
+      ).status,
+    ).toBe(401);
+
+    expect(
+      (
+        await request(app)
+          .post('/api/auth/refresh')
+          .set('Cookie', `${REFRESH_COOKIE_NAME}=${oldRefresh}`)
+      ).status,
+    ).toBe(401);
+
+    expect(
+      (
+        await request(app)
+          .post('/api/auth/password/reset')
+          .send({ token: oldResetToken, password: 'new-password-1' })
+      ).status,
+    ).toBe(422);
+
+    const audits = await t.db.select().from(auditLog);
+    expect(audits.some((a) => a.actorId === existing.id && a.action === 'auth.google_link')).toBe(
+      true,
+    );
+    expect(
+      audits.some(
+        (a) =>
+          a.actorId === existing.id &&
+          a.action === 'auth.login' &&
+          (a.after as { method?: string } | null)?.method === 'google',
+      ),
+    ).toBe(true);
+
+    await request(app).post('/api/auth/password/forgot').send({ email: 'linked@example.uz' });
+    const newResetToken = extractResetToken(transport.sent[1]!.text);
+    expect(
+      (
+        await request(app)
+          .post('/api/auth/password/reset')
+          .send({ token: newResetToken, password: 'post-link-pass-1' })
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await request(app).post('/api/auth/login').send({
+          email: 'linked@example.uz',
+          password: 'post-link-pass-1',
+        })
+      ).status,
+    ).toBe(200);
+  });
+
+  it('handles concurrent same-sub Google link without wiping either new session', async () => {
+    const now = new Date('2026-01-01T00:00:00Z');
+    const existing = await insertUser(t.db, {
+      email: 'race-link@example.uz',
+      passwordHash: await hashPassword('existing-pass-1'),
+      name: 'Race User',
+    });
+
+    const { app } = createAuthApp({
+      clock: () => now,
+      googlePayload: {
+        iss: 'https://accounts.google.com',
+        aud: GOOGLE_CLIENT_ID,
+        sub: 'google-sub-race',
+        email: 'race-link@example.uz',
+        email_verified: true,
+        iat: Math.floor(now.getTime() / 1000),
+        exp: Math.floor(now.getTime() / 1000) + 600,
+      },
+    });
+
+    const [r1, r2] = await Promise.all([
+      request(app).post('/api/auth/google').send({ credential: 'tok-1' }),
+      request(app).post('/api/auth/google').send({ credential: 'tok-2' }),
+    ]);
+    expect(r1.status).toBe(200);
+    expect(r2.status).toBe(200);
+
+    const ref1 = extractCookie(r1, REFRESH_COOKIE_NAME)!;
+    const ref2 = extractCookie(r2, REFRESH_COOKIE_NAME)!;
+    expect(ref1).toBeDefined();
+    expect(ref2).toBeDefined();
+
+    const [rot1, rot2] = await Promise.all([
+      request(app).post('/api/auth/refresh').set('Cookie', `${REFRESH_COOKIE_NAME}=${ref1}`),
+      request(app).post('/api/auth/refresh').set('Cookie', `${REFRESH_COOKIE_NAME}=${ref2}`),
+    ]);
+    expect(rot1.status).toBe(200);
+    expect(rot2.status).toBe(200);
+
+    const linkAudits = await t.db
+      .select()
+      .from(auditLog)
+      .where(eq(auditLog.action, 'auth.google_link'));
+    expect(linkAudits).toHaveLength(1);
+    expect(linkAudits[0]!.actorId).toBe(existing.id);
   });
 
   it('rejects blocked users, wrong audience, unverified email, and missing client config', async () => {

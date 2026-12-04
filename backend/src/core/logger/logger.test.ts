@@ -38,7 +38,7 @@ describe('logger redaction', () => {
     },
   );
 
-  it.each(['cookie', 'authorization', 'x-revalidate-secret'])(
+  it.each(['cookie', 'authorization', 'referer', 'x-revalidate-secret'])(
     'redacts the %s request header',
     (header) => {
       expect(logged({ req: { headers: { [header]: SECRET } } })).not.toContain(SECRET);

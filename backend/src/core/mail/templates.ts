@@ -27,7 +27,7 @@ const RESET_COPY: Record<AppLocale, ResetCopy> = {
     intro: 'MyHuquqPro hisobingiz uchun yangi parol belgilash maqsadida quyidagi havolani oching:',
     cta: 'Parolni tiklash',
     expiry: (minutes) => `Havola ${minutes} daqiqa amal qiladi.`,
-    ignore: "Agar parolni tiklashni siz so'ramagan bo'lsangiz, ushbu xabarni e'tiborsiz qoldiring.",
+    ignore: 'Agar parolni tiklashni siz soʻramagan boʻlsangiz, ushbu xabarni eʼtiborsiz qoldiring.',
   },
   ru: {
     subject: 'MyHuquqPro — сброс пароля',

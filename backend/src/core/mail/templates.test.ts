@@ -16,6 +16,11 @@ describe('renderPasswordResetEmail', () => {
     expect(email.html).toContain(cta);
     expect(email.html).toContain(textMatch);
     expect(email.html).not.toMatch(/<img\b/i);
+    if (locale === 'uz') {
+      expect(email.text).toContain('soʻramagan boʻlsangiz, ushbu xabarni eʼtiborsiz qoldiring.');
+      expect(email.text).not.toContain("'");
+      expect(email.html).not.toContain("'");
+    }
   });
 
   it('falls back to uz for unsupported locales and supports custom ttlMinutes', () => {

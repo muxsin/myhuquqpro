@@ -32,7 +32,12 @@ export const LOG_SENSITIVE_FIELDS = [
 
 const LOG_BODY_PREFIXES = ['body', 'body.*', 'req.body', 'req.body.*'] as const;
 
-const LOG_SENSITIVE_HEADERS = ['cookie', 'authorization', '["x-revalidate-secret"]'] as const;
+const LOG_SENSITIVE_HEADERS = [
+  'cookie',
+  'authorization',
+  'referer',
+  '["x-revalidate-secret"]',
+] as const;
 
 export const LOG_REDACT_PATHS: readonly string[] = [
   ...LOG_SENSITIVE_HEADERS.flatMap((header) => [
