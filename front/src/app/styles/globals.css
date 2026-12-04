@@ -1,0 +1,274 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+
+  --canvas: #f7fbf8;
+  --background: #f7fbf8;
+  --card: #ffffff;
+  --card-foreground: #10203f;
+  --popover: #ffffff;
+  --popover-foreground: #10203f;
+  --foreground: #10203f;
+  --muted: #eef2f0;
+  --muted-foreground: #56657f;
+  --placeholder: #8a96ad;
+  --border: #e1ece5;
+  --input: #cad6cf;
+  --secondary: #eef2f0;
+  --secondary-foreground: #10203f;
+  --secondary-hover: #e1e8e4;
+
+  --primary: #1e3a8a;
+  --primary-foreground: #ffffff;
+  --primary-hover: #182f70;
+  --primary-press: #132559;
+  --primary-soft: #eef2fb;
+  --primary-soft-foreground: #1e3a8a;
+  --primary-soft-hover: #dce4f5;
+
+  --accent: #16a34a;
+  --accent-foreground: #ffffff;
+  --accent-hover: #15803d;
+  --accent-soft: #dcfce7;
+  --accent-soft-foreground: #166534;
+
+  --success: #16a34a;
+  --success-foreground: #ffffff;
+  --success-soft: #f0fdf4;
+  --success-soft-foreground: #166534;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fef2f2;
+  --destructive-soft-foreground: #b91c1c;
+
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fef3c7;
+  --warning-soft-foreground: #92400e;
+
+  --ring: rgb(30 58 138 / 0.45);
+
+  --cobalt-50: #eef2fb;
+  --cobalt-100: #dce4f5;
+  --cobalt-200: #b9c8eb;
+  --cobalt-300: #8aa2da;
+  --cobalt-400: #5577c2;
+  --cobalt-500: #2e4fa3;
+  --cobalt-600: #1e3a8a;
+  --cobalt-700: #182f70;
+  --cobalt-800: #132559;
+  --cobalt-900: #0d1a40;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-control: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-card: 1.25rem;
+  --radius-pill: 9999px;
+
+  --shadow-popover: 0 2px 10px rgb(0 0 0 / 0.1);
+  --shadow-toast: 0 4px 20px rgb(0 0 0 / 0.08);
+
+  --container-content: 75rem;
+  --container-reading: 45rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-geologica), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-placeholder: var(--placeholder);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--secondary-hover);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-press: var(--primary-press);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-primary-soft-hover: var(--primary-soft-hover);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-soft-foreground: var(--destructive-soft-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+
+  --color-ring: var(--ring);
+
+  --color-cobalt-50: var(--cobalt-50);
+  --color-cobalt-100: var(--cobalt-100);
+  --color-cobalt-200: var(--cobalt-200);
+  --color-cobalt-300: var(--cobalt-300);
+  --color-cobalt-400: var(--cobalt-400);
+  --color-cobalt-500: var(--cobalt-500);
+  --color-cobalt-600: var(--cobalt-600);
+  --color-cobalt-700: var(--cobalt-700);
+  --color-cobalt-800: var(--cobalt-800);
+  --color-cobalt-900: var(--cobalt-900);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-control: var(--radius-control);
+  --radius-xl: var(--radius-xl);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-none: none;
+  --shadow-popover: var(--shadow-popover);
+  --shadow-toast: var(--shadow-toast);
+
+  --container-content: var(--container-content);
+  --container-reading: var(--container-reading);
+}
+
+@utility text-h1 {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  @media (min-width: 768px) {
+    font-size: 3rem;
+  }
+}
+
+@utility text-h2 {
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  @media (min-width: 768px) {
+    font-size: 2rem;
+  }
+}
+
+@utility text-h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@utility text-subtitle-l {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@utility text-subtitle-m {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@utility text-body-l {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@utility text-body-m {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+@utility text-body-s {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+@utility text-body2-m {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+@utility text-body2-s {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
+
+@utility text-label-m {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+@utility text-label-s {
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+@utility text-caption {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@utility text-reading {
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--foreground);
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

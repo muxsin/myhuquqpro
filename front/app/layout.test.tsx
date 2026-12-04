@@ -1,9 +1,17 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import RootLayout from './layout';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('next/font/google', () => ({
+  Geologica: () => ({
+    variable: '--font-geologica',
+    className: 'geologica-font',
+  }),
+}));
+
+const { default: RootLayout } = await import('./layout');
 
 describe('RootLayout', () => {
-  it('renders html with uz lang and body children', () => {
+  it('renders html with uz lang, font variable, and body children', () => {
     const html = renderToStaticMarkup(
       <RootLayout>
         <p>Body content</p>
@@ -11,6 +19,7 @@ describe('RootLayout', () => {
     );
 
     expect(html).toContain('lang="uz"');
+    expect(html).toContain('--font-geologica');
     expect(html).toContain('Body content');
   });
 });

@@ -24,8 +24,8 @@ App Router with `app/[locale]/` thin routes rendering `src/views` slices. Tailwi
 ## 4. Steps
 
 - [x] Scaffold: Next.js (TS strict, App Router, `output: 'standalone'`), ESLint with `boundaries` for FSD, Prettier, Vitest + Testing Library, Playwright.
-- [ ] Tokens and type scale in `globals.css` per design-system/tokens.md; `cn()` aware of type classes.
-- [ ] Fonts: Geologica via `next/font/google` (latin, latin-ext, cyrillic), `display: swap`.
+- [x] Tokens and type scale in `globals.css` per design-system/tokens.md; `cn()` aware of type classes.
+- [x] Fonts: Geologica via `next/font/google` (latin, latin-ext, cyrillic), `display: swap`.
 - [ ] i18n: next-intl config, middleware, `src/shared/i18n/messages/{uz,ru,en}.json`, typed `ru`/`en` against `uz`, `<html lang>` per locale.
 - [ ] UI kit port (Actions, Fields, Switching, Data, Feedback groups from components.md) with their tests.
 - [ ] `shared/api/http-client.ts` (credentials include, Accept-Language, one refresh on 401, `ApiError`), Zod response parsing, TanStack Query provider.
