@@ -1,0 +1,144 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AttemptItemView } from '@/entities/attempt';
+import type * as I18nModule from '@/shared/i18n';
+import uzMessages from '@/shared/i18n/messages/uz.json';
+import { ExamBar } from './index';
+
+vi.mock('@/shared/i18n', async () => {
+  const actual = await vi.importActual<typeof I18nModule>('@/shared/i18n');
+  return {
+    ...actual,
+    useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  };
+});
+
+const items: AttemptItemView[] = [
+  {
+    position: 0,
+    questionId: 'q-1',
+    topicId: null,
+    topicName: null,
+    type: 'mcq',
+    section: null,
+    scenarioText: null,
+    text: { uz: 'Q1' },
+    options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+    answer: { selectedIndex: 0 },
+    flagged: false,
+    answeredAt: '2026-12-04T12:00:10.000Z',
+  },
+  {
+    position: 1,
+    questionId: 'q-2',
+    topicId: null,
+    topicName: null,
+    type: 'mcq',
+    section: null,
+    scenarioText: null,
+    text: { uz: 'Q2' },
+    options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+    answer: null,
+    flagged: true,
+    answeredAt: null,
+  },
+  {
+    position: 2,
+    questionId: 'q-3',
+    topicId: null,
+    topicName: null,
+    type: 'mcq',
+    section: null,
+    scenarioText: null,
+    text: { uz: 'Q3' },
+    options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+    answer: null,
+    flagged: false,
+    answeredAt: null,
+  },
+];
+
+describe('widgets/exam-bar', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('hides timer when deadlineAt is null and renders question map states', async () => {
+    vi.useRealTimers();
+    const user = userEvent.setup();
+    const onSelectPosition = vi.fn();
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExamBar
+            attemptId="a-1"
+            items={items}
+            currentPosition={0}
+            serverNow="2026-12-04T12:00:00.000Z"
+            deadlineAt={null}
+            onSelectPosition={onSelectPosition}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.queryByLabelText(/Qolgan vaqt/)).not.toBeInTheDocument();
+
+    const q1 = screen.getByRole('button', { name: '1-savol' });
+    const q2 = screen.getByRole('button', { name: '2-savol' });
+    const q3 = screen.getByRole('button', { name: '3-savol' });
+
+    expect(q1).toHaveAttribute('data-state', 'current');
+    expect(q2).toHaveAttribute('data-state', 'flagged');
+    expect(q3).toHaveAttribute('data-state', 'empty');
+
+    await user.click(q2);
+    expect(onSelectPosition).toHaveBeenCalledWith(1);
+  });
+
+  it('counts down using serverNow offset and fires onTimeUp once at zero', () => {
+    const serverNow = '2026-12-04T12:00:00.000Z';
+    const deadlineAt = '2026-12-04T12:00:03.000Z';
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'));
+
+    const onTimeUp = vi.fn();
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExamBar
+            attemptId="a-1"
+            items={items}
+            currentPosition={0}
+            serverNow={serverNow}
+            deadlineAt={deadlineAt}
+            onSelectPosition={vi.fn()}
+            onTimeUp={onTimeUp}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('00:03')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+
+    expect(screen.getByText('00:00')).toBeInTheDocument();
+    expect(onTimeUp).toHaveBeenCalledOnce();
+
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(onTimeUp).toHaveBeenCalledOnce();
+  });
+});
