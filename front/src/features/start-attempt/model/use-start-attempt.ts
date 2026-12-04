@@ -1,0 +1,96 @@
+'use client';
+
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import {
+  attemptKeys,
+  createAttempt,
+  TIMER_CHOICES,
+  type AttemptKind,
+  type AttemptSource,
+  type AttemptView,
+  type CreateAttemptBody,
+  type TimerChoice,
+} from '@/entities/attempt';
+import { ApiError } from '@/shared/api';
+import { ROUTES } from '@/shared/config';
+import { useRouter } from '@/shared/i18n';
+
+export type UseStartAttemptOptions = {
+  kind: AttemptKind;
+  topicId?: string | undefined;
+  source?: AttemptSource | undefined;
+  retryOf?: string | undefined;
+  defaultTimerMinutes?: TimerChoice | undefined;
+  includeTimer?: boolean | undefined;
+  onStarted?: ((attempt: AttemptView) => void) | undefined;
+};
+
+export function useStartAttempt({
+  kind,
+  topicId,
+  source,
+  retryOf,
+  defaultTimerMinutes = 30,
+  includeTimer = true,
+  onStarted,
+}: UseStartAttemptOptions) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const t = useTranslations('practice');
+
+  const [timerMinutes, setTimerMinutes] = useState<TimerChoice>(defaultTimerMinutes);
+
+  const mutation = useMutation({
+    mutationFn: createAttempt,
+    onSuccess: (attempt) => {
+      queryClient.setQueryData(attemptKeys.detail(attempt.id), attempt);
+      void queryClient.invalidateQueries({ queryKey: attemptKeys.active() });
+      if (onStarted) {
+        onStarted(attempt);
+      } else {
+        router.push(ROUTES.testAttempt(attempt.id));
+      }
+    },
+    onError: (error) => {
+      if (error instanceof ApiError) {
+        if (error.status === 401) {
+          toast.error(t('errors.authRequired'));
+          return;
+        }
+        if (error.status === 429 || error.code === 'RATE_LIMITED') {
+          toast.error(t('errors.rateLimited'));
+          return;
+        }
+      }
+      toast.error(t('errors.startFailed'));
+    },
+  });
+
+  const handleTimerChange = (value: string) => {
+    const parsed = Number(value);
+    if ((TIMER_CHOICES as readonly number[]).includes(parsed)) {
+      setTimerMinutes(parsed as TimerChoice);
+    }
+  };
+
+  const start = () => {
+    const payload: CreateAttemptBody = {
+      kind,
+      ...(topicId !== undefined ? { topicId } : {}),
+      ...(source !== undefined ? { source } : {}),
+      ...(retryOf !== undefined ? { retryOf } : {}),
+      ...(includeTimer ? { timerMinutes } : {}),
+    };
+    mutation.mutate(payload);
+  };
+
+  return {
+    timerMinutes,
+    setTimerMinutes: handleTimerChange,
+    start,
+    isPending: mutation.isPending,
+  };
+}

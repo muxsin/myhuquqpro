@@ -12,6 +12,9 @@ const progressIndicatorVariants = cva(
       tone: {
         accent: 'bg-accent',
         primary: 'bg-primary',
+        success: 'bg-success',
+        warning: 'bg-warning',
+        destructive: 'bg-destructive',
       },
     },
     defaultVariants: {
