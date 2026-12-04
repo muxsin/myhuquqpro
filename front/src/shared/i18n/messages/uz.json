@@ -48,5 +48,44 @@
     "title": "Xatolik yuz berdi",
     "description": "Sahifani yuklashda muammo chiqdi. Qayta urinib koʻring.",
     "retry": "Qayta urinish"
+  },
+  "auth": {
+    "emailLabel": "Email",
+    "passwordLabel": "Parol",
+    "newPasswordLabel": "Yangi parol",
+    "nameLabel": "Ism",
+    "tokenLabel": "Tiklash kodi",
+    "showPassword": "Parolni koʻrsatish",
+    "hidePassword": "Parolni yashirish",
+    "passwordHint": "Kamida 8 ta belgi",
+    "signIn": "Kirish",
+    "register": "Roʼyxatdan oʻtish",
+    "forgotPassword": "Parolni unutdingizmi?",
+    "sendResetLink": "Havola yuborish",
+    "resetPassword": "Parolni yangilash",
+    "backToSignIn": "Kirishga qaytish",
+    "resetRequestSent": "Agar bu email roʼyxatdan oʻtgan boʻlsa, parolni tiklash havolasi yuborildi.",
+    "resetSuccess": "Parol yangilandi. Endi kirishingiz mumkin.",
+    "signOut": "Chiqish",
+    "googleSignInLabel": "Google orqali kirish",
+    "sessionLoadError": "Sessiyani tekshirib boʻlmadi. Qayta urinib koʻring.",
+    "validation": {
+      "emailInvalid": "Toʻgʻri email manzilini kiriting.",
+      "passwordRequired": "Parolni kiriting.",
+      "passwordMin": "Parol kamida 8 ta belgidan iborat boʻlishi kerak.",
+      "nameLength": "Ism 2 tadan 60 tagacha belgidan iborat boʻlishi kerak.",
+      "tokenRequired": "Tiklash kodini kiriting."
+    },
+    "errors": {
+      "invalidCredentials": "Email yoki parol notoʻgʻri. Qayta tekshiring.",
+      "emailTaken": "Bu email allaqachon band. Boshqa email kiriting yoki tizimga kiring.",
+      "rateLimited": "Urinishlar juda koʻp. Biroz kutib qayta urining.",
+      "resetTokenInvalid": "Havola eskirgan yoki notoʻgʻri. Yangi havola soʻrang.",
+      "googleFailed": "Google orqali kirib boʻlmadi. Qayta urinib koʻring.",
+      "googleUnavailable": "Google kirish hozircha mavjud emas. Email orqali kiring.",
+      "validationFailed": "Maʼlumotlarni tekshirib qayta kiriting.",
+      "network": "Tarmoqqa ulanib boʻlmadi. Internetni tekshirib qayta urining.",
+      "generic": "Soʻrovni bajarib boʻlmadi. Qayta urinib koʻring."
+    }
   }
 }

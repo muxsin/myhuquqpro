@@ -37,6 +37,30 @@ describe('Ga4Analytics', () => {
     expect(script).toHaveAttribute('data-nonce', 'nonce-1');
     expect(window.dataLayer).toBeDefined();
     const calls = window.dataLayer?.map((entry) => Array.from(entry as ArrayLike<unknown>));
-    expect(calls).toContainEqual(['config', 'G-TEST1234', { page_path: '/testlar' }]);
+    expect(calls).toContainEqual([
+      'config',
+      'G-TEST1234',
+      {
+        page_path: '/testlar',
+        page_location: `${window.location.origin}/testlar`,
+      },
+    ]);
+  });
+
+  it('strips query parameters such as reset tokens from page_location', () => {
+    window.history.replaceState({}, '', '/parol-tiklash?token=secret-reset-token');
+    usePathnameMock.mockReturnValueOnce('/parol-tiklash');
+
+    render(<Ga4Analytics gaId="G-TEST1234" />);
+
+    const calls = window.dataLayer?.map((entry) => Array.from(entry as ArrayLike<unknown>));
+    expect(calls).toContainEqual([
+      'config',
+      'G-TEST1234',
+      {
+        page_path: '/parol-tiklash',
+        page_location: `${window.location.origin}/parol-tiklash`,
+      },
+    ]);
   });
 });

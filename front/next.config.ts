@@ -10,6 +10,22 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: import.meta.dirname,
   },
+  async rewrites() {
+    const rawInternalUrl = process.env['API_INTERNAL_URL'] ?? 'http://127.0.0.1:4000/api';
+    const trimmedInternalUrl = rawInternalUrl.replace(/\/+$/, '');
+    const apiBase = trimmedInternalUrl.endsWith('/api')
+      ? trimmedInternalUrl
+      : `${trimmedInternalUrl}/api`;
+
+    return {
+      beforeFiles: [
+        {
+          source: '/api/:path((?!revalidate(?:/|$)).*)',
+          destination: `${apiBase}/:path`,
+        },
+      ],
+    };
+  },
   async headers() {
     return [
       {

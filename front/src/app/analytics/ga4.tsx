@@ -27,7 +27,10 @@ function Ga4RouteTracker({ gaId }: Ga4TrackerProps) {
       };
       window.gtag('js', new Date());
     }
-    window.gtag('config', gaId, { page_path: pathname });
+    window.gtag('config', gaId, {
+      page_path: pathname,
+      page_location: `${window.location.origin}${pathname}`,
+    });
   }, [gaId, pathname]);
 
   return null;

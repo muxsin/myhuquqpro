@@ -48,5 +48,44 @@
     "title": "Something went wrong",
     "description": "Could not load this page. Try again.",
     "retry": "Try again"
+  },
+  "auth": {
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "newPasswordLabel": "New password",
+    "nameLabel": "Name",
+    "tokenLabel": "Reset token",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "passwordHint": "At least 8 characters",
+    "signIn": "Sign in",
+    "register": "Create account",
+    "forgotPassword": "Forgot password?",
+    "sendResetLink": "Send reset link",
+    "resetPassword": "Update password",
+    "backToSignIn": "Back to sign in",
+    "resetRequestSent": "If this email is registered, a password reset link has been sent.",
+    "resetSuccess": "Password updated. You can sign in now.",
+    "signOut": "Sign out",
+    "googleSignInLabel": "Continue with Google",
+    "sessionLoadError": "Could not verify session. Try again.",
+    "validation": {
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordMin": "Password must be at least 8 characters.",
+      "nameLength": "Name must be 2 to 60 characters.",
+      "tokenRequired": "Enter the reset token."
+    },
+    "errors": {
+      "invalidCredentials": "Wrong email or password. Check and try again.",
+      "emailTaken": "This email is already in use. Try another or sign in.",
+      "rateLimited": "Too many attempts. Wait a moment and try again.",
+      "resetTokenInvalid": "Reset link is invalid or expired. Request a new one.",
+      "googleFailed": "Could not sign in with Google. Try again.",
+      "googleUnavailable": "Google sign-in is unavailable. Sign in with email.",
+      "validationFailed": "Check your input and try again.",
+      "network": "Network error. Check your connection and try again.",
+      "generic": "Request failed. Try again."
+    }
   }
 }

@@ -31,7 +31,7 @@ Spec 02 (screens, display name rule), ADR 0003, 0011, Q14; architecture/security
 - [ ] Seed: owner account from `OWNER_EMAIL`/`OWNER_PASSWORD` (role admin, `is_owner`), plus admin role for `jnbek93@gmail.com` when that account exists (Q14).
 - [ ] Audit rows for login, failed login, logout, password change, role change.
 - [ ] Backend tests: every route success, 401/422, wrong password, reuse of a refresh token revokes the family, Google token with wrong audience, unverified email, reset token single use and 30 min expiry, rate limits.
-- [ ] Front: `entities/session` (store, `useSession`, guards), `features/auth-by-email`, `features/register`, `features/auth-by-google`, `features/password-reset`, `features/logout` (clears query cache and stores).
+- [x] Front: `entities/session` (store, `useSession`, guards), `features/auth-by-email`, `features/register`, `features/auth-by-google`, `features/password-reset`, `features/logout` (clears query cache and stores).
 - [ ] Views: `/kirish`, `/royxatdan-otish`, `/parol-tiklash` (request and set), `/profil` (name, email, role badge, sign out; stats tiles filled by 007, PRO by 010).
 - [ ] Header shows the user's first name and a menu (Profile, Results, Language, Sign out).
 - [ ] E2E: register, sign out, sign in, reset flow with a mocked mail transport.
