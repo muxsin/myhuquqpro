@@ -156,7 +156,7 @@ test.describe.serial('Auth and profile flows', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(XSS_NAME);
     await expect(page.getByText('Urinishlar')).toBeVisible();
     await expect(page.getByText('Tangalar')).toBeVisible();
-    await expect(page.getByText('XP')).toBeVisible();
+    await expect(page.getByText('0 XP', { exact: true })).toBeVisible();
 
     if (width >= 640) {
       await expect(page.locator('header').getByRole('button', { name: 'Ali' })).toBeVisible();

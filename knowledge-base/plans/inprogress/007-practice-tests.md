@@ -46,7 +46,7 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 - [x] front features: `start-attempt` (timer select), `answer-question` (keys 1-4 / A-D, Enter next, retry kept offline), `toggle-flag`, `toggle-saved`, `finish-attempt` (confirm with unanswered count), `clear-notebook` (`ConfirmDialog`)
 - [x] front widgets: `question-card`, `exam-bar` (`ExamBar`, `QuestionMap`; timer hidden at 0), `result-summary` (ring, c / t, grade, coins/XP, topic bars green >= 70, amber >= 50, red < 50), `attempt-review` (All / Only wrong), `leaderboard`, `notebook-list`
 - [x] front views: `views/topics` (`/testlar`, demo button, leaderboard), `views/topic` (`/testlar/[topic]`), `views/quiz` (`/test/[attemptId]`), `views/result` (`/natija/[attemptId]`), `views/notebook` (`/profil/xatolar`), `views/results-history` (`/profil/natijalar`); header user menu shows `CoinBalance` and `RankBadge` (final header in 016)
-- [ ] e2e `front/e2e/practice.spec.ts`: guest demo, signed-in topic practice to results, refresh resume, notebook practice
+- [x] e2e `front/e2e/practice.spec.ts`: guest demo, signed-in topic practice to results, refresh resume, notebook practice
 - [ ] docs: api.md, database.md, security.md (guest cookie), codebase map
 
 ## 5. Files
@@ -68,21 +68,21 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 ## 6. Acceptance criteria
 
 - [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: success, 401/403/404/422, abuse cases
+- [x] Backend tests: success, 401/403/404/422, abuse cases
 - [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
 - [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [ ] knowledge-base and codebase map updated
-- [ ] Demo has 25 items, topic practice 25 from one topic; unseen ids are picked before seen ones (test with 60 seen of 72)
-- [ ] `GET /attempts/:id` and `POST /attempts` never contain `correct_index`, `accepted_answers` or explanations for unanswered items
-- [ ] Across 1 000 shuffles each original option lands in each position 20-30% of the time
-- [ ] Second answer to a practice item → 409; answer after `deadline_at + 10 s` → 409 and the attempt is finished
-- [ ] `"Oʻzbekiston "`, `"o'zbekiston"` and `"ўзбекистон."` all match accepted answer `O'zbekiston`
-- [ ] 20 / 25 with 6 new correct → 80%, grade A, +80 coins (60 + 20) and +80 XP; repeating the same quiz → +0; replayed or concurrent finish → one ledger row
-- [ ] Rank boundary: 199 XP Talaba, 200 Stajyor, 8 000 Huquq akademigi with no next rank
-- [ ] Guest attempt: score shown, no ledger row, no notebook rows; star and history need sign-in
-- [ ] Notebook: wrong/unanswered items appear after finish (incl. exam banks); a correct answer in a `wrong` run removes it; clear asks to confirm
-- [ ] Leaderboard returns at most 10 rows by XP desc + my place when I am 11th or lower; cached 30 s
-- [ ] Results history lists finished attempts newest first, 20 per page
+- [x] Demo has 25 items, topic practice 25 from one topic; unseen ids are picked before seen ones (test with 60 seen of 72)
+- [x] `GET /attempts/:id` and `POST /attempts` never contain `correct_index`, `accepted_answers` or explanations for unanswered items
+- [x] Across 1 000 shuffles each original option lands in each position 20-30% of the time
+- [x] Second answer to a practice item → 409; answer after `deadline_at + 10 s` → 409 and the attempt is finished
+- [x] `"Oʻzbekiston "`, `"o'zbekiston"` and `"ўзбекистон."` all match accepted answer `O'zbekiston`
+- [x] 20 / 25 with 6 new correct → 80%, grade A, +80 coins (60 + 20) and +80 XP; repeating the same quiz → +0; replayed or concurrent finish → one ledger row
+- [x] Rank boundary: 199 XP Talaba, 200 Stajyor, 8 000 Huquq akademigi with no next rank
+- [x] Guest attempt: score shown, no ledger row, no notebook rows; star and history need sign-in
+- [x] Notebook: wrong/unanswered items appear after finish (incl. exam banks); a correct answer in a `wrong` run removes it; clear asks to confirm
+- [x] Leaderboard returns at most 10 rows by XP desc + my place when I am 11th or lower; cached 30 s
+- [x] Results history lists finished attempts newest first, 20 per page
 
 ## 7. Risks and notes
 
