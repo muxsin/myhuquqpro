@@ -104,3 +104,29 @@ export const SMTP_SOCKET_TIMEOUT_MS = 10_000;
 export const DEFAULT_MAIL_FROM = 'no-reply@myhuquqpro.uz';
 
 export const SEEDED_ADMIN_EMAIL = 'jnbek93@gmail.com';
+
+export const DEMO_SIZE = 25;
+export const PRACTICE_SIZE = 25;
+export const NOTEBOOK_SIZE = 25;
+export const TIMER_CHOICES = [0, 15, 30, 45, 90] as const;
+export type TimerChoice = (typeof TIMER_CHOICES)[number];
+export const DEFAULT_TIMER_MINUTES = 30;
+export const ATTEMPT_DEADLINE_GRACE_SECONDS = 10;
+
+export const REWARD_PER_NEW = 10;
+export const REWARD_BONUS = 20;
+export const REWARD_BONUS_MIN_PERCENT = 80;
+export const REWARD_BONUS_MIN_NEW = 5;
+
+export const GUEST_COOKIE_NAME = 'mhp_guest';
+export const GUEST_COOKIE_TTL_DAYS = 30;
+
+export const ATTEMPT_CREATE_RATE_LIMIT = 20;
+export const ATTEMPT_ANSWER_RATE_LIMIT = 60;
+
+export const LEADERBOARD_TOP_LIMIT = 10;
+export const LEADERBOARD_CACHE_TTL_SECONDS = 30;
+export const RESULTS_PAGE_SIZE = 20;
+
+export const BEST_SCORE_KINDS = ['demo', 'practice', 'exam', 'course_s2', 'course_s3'] as const;
+export type BestScoreKind = (typeof BEST_SCORE_KINDS)[number];

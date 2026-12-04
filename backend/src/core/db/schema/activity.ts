@@ -119,6 +119,12 @@ export const userQuestionState = pgTable(
   (t) => [
     primaryKey({ name: 'user_question_state_pkey', columns: [t.userId, t.questionId] }),
     index('user_question_state_question_id_idx').on(t.questionId),
+    index('user_question_state_user_wrong_idx')
+      .on(t.userId, t.wrongAt)
+      .where(sql`${t.wrongAt} is not null`),
+    index('user_question_state_user_saved_idx')
+      .on(t.userId, t.savedAt)
+      .where(sql`${t.savedAt} is not null`),
   ],
 );
 

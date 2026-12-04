@@ -53,6 +53,14 @@ describe('toSessionUser', () => {
       proUntil: '2026-06-01T12:00:00.000Z',
       coins: 500,
       xp: 1200,
+      rank: {
+        key: 'notarius',
+        label: 'Notarius',
+        icon: 'stamp',
+        minXp: 1200,
+        nextMinXp: 1700,
+        nextLabel: 'Advokat',
+      },
       attemptsCount: 4,
       bestPercent: 95,
       bestGrade: 'A+',
@@ -74,6 +82,14 @@ describe('toSessionUser', () => {
     });
     expect(fallback.locale).toBe('uz');
     expect(fallback.proUntil).toBeNull();
+    expect(fallback.rank).toEqual({
+      key: 'talaba',
+      label: 'Talaba',
+      icon: 'graduation-cap',
+      minXp: 0,
+      nextMinXp: 200,
+      nextLabel: 'Stajyor',
+    });
   });
 });
 

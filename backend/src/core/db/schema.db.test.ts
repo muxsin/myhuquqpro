@@ -196,6 +196,23 @@ describe('attempts', () => {
       .returning();
     expect(claimed).toMatchObject({ userId: user.id, guestTokenHash: null });
   });
+
+  it('has partial notebook indexes on user_question_state and attempts finished index', async () => {
+    const result = await t.db.execute<{ tablename: string; indexname: string; indexdef: string }>(
+      sql`select tablename, indexname, indexdef from pg_indexes where schemaname = 'public' and tablename in ('attempts', 'user_question_state') order by indexname`,
+    );
+    const byName = new Map(result.rows.map((row) => [row.indexname, row]));
+
+    expect(byName.get('attempts_user_finished_idx')?.indexdef).toContain(
+      '(user_id, finished_at DESC NULLS LAST)',
+    );
+    expect(byName.get('user_question_state_user_wrong_idx')?.indexdef).toContain(
+      '(user_id, wrong_at) WHERE (wrong_at IS NOT NULL)',
+    );
+    expect(byName.get('user_question_state_user_saved_idx')?.indexdef).toContain(
+      '(user_id, saved_at) WHERE (saved_at IS NOT NULL)',
+    );
+  });
 });
 
 describe('certificates', () => {

@@ -1,0 +1,2 @@
+CREATE INDEX "user_question_state_user_wrong_idx" ON "user_question_state" USING btree ("user_id","wrong_at") WHERE "user_question_state"."wrong_at" is not null;--> statement-breakpoint
+CREATE INDEX "user_question_state_user_saved_idx" ON "user_question_state" USING btree ("user_id","saved_at") WHERE "user_question_state"."saved_at" is not null;
