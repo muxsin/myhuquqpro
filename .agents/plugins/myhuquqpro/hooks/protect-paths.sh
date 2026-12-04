@@ -6,8 +6,9 @@
 #   - backend/seed/content/       bulk seed data; scripts read it, agents do not
 #   - gate stamps                 .git/verify-pass, .git/verify-last
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 if ! command -v jq >/dev/null; then
-  echo '{}'
+  echo '{"decision":"allow"}'
   exit 0
 fi
 
@@ -15,7 +16,7 @@ input="$(cat)"
 tool="$(jq -r '.toolCall.name // empty' <<<"$input")"
 file="$(jq -r '.toolCall.args.Path // .toolCall.args.AbsolutePath // .toolCall.args.TargetFile // empty' <<<"$input")"
 if [ -z "$file" ]; then
-  echo '{}'
+  echo '{"decision":"allow"}'
   exit 0
 fi
 
@@ -45,7 +46,7 @@ case "$tool" in
       knowledge-base/plans/done/*) deny "knowledge-base/plans/done/ is archived. List with ls or git log instead of reading." ;;
       backend/seed/content/*) deny "backend/seed/content/ is bulk seed data. Scripts read it; agents do not." ;;
     esac
-    echo '{}'
+    echo '{"decision":"allow"}'
     exit 0
     ;;
 esac
@@ -54,5 +55,5 @@ case "$rel" in
   */verify-pass/* | */verify-last/*) deny "gate stamps are written only by scripts/verify.sh and scripts/gate.sh." ;;
 esac
 
-echo '{}'
+echo '{"decision":"allow"}'
 exit 0

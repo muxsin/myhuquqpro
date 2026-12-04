@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 # PreToolUse (run_command): blocks destructive or rule-breaking shell commands.
 set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 if ! command -v jq >/dev/null; then
-  echo '{}'
+  echo '{"decision":"allow"}'
   exit 0
 fi
 
 input="$(cat)"
 cmd="$(jq -r '.toolCall.args.CommandLine // empty' <<<"$input")"
 if [ -z "$cmd" ]; then
-  echo '{}'
+  echo '{"decision":"allow"}'
   exit 0
 fi
 
@@ -72,5 +73,11 @@ fi
 echo "$cmd" | grep -Eqi '(drop[[:space:]]+(database|schema|table)|truncate[[:space:]]+table|flushall|flushdb)' &&
   deny "dropping data. Ask the owner."
 
-echo '{}'
+bypass="$(jq -r '.toolCall.args.BypassSandbox // false' <<<"$input")"
+if [ "$bypass" = "true" ]; then
+  echo '{"decision":"ask","reason":"Command requests BypassSandbox."}'
+  exit 0
+fi
+
+echo '{"decision":"allow"}'
 exit 0

@@ -5,22 +5,23 @@
 #   3. code changed since origin/main -> knowledge-base/ changed too
 # After 3 blocks in a row the gate lets the agent stop and report, so it can never loop forever.
 set -uo pipefail
+export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 if ! command -v jq >/dev/null; then
-  echo '{}'
+  echo '{"decision":"stop"}'
   exit 0
 fi
 
 input="$(cat)"
 term_reason="$(jq -r '.terminationReason // empty' <<<"$input")"
 if [ -n "$term_reason" ] && [ "$term_reason" != "NO_TOOL_CALL" ]; then
-  echo '{}'
+  echo '{"decision":"stop"}'
   exit 0
 fi
 
 session="$(jq -r '.conversationId // "default"' <<<"$input")"
 root="$(jq -r '.workspacePaths[0] // .cwd // empty' <<<"$input")"
 [ -n "$root" ] || root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-cd "$root" 2>/dev/null || { echo '{}'; exit 0; }
+cd "$root" 2>/dev/null || { echo '{"decision":"stop"}'; exit 0; }
 counter="${TMPDIR:-/tmp}/myhuquqpro-agy-stop-gate-$session"
 
 problems=()
@@ -56,7 +57,7 @@ fi
 
 if [ "${#problems[@]}" -eq 0 ]; then
   rm -f "$counter"
-  echo '{}'
+  echo '{"decision":"stop"}'
   exit 0
 fi
 
@@ -64,7 +65,7 @@ count=$(($(cat "$counter" 2>/dev/null || echo 0) + 1))
 echo "$count" >"$counter"
 if [ "$count" -gt 3 ]; then
   rm -f "$counter"
-  echo '{}'
+  echo '{"decision":"stop"}'
   exit 0
 fi
 
