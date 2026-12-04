@@ -1,0 +1,11 @@
+{
+  "name": "myhuquqpro",
+  "displayName": "MyHuquqPro Workspace",
+  "version": "1.0.0",
+  "description": "MyHuquqPro project skills, specialized subagents, and lifecycle hooks for Antigravity.",
+  "suggestedPrompts": [
+    "Show current plan status and what is next",
+    "Resume the in-progress plan through the feature loop",
+    "Run a full code and security review of unpushed changes"
+  ]
+}
