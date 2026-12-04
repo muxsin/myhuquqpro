@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 
 type LocaleCase = {
   locale: 'uz' | 'ru' | 'en';
@@ -60,6 +60,19 @@ const LOCALE_CASES: readonly LocaleCase[] = [
   },
 ];
 
+function isExpectedGuestAuthPath(rawUrl: string): boolean {
+  try {
+    const pathname = new URL(rawUrl).pathname;
+    return pathname === '/api/auth/me' || pathname === '/api/auth/refresh';
+  } catch {
+    return false;
+  }
+}
+
+function isExpectedGuestSession401(message: ConsoleMessage): boolean {
+  return message.text().includes('401') && isExpectedGuestAuthPath(message.location().url);
+}
+
 function getViewportWidth(page: Page): number {
   const size = page.viewportSize();
   if (!size) {
@@ -79,8 +92,8 @@ test.describe('Site shell', () => {
     failedRequests = [];
 
     page.on('console', (message) => {
-      if (message.type() === 'error') {
-        consoleErrors.push(message.text());
+      if (message.type() === 'error' && !isExpectedGuestSession401(message)) {
+        consoleErrors.push(`${message.text()} (${message.location().url})`);
       }
     });
 
@@ -89,8 +102,9 @@ test.describe('Site shell', () => {
     });
 
     page.on('response', (response) => {
-      if (response.status() >= 400) {
-        failedRequests.push(`${response.status()} ${response.url()}`);
+      const status = response.status();
+      if (status >= 400 && !(status === 401 && isExpectedGuestAuthPath(response.url()))) {
+        failedRequests.push(`${status} ${response.url()}`);
       }
     });
 

@@ -36,10 +36,22 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `npm run build && npm run start -- --port ${PORT}`,
-    url: BASE_URL,
-    reuseExistingServer: !process.env['CI'],
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: 'npm --prefix ../backend run e2e:server',
+      url: 'http://127.0.0.1:4000/__e2e/health',
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+    },
+    {
+      command: `npm run build && npm run start -- --port ${PORT}`,
+      url: BASE_URL,
+      reuseExistingServer: !process.env['CI'],
+      timeout: 120_000,
+      env: {
+        NEXT_PUBLIC_API_URL: '/api',
+        API_INTERNAL_URL: 'http://127.0.0.1:4000/api',
+      },
+    },
+  ],
 });

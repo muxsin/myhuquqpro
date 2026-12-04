@@ -34,7 +34,7 @@ Spec 02 (screens, display name rule), ADR 0003, 0011, Q14; architecture/security
 - [x] Front: `entities/session` (store, `useSession`, guards), `features/auth-by-email`, `features/register`, `features/auth-by-google`, `features/password-reset`, `features/logout` (clears query cache and stores).
 - [x] Views: `/kirish`, `/royxatdan-otish`, `/parol-tiklash` (request and set), `/profil` (name, email, role badge, sign out; stats tiles filled by 007, PRO by 010).
 - [x] Header shows the user's first name and a menu (Profile, Results, Language, Sign out).
-- [ ] E2E: register, sign out, sign in, reset flow with a mocked mail transport.
+- [x] E2E: register, sign out, sign in, reset flow with a mocked mail transport.
 
 ## 5. Files
 
@@ -49,13 +49,13 @@ Spec 02 (screens, display name rule), ADR 0003, 0011, Q14; architecture/security
 
 ## 6. Acceptance criteria
 
-- [ ] Tokens never appear in responses, JS-readable cookies or logs.
-- [ ] 10 failed logins in 15 min for one IP + email → 429 for that pair.
-- [ ] Forgot password answers the same for known and unknown emails.
-- [ ] A blocked user is signed out on the next request.
-- [ ] The owner cannot be demoted or blocked through the API.
-- [ ] Registration name is rendered as text everywhere (XSS test with `<img onerror>`).
-- [ ] Error messages are translated, never raw library text.
+- [x] Tokens never appear in responses, JS-readable cookies or logs.
+- [x] 10 failed logins in 15 min for one IP + email → 429 for that pair.
+- [x] Forgot password answers the same for known and unknown emails.
+- [x] A blocked user is signed out on the next request.
+- [x] The owner cannot be demoted or blocked through the API.
+- [x] Registration name is rendered as text everywhere (XSS test with `<img onerror>`).
+- [x] Error messages are translated, never raw library text.
 
 ## 7. Risks and notes
 

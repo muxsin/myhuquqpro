@@ -1,6 +1,20 @@
 app/[locale]/ shell.spec.ts
-src/widgets/site-header/ shell.spec.ts
+src/widgets/site-header/ shell.spec.ts auth.spec.ts
 src/widgets/site-footer/ shell.spec.ts
 src/widgets/mobile-tab-bar/ shell.spec.ts
 src/features/language-switch/ shell.spec.ts
 src/views/home/ shell.spec.ts
+src/entities/session/ auth.spec.ts
+src/features/auth-by-email/ auth.spec.ts
+src/features/auth-by-google/ auth.spec.ts
+src/features/register/ auth.spec.ts
+src/features/password-reset/ auth.spec.ts
+src/features/logout/ auth.spec.ts
+src/views/login/ auth.spec.ts
+src/views/register/ auth.spec.ts
+src/views/password-reset/ auth.spec.ts
+src/views/profile/ auth.spec.ts
+app/[locale]/kirish/ auth.spec.ts
+app/[locale]/royxatdan-otish/ auth.spec.ts
+app/[locale]/parol-tiklash/ auth.spec.ts
+app/[locale]/profil/ auth.spec.ts
