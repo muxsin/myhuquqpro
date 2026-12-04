@@ -24,6 +24,7 @@ export function buildTestApp(
     googleVerifier?: GoogleVerifier;
     mailer?: Mailer;
     now?: () => Date;
+    extraAttemptPolicies?: AppDeps['extraAttemptPolicies'];
   } = {},
 ): TestApp {
   const captured = captureLogger();
@@ -51,6 +52,7 @@ export function buildTestApp(
     googleVerifier: options.googleVerifier,
     mailer: options.mailer,
     now: options.now,
+    extraAttemptPolicies: options.extraAttemptPolicies,
   });
   return { app, ...captured };
 }
