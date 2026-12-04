@@ -1,0 +1,245 @@
+import { setTimeout as sleep } from 'node:timers/promises';
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import express from 'express';
+import pg from 'pg';
+import { createApp } from '../src/app.js';
+import type { AppEnv } from '../src/app.js';
+import { createGoogleVerifier } from '../src/core/auth/google.js';
+import {
+  ACCESS_TOKEN_TTL_MINUTES_DEFAULT,
+  DEFAULT_APP_URL,
+  DEFAULT_MAIL_FROM,
+  DEV_JWT_ACCESS_SECRET,
+  REFRESH_TOKEN_TTL_DAYS_DEFAULT,
+  SHUTDOWN_TIMEOUT_MS,
+  SMTP_DEFAULT_PORT,
+} from '../src/core/config/constants.js';
+import { createDb } from '../src/core/db/client.js';
+import { PG_ERROR, isPgError } from '../src/core/db/errors.js';
+import { createShutdown } from '../src/core/http/graceful-shutdown.js';
+import type { Closer } from '../src/core/http/graceful-shutdown.js';
+import { createLogger } from '../src/core/logger/logger.js';
+import { createMailer, createMemoryMailTransport } from '../src/core/mail/mailer.js';
+import { seedContent } from '../seed/seed-content.js';
+import { seedDev } from '../seed/seed-dev.js';
+import {
+  ADMIN_DB,
+  LOCAL_PG_HOST,
+  LOCAL_PG_PORT,
+  LOCAL_PG_URL,
+  MIGRATIONS_DIR,
+  PG_IMAGE,
+  isTcpReachable,
+  resolvePgTarget,
+  withDatabase,
+} from '../tests/setup/postgres.js';
+
+const E2E_DB_NAME = 'mhp_e2e';
+const E2E_API_HOST = '127.0.0.1';
+const E2E_API_PORT = 4000;
+const E2E_RATE_LIMIT_PER_MINUTE = 1000;
+const DROP_DB_ATTEMPTS = 10;
+const DROP_DB_RETRY_MS = 100;
+
+function nonEmpty(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed && trimmed.length > 0 ? trimmed : undefined;
+}
+
+function extractResetToken(text: string): string | null {
+  const match = /[?&]token=([A-Za-z0-9_-]+)/.exec(text);
+  return match?.[1] ?? null;
+}
+
+async function dropDatabase(
+  admin: Pick<pg.Client, 'query' | 'escapeIdentifier'>,
+  name: string,
+): Promise<void> {
+  const statement = `drop database if exists ${admin.escapeIdentifier(name)}`;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await admin.query(statement);
+      return;
+    } catch (error) {
+      if (attempt >= DROP_DB_ATTEMPTS || !isPgError(error, PG_ERROR.objectInUse)) throw error;
+    }
+    await sleep(DROP_DB_RETRY_MS * attempt);
+  }
+}
+
+async function prepareE2eDatabase(): Promise<{
+  dbUrl: string;
+  container?: StartedPostgreSqlContainer | undefined;
+}> {
+  const envUrl = nonEmpty(process.env['TEST_DATABASE_URL']);
+  const baseUrl =
+    envUrl ?? ((await isTcpReachable(LOCAL_PG_HOST, LOCAL_PG_PORT)) ? LOCAL_PG_URL : undefined);
+
+  let dbUrl: string;
+  let container: StartedPostgreSqlContainer | undefined;
+
+  if (baseUrl) {
+    const adminUrl = withDatabase(baseUrl, ADMIN_DB);
+    const admin = new pg.Client({ connectionString: adminUrl });
+    await admin.connect();
+    try {
+      await admin.query(
+        'select pg_terminate_backend(pid) from pg_stat_activity where datname = $1 and pid <> pg_backend_pid()',
+        [E2E_DB_NAME],
+      );
+      await dropDatabase(admin, E2E_DB_NAME);
+      await admin.query(`create database ${admin.escapeIdentifier(E2E_DB_NAME)}`);
+    } finally {
+      await admin.end();
+    }
+    dbUrl = withDatabase(baseUrl, E2E_DB_NAME);
+  } else {
+    const target = await resolvePgTarget();
+    if (target?.kind !== 'testcontainers') {
+      throw new Error('No Postgres runtime available for E2E server');
+    }
+    container = await new PostgreSqlContainer(PG_IMAGE).withDatabase(E2E_DB_NAME).start();
+    dbUrl = container.getConnectionUri();
+  }
+
+  const migrationPool = new pg.Pool({ connectionString: dbUrl, max: 1 });
+  try {
+    await migrate(drizzle(migrationPool), { migrationsFolder: MIGRATIONS_DIR });
+  } finally {
+    await migrationPool.end();
+  }
+
+  return { dbUrl, container };
+}
+
+async function start(): Promise<void> {
+  if (process.env['NODE_ENV'] === 'production') {
+    throw new Error('e2e-server cannot run in production');
+  }
+
+  const logger = createLogger({ level: 'warn', pretty: false });
+  const { dbUrl, container } = await prepareE2eDatabase();
+  const database = createDb({ url: dbUrl, logger });
+
+  await seedContent(database.db);
+  const rawOwnerPassword = process.env['OWNER_PASSWORD'];
+  await seedDev(database.db, {
+    nodeEnv: 'test',
+    ownerEmail: nonEmpty(process.env['OWNER_EMAIL']),
+    ownerPassword: rawOwnerPassword && rawOwnerPassword.length > 0 ? rawOwnerPassword : undefined,
+  });
+
+  const env: AppEnv = {
+    NODE_ENV: 'test',
+    TRUST_PROXY: 0,
+    RATE_LIMIT_PER_MINUTE: E2E_RATE_LIMIT_PER_MINUTE,
+    JWT_ACCESS_SECRET: nonEmpty(process.env['JWT_ACCESS_SECRET']) ?? DEV_JWT_ACCESS_SECRET,
+    ACCESS_TOKEN_TTL_MINUTES: ACCESS_TOKEN_TTL_MINUTES_DEFAULT,
+    REFRESH_TOKEN_TTL_DAYS: REFRESH_TOKEN_TTL_DAYS_DEFAULT,
+    COOKIE_SECURE: false,
+    GOOGLE_CLIENT_ID: nonEmpty(process.env['GOOGLE_CLIENT_ID']),
+    APP_URL: (nonEmpty(process.env['APP_URL']) ?? DEFAULT_APP_URL).replace(/\/+$/, ''),
+    SMTP_HOST: undefined,
+    SMTP_PORT: SMTP_DEFAULT_PORT,
+    SMTP_USER: undefined,
+    SMTP_PASSWORD: undefined,
+    MAIL_FROM: DEFAULT_MAIL_FROM,
+  };
+
+  const mailTransport = createMemoryMailTransport();
+  const mailer = createMailer({ env, logger, transport: mailTransport });
+  const googleVerifier = createGoogleVerifier({ clientId: env.GOOGLE_CLIENT_ID });
+  const innerApp = createApp({
+    env,
+    logger,
+    redis: null,
+    db: database,
+    mailer,
+    googleVerifier,
+  });
+
+  const outerApp = express();
+  outerApp.disable('x-powered-by');
+
+  outerApp.get('/__e2e/health', (_req, res) => {
+    res.set('Cache-Control', 'no-store').status(200).json({ ok: true });
+  });
+
+  outerApp.get('/__e2e/last-mail', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const rawEmail = typeof req.query['email'] === 'string' ? req.query['email'].trim() : '';
+    const targetEmail = rawEmail.toLowerCase();
+    const matched = targetEmail
+      ? [...mailTransport.sent].reverse().find((item) => item.to.toLowerCase() === targetEmail)
+      : mailTransport.sent.at(-1);
+
+    if (!matched) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'No mail found' } });
+      return;
+    }
+
+    res.status(200).json({
+      to: matched.to,
+      subject: matched.subject,
+      text: matched.text,
+      html: matched.html,
+      resetToken: extractResetToken(matched.text) ?? extractResetToken(matched.html),
+    });
+  });
+
+  outerApp.use(innerApp);
+
+  const server = outerApp.listen(E2E_API_PORT, E2E_API_HOST, (error) => {
+    if (error) {
+      logger.fatal({ err: error }, 'e2e api failed to start');
+      process.exit(1);
+    }
+    process.stdout.write(`e2e-server listening on http://${E2E_API_HOST}:${E2E_API_PORT}\n`);
+  });
+
+  const closers: Closer[] = [
+    { name: 'postgres', close: database.close },
+    {
+      name: 'mailer',
+      close: () => {
+        mailer.close();
+        return Promise.resolve();
+      },
+    },
+  ];
+  if (container) {
+    closers.push({
+      name: 'postgres-container',
+      close: () => container.stop().then(() => undefined),
+    });
+  }
+
+  const shutdown = createShutdown({
+    server,
+    closers,
+    logger,
+    timeoutMs: SHUTDOWN_TIMEOUT_MS,
+    exit: (code) => process.exit(code),
+  });
+
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.once(signal, () => void shutdown(signal));
+  }
+  process.on('unhandledRejection', (reason) => {
+    logger.fatal({ err: reason }, 'unhandled rejection');
+    void shutdown('unhandledRejection');
+  });
+  process.on('uncaughtException', (error) => {
+    logger.fatal({ err: error }, 'uncaught exception');
+    void shutdown('uncaughtException');
+  });
+}
+
+start().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : String(error);
+  process.stderr.write(`e2e-server failed: ${message}\n`);
+  process.exit(1);
+});

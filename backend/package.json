@@ -23,7 +23,8 @@
     "db:studio": "drizzle-kit studio",
     "seed:content": "tsx --env-file-if-exists=.env seed/seed-content.ts",
     "seed:owner": "tsx --env-file-if-exists=.env seed/seed-owner.ts",
-    "seed:dev": "tsx --env-file-if-exists=.env seed/seed-dev.ts"
+    "seed:dev": "tsx --env-file-if-exists=.env seed/seed-dev.ts",
+    "e2e:server": "tsx scripts/e2e-server.ts"
   },
   "dependencies": {
     "argon2": "0.45.2",
