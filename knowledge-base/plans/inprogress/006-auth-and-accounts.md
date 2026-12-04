@@ -1,10 +1,10 @@
 ---
 id: 006
 title: Add sign-in, sessions and accounts
-status: idea
+status: inprogress
 depends: [003, 005]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
 # 006 · Auth and accounts
