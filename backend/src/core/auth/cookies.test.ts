@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import {
   ACCESS_COOKIE_NAME,
   ACCESS_COOKIE_PATH,
+  GUEST_COOKIE_NAME,
+  GUEST_COOKIE_PATH,
   REFRESH_COOKIE_NAME,
   REFRESH_COOKIE_PATH,
 } from '../config/constants.js';
@@ -12,9 +14,11 @@ import {
   accessCookieOptions,
   clearAccessCookie,
   clearAuthCookies,
+  guestCookieOptions,
   readCookie,
   refreshCookieOptions,
   setAuthCookies,
+  setGuestCookie,
 } from './cookies.js';
 
 describe('auth cookies', () => {
@@ -33,6 +37,29 @@ describe('auth cookies', () => {
       path: REFRESH_COOKIE_PATH,
       maxAge: 7 * 24 * 60 * 60_000,
     });
+    expect(guestCookieOptions(true)).toEqual({
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: GUEST_COOKIE_PATH,
+      maxAge: 30 * 24 * 60 * 60_000,
+    });
+  });
+
+  it('sets guest cookie with httpOnly, lax, and 30d ttl', async () => {
+    const app = express();
+    app.post('/guest', (_req, res) => {
+      setGuestCookie(res, 'guest-tok', false);
+      res.sendStatus(204);
+    });
+    const res = await request(app).post('/guest');
+    const cookies = res.headers['set-cookie'] as unknown as string[];
+    expect(cookies).toHaveLength(1);
+    expect(cookies[0]).toContain(`${GUEST_COOKIE_NAME}=guest-tok`);
+    expect(cookies[0]).toContain(`Path=${GUEST_COOKIE_PATH}`);
+    expect(cookies[0]).toContain('Max-Age=2592000');
+    expect(cookies[0]).toContain('HttpOnly');
+    expect(cookies[0]).toContain('SameSite=Lax');
   });
 
   it('sets and clears auth cookies over HTTP with exact attributes', async () => {

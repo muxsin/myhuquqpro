@@ -36,10 +36,10 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 - [x] migration: `attempts.source` (`wrong | saved`, notebook only), `attempts.retry_of`, `attempts.timer_minutes`; verify indexes `attempts (user_id, finished_at desc)`, `user_question_state (user_id, wrong_at)`, `(user_id, saved_at)`
 - [x] core: `backend/src/core/config/constants.ts` (DEMO_SIZE 25, PRACTICE_SIZE 25, NOTEBOOK_SIZE 25, TIMER_CHOICES, ATTEMPT_DEADLINE_GRACE_SECONDS 10, REWARD_PER_NEW 10, BONUS 20, BONUS_MIN_PERCENT 80, BONUS_MIN_NEW 5) and `core/config/ranks.ts`
 - [x] practice lib: `shuffle.ts`, `select-questions.ts` (unseen-first), `normalize-answer.ts` (trim, lower case, collapse spaces, apostrophes ' ʻ ʼ ‘ ’ ` to one, Cyrillic to Latin Uzbek, strip trailing . , ; !), `grade.ts`, unit tests for each
-- [ ] practice repository + service: create, get (resume state), answer, flag, finish, lazy deadline finalisation, guest cookie
-- [ ] policies: `demo`, `practice`, `notebook` (wrong or saved, up to 25, no timer; correct answers in a `wrong` run clear `wrong_at`)
+- [x] practice repository + service: create, get (resume state), answer, flag, finish, lazy deadline finalisation, guest cookie
+- [x] policies: `demo`, `practice`, `notebook` (wrong or saved, up to 25, no timer; correct answers in a `wrong` run clear `wrong_at`)
 - [x] progress module: `rewards.service.ts` (ledger + coins/xp + attempts_count + best_percent/best_grade), `rank.ts`, `leaderboard.*` (Redis `mhp:progress:leaderboard:top10`, 30 s), rank in `GET /auth/me`
-- [ ] routes + schema: `POST /attempts`, `GET /attempts/active`, `GET /attempts/:id`, `POST /attempts/:id/answers`, `/flag`, `/finish`; rate limits (create 20/min, answers 60/min per user or guest token)
+- [x] routes + schema: `POST /attempts`, `GET /attempts/active`, `GET /attempts/:id`, `POST /attempts/:id/answers`, `/flag`, `/finish`; rate limits (create 20/min, answers 60/min per user or guest token)
 - [ ] notebook + results routes: `GET /me/notebook?tab`, `PUT/DELETE /me/notebook/saved/:questionId`, `DELETE /me/notebook/wrong/:questionId`, `DELETE /me/notebook?tab`, `GET /me/results` (cursor)
 - [ ] backend tests: per route 401/403/404/422; replayed answer, double finish, concurrent finish, late answer, other user's attempt, guest token mismatch, exact rewards, rollback
 - [ ] front entities: `entities/attempt` (Zod models, api, query keys, Zustand position store), `entities/question` (`AnswerOption`), `entities/user` (`CoinBalance`, `RankBadge`, `shared/config/ranks.ts` key to lucide icon), `entities/topic` api

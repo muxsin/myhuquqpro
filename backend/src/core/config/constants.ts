@@ -120,6 +120,7 @@ export const REWARD_BONUS_MIN_PERCENT = 80;
 export const REWARD_BONUS_MIN_NEW = 5;
 
 export const GUEST_COOKIE_NAME = 'mhp_guest';
+export const GUEST_COOKIE_PATH = '/api';
 export const GUEST_COOKIE_TTL_DAYS = 30;
 
 export const ATTEMPT_CREATE_RATE_LIMIT = 20;

@@ -4,6 +4,7 @@ import express from 'express';
 import type { Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
+import type { AttemptPolicy } from './core/attempts/policy.js';
 import { createGoogleVerifier } from './core/auth/google.js';
 import type { GoogleVerifier } from './core/auth/google.js';
 import { createAuthGuards } from './core/auth/guards.js';
@@ -25,7 +26,12 @@ import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
+import { createAttemptsRouter } from './modules/practice/attempts.routes.js';
+import { createDemoPolicy } from './modules/practice/policies/demo.js';
+import { createNotebookPolicy } from './modules/practice/policies/notebook.js';
+import { createPracticePolicy } from './modules/practice/policies/practice.js';
 import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.js';
+import { createRewardsService } from './modules/progress/rewards.service.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 
 export type AppEnv = Pick<
@@ -54,6 +60,7 @@ export type AppDeps = {
   googleVerifier?: GoogleVerifier | undefined;
   mailer?: Mailer | undefined;
   now?: (() => Date) | undefined;
+  extraAttemptPolicies?: readonly AttemptPolicy[] | undefined;
 };
 
 export function createApp({
@@ -64,6 +71,7 @@ export function createApp({
   googleVerifier,
   mailer,
   now,
+  extraAttemptPolicies,
 }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -127,6 +135,26 @@ export function createApp({
     app.use(
       `${API_PREFIX}/leaderboard`,
       createLeaderboardRouter({ db: db.db, redis, logger, guards }),
+    );
+    const rewardsService = createRewardsService({ redis, logger });
+    const attemptPolicies: readonly AttemptPolicy[] = [
+      createDemoPolicy(),
+      createPracticePolicy(),
+      createNotebookPolicy(),
+      ...(extraAttemptPolicies ?? []),
+    ];
+    app.use(
+      `${API_PREFIX}/attempts`,
+      createAttemptsRouter({
+        db: db.db,
+        env,
+        redis,
+        logger,
+        guards,
+        policies: attemptPolicies,
+        rewardsHook: rewardsService,
+        now,
+      }),
     );
   }
 

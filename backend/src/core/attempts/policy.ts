@@ -93,9 +93,5 @@ export type AttemptPolicy = {
   durationSeconds: (input: AttemptCreateInput) => number | null;
   select: (ctx: AttemptPolicyContext) => Promise<readonly SelectedAttemptItem[]>;
   onFinish?:
-    | ((
-        tx: Tx,
-        ctx: AttemptFinishContext,
-      ) => Promise<AttemptFinishEffects | undefined> | Promise<void>)
-    | undefined;
+    ((tx: Tx, ctx: AttemptFinishContext) => Promise<AttemptFinishEffects | undefined>) | undefined;
 };

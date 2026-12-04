@@ -1,0 +1,785 @@
+import type {
+  AttemptCreateInput,
+  AttemptGrade,
+  AttemptKind,
+  AttemptMode,
+  AttemptPolicy,
+  AttemptRewardsHook,
+  SelectedAttemptItem,
+} from '../../core/attempts/policy.js';
+import { computeGrade, computePercent } from '../../core/attempts/policy.js';
+import type { AuthUser } from '../../core/auth/active-user.js';
+import { generateOpaqueToken, hashToken } from '../../core/auth/tokens.js';
+import { ATTEMPT_DEADLINE_GRACE_SECONDS } from '../../core/config/constants.js';
+import type { Attempt } from '../../core/db/schema/activity.js';
+import type { Question } from '../../core/db/schema/content.js';
+import { withTx } from '../../core/db/tx.js';
+import type { RootDatabase, Tx } from '../../core/db/tx.js';
+import type { I18nText } from '../../core/db/types.js';
+import { AppError } from '../../core/http/app-error.js';
+import { isOpenAnswerMatch } from './lib/normalize-answer.js';
+import { shuffleOptionOrder } from './lib/shuffle.js';
+import {
+  acquireOwnerAttemptLock,
+  claimFirstTimeSolvedQuestions,
+  expireActiveAttemptsForOwner,
+  findActiveRetryQuestions,
+  findAttemptById,
+  findAttemptByIdForUpdate,
+  findAttemptItemWithQuestion,
+  findAttemptItemsWithQuestions,
+  findLatestActiveAttemptByOwner,
+  insertAttemptWithItems,
+  markAttemptFinished,
+  markQuestionsSeen,
+  saveExamAnswer,
+  savePracticeAnswerIfUnanswered,
+  toggleAttemptItemFlag,
+  updateAttemptItemsCorrectness,
+  upsertWrongQuestions,
+} from './attempts.repository.js';
+import type { AttemptItemJoinedRow, AttemptOwnerRef } from './attempts.repository.js';
+import { attemptAnswerSchema, mcqAnswerSchema, openAnswerSchema } from './attempts.schema.js';
+import type {
+  AttemptAnswer,
+  AttemptItemView,
+  AttemptView,
+  CreateAttemptBody,
+  SubmitAnswerBody,
+  SubmitAnswerResponse,
+  ToggleFlagResponse,
+  TopicBreakdownItem,
+} from './attempts.schema.js';
+
+export type AttemptActor = {
+  user: AuthUser | null;
+  guestToken: string | null;
+};
+
+export type CreateAttemptResult = {
+  attempt: AttemptView;
+  guestTokenToSet: string | null;
+};
+
+export type AttemptsServiceDeps = {
+  db: RootDatabase;
+  policies: readonly AttemptPolicy[];
+  rewardsHook: AttemptRewardsHook;
+  now?: (() => Date) | undefined;
+};
+
+export type AttemptsService = {
+  createAttempt: (actor: AttemptActor, input: CreateAttemptBody) => Promise<CreateAttemptResult>;
+  getActiveAttempt: (actor: AttemptActor) => Promise<AttemptView | null>;
+  getAttempt: (actor: AttemptActor, attemptId: string) => Promise<AttemptView>;
+  submitAnswer: (
+    actor: AttemptActor,
+    attemptId: string,
+    input: SubmitAnswerBody,
+  ) => Promise<SubmitAnswerResponse>;
+  toggleFlag: (
+    actor: AttemptActor,
+    attemptId: string,
+    position: number,
+  ) => Promise<ToggleFlagResponse>;
+  finishAttempt: (actor: AttemptActor, attemptId: string) => Promise<AttemptView>;
+};
+
+const MAX_GUEST_COOKIE_LENGTH = 128;
+
+function resolveGuestTokenHash(guestToken: string | null): string | null {
+  if (!guestToken || guestToken.length === 0 || guestToken.length > MAX_GUEST_COOKIE_LENGTH) {
+    return null;
+  }
+  return hashToken(guestToken);
+}
+
+function resolveDisplayedCorrectIndex(
+  question: Pick<Question, 'type' | 'correctIndex'>,
+  optionOrder: readonly number[] | null,
+): number | null {
+  if (question.type !== 'mcq' || question.correctIndex === null) return null;
+  const order = optionOrder ?? [0, 1, 2, 3];
+  const displayed = order.indexOf(question.correctIndex);
+  return displayed >= 0 ? displayed : null;
+}
+
+function resolveDisplayAnswer(
+  question: Pick<Question, 'type' | 'displayAnswer' | 'acceptedAnswers'>,
+): I18nText | null {
+  if (question.type !== 'open') return null;
+  if (question.displayAnswer) return question.displayAnswer;
+  const firstAccepted = question.acceptedAnswers?.[0];
+  return firstAccepted ? { uz: firstAccepted } : null;
+}
+
+function evaluateAnswer(
+  question: Pick<Question, 'type' | 'correctIndex' | 'acceptedAnswers'>,
+  optionOrder: readonly number[] | null,
+  answer: AttemptAnswer | null,
+): boolean {
+  if (!answer) return false;
+  if (question.type === 'mcq') {
+    if (!('selectedIndex' in answer)) return false;
+    const order = optionOrder ?? [0, 1, 2, 3];
+    const originalIndex = order[answer.selectedIndex];
+    return originalIndex !== undefined && originalIndex === question.correctIndex;
+  }
+  if (!('text' in answer)) return false;
+  return isOpenAnswerMatch(answer.text, question.acceptedAnswers ?? []);
+}
+
+function parseStoredAnswer(raw: unknown): AttemptAnswer | null {
+  if (raw === null || raw === undefined) return null;
+  const parsed = attemptAnswerSchema.safeParse(raw);
+  return parsed.success ? parsed.data : null;
+}
+
+function validateAnswerForQuestion(
+  questionType: Question['type'],
+  answer: AttemptAnswer,
+): AttemptAnswer {
+  if (questionType === 'mcq') {
+    if ('text' in answer) {
+      throw new AppError('VALIDATION_ERROR', 'MCQ question requires selectedIndex');
+    }
+    const parsed = mcqAnswerSchema.safeParse(answer);
+    if (!parsed.success) {
+      throw new AppError('VALIDATION_ERROR', 'Invalid MCQ answer');
+    }
+    return parsed.data;
+  }
+  if ('selectedIndex' in answer) {
+    throw new AppError('VALIDATION_ERROR', 'Open question requires text answer');
+  }
+  const parsed = openAnswerSchema.safeParse(answer);
+  if (!parsed.success) {
+    throw new AppError('VALIDATION_ERROR', 'Invalid open answer');
+  }
+  return parsed.data;
+}
+
+function isPastDeadline(attempt: Pick<Attempt, 'deadlineAt'>, now: Date): boolean {
+  if (!attempt.deadlineAt) return false;
+  const cutoffMs = attempt.deadlineAt.getTime() + ATTEMPT_DEADLINE_GRACE_SECONDS * 1000;
+  return now.getTime() > cutoffMs;
+}
+
+function resolveSection(kind: AttemptKind, bank: Question['bank']): string | null {
+  if (kind !== 'exam') return null;
+  if (bank === 'cert_y2') return 'y2';
+  if (bank === 'cert_open') return 'open';
+  return 'y1';
+}
+
+function buildTopicBreakdown(rows: readonly AttemptItemJoinedRow[]): TopicBreakdownItem[] {
+  const groups = new Map<
+    string,
+    {
+      topicId: string | null;
+      topicName: I18nText | null;
+      sort: number;
+      correctCount: number;
+      totalCount: number;
+    }
+  >();
+
+  for (const row of rows) {
+    const key = row.question.topicId ?? '__none__';
+    const existing = groups.get(key);
+    const isCorrect = row.item.isCorrect === true;
+    if (existing) {
+      existing.totalCount += 1;
+      if (isCorrect) existing.correctCount += 1;
+    } else {
+      groups.set(key, {
+        topicId: row.question.topicId,
+        topicName: row.topic?.name ?? null,
+        sort: row.topic?.sort ?? Number.MAX_SAFE_INTEGER,
+        correctCount: isCorrect ? 1 : 0,
+        totalCount: 1,
+      });
+    }
+  }
+
+  return [...groups.values()]
+    .sort((a, b) => a.sort - b.sort)
+    .map((group) => ({
+      topicId: group.topicId,
+      topicName: group.topicName,
+      correctCount: group.correctCount,
+      totalCount: group.totalCount,
+      percent: computePercent(group.correctCount, group.totalCount),
+    }));
+}
+
+function toAttemptItemView(
+  row: AttemptItemJoinedRow,
+  attempt: Attempt,
+  mode: AttemptMode,
+): AttemptItemView {
+  const { item, question, topic } = row;
+  const order = item.optionOrder ?? [0, 1, 2, 3];
+  const options =
+    question.type === 'mcq' && question.options
+      ? order
+          .map((idx) => question.options?.[idx])
+          .filter((value): value is I18nText => value !== undefined)
+      : null;
+
+  const base: AttemptItemView = {
+    position: item.position,
+    questionId: item.questionId,
+    topicId: question.topicId,
+    topicName: topic?.name ?? null,
+    type: question.type,
+    section: resolveSection(attempt.kind, question.bank),
+    scenarioText: question.scenarioText,
+    text: question.text,
+    options,
+    answer: parseStoredAnswer(item.answer),
+    flagged: item.flagged,
+    answeredAt: item.answeredAt ? item.answeredAt.toISOString() : null,
+  };
+
+  const shouldReveal =
+    attempt.status === 'finished' || (mode === 'practice' && item.answeredAt !== null);
+
+  if (!shouldReveal) {
+    return base;
+  }
+
+  return {
+    ...base,
+    isCorrect: item.isCorrect === true,
+    correctIndex: resolveDisplayedCorrectIndex(question, item.optionOrder),
+    displayAnswer: resolveDisplayAnswer(question),
+    explanation: question.explanation,
+  };
+}
+
+function assertAttemptOwnership(attempt: Attempt, actor: AttemptActor): void {
+  if (attempt.userId !== null) {
+    if (!actor.user) {
+      throw new AppError('UNAUTHORIZED', 'Authentication required');
+    }
+    if (actor.user.id !== attempt.userId) {
+      throw new AppError('FORBIDDEN', 'Attempt belongs to another user');
+    }
+    return;
+  }
+
+  if (actor.user !== null) {
+    throw new AppError('FORBIDDEN', 'Attempt belongs to a guest session');
+  }
+  const guestHash = resolveGuestTokenHash(actor.guestToken);
+  if (!guestHash || guestHash !== attempt.guestTokenHash) {
+    throw new AppError('FORBIDDEN', 'Invalid or missing guest session');
+  }
+}
+
+export function createAttemptsService({
+  db,
+  policies,
+  rewardsHook,
+  now: getNow = () => new Date(),
+}: AttemptsServiceDeps): AttemptsService {
+  const policyMap = new Map<AttemptKind, AttemptPolicy>();
+  for (const policy of policies) {
+    policyMap.set(policy.kind, policy);
+  }
+
+  function getPolicy(kind: AttemptKind): AttemptPolicy {
+    const policy = policyMap.get(kind);
+    if (!policy) {
+      throw new AppError('VALIDATION_ERROR', `Unsupported attempt kind: ${kind}`);
+    }
+    return policy;
+  }
+
+  function getMode(kind: AttemptKind): AttemptMode {
+    return (
+      policyMap.get(kind)?.mode ??
+      (kind === 'exam' || kind === 'course_s3' || kind === 'duel' ? 'exam' : 'practice')
+    );
+  }
+
+  function buildAttemptView(
+    attempt: Attempt,
+    rows: readonly AttemptItemJoinedRow[],
+    serverNow: Date,
+  ): AttemptView {
+    const mode = getMode(attempt.kind);
+    const items = rows.map((row) => toAttemptItemView(row, attempt, mode));
+    const base: AttemptView = {
+      id: attempt.id,
+      kind: attempt.kind,
+      mode,
+      source: attempt.source,
+      retryOf: attempt.retryOf,
+      topicId: attempt.topicId,
+      timerMinutes: attempt.timerMinutes,
+      status: attempt.status,
+      serverNow: serverNow.toISOString(),
+      startedAt: attempt.startedAt.toISOString(),
+      deadlineAt: attempt.deadlineAt ? attempt.deadlineAt.toISOString() : null,
+      finishedAt: attempt.finishedAt ? attempt.finishedAt.toISOString() : null,
+      questionCount: attempt.questionCount,
+      correctCount: attempt.correctCount,
+      percent: attempt.percent,
+      grade: attempt.grade as AttemptGrade | null,
+      coinsAwarded: attempt.coinsAwarded,
+      xpAwarded: attempt.xpAwarded,
+      items,
+    };
+
+    if (attempt.status === 'finished') {
+      return {
+        ...base,
+        topicBreakdown: buildTopicBreakdown(rows),
+      };
+    }
+
+    return base;
+  }
+
+  async function runAfterCommits(
+    callbacks: readonly ((() => Promise<void>) | undefined)[],
+  ): Promise<void> {
+    for (const cb of callbacks) {
+      if (cb) await cb();
+    }
+  }
+
+  async function finalizeAttemptInTx(
+    tx: Tx,
+    attempt: Attempt,
+    now: Date,
+  ): Promise<{ afterCommit?: (() => Promise<void>) | undefined }> {
+    const rows = await findAttemptItemsWithQuestions(tx, attempt.id);
+    const setTruePositions: number[] = [];
+    const setFalsePositions: number[] = [];
+    const correctQuestionIds: string[] = [];
+    const wrongQuestionIds: string[] = [];
+
+    for (const row of rows) {
+      const storedAnswer = parseStoredAnswer(row.item.answer);
+      let isCorrect: boolean;
+      if (row.item.answeredAt === null || storedAnswer === null) {
+        isCorrect = false;
+      } else if (row.item.isCorrect !== null) {
+        isCorrect = row.item.isCorrect;
+      } else {
+        isCorrect = evaluateAnswer(row.question, row.item.optionOrder, storedAnswer);
+      }
+
+      if (isCorrect !== row.item.isCorrect) {
+        if (isCorrect) {
+          setTruePositions.push(row.item.position);
+        } else {
+          setFalsePositions.push(row.item.position);
+        }
+      }
+
+      if (isCorrect) {
+        correctQuestionIds.push(row.question.id);
+      } else {
+        wrongQuestionIds.push(row.question.id);
+      }
+    }
+
+    await updateAttemptItemsCorrectness(tx, attempt.id, setTruePositions, true);
+    await updateAttemptItemsCorrectness(tx, attempt.id, setFalsePositions, false);
+
+    const questionCount = rows.length;
+    const correctCount = correctQuestionIds.length;
+    const percent = computePercent(correctCount, questionCount);
+    const grade = computeGrade(percent);
+
+    let coinsAwarded = 0;
+    let xpAwarded = 0;
+    const afterCommitCallbacks: ((() => Promise<void>) | undefined)[] = [];
+
+    const policy = policyMap.get(attempt.kind);
+    let newCorrectCount = 0;
+
+    if (attempt.userId !== null) {
+      newCorrectCount = await claimFirstTimeSolvedQuestions(
+        tx,
+        attempt.userId,
+        correctQuestionIds,
+        now,
+      );
+      await upsertWrongQuestions(tx, attempt.userId, wrongQuestionIds, now);
+
+      const rewards = await rewardsHook.awardAttemptRewards(tx, {
+        attemptId: attempt.id,
+        userId: attempt.userId,
+        kind: attempt.kind,
+        newCorrectCount,
+        percent,
+      });
+      coinsAwarded = rewards.coinsAwarded;
+      xpAwarded = rewards.xpAwarded;
+      afterCommitCallbacks.push(rewards.afterCommit);
+    }
+
+    if (policy?.onFinish) {
+      const effects = await policy.onFinish(tx, {
+        attemptId: attempt.id,
+        userId: attempt.userId,
+        kind: attempt.kind,
+        source: attempt.source,
+        topicId: attempt.topicId,
+        questionCount,
+        correctCount,
+        newCorrectCount,
+        percent,
+        grade,
+        startedAt: attempt.startedAt,
+        finishedAt: now,
+      });
+      if (effects?.afterCommit) {
+        afterCommitCallbacks.push(effects.afterCommit);
+      }
+    }
+
+    await markAttemptFinished(tx, attempt.id, {
+      finishedAt: now,
+      correctCount,
+      percent,
+      grade,
+      coinsAwarded,
+      xpAwarded,
+    });
+
+    const activeCallbacks = afterCommitCallbacks.filter(
+      (cb): cb is () => Promise<void> => cb !== undefined,
+    );
+    return activeCallbacks.length > 0
+      ? { afterCommit: () => runAfterCommits(activeCallbacks) }
+      : {};
+  }
+
+  async function lazyFinalizeIfExpired(attempt: Attempt, now: Date): Promise<boolean> {
+    if (attempt.status !== 'active' || !isPastDeadline(attempt, now)) {
+      return false;
+    }
+    const afterCommit = await withTx(db, async (tx) => {
+      const locked = await findAttemptByIdForUpdate(tx, attempt.id);
+      if (locked?.status !== 'active' || !isPastDeadline(locked, now)) {
+        return undefined;
+      }
+      const finalized = await finalizeAttemptInTx(tx, locked, now);
+      return finalized.afterCommit;
+    });
+    await afterCommit?.();
+    return true;
+  }
+
+  async function loadAttemptViewById(attemptId: string, now: Date): Promise<AttemptView> {
+    const attempt = await findAttemptById(db, attemptId);
+    if (!attempt) {
+      throw new AppError('NOT_FOUND', 'Attempt not found');
+    }
+    const items = await findAttemptItemsWithQuestions(db, attempt.id);
+    return buildAttemptView(attempt, items, now);
+  }
+
+  return {
+    async createAttempt(actor, input) {
+      const policy = getPolicy(input.kind);
+      const now = getNow();
+
+      let guestTokenToSet: string | null = null;
+      let owner: AttemptOwnerRef;
+      if (actor.user) {
+        owner = { userId: actor.user.id };
+      } else {
+        const existingHash = resolveGuestTokenHash(actor.guestToken);
+        if (existingHash) {
+          owner = { guestTokenHash: existingHash };
+        } else {
+          const freshToken = generateOpaqueToken();
+          guestTokenToSet = freshToken;
+          owner = { guestTokenHash: hashToken(freshToken) };
+        }
+      }
+
+      const lockKey =
+        owner.userId !== undefined
+          ? `attempt:owner:user:${owner.userId}`
+          : `attempt:owner:guest:${owner.guestTokenHash}`;
+
+      const createdId = await withTx(db, async (tx) => {
+        await acquireOwnerAttemptLock(tx, lockKey);
+
+        let effectiveInput: AttemptCreateInput = input;
+        let retryItems: SelectedAttemptItem[] | null = null;
+
+        if (input.retryOf !== undefined) {
+          const original = await findAttemptById(tx, input.retryOf);
+          if (!original) {
+            throw new AppError('NOT_FOUND', 'Original attempt not found');
+          }
+          assertAttemptOwnership(original, actor);
+          if (original.kind !== input.kind) {
+            throw new AppError('VALIDATION_ERROR', 'Retry kind does not match original attempt');
+          }
+          effectiveInput = {
+            kind: input.kind,
+            topicId: original.topicId ?? input.topicId,
+            source: original.source ?? input.source,
+            timerMinutes: original.timerMinutes ?? input.timerMinutes,
+            retryOf: original.id,
+          };
+          const rows = await findActiveRetryQuestions(tx, original.id);
+          if (rows.length === 0) {
+            throw new AppError('VALIDATION_ERROR', 'No active questions remain for retry');
+          }
+          retryItems = rows.map((row) => ({
+            questionId: row.questionId,
+            optionOrder: row.type === 'mcq' ? shuffleOptionOrder() : null,
+          }));
+        }
+
+        await policy.gate({ tx, user: actor.user, now, input: effectiveInput });
+
+        const selectedItems =
+          retryItems ?? (await policy.select({ tx, user: actor.user, now, input: effectiveInput }));
+
+        if (selectedItems.length === 0) {
+          throw new AppError('VALIDATION_ERROR', 'No questions available for attempt');
+        }
+
+        await expireActiveAttemptsForOwner(tx, owner);
+
+        const durationSeconds = policy.durationSeconds(effectiveInput);
+        const deadlineAt =
+          durationSeconds !== null ? new Date(now.getTime() + durationSeconds * 1000) : null;
+        const timerMinutes = durationSeconds === null ? 0 : Math.round(durationSeconds / 60);
+
+        const created = await insertAttemptWithItems(
+          tx,
+          {
+            userId: owner.userId ?? null,
+            guestTokenHash: owner.guestTokenHash ?? null,
+            kind: effectiveInput.kind,
+            source: effectiveInput.source ?? null,
+            retryOf: effectiveInput.retryOf ?? null,
+            timerMinutes,
+            topicId: effectiveInput.topicId ?? null,
+            status: 'active',
+            startedAt: now,
+            deadlineAt,
+            questionCount: selectedItems.length,
+          },
+          selectedItems,
+        );
+
+        if (actor.user) {
+          await markQuestionsSeen(
+            tx,
+            actor.user.id,
+            selectedItems.map((item) => item.questionId),
+            now,
+          );
+        }
+
+        return created.id;
+      });
+
+      const attempt = await loadAttemptViewById(createdId, now);
+      return { attempt, guestTokenToSet };
+    },
+
+    async getActiveAttempt(actor) {
+      const now = getNow();
+      let owner: AttemptOwnerRef | null = null;
+      if (actor.user) {
+        owner = { userId: actor.user.id };
+      } else {
+        const guestHash = resolveGuestTokenHash(actor.guestToken);
+        if (guestHash) owner = { guestTokenHash: guestHash };
+      }
+
+      if (!owner) return null;
+
+      const active = await findLatestActiveAttemptByOwner(db, owner);
+      if (!active) return null;
+
+      const expiredAndFinalized = await lazyFinalizeIfExpired(active, now);
+      if (expiredAndFinalized) return null;
+
+      return loadAttemptViewById(active.id, now);
+    },
+
+    async getAttempt(actor, attemptId) {
+      const now = getNow();
+      const attempt = await findAttemptById(db, attemptId);
+      if (!attempt) {
+        throw new AppError('NOT_FOUND', 'Attempt not found');
+      }
+      assertAttemptOwnership(attempt, actor);
+
+      await lazyFinalizeIfExpired(attempt, now);
+      return loadAttemptViewById(attempt.id, now);
+    },
+
+    async submitAnswer(actor, attemptId, input) {
+      const now = getNow();
+
+      const outcome = await withTx(db, async (tx) => {
+        const attempt = await findAttemptByIdForUpdate(tx, attemptId);
+        if (!attempt) {
+          throw new AppError('NOT_FOUND', 'Attempt not found');
+        }
+        assertAttemptOwnership(attempt, actor);
+
+        if (attempt.status !== 'active') {
+          return { outcome: 'not_active' as const };
+        }
+
+        if (isPastDeadline(attempt, now)) {
+          const finalized = await finalizeAttemptInTx(tx, attempt, now);
+          return { outcome: 'expired_finalized' as const, afterCommit: finalized.afterCommit };
+        }
+
+        const mode = getMode(attempt.kind);
+        const itemRow = await findAttemptItemWithQuestion(tx, attempt.id, input.position);
+        if (!itemRow) {
+          throw new AppError('NOT_FOUND', 'Attempt question not found');
+        }
+
+        if (mode === 'practice') {
+          if (itemRow.item.answeredAt !== null) {
+            return { outcome: 'already_answered' as const };
+          }
+          if (input.answer === null) {
+            throw new AppError('VALIDATION_ERROR', 'Practice answer cannot be null');
+          }
+          const validatedAnswer = validateAnswerForQuestion(itemRow.question.type, input.answer);
+          const isCorrect = evaluateAnswer(
+            itemRow.question,
+            itemRow.item.optionOrder,
+            validatedAnswer,
+          );
+          const saved = await savePracticeAnswerIfUnanswered(
+            tx,
+            attempt.id,
+            input.position,
+            validatedAnswer,
+            isCorrect,
+            now,
+          );
+          if (!saved) {
+            return { outcome: 'already_answered' as const };
+          }
+          return {
+            outcome: 'practice_answered' as const,
+            response: {
+              position: input.position,
+              answeredAt: now.toISOString(),
+              isCorrect,
+              correctIndex: resolveDisplayedCorrectIndex(
+                itemRow.question,
+                itemRow.item.optionOrder,
+              ),
+              displayAnswer: resolveDisplayAnswer(itemRow.question),
+              explanation: itemRow.question.explanation,
+            },
+          };
+        }
+
+        const validatedExamAnswer =
+          input.answer === null
+            ? null
+            : validateAnswerForQuestion(itemRow.question.type, input.answer);
+        await saveExamAnswer(tx, attempt.id, input.position, validatedExamAnswer, now);
+
+        return {
+          outcome: 'exam_saved' as const,
+          response: {
+            saved: true as const,
+            position: input.position,
+            answeredAt: validatedExamAnswer === null ? null : now.toISOString(),
+          },
+        };
+      });
+
+      if (outcome.outcome === 'not_active') {
+        throw new AppError('CONFLICT', 'Attempt is no longer active');
+      }
+      if (outcome.outcome === 'expired_finalized') {
+        await outcome.afterCommit?.();
+        throw new AppError('CONFLICT', 'Attempt deadline has passed');
+      }
+      if (outcome.outcome === 'already_answered') {
+        throw new AppError('CONFLICT', 'Question has already been answered');
+      }
+
+      return outcome.response;
+    },
+
+    async toggleFlag(actor, attemptId, position) {
+      const now = getNow();
+      const outcome = await withTx(db, async (tx) => {
+        const attempt = await findAttemptByIdForUpdate(tx, attemptId);
+        if (!attempt) {
+          throw new AppError('NOT_FOUND', 'Attempt not found');
+        }
+        assertAttemptOwnership(attempt, actor);
+
+        if (attempt.status !== 'active') {
+          return { outcome: 'not_active' as const };
+        }
+
+        if (isPastDeadline(attempt, now)) {
+          const finalized = await finalizeAttemptInTx(tx, attempt, now);
+          return { outcome: 'expired_finalized' as const, afterCommit: finalized.afterCommit };
+        }
+
+        const toggled = await toggleAttemptItemFlag(tx, attempt.id, position);
+        if (!toggled) {
+          throw new AppError('NOT_FOUND', 'Attempt question not found');
+        }
+
+        return { outcome: 'toggled' as const, response: toggled };
+      });
+
+      if (outcome.outcome === 'not_active') {
+        throw new AppError('CONFLICT', 'Attempt is no longer active');
+      }
+      if (outcome.outcome === 'expired_finalized') {
+        await outcome.afterCommit?.();
+        throw new AppError('CONFLICT', 'Attempt deadline has passed');
+      }
+
+      return outcome.response;
+    },
+
+    async finishAttempt(actor, attemptId) {
+      const now = getNow();
+      const afterCommit = await withTx(db, async (tx) => {
+        const attempt = await findAttemptByIdForUpdate(tx, attemptId);
+        if (!attempt) {
+          throw new AppError('NOT_FOUND', 'Attempt not found');
+        }
+        assertAttemptOwnership(attempt, actor);
+
+        if (attempt.status === 'finished') {
+          return undefined;
+        }
+        if (attempt.status === 'expired') {
+          throw new AppError('CONFLICT', 'Expired attempt cannot be finished');
+        }
+
+        const finalized = await finalizeAttemptInTx(tx, attempt, now);
+        return finalized.afterCommit;
+      });
+
+      await afterCommit?.();
+      return loadAttemptViewById(attemptId, now);
+    },
+  };
+}

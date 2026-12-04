@@ -3,6 +3,9 @@ import {
   ACCESS_COOKIE_NAME,
   ACCESS_COOKIE_PATH,
   ACCESS_TOKEN_TTL_MINUTES_DEFAULT,
+  GUEST_COOKIE_NAME,
+  GUEST_COOKIE_PATH,
+  GUEST_COOKIE_TTL_DAYS,
   REFRESH_COOKIE_NAME,
   REFRESH_COOKIE_PATH,
   REFRESH_TOKEN_TTL_DAYS_DEFAULT,
@@ -64,6 +67,17 @@ export function clearAuthCookies(
 ): void {
   clearAccessCookie(res, config);
   res.clearCookie(REFRESH_COOKIE_NAME, baseCookieOptions(REFRESH_COOKIE_PATH, config.cookieSecure));
+}
+
+export function guestCookieOptions(cookieSecure: boolean): CookieOptions {
+  return {
+    ...baseCookieOptions(GUEST_COOKIE_PATH, cookieSecure),
+    maxAge: GUEST_COOKIE_TTL_DAYS * MS_PER_DAY,
+  };
+}
+
+export function setGuestCookie(res: Response, token: string, cookieSecure: boolean): void {
+  res.cookie(GUEST_COOKIE_NAME, token, guestCookieOptions(cookieSecure));
 }
 
 export function readCookie(req: { cookies?: unknown }, name: string): string | undefined {
