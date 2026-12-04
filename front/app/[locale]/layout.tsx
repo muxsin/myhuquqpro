@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { Ga4Analytics } from '@/app/analytics';
 import { geologica } from '@/app/fonts/geologica';
@@ -25,16 +27,15 @@ export const metadata: Metadata = {
   },
 };
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
-
 type LocaleLayoutProps = Readonly<{
   children: ReactNode;
   params: Promise<{ locale: string }>;
 }>;
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
+  await connection();
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -57,7 +58,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             </div>
           </QueryProvider>
         </NextIntlClientProvider>
-        <Ga4Analytics />
+        <Ga4Analytics nonce={nonce} />
       </body>
     </html>
   );

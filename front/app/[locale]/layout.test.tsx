@@ -2,18 +2,30 @@ import type * as NextIntlModule from 'next-intl';
 import type * as NextNavigationModule from 'next/navigation';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const setRequestLocaleMock = vi.fn();
-const notFoundMock = vi.fn(() => {
-  throw new Error('NEXT_NOT_FOUND');
-});
+const { setRequestLocaleMock, notFoundMock, connectionMock, headersMock } = vi.hoisted(() => ({
+  setRequestLocaleMock: vi.fn(),
+  notFoundMock: vi.fn(() => {
+    throw new Error('NEXT_NOT_FOUND');
+  }),
+  connectionMock: vi.fn().mockResolvedValue(undefined),
+  headersMock: vi.fn(async () => new Headers([['x-nonce', 'test-nonce-123']])),
+}));
 
 vi.mock('next/font/google', () => ({
   Geologica: () => ({
     variable: '--font-geologica',
     className: 'geologica-font',
   }),
+}));
+
+vi.mock('next/server', () => ({
+  connection: connectionMock,
+}));
+
+vi.mock('next/headers', () => ({
+  headers: headersMock,
 }));
 
 vi.mock('next-intl', async () => {
@@ -36,6 +48,12 @@ vi.mock('next/navigation', async () => {
   };
 });
 
+vi.mock('@/app/analytics', () => ({
+  Ga4Analytics: ({ nonce }: { nonce?: string }) => (
+    <div data-testid="ga4-analytics" data-nonce={nonce ?? ''} />
+  ),
+}));
+
 vi.mock('@/widgets/site-header', () => ({
   SiteHeader: () => <header data-testid="site-header" />,
 }));
@@ -48,26 +66,31 @@ vi.mock('@/widgets/mobile-tab-bar', () => ({
   MobileTabBar: () => <nav data-testid="mobile-tab-bar" />,
 }));
 
-const { default: LocaleLayout, generateStaticParams } = await import('./layout');
+const { default: LocaleLayout } = await import('./layout');
 
 describe('LocaleLayout', () => {
-  it('generates static params for uz, ru, en', () => {
-    expect(generateStaticParams()).toEqual([{ locale: 'uz' }, { locale: 'ru' }, { locale: 'en' }]);
+  beforeEach(() => {
+    setRequestLocaleMock.mockReset();
+    notFoundMock.mockClear();
+    connectionMock.mockClear();
+    headersMock.mockImplementation(async () => new Headers([['x-nonce', 'test-nonce-123']]));
   });
 
-  it('renders html with requested locale lang, geologica variable, and shell regions', async () => {
+  it('awaits connection, passes x-nonce to Ga4Analytics, and renders shell regions', async () => {
     const element = await LocaleLayout({
       children: <p>Content</p>,
       params: Promise.resolve({ locale: 'ru' }),
     });
     const html = renderToStaticMarkup(element);
 
+    expect(connectionMock).toHaveBeenCalledOnce();
     expect(setRequestLocaleMock).toHaveBeenCalledWith('ru');
     expect(html).toContain('lang="ru"');
     expect(html).toContain('--font-geologica');
     expect(html).toContain('data-testid="site-header"');
     expect(html).toContain('data-testid="site-footer"');
     expect(html).toContain('data-testid="mobile-tab-bar"');
+    expect(html).toContain('data-nonce="test-nonce-123"');
     expect(html).toContain('Content');
   });
 

@@ -2,11 +2,9 @@ import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const usePathnameMock = vi.fn(() => '/testlar');
-const useSearchParamsMock = vi.fn(() => new URLSearchParams('page=2'));
 
 vi.mock('next/navigation', () => ({
   usePathname: usePathnameMock,
-  useSearchParams: useSearchParamsMock,
 }));
 
 vi.mock('next/script', () => ({
@@ -28,7 +26,7 @@ describe('Ga4Analytics', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('loads gtag script with nonce and records pageview', () => {
+  it('loads gtag script with nonce and records pathname-only pageview', () => {
     const { container } = render(<Ga4Analytics gaId="G-TEST1234" nonce="nonce-1" />);
     const script = container.querySelector('script[data-testid="ga4-script"]');
 
@@ -38,6 +36,7 @@ describe('Ga4Analytics', () => {
     );
     expect(script).toHaveAttribute('data-nonce', 'nonce-1');
     expect(window.dataLayer).toBeDefined();
-    expect(window.dataLayer?.length).toBeGreaterThanOrEqual(2);
+    const calls = window.dataLayer?.map((entry) => Array.from(entry as ArrayLike<unknown>));
+    expect(calls).toContainEqual(['config', 'G-TEST1234', { page_path: '/testlar' }]);
   });
 });

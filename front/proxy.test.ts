@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { proxy } from './proxy';
+import { config, proxy } from './proxy';
 
 describe('proxy', () => {
   it('sets per-request nonce and CSP header on response and forwarded request', () => {
@@ -18,6 +18,26 @@ describe('proxy', () => {
     expect(csp).toContain('https://i.ytimg.com');
     expect(csp).toContain('https://www.youtube-nocookie.com');
     expect(csp).toContain('https://www.muxsinjon.uz');
+  });
+
+  it('overwrites client-spoofed x-nonce and Content-Security-Policy headers', () => {
+    const request = new NextRequest('https://myhuquqpro.uz/', {
+      headers: {
+        'x-nonce': 'spoofed-nonce',
+        'content-security-policy': "default-src 'unsafe-inline'",
+      },
+    });
+    const response = proxy(request);
+
+    const nonce = request.headers.get('x-nonce');
+    const responseCsp = response.headers.get('Content-Security-Policy');
+    const forwardedCsp = request.headers.get('Content-Security-Policy');
+
+    expect(nonce).toBeTruthy();
+    expect(nonce).not.toBe('spoofed-nonce');
+    expect(responseCsp).toContain(`'nonce-${nonce}'`);
+    expect(responseCsp).not.toContain('spoofed-nonce');
+    expect(forwardedCsp).toBe(responseCsp);
   });
 
   it('generates a fresh nonce per request and redirects /uz to /', () => {
@@ -42,5 +62,21 @@ describe('proxy', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('location')).toBeNull();
     expect(response.headers.get('x-middleware-rewrite')).toBe('https://myhuquqpro.uz/uz');
+  });
+
+  it('matches .html routes while skipping static asset extensions', () => {
+    const pattern = config.matcher[0];
+    if (!pattern) {
+      throw new Error('Matcher pattern missing');
+    }
+    const regex = new RegExp(`^${pattern}$`);
+
+    expect(regex.test('/')).toBe(true);
+    expect(regex.test('/about.html')).toBe(true);
+    expect(regex.test('/konstitutsiya-test.html')).toBe(true);
+    expect(regex.test('/favicon.ico')).toBe(false);
+    expect(regex.test('/logo.png')).toBe(false);
+    expect(regex.test('/_next/static/chunk.js')).toBe(false);
+    expect(regex.test('/api/revalidate')).toBe(false);
   });
 });

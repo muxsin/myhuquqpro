@@ -1,8 +1,8 @@
 'use client';
 
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Script from 'next/script';
-import { Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- augmenting global Window requires interface
@@ -18,7 +18,6 @@ type Ga4TrackerProps = Readonly<{
 
 function Ga4RouteTracker({ gaId }: Ga4TrackerProps) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
     window.dataLayer = window.dataLayer ?? [];
@@ -28,10 +27,8 @@ function Ga4RouteTracker({ gaId }: Ga4TrackerProps) {
       };
       window.gtag('js', new Date());
     }
-    const query = searchParams.toString();
-    const pagePath = query ? `${pathname}?${query}` : pathname;
-    window.gtag('config', gaId, { page_path: pagePath });
-  }, [gaId, pathname, searchParams]);
+    window.gtag('config', gaId, { page_path: pathname });
+  }, [gaId, pathname]);
 
   return null;
 }
@@ -56,9 +53,7 @@ export function Ga4Analytics({
         strategy="afterInteractive"
         {...(nonce ? { nonce } : {})}
       />
-      <Suspense fallback={null}>
-        <Ga4RouteTracker gaId={gaId} />
-      </Suspense>
+      <Ga4RouteTracker gaId={gaId} />
     </>
   );
 }
