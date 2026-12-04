@@ -1,0 +1,69 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { Button } from './button';
+
+describe('Button', () => {
+  it('renders label and triggers click handler when enabled', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    render(<Button onClick={onClick}>Testni boshlash</Button>);
+    await user.click(screen.getByRole('button', { name: 'Testni boshlash' }));
+
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('preserves label in DOM, sets aria-busy and aria-disabled, and blocks clicks while loading', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    render(
+      <Button loading variant="accent" size="lg" onClick={onClick}>
+        Saqlash
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Saqlash' });
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('uses aria-disabled and shows disabledReason tooltip on hover or focus', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    render(
+      <Button disabled disabledReason="PRO obuna kerak" onClick={onClick}>
+        Ochish
+      </Button>,
+    );
+
+    const button = screen.getByRole('button', { name: 'Ochish' });
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+
+    await user.hover(button);
+    const tooltips = await screen.findAllByText('PRO obuna kerak');
+    expect(tooltips.length).toBeGreaterThan(0);
+  });
+
+  it('renders child element when asChild is true', () => {
+    render(
+      <Button asChild variant="soft" size="sm">
+        <a href="https://myhuquqpro.uz/tests">Testlar</a>
+      </Button>,
+    );
+
+    expect(screen.getByRole('link', { name: 'Testlar' })).toHaveAttribute(
+      'href',
+      'https://myhuquqpro.uz/tests',
+    );
+  });
+});
