@@ -4,6 +4,9 @@ import express from 'express';
 import type { Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
+import { createGoogleVerifier } from './core/auth/google.js';
+import type { GoogleVerifier } from './core/auth/google.js';
+import { createAuthGuards } from './core/auth/guards.js';
 import type { RedisHandle } from './core/cache/redis.js';
 import {
   API_PREFIX,
@@ -18,16 +21,48 @@ import { notFound } from './core/http/not-found.js';
 import { createRateLimit } from './core/http/rate-limit.js';
 import { serializeError, serializeRequest } from './core/logger/logger.js';
 import type { Logger } from './core/logger/logger.js';
+import { createMailer } from './core/mail/mailer.js';
+import type { Mailer } from './core/mail/mailer.js';
+import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 
+export type AppEnv = Pick<
+  Env,
+  | 'NODE_ENV'
+  | 'TRUST_PROXY'
+  | 'RATE_LIMIT_PER_MINUTE'
+  | 'JWT_ACCESS_SECRET'
+  | 'ACCESS_TOKEN_TTL_MINUTES'
+  | 'REFRESH_TOKEN_TTL_DAYS'
+  | 'COOKIE_SECURE'
+  | 'GOOGLE_CLIENT_ID'
+  | 'APP_URL'
+  | 'SMTP_HOST'
+  | 'SMTP_PORT'
+  | 'SMTP_USER'
+  | 'SMTP_PASSWORD'
+  | 'MAIL_FROM'
+>;
+
 export type AppDeps = {
-  env: Pick<Env, 'TRUST_PROXY' | 'RATE_LIMIT_PER_MINUTE'>;
+  env: AppEnv;
   logger: Logger;
   redis: RedisHandle | null;
-  db: Pick<DbHandle, 'ping'>;
+  db: Pick<DbHandle, 'ping'> & Partial<Pick<DbHandle, 'db'>>;
+  googleVerifier?: GoogleVerifier | undefined;
+  mailer?: Mailer | undefined;
+  now?: (() => Date) | undefined;
 };
 
-export function createApp({ env, logger, redis, db }: AppDeps): Express {
+export function createApp({
+  env,
+  logger,
+  redis,
+  db,
+  googleVerifier,
+  mailer,
+  now,
+}: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
@@ -62,6 +97,31 @@ export function createApp({ env, logger, redis, db }: AppDeps): Express {
   app.use(cookieParser());
 
   app.use(`${API_PREFIX}/health`, createHealthRouter(redis, db));
+
+  if (db.db) {
+    const guards = createAuthGuards({
+      db: db.db,
+      jwtAccessSecret: env.JWT_ACCESS_SECRET,
+      cookieSecure: env.COOKIE_SECURE,
+      now,
+    });
+    const resolvedGoogle =
+      googleVerifier ?? createGoogleVerifier({ clientId: env.GOOGLE_CLIENT_ID });
+    const resolvedMailer = mailer ?? createMailer({ env, logger });
+    app.use(
+      `${API_PREFIX}/auth`,
+      createAuthRouter({
+        db: db.db,
+        env,
+        redis,
+        logger,
+        guards,
+        googleVerifier: resolvedGoogle,
+        mailer: resolvedMailer,
+        now,
+      }),
+    );
+  }
 
   app.use(notFound);
   app.use(createErrorHandler(logger));
