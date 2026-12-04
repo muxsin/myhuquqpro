@@ -24,7 +24,13 @@
     "consulting": "Maslahat",
     "shop": "Doʻkon",
     "profile": "Profil",
-    "signIn": "Kirish"
+    "results": "Natijalar",
+    "signIn": "Kirish",
+    "locales": {
+      "uz": "Oʻzbekcha",
+      "ru": "Русский",
+      "en": "English"
+    }
   },
   "footer": {
     "sectionsTitle": "Boʻlimlar",
@@ -87,5 +93,49 @@
       "network": "Tarmoqqa ulanib boʻlmadi. Internetni tekshirib qayta urining.",
       "generic": "Soʻrovni bajarib boʻlmadi. Qayta urinib koʻring."
     }
+  },
+  "authViews": {
+    "login": {
+      "metaTitle": "Kirish — MyHuquqPro",
+      "metaDescription": "MyHuquqPro hisobingizga kiring.",
+      "title": "Kirish",
+      "subtitle": "Testlar va natijalaringizga kirish uchun hisobingizga kiring.",
+      "noAccount": "Hisobingiz yoʻqmi?",
+      "createAccount": "Roʼyxatdan oʻtish"
+    },
+    "register": {
+      "metaTitle": "Roʼyxatdan oʻtish — MyHuquqPro",
+      "metaDescription": "MyHuquqPro platformasida yangi hisob yarating.",
+      "title": "Roʼyxatdan oʻtish",
+      "subtitle": "Yangi hisob yaratib, natijalaringizni saqlang.",
+      "hasAccount": "Hisobingiz bormi?",
+      "signIn": "Kirish"
+    },
+    "passwordReset": {
+      "metaTitle": "Parolni tiklash — MyHuquqPro",
+      "metaDescription": "Parolni tiklash uchun havola oling yoki yangi parol oʻrnating.",
+      "forgotTitle": "Parolni tiklash",
+      "forgotSubtitle": "Email manzilingizni kiriting. Tiklash havolasini yuboramiz.",
+      "resetTitle": "Yangi parol oʻrnatish",
+      "resetSubtitle": "Hisobingiz uchun kamida 8 ta belgidan iborat yangi parol kiriting."
+    }
+  },
+  "profile": {
+    "metaTitle": "Profil — MyHuquqPro",
+    "metaDescription": "Shaxsiy maʼlumotlar, natijalar va hisob sozlamalari.",
+    "adminBadge": "Admin",
+    "proActive": "PRO faol",
+    "freePlan": "Bepul tarif",
+    "statsTitle": "Statistika",
+    "attemptsLabel": "Urinishlar",
+    "coinsLabel": "Tangalar",
+    "xpLabel": "XP",
+    "shortcutsTitle": "Boʻlimlar",
+    "resultsLink": "Natijalar tarixi",
+    "mistakesLink": "Xatolar daftari",
+    "editTitle": "Hisob sozlamalari",
+    "localeLabel": "Til",
+    "saveButton": "Saqlash",
+    "saved": "Maʼlumotlar saqlandi."
   }
 }

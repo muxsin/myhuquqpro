@@ -24,7 +24,13 @@
     "consulting": "Консультация",
     "shop": "Магазин",
     "profile": "Профиль",
-    "signIn": "Войти"
+    "results": "Результаты",
+    "signIn": "Войти",
+    "locales": {
+      "uz": "Oʻzbekcha",
+      "ru": "Русский",
+      "en": "English"
+    }
   },
   "footer": {
     "sectionsTitle": "Разделы",
@@ -87,5 +93,49 @@
       "network": "Нет соединения с сервером. Проверьте сеть и повторите.",
       "generic": "Не удалось выполнить запрос. Попробуйте ещё раз."
     }
+  },
+  "authViews": {
+    "login": {
+      "metaTitle": "Вход — MyHuquqPro",
+      "metaDescription": "Войдите в свой аккаунт MyHuquqPro.",
+      "title": "Вход",
+      "subtitle": "Войдите, чтобы продолжить тесты и сохранить результаты.",
+      "noAccount": "Нет аккаунта?",
+      "createAccount": "Зарегистрироваться"
+    },
+    "register": {
+      "metaTitle": "Регистрация — MyHuquqPro",
+      "metaDescription": "Создайте новый аккаунт на MyHuquqPro.",
+      "title": "Регистрация",
+      "subtitle": "Создайте аккаунт, чтобы сохранять прогресс.",
+      "hasAccount": "Уже есть аккаунт?",
+      "signIn": "Войти"
+    },
+    "passwordReset": {
+      "metaTitle": "Сброс пароля — MyHuquqPro",
+      "metaDescription": "Получите ссылку для сброса пароля или задайте новый пароль.",
+      "forgotTitle": "Сброс пароля",
+      "forgotSubtitle": "Введите эл. почту, и мы отправим ссылку для сброса.",
+      "resetTitle": "Новый пароль",
+      "resetSubtitle": "Задайте новый пароль минимум из 8 символов."
+    }
+  },
+  "profile": {
+    "metaTitle": "Профиль — MyHuquqPro",
+    "metaDescription": "Личные данные, результаты и настройки аккаунта.",
+    "adminBadge": "Админ",
+    "proActive": "PRO активен",
+    "freePlan": "Базовый тариф",
+    "statsTitle": "Статистика",
+    "attemptsLabel": "Попытки",
+    "coinsLabel": "Монеты",
+    "xpLabel": "XP",
+    "shortcutsTitle": "Разделы",
+    "resultsLink": "История результатов",
+    "mistakesLink": "Работа над ошибками",
+    "editTitle": "Настройки аккаунта",
+    "localeLabel": "Язык",
+    "saveButton": "Сохранить",
+    "saved": "Изменения сохранены."
   }
 }

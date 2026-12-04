@@ -1,17 +1,21 @@
 'use client';
 
-import { ChevronDown, Menu } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { ChevronDown, LogOut, Menu, User } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useSession } from '@/entities/session';
 import { LanguageSwitch } from '@/features/language-switch';
+import { LogoutButton, useLogout } from '@/features/logout';
 import { ROUTES } from '@/shared/config';
-import { Link, usePathname } from '@/shared/i18n';
+import { Link, LOCALES, usePathname, useRouter, type AppLocale } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
 import {
   Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Logo,
   Separator,
@@ -20,6 +24,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
+  Skeleton,
 } from '@/shared/ui';
 
 type NavItem = {
@@ -61,10 +66,16 @@ function isRouteActive(pathname: string, href: string): boolean {
 export function SiteHeader() {
   const t = useTranslations('nav');
   const tCommon = useTranslations('common');
+  const tAuth = useTranslations('auth');
+  const locale = useLocale() as AppLocale;
   const pathname = usePathname();
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, isLoading } = useSession();
+  const { signOut, isPending: isLogoutPending } = useLogout();
 
   const isMoreActive = MORE_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
+  const firstName = user ? (user.name.trim().split(/\s+/)[0] ?? user.name) : null;
 
   return (
     <header className="mx-auto w-full max-w-content px-4 pt-3 md:px-6 md:pt-4 lg:px-8">
@@ -123,9 +134,53 @@ export function SiteHeader() {
         <div className="flex items-center gap-2">
           <LanguageSwitch size="sm" className="hidden sm:inline-flex" />
 
-          <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href={ROUTES.login}>{t('signIn')}</Link>
-          </Button>
+          {isLoading ? (
+            <div role="status" aria-label={tCommon('loading')} className="hidden sm:inline-flex">
+              <Skeleton className="h-8 w-20 rounded-control" />
+            </div>
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="hidden max-w-44 sm:inline-flex">
+                  <User className="size-4 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{firstName}</span>
+                  <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel className="max-w-48 truncate">{user.name}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href={ROUTES.profile}>{t('profile')}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href={ROUTES.profileResults}>{t('results')}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel>{t('selectLanguage')}</DropdownMenuLabel>
+                {LOCALES.map((item) => (
+                  <DropdownMenuItem
+                    key={item}
+                    onSelect={() => router.replace(pathname, { locale: item })}
+                    className={cn(
+                      item === locale && 'bg-primary-soft text-primary-soft-foreground',
+                    )}
+                  >
+                    {t(`locales.${item}`)}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem disabled={isLogoutPending} onSelect={() => signOut()}>
+                  <LogOut className="size-4" aria-hidden="true" />
+                  <span>{tAuth('signOut')}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button asChild size="sm" className="hidden sm:inline-flex">
+              <Link href={ROUTES.login}>{t('signIn')}</Link>
+            </Button>
+          )}
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
@@ -170,9 +225,32 @@ export function SiteHeader() {
 
               <div className="flex flex-col gap-3">
                 <LanguageSwitch size="default" />
-                <Button asChild className="w-full" onClick={() => setMenuOpen(false)}>
-                  <Link href={ROUTES.login}>{t('signIn')}</Link>
-                </Button>
+                {isLoading ? (
+                  <Skeleton className="h-10 w-full rounded-control" />
+                ) : user ? (
+                  <div className="flex flex-col gap-2">
+                    <p className="truncate px-1 text-body2-m text-foreground">{user.name}</p>
+                    <Link
+                      href={ROUTES.profile}
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-control px-3 py-2 text-body2-m text-foreground transition-colors duration-300 ease-out hover:bg-secondary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                    >
+                      {t('profile')}
+                    </Link>
+                    <Link
+                      href={ROUTES.profileResults}
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-control px-3 py-2 text-body2-m text-foreground transition-colors duration-300 ease-out hover:bg-secondary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                    >
+                      {t('results')}
+                    </Link>
+                    <LogoutButton className="w-full" onLoggedOut={() => setMenuOpen(false)} />
+                  </div>
+                ) : (
+                  <Button asChild className="w-full" onClick={() => setMenuOpen(false)}>
+                    <Link href={ROUTES.login}>{t('signIn')}</Link>
+                  </Button>
+                )}
               </div>
             </SheetContent>
           </Sheet>

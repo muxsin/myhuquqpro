@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { logout, mapAuthApiError } from '@/entities/session';
+import { logout, mapAuthApiError, sessionKeys } from '@/entities/session';
 import { ApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
@@ -32,6 +32,7 @@ export function useLogout(options: UseLogoutOptions = {}) {
     },
     onSuccess: () => {
       queryClient.clear();
+      queryClient.setQueryData(sessionKeys.me(), null);
       onSuccess?.();
       router.replace(redirectTo);
     },

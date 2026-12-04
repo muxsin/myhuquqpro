@@ -1,0 +1,170 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sessionKeys, type SessionUser } from '@/entities/session';
+import { resetAuthRefreshState } from '@/shared/api';
+import type * as I18nModule from '@/shared/i18n';
+import uzMessages from '@/shared/i18n/messages/uz.json';
+import { ProfileView } from './profile-view';
+
+const { replaceMock, toastSuccessMock } = vi.hoisted(() => ({
+  replaceMock: vi.fn(),
+  toastSuccessMock: vi.fn(),
+}));
+
+vi.mock('sonner', () => ({
+  toast: {
+    success: toastSuccessMock,
+    error: vi.fn(),
+  },
+}));
+
+vi.mock('@/shared/i18n', async () => {
+  const actual = await vi.importActual<typeof I18nModule>('@/shared/i18n');
+  return {
+    ...actual,
+    usePathname: () => '/profil',
+    useRouter: () => ({ replace: replaceMock }),
+    Link: ({ href, children, ...props }: { href: string; children: ReactNode }) => (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    ),
+  };
+});
+
+const adminUser: SessionUser = {
+  id: 'u-admin',
+  email: 'owner@myhuquqpro.uz',
+  name: 'Nodirbek Jalilov',
+  role: 'admin',
+  isOwner: true,
+  locale: 'uz',
+  proUntil: null,
+  coins: 1250,
+  xp: 3400,
+  attemptsCount: 12,
+  bestPercent: 95,
+  bestGrade: 'A+',
+};
+
+function renderProfileView(client: QueryClient) {
+  return render(
+    <NextIntlClientProvider locale="uz" messages={uzMessages}>
+      <QueryClientProvider client={client}>
+        <ProfileView />
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+}
+
+describe('ProfileView', () => {
+  beforeEach(() => {
+    resetAuthRefreshState();
+    replaceMock.mockReset();
+    toastSuccessMock.mockReset();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('redirects unauthenticated visitors to login', async () => {
+    const client = new QueryClient();
+    client.setQueryData(sessionKeys.me(), null);
+
+    renderProfileView(client);
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
+    expect(screen.queryByText(uzMessages.profile.editTitle)).not.toBeInTheDocument();
+  });
+
+  it('renders user text safely (no XSS), admin badge, stats, links, and logout button', () => {
+    const client = new QueryClient();
+    const xssName = '<img src=x onerror=alert(1)>';
+    client.setQueryData(sessionKeys.me(), {
+      ...adminUser,
+      name: xssName,
+    });
+
+    const { container } = renderProfileView(client);
+
+    expect(screen.getByRole('heading', { level: 1, name: xssName })).toBeInTheDocument();
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('owner@myhuquqpro.uz')).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.profile.adminBadge)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.profile.proActive)).toBeInTheDocument();
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(screen.getByText('1 250')).toBeInTheDocument();
+    expect(screen.getByText('3 400')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: uzMessages.profile.resultsLink })).toHaveAttribute(
+      'href',
+      '/profil/natijalar',
+    );
+    expect(screen.getByRole('link', { name: uzMessages.profile.mistakesLink })).toHaveAttribute(
+      'href',
+      '/profil/xatolar',
+    );
+    expect(screen.getByRole('button', { name: uzMessages.auth.signOut })).toBeInTheDocument();
+  });
+
+  it('validates and submits profile edits to PATCH /api/me', async () => {
+    const user = userEvent.setup();
+    const initialUser: SessionUser = {
+      ...adminUser,
+      role: 'user',
+      isOwner: false,
+    };
+    const updatedUser: SessionUser = {
+      ...initialUser,
+      name: 'Ali Valiyev',
+      locale: 'ru',
+    };
+
+    const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if (url.endsWith('/me') && init?.method === 'PATCH') {
+        return Promise.resolve(new Response(JSON.stringify(updatedUser), { status: 200 }));
+      }
+      return Promise.resolve(new Response(JSON.stringify(initialUser), { status: 200 }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity } },
+    });
+    client.setQueryData(sessionKeys.me(), initialUser);
+
+    renderProfileView(client);
+
+    expect(screen.queryByText(uzMessages.profile.adminBadge)).not.toBeInTheDocument();
+    expect(screen.getByText(uzMessages.profile.freePlan)).toBeInTheDocument();
+
+    const saveButton = screen.getByRole('button', { name: uzMessages.profile.saveButton });
+    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+
+    const nameInput = screen.getByLabelText(uzMessages.auth.nameLabel);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'A');
+    await user.click(saveButton);
+
+    expect(screen.getByText(uzMessages.auth.validation.nameLength)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Ali Valiyev');
+    await user.click(screen.getByLabelText(uzMessages.profile.localeLabel));
+    await user.click(await screen.findByRole('option', { name: uzMessages.nav.locales.ru }));
+    await user.click(screen.getByRole('button', { name: uzMessages.profile.saveButton }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain('/me');
+    expect(init.method).toBe('PATCH');
+    expect(JSON.parse(String(init.body))).toEqual({ name: 'Ali Valiyev', locale: 'ru' });
+    expect(toastSuccessMock).toHaveBeenCalledWith(uzMessages.profile.saved);
+    expect(replaceMock).toHaveBeenCalledWith('/profil', { locale: 'ru' });
+  });
+});

@@ -62,7 +62,7 @@ describe('LogoutButton', () => {
     await user.click(screen.getByRole('button', { name: uzMessages.auth.signOut }));
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/'));
-    expect(client.getQueryData(sessionKeys.me())).toBeUndefined();
+    expect(client.getQueryData(sessionKeys.me())).toBeNull();
     expect(client.getQueryData(['topics'])).toBeUndefined();
     expect(fetchMock).toHaveBeenCalledOnce();
   });
@@ -92,7 +92,7 @@ describe('LogoutButton', () => {
     await user.click(screen.getByRole('button', { name: uzMessages.auth.signOut }));
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
-    expect(client.getQueryData(sessionKeys.me())).toBeUndefined();
+    expect(client.getQueryData(sessionKeys.me())).toBeNull();
   });
 
   it('shows translated error toast if logout fails with 500', async () => {
