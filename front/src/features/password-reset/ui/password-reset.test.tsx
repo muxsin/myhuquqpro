@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sessionKeys } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
@@ -35,13 +36,15 @@ vi.mock('@/shared/i18n', async () => {
   };
 });
 
-function renderWithProviders(ui: ReactNode) {
-  const client = new QueryClient();
-  return render(
-    <NextIntlClientProvider locale="uz" messages={uzMessages}>
-      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
-    </NextIntlClientProvider>,
-  );
+function renderWithProviders(ui: ReactNode, client = new QueryClient()) {
+  return {
+    client,
+    ...render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+      </NextIntlClientProvider>,
+    ),
+  };
 }
 
 describe('password-reset forms', () => {
@@ -78,14 +81,18 @@ describe('password-reset forms', () => {
     );
   });
 
-  it('ResetPasswordForm accepts prefilled token, validates password, and redirects on success', async () => {
+  it('ResetPasswordForm accepts prefilled token, clears session cache, and redirects on success', async () => {
     const user = userEvent.setup();
     const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 
-    renderWithProviders(<ResetPasswordForm token="reset-tok-1" />);
+    const client = new QueryClient();
+    client.setQueryData(sessionKeys.me(), { id: 'u-1' });
+    client.setQueryData(['topics'], [{ id: 't-1' }]);
+
+    renderWithProviders(<ResetPasswordForm token="reset-tok-1" />, client);
 
     expect(screen.queryByLabelText(uzMessages.auth.tokenLabel)).not.toBeInTheDocument();
 
@@ -100,6 +107,8 @@ describe('password-reset forms', () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
     expect(toastSuccessMock).toHaveBeenCalledWith(uzMessages.auth.resetSuccess);
+    expect(client.getQueryData(sessionKeys.me())).toBeNull();
+    expect(client.getQueryData(['topics'])).toBeUndefined();
   });
 
   it('ResetPasswordForm renders token input when token prop is missing and translates invalid token errors', async () => {

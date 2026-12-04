@@ -1,10 +1,15 @@
 'use client';
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
-import { mapAuthApiError, resetPassword, ResetPasswordInputSchema } from '@/entities/session';
+import {
+  mapAuthApiError,
+  resetPassword,
+  ResetPasswordInputSchema,
+  sessionKeys,
+} from '@/entities/session';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
 
@@ -19,6 +24,7 @@ export type UseResetPasswordOptions = {
 export function useResetPassword(options: UseResetPasswordOptions = {}) {
   const { initialToken = '', redirectTo = ROUTES.login, onSuccess } = options;
   const router = useRouter();
+  const queryClient = useQueryClient();
   const t = useTranslations('auth');
 
   const [token, setToken] = useState(initialToken);
@@ -29,6 +35,8 @@ export function useResetPassword(options: UseResetPasswordOptions = {}) {
   const mutation = useMutation({
     mutationFn: resetPassword,
     onSuccess: () => {
+      queryClient.clear();
+      queryClient.setQueryData(sessionKeys.me(), null);
       toast.success(t('resetSuccess'));
       if (onSuccess) {
         onSuccess();

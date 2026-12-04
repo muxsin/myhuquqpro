@@ -22,7 +22,6 @@ export type AuthTranslator = (key: AuthErrorKey | AuthValidationKey) => string;
 
 const ERROR_CODE_KEY_MAP: Readonly<Record<string, AuthErrorKey>> = {
   INVALID_CREDENTIALS: 'errors.invalidCredentials',
-  UNAUTHORIZED: 'errors.invalidCredentials',
   CONFLICT: 'errors.emailTaken',
   EMAIL_TAKEN: 'errors.emailTaken',
   EMAIL_ALREADY_EXISTS: 'errors.emailTaken',
@@ -138,7 +137,10 @@ export function mapAuthApiError<TField extends string>(
     if (options?.context === 'google') {
       return { fieldErrors: {}, formError: t('errors.googleFailed') };
     }
-    return { fieldErrors: {}, formError: t('errors.invalidCredentials') };
+    if (options?.context === 'login') {
+      return { fieldErrors: {}, formError: t('errors.invalidCredentials') };
+    }
+    return { fieldErrors: {}, formError: t('errors.generic') };
   }
 
   if (options?.context === 'reset' && (error.status === 400 || error.status === 404)) {
@@ -146,6 +148,9 @@ export function mapAuthApiError<TField extends string>(
   }
 
   if (options?.context === 'google') {
+    if (error.status === 503 || error.code === 'SERVICE_UNAVAILABLE') {
+      return { fieldErrors: {}, formError: t('errors.googleUnavailable') };
+    }
     return { fieldErrors: {}, formError: t('errors.googleFailed') };
   }
 

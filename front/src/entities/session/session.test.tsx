@@ -16,6 +16,7 @@ import {
   GuestOnly,
   login,
   logout,
+  mapAuthApiError,
   register,
   RequireAdmin,
   RequireAuth,
@@ -24,6 +25,7 @@ import {
   SessionUserSchema,
   updateProfile,
   useSession,
+  type AuthTranslator,
   type SessionUser,
 } from './index';
 
@@ -342,5 +344,31 @@ describe('entities/session', () => {
     );
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
+  });
+
+  it('mapAuthApiError routes 401/UNAUTHORIZED by context and maps 503 googleUnavailable', () => {
+    const t: AuthTranslator = (key) => key;
+    const unauthorized = new ApiError({
+      status: 401,
+      code: 'UNAUTHORIZED',
+      message: 'Unauthorized',
+    });
+
+    expect(mapAuthApiError(unauthorized, t, [], { context: 'login' }).formError).toBe(
+      'errors.invalidCredentials',
+    );
+    expect(mapAuthApiError(unauthorized, t, [], { context: 'google' }).formError).toBe(
+      'errors.googleFailed',
+    );
+    expect(mapAuthApiError(unauthorized, t, []).formError).toBe('errors.generic');
+
+    const unavailable = new ApiError({
+      status: 503,
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'Service unavailable',
+    });
+    expect(mapAuthApiError(unavailable, t, [], { context: 'google' }).formError).toBe(
+      'errors.googleUnavailable',
+    );
   });
 });

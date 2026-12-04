@@ -11,6 +11,7 @@ import {
   UpdateProfileInputSchema,
   type SessionUser,
 } from '@/entities/session';
+import { ApiError } from '@/shared/api';
 import { LOCALES, usePathname, useRouter, type AppLocale } from '@/shared/i18n';
 
 export type ProfileField = 'name';
@@ -40,6 +41,11 @@ export function useProfileForm(user: SessionUser) {
       }
     },
     onError: (error) => {
+      if (error instanceof ApiError && error.status === 401) {
+        queryClient.setQueryData(sessionKeys.me(), null);
+        void queryClient.invalidateQueries({ queryKey: sessionKeys.me() });
+        return;
+      }
       const mapped = mapAuthApiError<ProfileField>(error, tAuth, ['name']);
       setNameError(mapped.fieldErrors.name);
       setFormError(mapped.formError);

@@ -111,7 +111,7 @@ describe('ProfileView', () => {
     expect(screen.getByRole('button', { name: uzMessages.auth.signOut })).toBeInTheDocument();
   });
 
-  it('wraps long 60-character names with break-words instead of truncating', () => {
+  it('wraps long 60-character names cleanly without truncating', () => {
     const longName = 'A'.repeat(60);
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(sessionKeys.me(), {
@@ -122,8 +122,47 @@ describe('ProfileView', () => {
     renderProfileView(client);
 
     const heading = screen.getByRole('heading', { level: 1, name: longName });
-    expect(heading).toHaveClass('break-words');
+    expect(heading).toHaveClass('min-w-0', 'max-w-full', '[overflow-wrap:anywhere]');
     expect(heading).not.toHaveClass('truncate');
+  });
+
+  it('clears session and avoids invalidCredentials error when PATCH /api/me returns 401', async () => {
+    const user = userEvent.setup();
+    const initialUser: SessionUser = {
+      ...adminUser,
+      role: 'user',
+      isOwner: false,
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        if (url.endsWith('/auth/refresh')) {
+          return Promise.resolve(new Response(null, { status: 401 }));
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'Expired' } }), {
+            status: 401,
+          }),
+        );
+      }),
+    );
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity } },
+    });
+    client.setQueryData(sessionKeys.me(), initialUser);
+
+    renderProfileView(client);
+
+    const nameInput = screen.getByLabelText(uzMessages.auth.nameLabel);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Yangi Ism');
+    await user.click(screen.getByRole('button', { name: uzMessages.profile.saveButton }));
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
+    expect(client.getQueryData(sessionKeys.me())).toBeNull();
+    expect(screen.queryByText(uzMessages.auth.errors.invalidCredentials)).not.toBeInTheDocument();
   });
 
   it('validates and submits profile edits to PATCH /api/me', async () => {
