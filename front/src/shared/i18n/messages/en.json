@@ -1,0 +1,13 @@
+{
+  "common": {
+    "appName": "MyHuquqPro",
+    "loading": "Loading",
+    "retry": "Try again",
+    "notFound": "Page not found"
+  },
+  "home": {
+    "title": "MyHuquqPro",
+    "subtitle": "Tests, exam simulator, and lessons on Uzbekistan law",
+    "startTest": "Start test"
+  }
+}

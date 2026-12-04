@@ -1,0 +1,13 @@
+{
+  "common": {
+    "appName": "MyHuquqPro",
+    "loading": "Загрузка",
+    "retry": "Повторить",
+    "notFound": "Страница не найдена"
+  },
+  "home": {
+    "title": "MyHuquqPro",
+    "subtitle": "Тесты, экзамен и уроки по праву Узбекистана",
+    "startTest": "Начать тест"
+  }
+}

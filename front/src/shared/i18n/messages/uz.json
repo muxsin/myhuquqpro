@@ -1,0 +1,13 @@
+{
+  "common": {
+    "appName": "MyHuquqPro",
+    "loading": "Yuklanmoqda",
+    "retry": "Qayta urinish",
+    "notFound": "Sahifa topilmadi"
+  },
+  "home": {
+    "title": "MyHuquqPro",
+    "subtitle": "Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar",
+    "startTest": "Testni boshlash"
+  }
+}
