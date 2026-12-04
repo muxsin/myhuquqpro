@@ -6,6 +6,8 @@ type LocaleCase = {
   mainNavLabel: string;
   mobileNavLabel: string;
   openMenuLabel: string;
+  moreLabel: string;
+  moreItems: readonly string[];
   selectLanguageLabel: string;
   subtitle: string;
   startTest: string;
@@ -20,6 +22,8 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     mainNavLabel: 'Asosiy navigatsiya',
     mobileNavLabel: 'Mobil navigatsiya',
     openMenuLabel: 'Menyuni ochish',
+    moreLabel: 'Koʻproq',
+    moreItems: ['Cheatsheet', 'Legal English', 'Maslahat', 'Doʻkon'],
     selectLanguageLabel: 'Tilni tanlash',
     subtitle: 'Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar',
     startTest: 'Testni boshlash',
@@ -32,6 +36,8 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     mainNavLabel: 'Основная навигация',
     mobileNavLabel: 'Мобильная навигация',
     openMenuLabel: 'Открыть меню',
+    moreLabel: 'Ещё',
+    moreItems: ['Шпаргалка', 'Legal English', 'Консультация', 'Магазин'],
     selectLanguageLabel: 'Выбор языка',
     subtitle: 'Тесты, экзамен и уроки по праву Узбекистана',
     startTest: 'Начать тест',
@@ -44,6 +50,8 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     mainNavLabel: 'Main navigation',
     mobileNavLabel: 'Mobile navigation',
     openMenuLabel: 'Open menu',
+    moreLabel: 'More',
+    moreItems: ['Cheatsheet', 'Legal English', 'Consulting', 'Shop'],
     selectLanguageLabel: 'Select language',
     subtitle: 'Tests, exam simulator, and lessons on Uzbekistan law',
     startTest: 'Start test',
@@ -63,10 +71,12 @@ function getViewportWidth(page: Page): number {
 test.describe('Site shell', () => {
   let consoleErrors: string[] = [];
   let pageErrors: string[] = [];
+  let failedRequests: string[] = [];
 
   test.beforeEach(({ page }) => {
     consoleErrors = [];
     pageErrors = [];
+    failedRequests = [];
 
     page.on('console', (message) => {
       if (message.type() === 'error') {
@@ -77,23 +87,59 @@ test.describe('Site shell', () => {
     page.on('pageerror', (error) => {
       pageErrors.push(error.message);
     });
+
+    page.on('response', (response) => {
+      if (response.status() >= 400) {
+        failedRequests.push(`${response.status()} ${response.url()}`);
+      }
+    });
+
+    page.on('requestfailed', (request) => {
+      failedRequests.push(`FAILED ${request.url()}`);
+    });
   });
 
   test.afterEach(() => {
     expect(consoleErrors, 'Expected zero console errors').toEqual([]);
     expect(pageErrors, 'Expected zero page errors').toEqual([]);
+    expect(failedRequests, 'Expected zero failed network requests').toEqual([]);
   });
 
   for (const item of LOCALE_CASES) {
     test(`renders shell and responsive navigation for ${item.locale}`, async ({ page }) => {
       const width = getViewportWidth(page);
 
-      await page.goto(item.path);
+      await page.goto(item.path, { waitUntil: 'networkidle' });
 
       await expect(page.locator('html')).toHaveAttribute('lang', item.locale);
       await expect(page.getByRole('heading', { level: 1, name: 'MyHuquqPro' })).toBeVisible();
       await expect(page.getByText(item.subtitle)).toBeVisible();
       await expect(page.getByRole('link', { name: item.startTest })).toBeVisible();
+
+      const layoutAudit = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const bodyStyle = getComputedStyle(document.body);
+        const loadedFamilies = [...document.fonts]
+          .filter((font) => font.status === 'loaded')
+          .map((font) => font.family);
+
+        return {
+          bodyBg: bodyStyle.backgroundColor,
+          bodyColor: bodyStyle.color,
+          bodyFont: bodyStyle.fontFamily,
+          hasDarkClass:
+            document.documentElement.classList.contains('dark') ||
+            document.body.classList.contains('dark'),
+          hasGeologica: loadedFamilies.some((family) => family.includes('Geologica')),
+          hasOverflow: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+
+      expect(layoutAudit.hasDarkClass).toBe(false);
+      expect(layoutAudit.bodyBg).toBe('rgb(247, 251, 248)');
+      expect(layoutAudit.bodyColor).toBe('rgb(16, 32, 63)');
+      expect(layoutAudit.hasGeologica).toBe(true);
+      expect(layoutAudit.hasOverflow).toBe(false);
 
       const footer = page.getByRole('contentinfo');
       await expect(footer).toBeVisible();
@@ -108,16 +154,43 @@ test.describe('Site shell', () => {
         await expect(menuButton).toBeHidden();
         await expect(mobileTabBar).toBeHidden();
         await expect(page.locator('header').getByRole('link', { name: item.signIn })).toBeVisible();
+
+        const moreButton = headerNav.getByRole('button', { name: item.moreLabel });
+        await moreButton.click();
+        await expect(page.getByRole('menu')).toBeVisible();
+        for (const menuItem of item.moreItems) {
+          await expect(page.getByRole('menuitem', { name: menuItem })).toBeVisible();
+        }
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('menu')).toBeHidden();
       } else if (width >= 768) {
         await expect(headerNav).toBeHidden();
         await expect(menuButton).toBeVisible();
         await expect(mobileTabBar).toBeHidden();
         await expect(page.locator('header').getByRole('link', { name: item.signIn })).toBeVisible();
+
+        await menuButton.click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible();
+        for (const menuItem of item.moreItems) {
+          await expect(dialog.getByRole('link', { name: menuItem })).toBeVisible();
+        }
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
       } else {
         await expect(headerNav).toBeHidden();
         await expect(menuButton).toBeVisible();
         await expect(mobileTabBar).toBeVisible();
         await expect(page.locator('header').getByRole('link', { name: item.signIn })).toBeHidden();
+
+        await menuButton.click();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog).toBeVisible();
+        for (const menuItem of item.moreItems) {
+          await expect(dialog.getByRole('link', { name: menuItem })).toBeVisible();
+        }
+        await page.keyboard.press('Escape');
+        await expect(dialog).toBeHidden();
       }
     });
   }

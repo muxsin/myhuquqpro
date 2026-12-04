@@ -10,6 +10,7 @@ coverage/
 *.tsbuildinfo
 .eslintcache
 next-env.d.ts
+front/AGENTS.md
 
 # Test output
 playwright-report/
