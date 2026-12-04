@@ -14,7 +14,8 @@ Security wins over speed and convenience.
 - argon2id passwords, min 8 chars. Generic "wrong email or password".
 - Login rate limit: 10 failures per 15 min per IP + email. Password reset: 3 per hour per email, same response whether the email exists or not.
 - Sessions per [ADR 0003](../decisions/0003-sessions.md). Logout revokes the refresh family.
-- Google ID token verified for audience, issuer, expiry, `email_verified`.
+- Google ID token verified for audience, issuer, expiry, `email_verified`. Linking Google onto a matching verified email clears `passwordHash`, invalidates unused resets, and revokes existing refresh sessions ([ADR 0011](../decisions/0011-auth-providers.md)).
+- `PasswordResetView` strips `?token=` from the browser URL via `history.replaceState` once captured.
 
 ## Cheating and abuse
 
@@ -35,7 +36,7 @@ Security wins over speed and convenience.
 ## Secrets and data
 
 - Secrets only in env. `.env` files are never committed or read by agents.
-- Logs redact cookies, tokens, passwords, codes.
+- Logs redact cookies, `authorization`, `referer`, `x-revalidate-secret`, tokens, passwords, codes.
 - Postgres and Redis listen on localhost only. Backups encrypted off the server ([deployment.md](deployment.md)).
 
 ## Known legacy issues fixed by the rebuild

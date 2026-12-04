@@ -8,4 +8,4 @@
 - Password reset by email link (single use, 30 min, stored hashed). SMTP and Google OAuth settings come from env.
 - Roles: `user`, `admin`. The owner account is seeded from env and cannot be demoted.
 
-**Consequences.** Linking a Google login to an existing email account requires the email to be verified by Google.
+**Consequences.** Linking a Google login to an existing email account requires `email_verified` from Google, clears `passwordHash`, invalidates unused password resets, and revokes existing refresh sessions.

@@ -73,7 +73,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `src/entities/session/` | `session-api.ts` (Zod-validated auth/profile API), `schemas.ts` (`SessionUserSchema`), `use-session.ts` (`sessionKeys`, `useSession`), `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
+| `src/entities/session/` | `session-api.ts` (Zod-validated auth/profile API), `schemas.ts` (`SessionUserSchema`), `use-session.ts` (`sessionKeys`, `useSession`), `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
 
 ## Shared (`src/shared/`)
 
