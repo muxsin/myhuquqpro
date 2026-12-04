@@ -6,11 +6,18 @@ const UPDATED_NAME = 'Vali Karimov';
 const INITIAL_PASSWORD = 'InitialPassword123!';
 const RESET_PASSWORD = 'UpdatedPassword456!';
 
-function isExpectedGuestSession401(message: ConsoleMessage): boolean {
+function isExpectedAuthNegativeConsole(message: ConsoleMessage, allowNegative: boolean): boolean {
   const url = message.location().url;
   const text = message.text();
+  if (text.includes('401') && (url.endsWith('/api/auth/me') || url.endsWith('/api/auth/refresh'))) {
+    return true;
+  }
+  if (!allowNegative) {
+    return false;
+  }
   return (
-    text.includes('401') && (url.endsWith('/api/auth/me') || url.endsWith('/api/auth/refresh'))
+    (text.includes('401') && url.endsWith('/api/auth/login')) ||
+    (text.includes('422') && url.endsWith('/api/auth/password/reset'))
   );
 }
 
@@ -45,6 +52,7 @@ test.describe.serial('Auth and profile flows', () => {
   let consoleErrors: string[] = [];
   let pageErrors: string[] = [];
   let dialogs: string[] = [];
+  let allowNegativeAuthConsole = false;
   let userEmail = '';
 
   test.beforeAll(({}, testInfo) => {
@@ -56,9 +64,13 @@ test.describe.serial('Auth and profile flows', () => {
     consoleErrors = [];
     pageErrors = [];
     dialogs = [];
+    allowNegativeAuthConsole = false;
 
     page.on('console', (message) => {
-      if (message.type() === 'error' && !isExpectedGuestSession401(message)) {
+      if (
+        message.type() === 'error' &&
+        !isExpectedAuthNegativeConsole(message, allowNegativeAuthConsole)
+      ) {
         consoleErrors.push(`${message.text()} (${message.location().url})`);
       }
     });
@@ -130,7 +142,13 @@ test.describe.serial('Auth and profile flows', () => {
     const width = getViewportWidth(page);
 
     await page.goto('/kirish');
+    allowNegativeAuthConsole = true;
     await page.getByLabel('Email').fill(userEmail);
+    await page.getByRole('textbox', { name: 'Parol', exact: true }).fill('WrongPassword999!');
+    await page.getByRole('button', { name: 'Kirish' }).click();
+    await expect(page.getByText('Email yoki parol notoʻgʻri. Qayta tekshiring.')).toBeVisible();
+    allowNegativeAuthConsole = false;
+
     await page.getByRole('textbox', { name: 'Parol', exact: true }).fill(INITIAL_PASSWORD);
     await page.getByRole('button', { name: 'Kirish' }).click();
 
@@ -164,6 +182,9 @@ test.describe.serial('Auth and profile flows', () => {
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(UPDATED_NAME);
     await expect(page.getByLabel('Имя')).toHaveValue(UPDATED_NAME);
+
+    await page.goto('/ru/kirish');
+    await expect(page).toHaveURL(/\/ru\/profil$/);
   });
 
   test('requests password reset, reads token from e2e mailbox, resets password, and signs in', async ({
@@ -201,6 +222,16 @@ test.describe.serial('Auth and profile flows', () => {
 
     await expect(page).toHaveURL(/\/kirish$/);
 
+    allowNegativeAuthConsole = true;
+    await page.goto(`/parol-tiklash?token=${encodeURIComponent(mailBody.resetToken ?? '')}`);
+    await page.getByRole('textbox', { name: 'Yangi parol', exact: true }).fill('AnotherPass789!');
+    await page.getByRole('button', { name: 'Parolni yangilash' }).click();
+    await expect(
+      page.getByText('Havola eskirgan yoki notoʻgʻri. Yangi havola soʻrang.'),
+    ).toBeVisible();
+    allowNegativeAuthConsole = false;
+
+    await page.goto('/kirish');
     await page.getByLabel('Email').fill(userEmail);
     await page.getByRole('textbox', { name: 'Parol', exact: true }).fill(RESET_PASSWORD);
     await page.getByRole('button', { name: 'Kirish' }).click();
