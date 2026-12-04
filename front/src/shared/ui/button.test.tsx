@@ -54,16 +54,33 @@ describe('Button', () => {
     expect(tooltips.length).toBeGreaterThan(0);
   });
 
-  it('renders child element when asChild is true', () => {
-    render(
-      <Button asChild variant="soft" size="sm">
+  it('renders child element when asChild is true and preserves onClick and disabled guard', async () => {
+    const user = userEvent.setup();
+    const onEnabledClick = vi.fn((event: React.MouseEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+    });
+    const onDisabledClick = vi.fn();
+
+    const { rerender } = render(
+      <Button asChild variant="soft" size="sm" onClick={onEnabledClick}>
         <a href="https://myhuquqpro.uz/tests">Testlar</a>
       </Button>,
     );
 
-    expect(screen.getByRole('link', { name: 'Testlar' })).toHaveAttribute(
-      'href',
-      'https://myhuquqpro.uz/tests',
+    const link = screen.getByRole('link', { name: 'Testlar' });
+    expect(link).toHaveAttribute('href', 'https://myhuquqpro.uz/tests');
+    await user.click(link);
+    expect(onEnabledClick).toHaveBeenCalledOnce();
+
+    rerender(
+      <Button asChild disabled variant="soft" size="sm" onClick={onDisabledClick}>
+        <a href="https://myhuquqpro.uz/tests">Testlar</a>
+      </Button>,
     );
+
+    const disabledLink = screen.getByRole('link', { name: 'Testlar' });
+    expect(disabledLink).toHaveAttribute('aria-disabled', 'true');
+    await user.click(disabledLink);
+    expect(onDisabledClick).not.toHaveBeenCalled();
   });
 });

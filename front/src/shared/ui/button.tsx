@@ -3,7 +3,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { Slot } from 'radix-ui';
-import type { ComponentProps, MouseEventHandler } from 'react';
+import type { ComponentProps, MouseEvent, MouseEventHandler } from 'react';
 import { cn } from '@/shared/lib';
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
 
@@ -79,6 +79,14 @@ export function Button({
     onClick?.(event);
   };
 
+  const handleSlotClick: MouseEventHandler<HTMLElement> = (event) => {
+    if (isDisabled) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event as MouseEvent<HTMLButtonElement>);
+  };
+
   const buttonClasses = cn(buttonVariants({ variant, size }), className);
 
   const element = asChild ? (
@@ -86,6 +94,7 @@ export function Button({
       className={buttonClasses}
       aria-disabled={isDisabled || undefined}
       aria-busy={loading || undefined}
+      onClick={handleSlotClick}
       {...props}
     >
       {children}
