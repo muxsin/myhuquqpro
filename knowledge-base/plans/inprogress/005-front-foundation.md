@@ -1,10 +1,10 @@
 ---
 id: 005
 title: Build the front foundation and site shell
-status: idea
+status: inprogress
 depends: [001]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
 # 005 · Front foundation
