@@ -27,11 +27,14 @@ import type { Mailer } from './core/mail/mailer.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import { createAttemptsRouter } from './modules/practice/attempts.routes.js';
+import { createNotebookRouter } from './modules/practice/notebook.routes.js';
 import { createDemoPolicy } from './modules/practice/policies/demo.js';
 import { createNotebookPolicy } from './modules/practice/policies/notebook.js';
 import { createPracticePolicy } from './modules/practice/policies/practice.js';
+import { createResultsRouter } from './modules/practice/results.routes.js';
 import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.js';
 import { createRewardsService } from './modules/progress/rewards.service.js';
+import { createTopicsRouter } from './modules/topics/topics.routes.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 
 export type AppEnv = Pick<
@@ -132,6 +135,9 @@ export function createApp({
       }),
     );
     app.use(API_PREFIX, createUsersRouter({ db: db.db, guards }));
+    app.use(`${API_PREFIX}/topics`, createTopicsRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/me/notebook`, createNotebookRouter({ db: db.db, guards, now }));
+    app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
     app.use(
       `${API_PREFIX}/leaderboard`,
       createLeaderboardRouter({ db: db.db, redis, logger, guards }),

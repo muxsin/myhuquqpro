@@ -40,8 +40,8 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 - [x] policies: `demo`, `practice`, `notebook` (wrong or saved, up to 25, no timer; correct answers in a `wrong` run clear `wrong_at`)
 - [x] progress module: `rewards.service.ts` (ledger + coins/xp + attempts_count + best_percent/best_grade), `rank.ts`, `leaderboard.*` (Redis `mhp:progress:leaderboard:top10`, 30 s), rank in `GET /auth/me`
 - [x] routes + schema: `POST /attempts`, `GET /attempts/active`, `GET /attempts/:id`, `POST /attempts/:id/answers`, `/flag`, `/finish`; rate limits (create 20/min, answers 60/min per user or guest token)
-- [ ] notebook + results routes: `GET /me/notebook?tab`, `PUT/DELETE /me/notebook/saved/:questionId`, `DELETE /me/notebook/wrong/:questionId`, `DELETE /me/notebook?tab`, `GET /me/results` (cursor)
-- [ ] backend tests: per route 401/403/404/422; replayed answer, double finish, concurrent finish, late answer, other user's attempt, guest token mismatch, exact rewards, rollback
+- [x] notebook + results routes: `GET /me/notebook?tab`, `PUT/DELETE /me/notebook/saved/:questionId`, `DELETE /me/notebook/wrong/:questionId`, `DELETE /me/notebook?tab`, `GET /me/results` (cursor)
+- [x] backend tests: per route 401/403/404/422; replayed answer, double finish, concurrent finish, late answer, other user's attempt, guest token mismatch, exact rewards, rollback
 - [ ] front entities: `entities/attempt` (Zod models, api, query keys, Zustand position store), `entities/question` (`AnswerOption`), `entities/user` (`CoinBalance`, `RankBadge`, `shared/config/ranks.ts` key to lucide icon), `entities/topic` api
 - [ ] front features: `start-attempt` (timer select), `answer-question` (keys 1-4 / A-D, Enter next, retry kept offline), `toggle-flag`, `toggle-saved`, `finish-attempt` (confirm with unanswered count), `clear-notebook` (`ConfirmDialog`)
 - [ ] front widgets: `question-card`, `exam-bar` (`ExamBar`, `QuestionMap`; timer hidden at 0), `result-summary` (ring, c / t, grade, coins/XP, topic bars green >= 70, amber >= 50, red < 50), `attempt-review` (All / Only wrong), `leaderboard`, `notebook-list`
