@@ -17,7 +17,8 @@ One table per area. One row per file or folder, one short line of purpose. Group
 
 | Path | Purpose |
 | ---- | ------- |
-| `CLAUDE.md` | Rules every session loads first |
+| `CLAUDE.md` | Rules every Claude Code session loads first |
+| `GEMINI.md` | Rules every Antigravity session loads first |
 | `package.json` | Repo tooling only: Husky, commitlint, lint-staged, secretlint, Prettier |
 | `.husky/` | `pre-commit` (block env files, secretlint, Prettier + ESLint on staged files, typecheck of changed projects), `commit-msg` (commitlint), `pre-push` (ref rules, clean tree, `scripts/gate.sh`) |
 | `commitlint.config.js` | `type: short description`, lowercase, ≤ 72 chars, no attribution trailers |
@@ -47,3 +48,18 @@ Each project provides the npm scripts `typecheck`, `lint`, `lint:files`, `test:c
 | `hooks/lib-shell-writes.sh` | Detects shell commands that write a given path |
 | `agents/*.md` | 11 agents, routing in [workflow/agents.md](../workflow/agents.md) |
 | `skills/*/SKILL.md` | feature, new-endpoint, new-table, new-view, new-component, api-client, auth-guard, cache, design-system, sync-types, update-docs, review, progress |
+
+## Antigravity harness (`.agents/plugins/myhuquqpro/`)
+
+| Path | Purpose |
+| ---- | ------- |
+| `plugin.json` | Workspace plugin manifest (auto-discovered by Antigravity) |
+| `hooks.json` | Lifecycle hook wiring (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`) |
+| `hooks/session-start.sh` | Injects branch, status, recent commits, plans in progress |
+| `hooks/protect-paths.sh` | Denies `.env*`, `legacy/`, reading `plans/done/` and `backend/seed/content/`, and forging gate stamps |
+| `hooks/guard-bash.sh` | Denies destructive git/rm, force push, skipped hooks, trailers, env access, legacy writes, dropping data |
+| `hooks/post-edit.sh` | Formats edited code/config files with Prettier |
+| `hooks/stop-gate.sh` | `verify.sh changed`, `.env.example` vs `env.ts`, docs touched with code |
+| `hooks/lib-shell-writes.sh` | Detects shell commands that write a given path |
+| `agents/*.md` | 11 subagents (`subagent: true`), reviewer learnings folded in, routing in [workflow/agents.md](../workflow/agents.md) |
+| `skills/*/SKILL.md` | Same 13 workspace skills adapted for Antigravity |

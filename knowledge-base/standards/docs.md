@@ -25,7 +25,7 @@ The knowledge base must stay cheap to read as the project grows. An agent should
 
 ## Keeping reads small
 
-- Finished plans move to `plans/done/`. Agents do not read `done/` (denied in `.claude/settings.json`); git history keeps them.
+- Finished plans move to `plans/done/`. Agents do not read `done/` (denied in `.claude/settings.json` and `.agents/plugins/myhuquqpro/hooks/protect-paths.sh`); git history keeps them.
 - Seed and content data (`backend/seed/content/`) and `legacy/` are denied to reads too. Scripts read them, agents do not.
 - `codebase-map/` is updated with every code change, so nobody explores the tree to find a file.
 - ADRs are closed. A changed decision gets a new ADR that supersedes the old one; the old one gets one line at the top pointing to it.
