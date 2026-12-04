@@ -25,6 +25,7 @@ import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
+import { createUsersRouter } from './modules/users/users.routes.js';
 
 export type AppEnv = Pick<
   Env,
@@ -121,6 +122,7 @@ export function createApp({
         now,
       }),
     );
+    app.use(API_PREFIX, createUsersRouter({ db: db.db, guards }));
   }
 
   app.use(notFound);

@@ -97,3 +97,5 @@ export const SMTP_DEFAULT_PORT = 587;
 export const SMTP_CONNECTION_TIMEOUT_MS = 5_000;
 export const SMTP_SOCKET_TIMEOUT_MS = 10_000;
 export const DEFAULT_MAIL_FROM = 'no-reply@myhuquqpro.uz';
+
+export const SEEDED_ADMIN_EMAIL = 'jnbek93@gmail.com';

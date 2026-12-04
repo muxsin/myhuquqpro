@@ -27,10 +27,10 @@ Spec 02 (screens, display name rule), ADR 0003, 0011, Q14; architecture/security
 - [x] `core/auth/guards.ts`: `requireAuth`, `requireAdmin`, per-request user check (blocked/deleted → 401).
 - [x] `modules/auth`: register, login, google, refresh, logout, forgot, reset; login and reset rate limits per security.md.
 - [x] `core/mail`: SMTP sender (nodemailer) and the reset email in uz/ru/en; plain, no images.
-- [ ] `modules/users`: `GET /auth/me`, `PATCH /me` (name 2–60 chars, locale).
-- [ ] Seed: owner account from `OWNER_EMAIL`/`OWNER_PASSWORD` (role admin, `is_owner`), plus admin role for `jnbek93@gmail.com` when that account exists (Q14).
+- [x] `modules/users`: `GET /auth/me`, `PATCH /me` (name 2–60 chars, locale).
+- [x] Seed: owner account from `OWNER_EMAIL`/`OWNER_PASSWORD` (role admin, `is_owner`), plus admin role for `jnbek93@gmail.com` when that account exists (Q14).
 - [x] Audit rows for login, failed login, logout, password change, role change.
-- [ ] Backend tests: every route success, 401/422, wrong password, reuse of a refresh token revokes the family, Google token with wrong audience, unverified email, reset token single use and 30 min expiry, rate limits.
+- [x] Backend tests: every route success, 401/422, wrong password, reuse of a refresh token revokes the family, Google token with wrong audience, unverified email, reset token single use and 30 min expiry, rate limits.
 - [x] Front: `entities/session` (store, `useSession`, guards), `features/auth-by-email`, `features/register`, `features/auth-by-google`, `features/password-reset`, `features/logout` (clears query cache and stores).
 - [ ] Views: `/kirish`, `/royxatdan-otish`, `/parol-tiklash` (request and set), `/profil` (name, email, role badge, sign out; stats tiles filled by 007, PRO by 010).
 - [ ] Header shows the user's first name and a menu (Profile, Results, Language, Sign out).
