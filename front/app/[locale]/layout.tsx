@@ -3,7 +3,9 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { Ga4Analytics } from '@/app/analytics';
 import { geologica } from '@/app/fonts/geologica';
+import { QueryProvider } from '@/app/providers';
 import '@/app/styles/globals.css';
 import { routing } from '@/shared/i18n';
 
@@ -31,7 +33,10 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   return (
     <html lang={locale} className={geologica.variable}>
       <body className="bg-canvas font-sans text-body-s text-foreground antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </NextIntlClientProvider>
+        <Ga4Analytics />
       </body>
     </html>
   );
