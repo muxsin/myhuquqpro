@@ -1,7 +1,7 @@
 ---
 id: 006
 title: Add sign-in, sessions and accounts
-status: inprogress
+status: done
 depends: [003, 005]
 created: 2026-12-02
 updated: 2026-12-04
@@ -60,4 +60,5 @@ Spec 02 (screens, display name rule), ADR 0003, 0011, Q14; architecture/security
 ## 7. Risks and notes
 
 - Google sign-in and SMTP need `GOOGLE_CLIENT_ID` and SMTP vars in `.env` (owner provides).
-- Linking: a Google login with an email that already has a password account links only when Google says the email is verified.
+- Linking: a Google login with an email that already has a password account links only when Google says the email is verified, atomically clearing `password_hash`, invalidating unused resets, and revoking existing refresh tokens.
+- Commits: `bf14bdb..9b19c3f`.
