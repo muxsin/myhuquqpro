@@ -25,6 +25,7 @@ import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
+import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 
 export type AppEnv = Pick<
@@ -123,6 +124,10 @@ export function createApp({
       }),
     );
     app.use(API_PREFIX, createUsersRouter({ db: db.db, guards }));
+    app.use(
+      `${API_PREFIX}/leaderboard`,
+      createLeaderboardRouter({ db: db.db, redis, logger, guards }),
+    );
   }
 
   app.use(notFound);

@@ -38,7 +38,7 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 - [x] practice lib: `shuffle.ts`, `select-questions.ts` (unseen-first), `normalize-answer.ts` (trim, lower case, collapse spaces, apostrophes ' ʻ ʼ ‘ ’ ` to one, Cyrillic to Latin Uzbek, strip trailing . , ; !), `grade.ts`, unit tests for each
 - [ ] practice repository + service: create, get (resume state), answer, flag, finish, lazy deadline finalisation, guest cookie
 - [ ] policies: `demo`, `practice`, `notebook` (wrong or saved, up to 25, no timer; correct answers in a `wrong` run clear `wrong_at`)
-- [ ] progress module: `rewards.service.ts` (ledger + coins/xp + attempts_count + best_percent/best_grade), `rank.ts`, `leaderboard.*` (Redis `mhp:progress:leaderboard:top10`, 30 s), rank in `GET /auth/me`
+- [x] progress module: `rewards.service.ts` (ledger + coins/xp + attempts_count + best_percent/best_grade), `rank.ts`, `leaderboard.*` (Redis `mhp:progress:leaderboard:top10`, 30 s), rank in `GET /auth/me`
 - [ ] routes + schema: `POST /attempts`, `GET /attempts/active`, `GET /attempts/:id`, `POST /attempts/:id/answers`, `/flag`, `/finish`; rate limits (create 20/min, answers 60/min per user or guest token)
 - [ ] notebook + results routes: `GET /me/notebook?tab`, `PUT/DELETE /me/notebook/saved/:questionId`, `DELETE /me/notebook/wrong/:questionId`, `DELETE /me/notebook?tab`, `GET /me/results` (cursor)
 - [ ] backend tests: per route 401/403/404/422; replayed answer, double finish, concurrent finish, late answer, other user's attempt, guest token mismatch, exact rewards, rollback
