@@ -1,0 +1,197 @@
+[
+  {
+    "id": "sp1",
+    "category": "Test bazasi",
+    "title": {
+      "uz": "Milliy Sertifikat 800+ Savollar Bazasi (PDF + DOCX)"
+    },
+    "description": {
+      "uz": "BMBA yo'riqnomasi asosidagi 40 ta qonunchilik hujjati bo'yicha Y-1, Y-2 va ochiq savollar to'plami (izohlari bilan)."
+    },
+    "priceUzs": 49000,
+    "position": 1,
+    "isActive": true
+  },
+  {
+    "id": "sp2",
+    "category": "Kitob",
+    "title": {
+      "uz": "2026 Konstitutsiya va Kodekslar Qisqa Konspekti"
+    },
+    "description": {
+      "uz": "Imtihon oldidan barcha muddatlar, raqamlar va moddalarni tez takrorlash uchun qulay elektron qo'llanma."
+    },
+    "priceUzs": 35000,
+    "position": 2,
+    "isActive": true
+  },
+  {
+    "id": "sp3",
+    "category": "Hujjat",
+    "title": {
+      "uz": "Mehnat va Kadrlar Hujjatlari To'plami (25 ta namuna)"
+    },
+    "description": {
+      "uz": "Mehnat shartnomasi, buyruqlar, ogohlantirish xatlari va moddiy javobgarlik shartnomalarining tayyor Word namunalari."
+    },
+    "priceUzs": 39000,
+    "position": 3,
+    "isActive": true
+  },
+  {
+    "id": "sp4",
+    "category": "Hujjat",
+    "title": {
+      "uz": "Fuqarolik va Oila Sud Arizalari Namunalari"
+    },
+    "description": {
+      "uz": "Da'vo arizalari, aliment undirish, meros va ijara shartnomalari bo'yicha amaliy yuridik hujjat shablonlari."
+    },
+    "priceUzs": 29000,
+    "position": 4,
+    "isActive": true
+  },
+  {
+    "id": "sp5",
+    "category": "Test bazasi",
+    "title": {
+      "uz": "PRO Obuna — 1 Oylik To'liq Kirish Kodi"
+    },
+    "description": {
+      "uz": "MyHuquqPro.uz saytidagi barcha 45 savolli Milliy sertifikat simulyatorlari uchun shaxsiy kirish kodi."
+    },
+    "priceUzs": 25000,
+    "position": 5,
+    "isActive": true
+  },
+  {
+    "id": "sp6",
+    "category": "Kitob",
+    "title": {
+      "uz": "Kazuslar va Mantiqiy Masalalar Yechimlari"
+    },
+    "description": {
+      "uz": "Y-2 vaziyatli topshiriqlarni xatosiz yechish metodikasi va 50 ta tahlil qilingan huquqiy kazus."
+    },
+    "priceUzs": 32000,
+    "position": 6,
+    "isActive": true
+  },
+  {
+    "id": "sp7",
+    "category": "Hujjat",
+    "title": {
+      "uz": "Kichik Biznes va MChJ Ta'sis Hujjatlari Paketi"
+    },
+    "description": {
+      "uz": "MChJ ustavi, ta'sis shartnomasi, direktor tayinlash qarori va tijorat shartnomalari namunalari."
+    },
+    "priceUzs": 55000,
+    "position": 7,
+    "isActive": true
+  },
+  {
+    "id": "sp8",
+    "category": "Test bazasi",
+    "title": {
+      "uz": "12 ta Huquq Sohasi Bo'yicha Ochiq Savollar (O) To'plami"
+    },
+    "description": {
+      "uz": "BMBA Milliy sertifikatning 36–45-ochiq topshiriqlariga o'xshash 200 ta savol va aniq javob kalitlari."
+    },
+    "priceUzs": 28000,
+    "position": 8,
+    "isActive": true
+  },
+  {
+    "id": "sp9",
+    "category": "Kitob",
+    "title": {
+      "uz": "Huquqiy Atamalar va Muddatlar Shpargalkasi (PDF)"
+    },
+    "description": {
+      "uz": "Imtihonda eng ko'p tushadigan barcha muddatlar, yosh chegaralari va yuridik atamalar jadvali."
+    },
+    "priceUzs": 19000,
+    "position": 9,
+    "isActive": true
+  },
+  {
+    "id": "sp10",
+    "category": "Hujjat",
+    "title": {
+      "uz": "Uy-joy Ijara va Oldi-sotdi Dastlabki Shartnomalari"
+    },
+    "description": {
+      "uz": "Fuqarolik kodeksi talablariga to'liq moslashtirilgan tayyor ijara, qarz va zakalat shartnomalari."
+    },
+    "priceUzs": 25000,
+    "position": 10,
+    "isActive": true
+  },
+  {
+    "id": "sp11",
+    "category": "Kitob",
+    "title": {
+      "uz": "40 ta Qonunchilik Hujjati Bo'yicha Savol-Javobli Qo'llanma (1-qism)"
+    },
+    "description": {
+      "uz": "BMBA yo'riqnomasidagi dastlabki 20 ta qonun va kodekslarning eng muhim moddalari qisqa savol-javob shaklida."
+    },
+    "priceUzs": 45000,
+    "position": 11,
+    "isActive": true
+  },
+  {
+    "id": "sp12",
+    "category": "Kitob",
+    "title": {
+      "uz": "40 ta Qonunchilik Hujjati Bo'yicha Savol-Javobli Qo'llanma (2-qism)"
+    },
+    "description": {
+      "uz": "Qolgan 20 ta maxsus qonunlar (Ombudsman, Sudlar, Referendum, Ekologiya, Saylov va b.) bo'yicha savol-javobli tahlil."
+    },
+    "priceUzs": 45000,
+    "position": 12,
+    "isActive": true
+  },
+  {
+    "id": "sp13",
+    "category": "Kitob",
+    "title": {
+      "uz": "Legal English 500+ Atama va Shartnomalar Tarjimasi (PDF)"
+    },
+    "description": {
+      "uz": "Yuridik ingliz tilini noldan o'rganish, talaffuz va xalqaro shartnomalarni tushunish uchun maxsus to'plam."
+    },
+    "priceUzs": 39000,
+    "position": 13,
+    "isActive": true
+  },
+  {
+    "id": "sp14",
+    "category": "Xizmat",
+    "title": {
+      "uz": "Maqola yozib berish, saytga joylash va Google'da indekslash (SEO)"
+    },
+    "description": {
+      "uz": "Huquqiy yoki ilmiy maqolangizni professional tahrirlab, MyHuquqPro.uz saytiga joylash hamda Google qidiruvida alohida sahifa sifatida indekslatib berish xizmati."
+    },
+    "priceUzs": 149000,
+    "position": 14,
+    "isActive": true
+  },
+  {
+    "id": "sp15",
+    "category": "Audio",
+    "title": {
+      "uz": "Audio Kodekslar va 40 ta Qonun Konspekti (MP3 To'plam)"
+    },
+    "description": {
+      "uz": "Eng muhim kodekslar va 40 ta rasmiy qonunning imtihonda tushadigan asosiy moddalari bo'yicha yo'lda tinglash uchun tayyorlangan audio-darslar to'plami."
+    },
+    "priceUzs": 89000,
+    "position": 15,
+    "isActive": true
+  }
+]

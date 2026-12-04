@@ -1,0 +1,146 @@
+[
+  {
+    "position": 1,
+    "topic": {
+      "uz": "Konstitutsiya (27-modda)"
+    },
+    "metric": {
+      "uz": "48 soat"
+    },
+    "rule": {
+      "uz": "Shaxs sudning qarorisiz 48 soatdan ortiq ushlab turilishi mumkin emas"
+    }
+  },
+  {
+    "position": 2,
+    "topic": {
+      "uz": "Konstitutsiya (106-modda)"
+    },
+    "metric": {
+      "uz": "7 yil"
+    },
+    "rule": {
+      "uz": "O'zbekiston Respublikasi Prezidentining vakolat muddati"
+    }
+  },
+  {
+    "position": 3,
+    "topic": {
+      "uz": "Fuqarolik kodeksi (22-modda)"
+    },
+    "metric": {
+      "uz": "18 yosh"
+    },
+    "rule": {
+      "uz": "Fuqaroning to'la muomala layoqati vujudga keladigan yosh"
+    }
+  },
+  {
+    "position": 4,
+    "topic": {
+      "uz": "Fuqarolik kodeksi (150-modda)"
+    },
+    "metric": {
+      "uz": "3 yil"
+    },
+    "rule": {
+      "uz": "Umumiy da'vo muddati"
+    }
+  },
+  {
+    "position": 5,
+    "topic": {
+      "uz": "Oila kodeksi (15-modda)"
+    },
+    "metric": {
+      "uz": "18 yosh"
+    },
+    "rule": {
+      "uz": "Erkaklar va ayollar uchun yagona nikoh yoshi"
+    }
+  },
+  {
+    "position": 6,
+    "topic": {
+      "uz": "Oila kodeksi (99-modda)"
+    },
+    "metric": {
+      "uz": "1/4, 1/3, 1/2"
+    },
+    "rule": {
+      "uz": "Aliment: 1 bola — 1/4, 2 bola — 1/3, 3+ bola — daromadning yarmi"
+    }
+  },
+  {
+    "position": 7,
+    "topic": {
+      "uz": "Mehnat kodeksi (182-modda)"
+    },
+    "metric": {
+      "uz": "40 soat"
+    },
+    "rule": {
+      "uz": "Haftalik normal ish vaqtining eng ko'p muddati"
+    }
+  },
+  {
+    "position": 8,
+    "topic": {
+      "uz": "Mehnat kodeksi (217-modda)"
+    },
+    "metric": {
+      "uz": "21 kun"
+    },
+    "rule": {
+      "uz": "Har yilgi asosiy eng kam mehnat ta'tili (kalendar kun)"
+    }
+  },
+  {
+    "position": 9,
+    "topic": {
+      "uz": "Mehnat kodeksi (118-modda)"
+    },
+    "metric": {
+      "uz": "16 yosh"
+    },
+    "rule": {
+      "uz": "Ishga qabul qilishning umumiy yoshi (yengil ish — 15 yosh)"
+    }
+  },
+  {
+    "position": 10,
+    "topic": {
+      "uz": "Jinoyat kodeksi (17-modda)"
+    },
+    "metric": {
+      "uz": "16 yosh"
+    },
+    "rule": {
+      "uz": "Jinoiy javobgarlikning umumiy yoshi (qasddan odam o'ldirish — 14 yosh)"
+    }
+  },
+  {
+    "position": 11,
+    "topic": {
+      "uz": "Jinoyat kodeksi (15-modda)"
+    },
+    "metric": {
+      "uz": "4 toifa"
+    },
+    "rule": {
+      "uz": "Jinoyatlar: katta bo'lmagan, uncha og'ir bo'lmagan, og'ir, o'ta og'ir"
+    }
+  },
+  {
+    "position": 12,
+    "topic": {
+      "uz": "MJTK (13-modda)"
+    },
+    "metric": {
+      "uz": "16 yosh"
+    },
+    "rule": {
+      "uz": "Ma'muriy javobgarlikka tortishning umumiy yoshi"
+    }
+  }
+]

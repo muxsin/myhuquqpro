@@ -1,0 +1,44 @@
+[
+  {
+    "position": 1,
+    "phrase": "Pursuant to",
+    "meaning": {
+      "uz": "\"...ga muvofiq / asosan\" (masalan: Pursuant to Article 27)."
+    }
+  },
+  {
+    "position": 2,
+    "phrase": "Shall (majburiyat)",
+    "meaning": {
+      "uz": "Qonun va shartnomada \"...ga majbur / shart\" ma'nosida keladi."
+    }
+  },
+  {
+    "position": 3,
+    "phrase": "Hereinafter referred to as",
+    "meaning": {
+      "uz": "\"Bundan buyon ... deb ataluvchi\"."
+    }
+  },
+  {
+    "position": 4,
+    "phrase": "Null and void",
+    "meaning": {
+      "uz": "\"Haqiqiy emas / yuridik kuchga ega emas\"."
+    }
+  },
+  {
+    "position": 5,
+    "phrase": "Beyond a reasonable doubt",
+    "meaning": {
+      "uz": "\"Oqilona shubhadan xoli\" (aybni isbotlash standarti)."
+    }
+  },
+  {
+    "position": 6,
+    "phrase": "Force majeure",
+    "meaning": {
+      "uz": "\"Yengib bo'lmas kuch (fors-major) holatlari\"."
+    }
+  }
+]

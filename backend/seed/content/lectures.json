@@ -1,0 +1,722 @@
+[
+  {
+    "topicId": "konstitutsiya",
+    "position": 1,
+    "heading": {
+      "uz": "Konstitutsiyaning huquqiy maqomi va davlat tuzilishi"
+    },
+    "body": {
+      "uz": "O'zbekiston Respublikasining yangi tahrirdagi Konstitutsiyasi 2023-yil 30-apreldagi umumxalq referendumida qabul qilingan. 1-moddaga ko'ra O'zbekiston — boshqaruvning respublika shakliga ega bo'lgan suveren, demokratik, huquqiy, ijtimoiy va dunyoviy davlatdir. 15-moddaga binoan Konstitutsiya mamlakatning butun hududida oliy yuridik kuchga ega va to'g'ridan-to'g'ri amal qiladi."
+    }
+  },
+  {
+    "topicId": "konstitutsiya",
+    "position": 2,
+    "heading": {
+      "uz": "Xalq hokimiyatchiligi va hokimiyatlar bo'linishi"
+    },
+    "body": {
+      "uz": "7-moddaga ko'ra xalq davlat hokimiyatining birdan-bir manbaidir. 11-modda davlat hokimiyatini qonun chiqaruvchi, ijro etuvchi va sud hokimiyatiga bo'linish prinsipini mustahkamlaydi. 20-moddaga binoan inson bilan davlat organlari munosabatlarida yuzaga keladigan qonunchilikdagi barcha ziddiyatlar va noaniqliklar inson foydasiga talqin etiladi."
+    }
+  },
+  {
+    "topicId": "konstitutsiya",
+    "position": 3,
+    "heading": {
+      "uz": "Insonning shaxsiy huquq va erkinliklari"
+    },
+    "body": {
+      "uz": "25-moddada yashash huquqi va o'lim jazosi taqiqlanganligi belgilangan. 27-moddaga ko'ra shaxs sudning qarorisiz 48 soatdan ortiq ushlab turilishi mumkin emas va unga ushlangan paytidayoq huquqlari tushuntirilishi shart (Miranda qoidasi). 28-modda aybsizlik prezumpsiyasini va o'ziga hamda yaqin qarindoshlariga qarshi guvohlik bermaslik huquqini kafolatlaydi."
+    }
+  },
+  {
+    "topicId": "konstitutsiya",
+    "position": 4,
+    "heading": {
+      "uz": "Siyosiy, iqtisodiy va ijtimoiy huquqlar"
+    },
+    "body": {
+      "uz": "33-moddada axborot olish va Internetdan foydalanish huquqi, 47-moddada uy-joyli bo'lish huquqi (uy-joydan mahrum etilganda qiymati oldindan va teng qoplanishi), 49-moddada qulay atrof-muhitga ega bo'lish huquqi, 50–52-moddalarda bepul umumiy o'rta ta'lim va o'qituvchi maqomi kafolatlangan."
+    }
+  },
+  {
+    "topicId": "konstitutsiya",
+    "position": 5,
+    "heading": {
+      "uz": "Oliy Majlis, Prezident va Vazirlar Mahkamasi"
+    },
+    "body": {
+      "uz": "Oliy Majlis ikki palatadan — 150 deputatdan iborat Qonunchilik palatasi va 65 a'zodan iborat Senatdan tashkil topgan (vakolat muddati — 5 yil). Prezident 35 yoshdan kichik bo'lmagan fuqarolardan 7 yilga saylanadi (106-modda). Kamida 100 ming fuqaro qonunchilik taklifini kiritish huquqiga ega (98-modda)."
+    }
+  },
+  {
+    "topicId": "konstitutsiya",
+    "position": 6,
+    "heading": {
+      "uz": "Mahalliy hokimiyat va Konstitutsiyani o'zgartirish"
+    },
+    "body": {
+      "uz": "2023-yilgi islohotlarga ko'ra hokim va mahalliy Kengash raisi vakolatlari ajratildi (120-modda). Konstitutsiyani o'zgartirish uchun palatalar umumiy sonining kamida uchdan ikki qismi ovozi yoki referendum talab etiladi (154-modda)."
+    }
+  },
+  {
+    "topicId": "nazariya",
+    "position": 1,
+    "heading": {
+      "uz": "Davlat tushunchasi va kelib chiqish nazariyalari"
+    },
+    "body": {
+      "uz": "Davlat — ma'lum hududda ommaviy hokimiyatni amalga oshiruvchi, suverenitetga ega siyosiy tashkilot. Kelib chiqishiga oid asosiy nazariyalar: teologik, patriarxal, ijtimoiy shartnoma (T. Gobbs, J. Lokk, J.J. Russo), zo'ravonlik va marksistik nazariyalar."
+    }
+  },
+  {
+    "topicId": "nazariya",
+    "position": 2,
+    "heading": {
+      "uz": "Davlat belgilari va shakllari"
+    },
+    "body": {
+      "uz": "Davlatning 5 ta asosiy belgisi — aniq hudud, aholi, ommaviy hokimiyat (apparat), soliq tizimi va suverenitet. Boshqaruv shakli — monarxiya (mutlaq/cheklangan) va respublika (prezidentlik, parlamentar, aralash). Tuzilish shakli — unitar (O'zbekiston, Italiya), federativ (Germaniya, AQSh) va konfederativ."
+    }
+  },
+  {
+    "topicId": "nazariya",
+    "position": 3,
+    "heading": {
+      "uz": "Huquq normasi tuzilishi"
+    },
+    "body": {
+      "uz": "Huquq normasi davlat tomonidan o'rnatilgan va majburlov kuchi bilan ta'minlangan umumiy xulq-atvor qoidasidir. U 3 elementdan iborat: Gipoteza (shart-sharoit), Dispozitsiya (huquq va majburiyat qoidasi) va Sanksiya (buzilganda qo'llaniladigan jazo chorasi)."
+    }
+  },
+  {
+    "topicId": "nazariya",
+    "position": 4,
+    "heading": {
+      "uz": "Huquq manbalari va tizimlashtirish"
+    },
+    "body": {
+      "uz": "O'zbekiston romano-german huquq tizimiga kiradi, asosiy manba — normativ-huquqiy hujjat (Konstitutsiya, qonunlar, qonunosti hujjatlar). Qonunlarni mazmunan qayta ishlab kodeksga birlashtirish — kodifikatsiya, mazmunini o'zgartirmay to'plash — inkorporatsiya deyiladi."
+    }
+  },
+  {
+    "topicId": "nazariya",
+    "position": 5,
+    "heading": {
+      "uz": "Huquqiy munosabatlar va yuridik faktlar"
+    },
+    "body": {
+      "uz": "Huquqiy munosabat elementlari — subyekt, obyekt va mazmun (subyektiv huquq va yuridik majburiyat). Huquq layoqati tug'ilishdan, muomala layoqati esa 18 yoshdan vujudga keladi. Inson irodasiga bog'liq bo'lmagan yuridik faktlar hodisa, irodaga bog'liqlari harakat deyiladi."
+    }
+  },
+  {
+    "topicId": "nazariya",
+    "position": 6,
+    "heading": {
+      "uz": "Huquqbuzarlik va yuridik javobgarlik"
+    },
+    "body": {
+      "uz": "Huquqbuzarlik tarkibi 4 elementdan (obyekt, obyektiv tomon, subyekt, subyektiv tomon) iborat. Javobgarlikning 5 turi mavjud: jinoiy, ma'muriy, fuqarolik-huquqiy, intizomiy va moddiy javobgarlik."
+    }
+  },
+  {
+    "topicId": "fuqarolik",
+    "position": 1,
+    "heading": {
+      "uz": "Fuqarolik huquqi subyektlari"
+    },
+    "body": {
+      "uz": "Jismoniy va yuridik shaxslar fuqarolik huquqining subyektlaridir. To'la muomala layoqati 18 yoshdan vujudga keladi (FK 22-modda). 16 yoshga to'lgan shaxs ishlayotgan yoki tadbirkorlik qilayotgan bo'lsa emansipatsiya qilinishi mumkin (FK 28-modda). 14–18 yoshlilar o'z stipendiyasi/ish haqini mustaqil tasarruf etadi."
+    }
+  },
+  {
+    "topicId": "fuqarolik",
+    "position": 2,
+    "heading": {
+      "uz": "Bedarak yo'qolgan va vafot etgan deb e'lon qilish"
+    },
+    "body": {
+      "uz": "Yashash joyida 1 yil ma'lumot bo'lmasa sud fuqaroni bedarak yo'qolgan (FK 33-modda), 5 yil ma'lumot bo'lmasa (halokat xavfida 6 oy) vafot etgan deb e'lon qiladi (FK 36-modda)."
+    }
+  },
+  {
+    "topicId": "fuqarolik",
+    "position": 3,
+    "heading": {
+      "uz": "Bitimlar, ishonchnoma va da'vo muddati"
+    },
+    "body": {
+      "uz": "Ko'chmas mulkka oid bitimlar notarial tasdiqlanishi shart. Ishonchnoma ko'pi bilan 3 yilga beriladi; muddati ko'rsatilmasa 1 yil amal qiladi (FK 139-modda). Umumiy da'vo muddati — 3 yil (FK 150-modda). Shaxsiy nomulkiy huquqlarga da'vo muddati qo'llanilmaydi."
+    }
+  },
+  {
+    "topicId": "fuqarolik",
+    "position": 4,
+    "heading": {
+      "uz": "Mulk huquqi va majburiyatlarni ta'minlash"
+    },
+    "body": {
+      "uz": "Mulk huquqi egalik qilish, foydalanish va tasarruf etishdan iborat (FK 164-modda). Egalik qilish huquqini vujudga keltiruvchi muddat ko'chmas mulkka 15 yil, ko'char mulkka 5 yil. Majburiyatni ta'minlashning 6 usuli bor: neustoyka, garov, ushlab qolish, kafillik, kafolat, zakalat."
+    }
+  },
+  {
+    "topicId": "fuqarolik",
+    "position": 5,
+    "heading": {
+      "uz": "Shartnomalar (oldi-sotdi, hadya, ijara, qarz)"
+    },
+    "body": {
+      "uz": "Tijorat tashkilotlari o'rtasida hadya taqiqlangan. Fuqarolar o'rtasida BHMning 10 baravaridan ortiq qarz yozma tuzilishi shart (FK 733-modda). Uy-joy ijarasini bekor qilish uchun ijarachi 3 oy oldin yozma ogohlantirishi kerak (FK 615-modda)."
+    }
+  },
+  {
+    "topicId": "fuqarolik",
+    "position": 6,
+    "heading": {
+      "uz": "Vorislik huquqi"
+    },
+    "body": {
+      "uz": "Vasiyatnoma yozma va notarial tasdiqlangan bo'lishi shart. Qonun bo'yicha 1-navbatdagi vorislar — bolalar, er (xotin) va ota-ona (FK 1135-modda). Voyaga yetmagan yoki mehnatga qobiliyatsizlar majburiy ulush (kamida 1/2) oladi. Merosdan voz kechish muddati — 6 oy."
+    }
+  },
+  {
+    "topicId": "oila",
+    "position": 1,
+    "heading": {
+      "uz": "Nikoh tuzish shartlari va tartibi"
+    },
+    "body": {
+      "uz": "Oila kodeksi 15-moddasiga ko'ra erkaklar va ayollar uchun yagona nikoh yoshi 18 yosh (uzrli sababda hokim 1 yilga kamaytirishi mumkin). Nikoh FHDYda ariza berilganidan 1 oy o'tgach, ixtiyoriy rozilik va bepul tibbiy ko'rik asosida tuziladi. Diniy nikoh huquqiy ahamiyatga ega emas."
+    }
+  },
+  {
+    "topicId": "oila",
+    "position": 2,
+    "heading": {
+      "uz": "Er-xotinning mulkiy munosabatlari"
+    },
+    "body": {
+      "uz": "Nikoh davomida orttirilgan mol-mulk umumiy mulkdir (ajrashganda 50/50 bo'linadi, da'vo muddati — 3 yil). Nikohgacha bo'lgan, hadya va meros mulk esa shaxsiy mulk hisoblanadi (zeb-ziynatlar shaxsiyga kirmaydi). Nikoh shartnomasi yozma va notarial tasdiqlanadi."
+    }
+  },
+  {
+    "topicId": "oila",
+    "position": 3,
+    "heading": {
+      "uz": "Nikohdan ajratish"
+    },
+    "body": {
+      "uz": "O'zaro rozilik va voyaga yetmagan bolalar bo'lmaganda FHDYda 3 oy o'tgach rasmiylashtiriladi. Voyaga yetmagan bolalar bo'lganda faqat sudda ko'riladi. Er xotinining homiladorlik vaqtida va bola tug'ilgandan keyin 1 yil ichida uning roziligisiz ajrashishga da'vo qo'zg'ata olmaydi (OK 39-modda)."
+    }
+  },
+  {
+    "topicId": "oila",
+    "position": 4,
+    "heading": {
+      "uz": "Bolaning huquqiy maqomi"
+    },
+    "body": {
+      "uz": "Nikoh tugaganidan so'ng 300 kun ichida tug'ilgan bola nikohda tug'ilgan bola hisoblanadi (OK 60-modda). Bola 10 yoshdan boshlab oilaviy masalalarda o'z fikrini bildirish (rozilik berish), 14 yoshdan esa mustaqil sudga murojaat qilish huquqiga ega (OK 67-68-moddalar)."
+    }
+  },
+  {
+    "topicId": "oila",
+    "position": 5,
+    "heading": {
+      "uz": "Aliment majburiyatlari"
+    },
+    "body": {
+      "uz": "Voyaga yetmagan bolalarga aliment: 1 bola — daromadning 1/4, 2 bola — 1/3, 3+ bola — 1/2 qismi (OK 99-modda). Ota-onalik huquqidan mahrum qilingan shaxs ham aliment to'lashdan ozod qilinmaydi. Voyaga yetgan bolalar mehnatga layoqatsiz ota-onasiga g'amxo'rlik qilishga majbur."
+    }
+  },
+  {
+    "topicId": "oila",
+    "position": 6,
+    "heading": {
+      "uz": "Farzandlikka olish, vasiylik va homiylik"
+    },
+    "body": {
+      "uz": "Farzandlikka olish sud qarori bilan amalga oshiriladi (yosh farqi kamida 15 yosh). Vasiylik 14 yoshgacha, homiylik esa 14–18 yoshli voyaga yetmaganlarga belgilanadi. Tug'ilishni qayd etish muddati — 1 oy."
+    }
+  },
+  {
+    "topicId": "mehnat",
+    "position": 1,
+    "heading": {
+      "uz": "Mehnat shartnomasi va sinov muddati"
+    },
+    "body": {
+      "uz": "Shartnoma yozma (yoki elektron) shaklda nomuayyan yoki 3 yilgacha muddatga tuziladi. Ishga qabul qilishning umumiy yoshi — 16 yosh (ota-ona roziligi bilan yengil ishga 15 yosh). Umumiy sinov muddati 3 oydan (rahbarlar va bosh buxgalterlar uchun 6 oydan) oshmasligi kerak. Homiladorlar, 3 yoshgacha bolali ayollar va 18 yoshgacha bo'lganlarga sinov belgilanmaydi."
+    }
+  },
+  {
+    "topicId": "mehnat",
+    "position": 2,
+    "heading": {
+      "uz": "Ish vaqti normalari"
+    },
+    "body": {
+      "uz": "Normal ish vaqti haftasiga 40 soatdan oshmaydi (MK 182-modda). Qisqartirilgan ish vaqti: 16–18 yoshlilar — 36 soat (o'qish davrida 18 soat), 15–16 yoshlilar — 24 soat (o'qish davrida 12 soat). Tungi vaqt 22:00 dan 06:00 gacha (kamida 1,5 baravar haq)."
+    }
+  },
+  {
+    "topicId": "mehnat",
+    "position": 3,
+    "heading": {
+      "uz": "Dam olish va mehnat ta'tillari"
+    },
+    "body": {
+      "uz": "Tanaffus 30 daqiqadan 2 soatgacha, haftalik uzluksiz dam olish kamida 42 soat. Har yilgi asosiy eng kam ta'til — 21 kalendar kun (18 yoshgacha va I-II guruh nogironlarga — 30 kun). Homiladorlik va tug'ish ta'tili — 126 kalendar kun (70+56). Ish haqi oyiga kamida 2 marta to'lanadi."
+    }
+  },
+  {
+    "topicId": "mehnat",
+    "position": 4,
+    "heading": {
+      "uz": "Shartnomani bekor qilish va kafolatlar"
+    },
+    "body": {
+      "uz": "Xodim o'z xohishi bilan ketishda 14 kalendar kun oldin ogohlantiradi. Shtat qisqarishida ish beruvchi kamida 2 oy oldin yozma ogohlantirishi (MK 165-modda) va stajga qarab (5–10 yil stajga 100%+) ishdan bo'shatish nafaqasi to'lashi shart (MK 173-modda)."
+    }
+  },
+  {
+    "topicId": "mehnat",
+    "position": 5,
+    "heading": {
+      "uz": "Intizomiy va moddiy javobgarlik"
+    },
+    "body": {
+      "uz": "Intizomiy jazolar 3 ta: hayfsan, 30% gacha (ichki tartibda 50% gacha) jarima, shartnomani bekor qilish (MK 312-modda). Qo'llash muddati — aniqlangandan 1 oy, amal qilish muddati — 1 yil. Xodimning cheklangan moddiy javobgarligi o'rtacha oylik ish haqi bilan cheklanadi."
+    }
+  },
+  {
+    "topicId": "mehnat",
+    "position": 6,
+    "heading": {
+      "uz": "Mehnat nizolari va himoya"
+    },
+    "body": {
+      "uz": "Kasaba uyushmasi roziligi olingach 1 oy ichida bo'shatish mumkin (MK 164-modda). Kasallik va ta'til davrida xodimni ish beruvchi tashabbusi bilan bo'shatish taqiqlanadi. Ishga tiklash bo'yicha sudga murojaat muddati — 3 oy (MK 560-modda)."
+    }
+  },
+  {
+    "topicId": "mamuriy",
+    "position": 1,
+    "heading": {
+      "uz": "Ma'muriy huquqbuzarlik va javobgarlik yoshi"
+    },
+    "body": {
+      "uz": "Ma'muriy huquq davlat boshqaruvi sohasidagi munosabatlarni tartibga soladi. MJTK 13-moddasiga ko'ra ma'muriy javobgarlikka tortishning umumiy yoshi — 16 yosh. Aqli noraso shaxslar, shuningdek zaruriy mudofaa va oxirgi zarurat holatida harakat qilganlar javobgarlikka tortilmaydi."
+    }
+  },
+  {
+    "topicId": "mamuriy",
+    "position": 2,
+    "heading": {
+      "uz": "Ma'muriy jazo turlari (MJTK 23-modda)"
+    },
+    "body": {
+      "uz": "8 ta jazo turi mavjud: ogohlantirish, jarima, haqini to'lash sharti bilan olib qo'yish, musodara qilish, maxsus huquqdan mahrum etish (15 kundan 3 yilgacha), haq to'lanadigan jamoat ishlari (8–240 soat), ma'muriy qamoqqa olish (3–15 sutka) va ma'muriy tarzda chiqarib yuborish."
+    }
+  },
+  {
+    "topicId": "mamuriy",
+    "position": 3,
+    "heading": {
+      "uz": "Asosiy va qo'shimcha jazolar"
+    },
+    "body": {
+      "uz": "Jarima, ogohlantirish, jamoat ishlari va ma'muriy qamoq faqat asosiy jazo sifatida qo'llaniladi. Ashyoni haqini to'lash sharti bilan olib qo'yish, musodara va maxsus huquqdan mahrum etish ham asosiy, ham qo'shimcha jazo bo'lishi mumkin."
+    }
+  },
+  {
+    "topicId": "mamuriy",
+    "position": 4,
+    "heading": {
+      "uz": "Ma'muriy qamoq cheklovlari"
+    },
+    "body": {
+      "uz": "Ma'muriy qamoq homilador ayollarga, 3 yoshgacha bolasi bor ayollarga, 18 yoshga to'lmaganlarga va I-II guruh nogironlariga nisbatan qo'llanilmaydi (MJTK 29-modda). Ma'muriy ushlab turish umumiy qoida bo'yicha 3 soatdan oshmaydi."
+    }
+  },
+  {
+    "topicId": "mamuriy",
+    "position": 5,
+    "heading": {
+      "uz": "Jarima to'lash va muddatlar"
+    },
+    "body": {
+      "uz": "Ma'muriy jazo huquqbuzarlik sodir etilganidan 1 yildan kechiktirmay qo'llaniladi. Jarima 15 kunda to'lansa 50%, 30 kunda to'lansa 70% to'lash imtiyozi bor (MJTK 332¹-modda). Jazo o'talganidan 1 yil o'tgach shaxs jazoga tortilmagan hisoblanadi (MJTK 37-modda)."
+    }
+  },
+  {
+    "topicId": "mamuriy",
+    "position": 6,
+    "heading": {
+      "uz": "Ma'muriy sud ishlarini yuritish"
+    },
+    "body": {
+      "uz": "Davlat organlari va mansabdor shaxslarning qarorlari hamda harakatlari ustidan shikoyatlar Ma'muriy sudga beriladi. Umumiy murojaat muddati — 3 oy (MSIYK 186-modda)."
+    }
+  },
+  {
+    "topicId": "jinoyat",
+    "position": 1,
+    "heading": {
+      "uz": "Jinoyat tushunchasi va 4 toifasi"
+    },
+    "body": {
+      "uz": "JK 15-moddasiga ko'ra jinoyatlar ijtimoiy xavflilik darajasiga qarab 4 toifaga bo'linadi: ijtimoiy xavfi katta bo'lmagan (qasddan 3 yilgacha), uncha og'ir bo'lmagan (3–5 yil), og'ir (5–10 yil) va o'ta og'ir (10 yildan ortiq yoki umrbod)."
+    }
+  },
+  {
+    "topicId": "jinoyat",
+    "position": 2,
+    "heading": {
+      "uz": "Javobgarlik yoshi va ayb shakllari"
+    },
+    "body": {
+      "uz": "Umumiy jinoiy javobgarlik yoshi 16 yosh (og'irlashtiruvchi holatlarda qasddan odam o'ldirish — 14 yosh). Ayb qasd (to'g'ri va egri) hamda ehtiyotsizlik (o'z-o'ziga ishonish va beparvolik) shaklida bo'ladi. Aybsiz zarar yetkazish — kazus (javobgarlik yo'q)."
+    }
+  },
+  {
+    "topicId": "jinoyat",
+    "position": 3,
+    "heading": {
+      "uz": "Jinoyatda ishtirokchilik va istisno holatlar"
+    },
+    "body": {
+      "uz": "Sheriklikning 4 turi — bajaruvchi, tashkilotchi, dalolatchi va yordamchi (JK 28-modda). Qilmishning jinoiyligini istisno qiluvchi holatlar: zaruriy mudofaa, oxirgi zarurat, ushlashda zarar yetkazish, buyruqni bajarish, asosli tavakkalchilik."
+    }
+  },
+  {
+    "topicId": "jinoyat",
+    "position": 4,
+    "heading": {
+      "uz": "Jazo tizimi"
+    },
+    "body": {
+      "uz": "Jarima (BHM 5–600 baravar), majburiy jamoat ishlari (120–480 soat, 6 oy/1 yil ichida), axloq tuzatish ishlari (6 oy–3 yil, 10–30% ushlab qolish; 30 kundan ortiq bo'yin tovlansa almashtiriladi), ozodlikni cheklash (6 oy–5 yil; harbiylar, chet elliklar va doimiy yashash joyi yo'qlarga tayinlanmaydi)."
+    }
+  },
+  {
+    "topicId": "jinoyat",
+    "position": 5,
+    "heading": {
+      "uz": "Og'ir jazolar va voyaga yetmaganlar"
+    },
+    "body": {
+      "uz": "Ozodlikdan mahrum qilish 1 oydan 20 yilgacha (majmuida 25 yilgacha). Umrbod qamoq ayollarga, voyaga yetmaganlarga va 60 yoshdan oshgan erkaklarga tayinlanmaydi. Voyaga yetmaganlarga umumiy qoida bo'yicha 10 yilgacha (o'ta og'irida 12–15 yilgacha) beriladi."
+    }
+  },
+  {
+    "topicId": "jinoyat",
+    "position": 6,
+    "heading": {
+      "uz": "Javobgarlikdan ozod qilish va shartli hukm"
+    },
+    "body": {
+      "uz": "Shartli hukmda sinov muddati 1–3 yil. Yarashuv instituti (JK 66¹-modda) qonunda ko'rsatilgan yengil va ayrim uncha og'ir jinoyatlarda qo'llaniladi. Afv etishni Prezident, amnistiyani Senat qabul qiladi."
+    }
+  },
+  {
+    "topicId": "jinoyat_protsess",
+    "position": 1,
+    "heading": {
+      "uz": "Jinoyat protsessi prinsiplari"
+    },
+    "body": {
+      "uz": "JPK qonuniylik, odil sudlovning faqat sud tomonidan amalga oshirilishi, aybsizlik prezumpsiyasi, tortishuv va taraflarning tengligi hamda ona tilida gapirish/bepul tarjimon huquqiga asoslanadi. Qonunga xilof olingan dalillar yuridik kuchga ega emas."
+    }
+  },
+  {
+    "topicId": "jinoyat_protsess",
+    "position": 2,
+    "heading": {
+      "uz": "Protsess ishtirokchilari"
+    },
+    "body": {
+      "uz": "Jinoyat sodir etishda gumon qilinib ushlangan shaxs — gumon qilinuvchi; ayblov e'lon qilingan — ayblanuvchi; ish sudga oshirilganda — sudlanuvchi; ayblov hukmi chiqqach — mahkum. Voyaga yetmaganlar va nogironlar ishida himoyachi ishtiroki shart (JPK 51-modda)."
+    }
+  },
+  {
+    "topicId": "jinoyat_protsess",
+    "position": 3,
+    "heading": {
+      "uz": "Ushlab turish va ehtiyot choralari"
+    },
+    "body": {
+      "uz": "Ushlab turish muddati 48 soatdan oshmaydi va yaqinlariga darhol xabar beriladi. Ehtiyot choralari: tilxat, shaxsiy kafillik, garov, uy qamog'i va qamoqqa olish. Qamoqqa olish va uy qamog'i faqat sud ajrimi bilan (Xabeas korpus) qo'llaniladi."
+    }
+  },
+  {
+    "topicId": "jinoyat_protsess",
+    "position": 4,
+    "heading": {
+      "uz": "Surishtiruv va tergov muddatlari"
+    },
+    "body": {
+      "uz": "Surishtiruv muddati 1 oy (prokuror 20 kun uzaytirishi mumkin). Dastlabki tergov muddati 3 oy (JPK 351-modda). Qamoqda saqlashning dastlabki muddati — 3 oy. Xolislar (kamida 2 kishi) tintuv va olib qo'yishni tasdiqlaydi."
+    }
+  },
+  {
+    "topicId": "jinoyat_protsess",
+    "position": 5,
+    "heading": {
+      "uz": "So'roq va tergov harakatlari"
+    },
+    "body": {
+      "uz": "Tungi vaqtda (22:00–06:00) kechiktirib bo'lmaydigan hollardan tashqari tergov harakati taqiqlanadi. Voyaga yetmaganni so'roq qilish 14 yoshgacha — 2 soatdan, 14–18 yoshlilar — 4 soatdan oshmasligi kerak (JPK 121-modda)."
+    }
+  },
+  {
+    "topicId": "jinoyat_protsess",
+    "position": 6,
+    "heading": {
+      "uz": "Sud muhokamasi va shikoyatlar"
+    },
+    "body": {
+      "uz": "Davlat ayblovini prokuror quvvatlaydi; oxirida sudlanuvchiga oxirgi so'z beriladi. Oqlov hukmida mahkum darhol sud zalidan ozod qilinadi. Apellyatsiya shikoyati hukmdan 10 sutka ichida beriladi; kassatsiya esa kuchga kirgan hukmlar ustidan beriladi."
+    }
+  },
+  {
+    "topicId": "ekologiya",
+    "position": 1,
+    "heading": {
+      "uz": "Konstitutsiyaviy asoslar"
+    },
+    "body": {
+      "uz": "Konstitutsiyaning 49-moddasiga ko'ra har kim qulay atrof-muhitga va uning holati to'g'risidagi ishonchli axborotga ega bo'lish huquqiga ega. 62-modda fuqarolarni tabiatga ehtiyotkorona munosabatda bo'lishga majbur qiladi. 68-moddaga ko'ra yer, suv va boyliklar umummilliy boylikdir."
+    }
+  },
+  {
+    "topicId": "ekologiya",
+    "position": 2,
+    "heading": {
+      "uz": "Tabiatdan foydalanish va to'lovlar"
+    },
+    "body": {
+      "uz": "'Tabiatni muhofaza qilish to'g'risida'gi qonun (1992-yil 9-dekabr) tabiatdan umumiy (bepul) va maxsus (ruxsatnoma va haq evaziga) foydalanishni ajratadi. To'lov miqdorlarini Vazirlar Mahkamasi belgilaydi va ular korxona mahsuloti tannarxiga qo'shiladi (34-modda)."
+    }
+  },
+  {
+    "topicId": "ekologiya",
+    "position": 3,
+    "heading": {
+      "uz": "Ekologik ekspertiza va audit"
+    },
+    "body": {
+      "uz": "Rejalashtirilayotgan xo'jalik faoliyatining atrof-muhitga ta'sirini baholash uchun davlat ekologik ekspertizasi o'tkaziladi. Ekologik audit esa korxona faoliyatining ekologik qonunlarga muvofiqligini mustaqil baholashdir."
+    }
+  },
+  {
+    "topicId": "ekologiya",
+    "position": 4,
+    "heading": {
+      "uz": "Alohida muhofaza etiladigan hududlar"
+    },
+    "body": {
+      "uz": "Bularga davlat qo'riqxonalari (har qanday xo'jalik faoliyati taqiqlangan), milliy tabiat bog'lari, buyurtmaxonalar va tabiat yodgorliklari kiradi. Noyob va yo'qolib borayotgan turlar Qizil kitobga kiritiladi."
+    }
+  },
+  {
+    "topicId": "ekologiya",
+    "position": 5,
+    "heading": {
+      "uz": "Chiqindilar va havo muhofazasi"
+    },
+    "body": {
+      "uz": "O'zbekistonga xorijdan radioaktiv va xavfli chiqindilarni ko'mish uchun olib kirish qat'iyan taqiqlanadi. Korxonalar atmosferaga chiqariladigan zararli moddalar normativlariga rioya qilishi shart."
+    }
+  },
+  {
+    "topicId": "ekologiya",
+    "position": 6,
+    "heading": {
+      "uz": "Ekologik javobgarlik va da'volar"
+    },
+    "body": {
+      "uz": "'Ifloslantiruvchi to'laydi' prinsipi amal qiladi — zarar to'liq hajmda qoplanadi. Qonunning 52-moddasiga ko'ra yuridik va jismoniy shaxslar zararli faoliyatni to'xtatish to'g'risida sudga da'vo bilan murojaat qilishga haqli."
+    }
+  },
+  {
+    "topicId": "xalqaro",
+    "position": 1,
+    "heading": {
+      "uz": "Birlashgan Millatlar Tashkiloti (BMT)"
+    },
+    "body": {
+      "uz": "1945-yil 24-oktabrda tuzilgan (shtab-kvartirasi Nyu-Yorkda). 6 ta asosiy organi bor: Bosh Assambleya (har davlat 1 ovoz), Xavfsizlik Kengashi (15 a'zo: 5 doimiy veto huquqli + 10 muvaqqat), Iqtisodiy-Ijtimoiy Kengash, Vasiylik Kengashi, Xalqaro Sud (Gaagada) va Kotibiyat."
+    }
+  },
+  {
+    "topicId": "xalqaro",
+    "position": 2,
+    "heading": {
+      "uz": "O'zbekiston va xalqaro tashkilotlar"
+    },
+    "body": {
+      "uz": "O'zbekiston 1992-yil 2-mart kuni BMTga a'zo bo'lgan. 2001-yil 15-iyunda ShHTning ta'sischi a'zosiga aylangan. BMTning ixtisoslashgan tashkilotlari: UNESCO (ta'lim/madaniyat), UNICEF (bolalar), WHO/JSST (sog'liqni saqlash, Jenevada), ILO/XMT (mehnat)."
+    }
+  },
+  {
+    "topicId": "xalqaro",
+    "position": 3,
+    "heading": {
+      "uz": "Inson huquqlari Xartiyasi"
+    },
+    "body": {
+      "uz": "3 ta asosiy hujjatdan iborat: 1948-yil 10-dekabrdagi Inson huquqlari umumjahon deklaratsiyasi hamda 1966-yilgi Iqtisodiy, ijtimoiy va madaniy huquqlar pakti va Fuqarolik va siyosiy huquqlar pakti. Bola huquqlari konvensiyasi 1989-yil 20-noyabrda qabul qilingan (18 yoshgacha bola)."
+    }
+  },
+  {
+    "topicId": "xalqaro",
+    "position": 4,
+    "heading": {
+      "uz": "Xalqaro shartnomalar huquqi"
+    },
+    "body": {
+      "uz": "'Pacta sunt servanda' (shartnomalar bajarilishi shart) — asosiy prinsip. Xalqaro shartnomani parlament tasdiqlashi — ratifikatsiya, bir tomonlama bekor qilish — denonsatsiya deyiladi. Xalqaro shartnoma qoidalari ichki qonunlardan ustuvor qo'llaniladi."
+    }
+  },
+  {
+    "topicId": "xalqaro",
+    "position": 5,
+    "heading": {
+      "uz": "Diplomatik va konsullik huquqi"
+    },
+    "body": {
+      "uz": "Elchini tayinlashga qabul qiluvchi davlat roziligi — agreman. Diplomatik vakillar sud va soliq daxlsizligiga (immunitet) ega. Konsulliklar xorijdagi fuqarolar manfaatini himoya qiladi va hujjat rasmiylashtiradi."
+    }
+  },
+  {
+    "topicId": "xalqaro",
+    "position": 6,
+    "heading": {
+      "uz": "Xalqaro gumanitar huquq va ekstraditsiya"
+    },
+    "body": {
+      "uz": "1949-yilgi 4 ta Jeneva konvensiyasi qurolli mojarolarda tinch aholi, yaradorlar va asirlarni himoya qiladi. Jinoyatchini boshqa davlatga topshirish — ekstraditsiya, siyosiy boshpana berish esa Prezident vakolatiga kiradi."
+    }
+  },
+  {
+    "topicId": "istemolchi_im",
+    "position": 1,
+    "heading": {
+      "uz": "Iste'molchi huquqlari"
+    },
+    "body": {
+      "uz": "Iste'molchi — shaxsiy ehtiyoj uchun (foyda olish maqsadisiz) tovar sotib oluvchi fuqaro. U tovar haqida to'liq va to'g'ri ma'lumot olish, xavfsiz tovar sotib olish va buzilgan huquqi uchun ma'naviy zarar undirish huquqiga ega."
+    }
+  },
+  {
+    "topicId": "istemolchi_im",
+    "position": 2,
+    "heading": {
+      "uz": "Nuqsonli tovarni almashtirish va qaytarish"
+    },
+    "body": {
+      "uz": "Nuqson aniqlansa tovar 7 kun ichida (qo'shimcha tekshirishda 20 kun, yo'q bo'lsa 2 oy ichida) almashtirilishi shart (14-modda). Ta'mirlash vaqtida 3 kun ichida vaqtinchalik shunday tovar berib turiladi. Kechiktirilgan har bir kun uchun tovar narxining 1% penya to'lanadi (15-modda)."
+    }
+  },
+  {
+    "topicId": "istemolchi_im",
+    "position": 3,
+    "heading": {
+      "uz": "Maqbul sifatli tovar va muddatlar"
+    },
+    "body": {
+      "uz": "Ishlatilmagan va ko'rinishi saqlangan maqbul sifatli nooziq-ovqat tovarini 10 kun ichida boshqa o'lcham/rangdagisiga almashtirish mumkin (18-modda). Kafolat belgilanmagan tovarlarda nuqson bo'yicha talab 6 oy ichida qo'yiladi. Yaroqlilik muddati o'tgan tovarni sotish taqiqlanadi."
+    }
+  },
+  {
+    "topicId": "istemolchi_im",
+    "position": 4,
+    "heading": {
+      "uz": "Mualliflik huquqi asoslari"
+    },
+    "body": {
+      "uz": "Mualliflik huquqi asar yaratilgan paytdan boshlab hech qanday ro'yxatdan o'tkazishsiz vujudga keladi. Rasmiy hujjatlar, davlat ramzlari, kundalik yangiliklar va folklor mualliflik huquqi obyekti emas."
+    }
+  },
+  {
+    "topicId": "istemolchi_im",
+    "position": 5,
+    "heading": {
+      "uz": "Shaxsiy nomulkiy va mulkiy huquqlar"
+    },
+    "body": {
+      "uz": "Shaxsiy nomulkiy huquqlar (mualliflik, nom, daxlsizlik) muddatsiz himoyalanadi. Mulkiy huquqlar esa muallifning hayoti davomida va vafotidan keyin 70 yil amal qiladi (so'ng ijtimoiy mulkka aylanadi). Tasviriy san'at asari qayta sotilganda muallif 5% ergashma huquq haqi oladi."
+    }
+  },
+  {
+    "topicId": "istemolchi_im",
+    "position": 6,
+    "heading": {
+      "uz": "Sanoat mulki va turdosh huquqlar"
+    },
+    "body": {
+      "uz": "Ixtiro patenti 20 yil, foydali model 5 (+3) yil, tovar belgisi guvohnomasi 10 yil (cheksiz uzaytirish bilan) amal qiladi. Turdosh huquq subyektlari — ijrochilar, fonogramma tayyorlovchilar va efir/kabel tashkilotlari."
+    }
+  },
+  {
+    "topicId": "sud_huquq",
+    "position": 1,
+    "heading": {
+      "uz": "Sud hokimiyati tizimi"
+    },
+    "body": {
+      "uz": "Konstitutsiyaning 130-moddasiga ko'ra odil sudlovni faqat sud amalga oshiradi. Sud tizimi: Konstitutsiyaviy sud, Oliy sud, harbiy sudlar, viloyat/Toshkent shahar sudlari, tumanlararo/tuman/shahar sudlari (fuqarolik, jinoyat, iqtisodiy, ma'muriy)."
+    }
+  },
+  {
+    "topicId": "sud_huquq",
+    "position": 2,
+    "heading": {
+      "uz": "Sudyalar mustaqilligi va muddatlari"
+    },
+    "body": {
+      "uz": "Sudyalar faqat Konstitutsiya va qonunga bo'ysunadilar, deputat yoki partiya a'zosi bo'lishi, tadbirkorlik qilishi mumkin emas. Oddiy sudyalar 5 yilga, keyin 10 yilga, so'ng muddatsiz tayinlanadi. Konstitutsiyaviy sud sudyalari 10 yilga qayta saylanish huquqisiz saylanadi."
+    }
+  },
+  {
+    "topicId": "sud_huquq",
+    "position": 3,
+    "heading": {
+      "uz": "Sudyalar oliy kengashi va daxlsizlik"
+    },
+    "body": {
+      "uz": "Sudyalar oliy kengashi sudyalar korpusini shakllantiradi. Sudyani so'roqqa chaqirish uchun malaka hay'ati roziligi, uyida/xonasida tintuv o'tkazish uchun esa sud qarori yoki Bosh prokuror ruxsati kerak."
+    }
+  },
+  {
+    "topicId": "sud_huquq",
+    "position": 4,
+    "heading": {
+      "uz": "Prokuratura va DXX"
+    },
+    "body": {
+      "uz": "Prokuratura qonunlarning aniq va bir xilda ijro etilishi ustidan nazorat olib boradi (Bosh prokuror 5 yilga tayinlanadi). Davlat xavfsizlik xizmati (DXX) bevosita Prezidentga bo'ysunadi."
+    }
+  },
+  {
+    "topicId": "sud_huquq",
+    "position": 5,
+    "heading": {
+      "uz": "Adliya, Advokatura va Notariat"
+    },
+    "body": {
+      "uz": "Adliya vazirligi yagona huquqiy siyosatni yuritadi. Advokatura mustaqil institut bo'lib, advokat bo'lish uchun oliy yuridik ma'lumot va kamida 2 yillik staj talab etiladi; advokatlik siri qonun bilan himoyalangan. Notariuslar tadbirkorlik bilan shug'ullana olmaydi."
+    }
+  },
+  {
+    "topicId": "sud_huquq",
+    "position": 6,
+    "heading": {
+      "uz": "Ombudsman va Milliy markaz"
+    },
+    "body": {
+      "uz": "Oliy Majlisning Inson huquqlari bo'yicha vakili (Ombudsman) 5 yilga saylanadi; u yozma ogohlantirish va majburiy taqdimnomalar kiritish huquqiga ega (sud vakolatiga kiruvchi ishlarni ko'rmaydi). Biznes-ombudsman tadbirkorlar huquqini himoya qiladi."
+    }
+  }
+]

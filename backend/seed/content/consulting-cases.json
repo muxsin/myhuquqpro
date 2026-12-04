@@ -1,0 +1,50 @@
+[
+  {
+    "position": 1,
+    "badge": {
+      "uz": "Mehnat huquqi"
+    },
+    "title": {
+      "uz": "Ish beruvchi ogohlantirmasdan ishdan bo'shatsa nima qilish kerak?"
+    },
+    "solution": {
+      "uz": "MK 165-moddasiga ko'ra shtat qisqarishida kamida 2 oy oldin yozma ogohlantirish va 173-moddaga ko'ra stajga qarab ishdan bo'shatish nafaqasi berilishi shart. Ishga tiklash uchun 3 oy ichida fuqarolik sudiga da'vo kiritish mumkin."
+    }
+  },
+  {
+    "position": 2,
+    "badge": {
+      "uz": "Iste'molchi huquqi"
+    },
+    "title": {
+      "uz": "Sotib olingan texnika 1 hafta ichida buzilib qolsa..."
+    },
+    "solution": {
+      "uz": "'Iste'molchilar huquqlarini himoya qilish to'g'risida'gi qonunning 13–15-moddalariga ko'ra 7 kun ichida yangisiga almashtirish yoki pulni qaytarishni talab qilish mumkin. Kechikkan har bir kun uchun 1% penya undiriladi."
+    }
+  },
+  {
+    "position": 3,
+    "badge": {
+      "uz": "Oila huquqi"
+    },
+    "title": {
+      "uz": "Aliment undirish uchun qayerga va qanday ariza beriladi?"
+    },
+    "solution": {
+      "uz": "Fuqarolik ishlari bo'yicha sudga sud buyrug'i chiqarish to'g'risida ariza beriladi. 1 bola uchun daromadning 1/4, 2 bola uchun 1/3, 3 va undan ortiq bola uchun yarmisi undiriladi."
+    }
+  },
+  {
+    "position": 4,
+    "badge": {
+      "uz": "Fuqarolik huquqi"
+    },
+    "title": {
+      "uz": "Tilxat bilan berilgan qarz qaytarilmasa nima qilinadi?"
+    },
+    "solution": {
+      "uz": "Fuqarolik kodeksi 733-moddasiga ko'ra BHMning 10 baravaridan ortiq qarz yozma shaklda rasmiylashtiriladi. Qarzdor muddatida qaytarmasa, umumiy da'vo muddati (3 yil) ichida sudga da'vo arizasi kiritiladi."
+    }
+  }
+]

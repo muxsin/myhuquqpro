@@ -1,0 +1,502 @@
+[
+  {
+    "id": "contract",
+    "en": "Contract",
+    "translation": {
+      "uz": "Shartnoma"
+    },
+    "category": "Contract Law",
+    "example": "Both parties signed the contract.",
+    "position": 1
+  },
+  {
+    "id": "plaintiff",
+    "en": "Plaintiff",
+    "translation": {
+      "uz": "Da'vogar"
+    },
+    "category": "Civil Law",
+    "example": "The plaintiff filed a lawsuit in court.",
+    "position": 2
+  },
+  {
+    "id": "defendant",
+    "en": "Defendant",
+    "translation": {
+      "uz": "Javobgar / Sudlanuvchi"
+    },
+    "category": "Civil Law",
+    "example": "The defendant denied all claims.",
+    "position": 3
+  },
+  {
+    "id": "jurisdiction",
+    "en": "Jurisdiction",
+    "translation": {
+      "uz": "Yurisdiksiya (sudlovga tegishlilik)"
+    },
+    "category": "Constitutional",
+    "example": "This court has jurisdiction over the case.",
+    "position": 4
+  },
+  {
+    "id": "liability",
+    "en": "Liability",
+    "translation": {
+      "uz": "Yuridik javobgarlik"
+    },
+    "category": "Civil Law",
+    "example": "The company accepted full liability.",
+    "position": 5
+  },
+  {
+    "id": "evidence",
+    "en": "Evidence",
+    "translation": {
+      "uz": "Dalil"
+    },
+    "category": "Procedure",
+    "example": "The lawyer presented new evidence.",
+    "position": 6
+  },
+  {
+    "id": "verdict",
+    "en": "Verdict",
+    "translation": {
+      "uz": "Hukm / Qaror"
+    },
+    "category": "Criminal Law",
+    "example": "The court announced its final verdict.",
+    "position": 7
+  },
+  {
+    "id": "presumption-of-innocence",
+    "en": "Presumption of innocence",
+    "translation": {
+      "uz": "Aybsizlik prezumpsiyasi"
+    },
+    "category": "Constitutional",
+    "example": "Presumption of innocence is guaranteed by law.",
+    "position": 8
+  },
+  {
+    "id": "breach-of-contract",
+    "en": "Breach of contract",
+    "translation": {
+      "uz": "Shartnomani buzish"
+    },
+    "category": "Contract Law",
+    "example": "Late delivery was a breach of contract.",
+    "position": 9
+  },
+  {
+    "id": "damages",
+    "en": "Damages",
+    "translation": {
+      "uz": "Zararni qoplash (tovon)"
+    },
+    "category": "Civil Law",
+    "example": "The court awarded damages to the victim.",
+    "position": 10
+  },
+  {
+    "id": "statute-of-limitations",
+    "en": "Statute of limitations",
+    "translation": {
+      "uz": "Da'vo muddati"
+    },
+    "category": "Civil Law",
+    "example": "The statute of limitations is three years.",
+    "position": 11
+  },
+  {
+    "id": "witness",
+    "en": "Witness",
+    "translation": {
+      "uz": "Guvoh"
+    },
+    "category": "Procedure",
+    "example": "The witness gave testimony in court.",
+    "position": 12
+  },
+  {
+    "id": "appeal",
+    "en": "Appeal",
+    "translation": {
+      "uz": "Apellyatsiya (shikoyat)"
+    },
+    "category": "Procedure",
+    "example": "They decided to appeal the decision.",
+    "position": 13
+  },
+  {
+    "id": "bail",
+    "en": "Bail",
+    "translation": {
+      "uz": "Garov (ehtiyot chorasi)"
+    },
+    "category": "Criminal Law",
+    "example": "The suspect was released on bail.",
+    "position": 14
+  },
+  {
+    "id": "custody",
+    "en": "Custody",
+    "translation": {
+      "uz": "Hibsda saqlash / Vasiylik"
+    },
+    "category": "Criminal Law",
+    "example": "He was held in custody for 48 hours.",
+    "position": 15
+  },
+  {
+    "id": "alimony",
+    "en": "Alimony",
+    "translation": {
+      "uz": "Aliment"
+    },
+    "category": "Family Law",
+    "example": "The court ordered monthly alimony payments.",
+    "position": 16
+  },
+  {
+    "id": "inheritance",
+    "en": "Inheritance",
+    "translation": {
+      "uz": "Meros"
+    },
+    "category": "Civil Law",
+    "example": "She received the house by inheritance.",
+    "position": 17
+  },
+  {
+    "id": "power-of-attorney",
+    "en": "Power of attorney",
+    "translation": {
+      "uz": "Ishonchnoma"
+    },
+    "category": "Civil Law",
+    "example": "He acted under a power of attorney.",
+    "position": 18
+  },
+  {
+    "id": "intellectual-property",
+    "en": "Intellectual property",
+    "translation": {
+      "uz": "Intellektual mulk"
+    },
+    "category": "Business Law",
+    "example": "Patents protect intellectual property.",
+    "position": 19
+  },
+  {
+    "id": "copyright",
+    "en": "Copyright",
+    "translation": {
+      "uz": "Mualliflik huquqi"
+    },
+    "category": "Business Law",
+    "example": "The book is protected by copyright.",
+    "position": 20
+  },
+  {
+    "id": "arbitration",
+    "en": "Arbitration",
+    "translation": {
+      "uz": "Hakamlik / Arbitraj"
+    },
+    "category": "Business Law",
+    "example": "They resolved the dispute via arbitration.",
+    "position": 21
+  },
+  {
+    "id": "ratification",
+    "en": "Ratification",
+    "translation": {
+      "uz": "Ratifikatsiya (tasdiqlash)"
+    },
+    "category": "International",
+    "example": "Parliament approved the ratification of the treaty.",
+    "position": 22
+  },
+  {
+    "id": "treaty",
+    "en": "Treaty",
+    "translation": {
+      "uz": "Xalqaro shartnoma"
+    },
+    "category": "International",
+    "example": "The two states signed a peace treaty.",
+    "position": 23
+  },
+  {
+    "id": "extradition",
+    "en": "Extradition",
+    "translation": {
+      "uz": "Ekstraditsiya (topshirish)"
+    },
+    "category": "International",
+    "example": "The court reviewed the extradition request.",
+    "position": 24
+  },
+  {
+    "id": "negligence",
+    "en": "Negligence",
+    "translation": {
+      "uz": "Ehtiyotsizlik / Beparvolik"
+    },
+    "category": "Criminal Law",
+    "example": "The accident was caused by negligence.",
+    "position": 25
+  },
+  {
+    "id": "intent",
+    "en": "Intent",
+    "translation": {
+      "uz": "Qasd"
+    },
+    "category": "Criminal Law",
+    "example": "Criminal intent must be proven.",
+    "position": 26
+  },
+  {
+    "id": "employment-contract",
+    "en": "Employment contract",
+    "translation": {
+      "uz": "Mehnat shartnomasi"
+    },
+    "category": "Labor Law",
+    "example": "Read your employment contract carefully.",
+    "position": 27
+  },
+  {
+    "id": "severance-pay",
+    "en": "Severance pay",
+    "translation": {
+      "uz": "Ishdan bo'shatish nafaqasi"
+    },
+    "category": "Labor Law",
+    "example": "She received two months of severance pay.",
+    "position": 28
+  },
+  {
+    "id": "legal-entity",
+    "en": "Legal entity",
+    "translation": {
+      "uz": "Yuridik shaxs"
+    },
+    "category": "Business Law",
+    "example": "An LLC is a separate legal entity.",
+    "position": 29
+  },
+  {
+    "id": "due-process",
+    "en": "Due process",
+    "translation": {
+      "uz": "Odil sudlovning qonuniy tartibi"
+    },
+    "category": "Constitutional",
+    "example": "Every citizen has a right to due process.",
+    "position": 30
+  },
+  {
+    "id": "constitution",
+    "en": "Constitution",
+    "translation": {
+      "uz": "Konstitutsiya (Asosiy qonun)"
+    },
+    "category": "Constitutional",
+    "example": "The Constitution is the supreme law.",
+    "position": 31
+  },
+  {
+    "id": "sovereignty",
+    "en": "Sovereignty",
+    "translation": {
+      "uz": "Suverenitet (mustaqillik)"
+    },
+    "category": "Constitutional",
+    "example": "State sovereignty is protected.",
+    "position": 32
+  },
+  {
+    "id": "legislation",
+    "en": "Legislation",
+    "translation": {
+      "uz": "Qonunchilik"
+    },
+    "category": "Constitutional",
+    "example": "New legislation was passed by Parliament.",
+    "position": 33
+  },
+  {
+    "id": "amendment",
+    "en": "Amendment",
+    "translation": {
+      "uz": "O'zgartirish / Qo'shimcha"
+    },
+    "category": "Constitutional",
+    "example": "The amendment entered into force.",
+    "position": 34
+  },
+  {
+    "id": "prosecutor",
+    "en": "Prosecutor",
+    "translation": {
+      "uz": "Prokuror"
+    },
+    "category": "Criminal Law",
+    "example": "The prosecutor presented the charges.",
+    "position": 35
+  },
+  {
+    "id": "defense-attorney",
+    "en": "Defense attorney",
+    "translation": {
+      "uz": "Advokat (himoyachi)"
+    },
+    "category": "Procedure",
+    "example": "The defense attorney questioned the witness.",
+    "position": 36
+  },
+  {
+    "id": "notary-public",
+    "en": "Notary public",
+    "translation": {
+      "uz": "Notarius"
+    },
+    "category": "Civil Law",
+    "example": "The agreement was certified by a notary public.",
+    "position": 37
+  },
+  {
+    "id": "ombudsman",
+    "en": "Ombudsman",
+    "translation": {
+      "uz": "Inson huquqlari bo'yicha vakil"
+    },
+    "category": "Constitutional",
+    "example": "She filed a complaint with the Ombudsman.",
+    "position": 38
+  },
+  {
+    "id": "tort",
+    "en": "Tort",
+    "translation": {
+      "uz": "Delikt (fuqaroviy huquqbuzarlik)"
+    },
+    "category": "Civil Law",
+    "example": "Negligence is a common tort.",
+    "position": 39
+  },
+  {
+    "id": "consideration",
+    "en": "Consideration",
+    "translation": {
+      "uz": "Qarshi ta'minot (shartnoma bahosi)"
+    },
+    "category": "Contract Law",
+    "example": "A valid contract requires consideration.",
+    "position": 40
+  },
+  {
+    "id": "force-majeure",
+    "en": "Force majeure",
+    "translation": {
+      "uz": "Yengib bo'lmas kuch (fors-major)"
+    },
+    "category": "Contract Law",
+    "example": "Natural disasters fall under force majeure.",
+    "position": 41
+  },
+  {
+    "id": "indemnity",
+    "en": "Indemnity",
+    "translation": {
+      "uz": "Zararni qoplash kafolati"
+    },
+    "category": "Contract Law",
+    "example": "The clause provides full indemnity.",
+    "position": 42
+  },
+  {
+    "id": "injunction",
+    "en": "Injunction",
+    "translation": {
+      "uz": "Sud taqiqi (harakatni to'xtatish qarori)"
+    },
+    "category": "Procedure",
+    "example": "The court issued an injunction.",
+    "position": 43
+  },
+  {
+    "id": "subpoena",
+    "en": "Subpoena",
+    "translation": {
+      "uz": "Sud chaqiruv qog'ozi (majburiy)"
+    },
+    "category": "Procedure",
+    "example": "He received a subpoena to testify.",
+    "position": 44
+  },
+  {
+    "id": "acquittal",
+    "en": "Acquittal",
+    "translation": {
+      "uz": "Oqlov hukmi"
+    },
+    "category": "Criminal Law",
+    "example": "The trial ended in an acquittal.",
+    "position": 45
+  },
+  {
+    "id": "conviction",
+    "en": "Conviction",
+    "translation": {
+      "uz": "Ayblov hukmi / Sudlanganlik"
+    },
+    "category": "Criminal Law",
+    "example": "The conviction was appealed.",
+    "position": 46
+  },
+  {
+    "id": "probation",
+    "en": "Probation",
+    "translation": {
+      "uz": "Shartli sinov muddati"
+    },
+    "category": "Criminal Law",
+    "example": "The judge sentenced him to two years of probation.",
+    "position": 47
+  },
+  {
+    "id": "parole",
+    "en": "Parole",
+    "translation": {
+      "uz": "Shartli ravishda muddatidan oldin ozod qilish"
+    },
+    "category": "Criminal Law",
+    "example": "He was released on parole.",
+    "position": 48
+  },
+  {
+    "id": "trademark",
+    "en": "Trademark",
+    "translation": {
+      "uz": "Tovar belgisi (brend)"
+    },
+    "category": "Business Law",
+    "example": "Register your trademark to protect your brand.",
+    "position": 49
+  },
+  {
+    "id": "patent",
+    "en": "Patent",
+    "translation": {
+      "uz": "Patent (ixtiro guvohnomasi)"
+    },
+    "category": "Business Law",
+    "example": "The inventor obtained a 20-year patent.",
+    "position": 50
+  }
+]

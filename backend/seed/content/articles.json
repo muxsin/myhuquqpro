@@ -1,0 +1,59 @@
+[
+  {
+    "legacyId": "art1",
+    "slug": "huquqshunoslik-milliy-sertifikatiga-tayyorlanish-boyicha-amaliy-reja",
+    "category": "Milliy sertifikat",
+    "relatedTopicId": "konstitutsiya",
+    "title": {
+      "uz": "Huquqshunoslik Milliy sertifikatiga tayyorlanish bo'yicha amaliy reja"
+    },
+    "summary": {
+      "uz": "Imtihon tuzilishi, 35 ta qonunchilik hujjati va yuqori daraja (A/A+) olish strategiyasi."
+    },
+    "body": {
+      "uz": "2026/2027-o'quv yilidan boshlab huquqshunoslik fanidan Milliy sertifikat tizimi joriy etilgani abituriyentlar uchun katta imkoniyat yaratdi. A+ yoki A darajadagi sertifikat yurisprudensiya yo'nalishlariga kirishda maksimal ball beradi.\n\nSertifikat imtihonida savollar nafaqat maktab darsliklaridan, balki O'zbekiston Respublikasi Konstitutsiyasi (2023-yilgi tahrir) hamda asosiy kodekslardan (Fuqarolik, Oila, Mehnat, Jinoyat, Ma'muriy javobgarlik) tuziladi.\n\nEng samarali tayyorlanish usuli: avval har bir bo'lim bo'yicha moddalarni o'qib chiqing, so'ngra izohli mashqlar yordamida xatolaringizni tahlil qiling. Haftada kamida ikki marta taymerli to'liq simulyatorda o'zingizni sinab ko'ring."
+    },
+    "authorName": "Nodirbek Jalilov",
+    "status": "published",
+    "publishedAt": "2026-11-19T00:00:00.000Z",
+    "readingMinutes": 4
+  },
+  {
+    "legacyId": "art2",
+    "slug": "2023-yilgi-konstitutsiyada-abituriyent-bilishi-shart-bolgan-5-ta-asosiy-yangilik",
+    "category": "Konstitutsiya",
+    "relatedTopicId": "konstitutsiya",
+    "title": {
+      "uz": "2023-yilgi Konstitutsiyada abituriyent bilishi shart bo'lgan 5 ta asosiy yangilik"
+    },
+    "summary": {
+      "uz": "Miranda qoidasi, 48 soatlik ushlab turish muddati, Prezident vakolati va ijtimoiy davlat tamoyili."
+    },
+    "body": {
+      "uz": "Yangi tahrirdagi Konstitutsiyaning 1-moddasida O'zbekiston — suveren, demokratik, huquqiy, ijtimoiy va dunyoviy davlat ekani qat'iy belgilab qo'yildi. Bu tushunchalarning har biri testlarda tez-tez so'raladi.\n\n27-moddaga ko'ra, shaxs sudning qarorisiz 48 soatdan ortiq muddat ushlab turilishi mumkin emas. Shuningdek, shaxsga ushlangan paytidayoq uning huquqlari va ushlab turish asoslari tushunarli tilda tushuntirilishi shart (Miranda qoidasi).\n\n106-moddaga asosan O'zbekiston Respublikasi Prezidentining vakolat muddati 7 yil etib belgilangan. Aybsizlik prezumpsiyasi esa 28-moddada mustahkamlangan."
+    },
+    "authorName": "Nodirbek Jalilov",
+    "status": "published",
+    "publishedAt": "2026-11-18T00:00:00.000Z",
+    "readingMinutes": 3
+  },
+  {
+    "legacyId": "art3",
+    "slug": "yangi-mehnat-kodeksi-tatil-muddati-ish-vaqti-va-ishga-qabul-qilish-yoshi",
+    "category": "Mehnat huquqi",
+    "relatedTopicId": "mehnat",
+    "title": {
+      "uz": "Yangi Mehnat kodeksi: ta'til muddati, ish vaqti va ishga qabul qilish yoshi"
+    },
+    "summary": {
+      "uz": "Testlarda eng ko'p chalkashtiriladigan mehnat huquqi raqamlari va moddalari sharhi."
+    },
+    "body": {
+      "uz": "Yangi Mehnat kodeksida xodimlarning dam olish huquqi sezilarli darajada kuchaytirildi. Xususan, 217-moddaga ko'ra har yilgi asosiy eng kam mehnat ta'tilining davomiyligi 15 ish kunidan 21 kalendar kunga uzaytirildi.\n\n182-moddaga muvofiq, xodim uchun normal ish vaqti haftasiga 40 soatdan oshmasligi kerak. 16 yoshdan 18 yoshgacha bo'lgan xodimlar uchun esa qisqartirilgan ish vaqti (haftasiga 36 soatdan oshmaydigan) belgilanadi.\n\nIshga qabul qilishga umumiy qoida bo'yicha 16 yoshdan yo'l qo'yiladi, biroq ota-onadan birining yozma roziligi bilan sog'lig'iga zarar yetkazmaydigan yengil ishlarga 15 yoshdan ham qabul qilish mumkin."
+    },
+    "authorName": "Nodirbek Jalilov",
+    "status": "published",
+    "publishedAt": "2026-11-17T00:00:00.000Z",
+    "readingMinutes": 3
+  }
+]

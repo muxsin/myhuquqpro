@@ -1,0 +1,134 @@
+[
+  {
+    "id": "konstitutsiya",
+    "sort": 1,
+    "icon": "scroll-text",
+    "name": {
+      "uz": "O'zbekiston Konstitutsiyasi"
+    },
+    "description": {
+      "uz": "2023-yil tahriri, inson huquqlari va davlat hokimiyati"
+    }
+  },
+  {
+    "id": "nazariya",
+    "sort": 2,
+    "icon": "landmark",
+    "name": {
+      "uz": "Davlat va huquq nazariyasi"
+    },
+    "description": {
+      "uz": "Huquq normasi, manbalari va huquqiy munosabatlar"
+    }
+  },
+  {
+    "id": "fuqarolik",
+    "sort": 3,
+    "icon": "file-text",
+    "name": {
+      "uz": "Fuqarolik huquqi"
+    },
+    "description": {
+      "uz": "Mulk huquqi, shartnomalar, majburiyatlar va meros"
+    }
+  },
+  {
+    "id": "oila",
+    "sort": 4,
+    "icon": "users",
+    "name": {
+      "uz": "Oila huquqi"
+    },
+    "description": {
+      "uz": "Nikoh shartlari, ota-ona va farzand huquqlari, aliment"
+    }
+  },
+  {
+    "id": "mehnat",
+    "sort": 5,
+    "icon": "briefcase",
+    "name": {
+      "uz": "Mehnat huquqi"
+    },
+    "description": {
+      "uz": "Mehnat shartnomasi, ish vaqti, ta'til va intizom"
+    }
+  },
+  {
+    "id": "mamuriy",
+    "sort": 6,
+    "icon": "siren",
+    "name": {
+      "uz": "Ma'muriy huquq"
+    },
+    "description": {
+      "uz": "Ma'muriy huquqbuzarlik, jazo turlari va ma'muriy sudlar"
+    }
+  },
+  {
+    "id": "jinoyat",
+    "sort": 7,
+    "icon": "scale",
+    "name": {
+      "uz": "Jinoyat huquqi"
+    },
+    "description": {
+      "uz": "Jinoyat toifalari, jazo tizimi va javobgarlik yoshi"
+    }
+  },
+  {
+    "id": "jinoyat_protsess",
+    "sort": 8,
+    "icon": "search",
+    "name": {
+      "uz": "Jinoyat-protsessual huquqi"
+    },
+    "description": {
+      "uz": "Surishtiruv, tergov, ehtiyot choralari va so'roq muddati"
+    }
+  },
+  {
+    "id": "ekologiya",
+    "sort": 9,
+    "icon": "leaf",
+    "name": {
+      "uz": "Ekologiya huquqi"
+    },
+    "description": {
+      "uz": "Tabiatni muhofaza qilish, ekologik to'lovlar va javobgarlik"
+    }
+  },
+  {
+    "id": "xalqaro",
+    "sort": 10,
+    "icon": "globe",
+    "name": {
+      "uz": "Xalqaro huquq asoslari"
+    },
+    "description": {
+      "uz": "BMT, Inson huquqlari Xartiyasi va xalqaro shartnomalar"
+    }
+  },
+  {
+    "id": "istemolchi_im",
+    "sort": 11,
+    "icon": "shopping-bag",
+    "name": {
+      "uz": "Iste'molchilar va Intellektual mulk"
+    },
+    "description": {
+      "uz": "Tovar nuqsonlari, penya, mualliflik va turdosh huquqlar"
+    }
+  },
+  {
+    "id": "sud_huquq",
+    "sort": 12,
+    "icon": "gavel",
+    "name": {
+      "uz": "Sud va huquqni muhofaza organlari"
+    },
+    "description": {
+      "uz": "Sudlar, Prokuratura, Advokatura, Notariat va Ombudsman"
+    }
+  }
+]

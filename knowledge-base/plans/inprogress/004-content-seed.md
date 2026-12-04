@@ -23,11 +23,11 @@ A one-time script parses `legacy/index.html` with a JS parser (acorn), finds the
 
 ## 4. Steps
 
-- [ ] `backend/scripts/extract-legacy.ts`: TOPICS, DEFAULT_QUESTIONS, CERT_Y1_EXTRA, CERT_Y2_SETS, CERT_OPEN_BANK, LECTURES, DEFAULT_ARTICLES, CHEATSHEET_ITEMS, the 40 laws, LEGAL_EN_TERMS, collocation tips, CONSULTING_CASES, SHOP_ITEMS, DEFAULT_TICKER_LINES; the 6 landing pages from their html files.
-- [ ] Transforms: text fields to `{ uz }`; lecture paragraphs split into heading + body ("N. Heading: body"); topic emoji icons mapped to lucide names; question `bank` from source array; scenario sets with stable ids; articles to Markdown with slugs; shop prices to integers; ticker lines to `{ text, url }`; legal terms get id = slug of the English term.
-- [ ] Write `backend/seed/content/*.json` and commit them (the script is kept for reference, not run again).
+- [x] `backend/scripts/extract-legacy.ts`: TOPICS, DEFAULT_QUESTIONS, CERT_Y1_EXTRA, CERT_Y2_SETS, CERT_OPEN_BANK, LECTURES, DEFAULT_ARTICLES, CHEATSHEET_ITEMS, the 40 laws, LEGAL_EN_TERMS, collocation tips, CONSULTING_CASES, SHOP_ITEMS, DEFAULT_TICKER_LINES; the 6 landing pages from their html files.
+- [x] Transforms: text fields to `{ uz }`; lecture paragraphs split into heading + body ("N. Heading: body"); topic emoji icons mapped to lucide names; question `bank` from source array; scenario sets with stable ids; articles to Markdown with slugs; shop prices to integers; ticker lines to `{ text, url }`; legal terms get id = slug of the English term.
+- [x] Write `backend/seed/content/*.json` and commit them (the script is kept for reference, not run again).
 - [ ] `backend/seed/seed-content.ts` + `npm run seed:content`: upsert in one transaction per entity, report counts.
-- [ ] Zod schemas for each seed file; the seed refuses invalid data.
+- [x] Zod schemas for each seed file; the seed refuses invalid data.
 - [ ] Tests: counts (12 topics, 800 + 44 + 12 + 20 = 876 questions, 72 lecture paragraphs, 3 articles, 12 cheatsheet rows, 40 laws, 50 terms, 6 collocations, 4 cases, 15 shop items, 4 ticker lines, 6 landing pages); every question has 4 options and a valid key or accepted answers; running the seed twice changes nothing.
 
 ## 5. Files
@@ -47,6 +47,6 @@ A one-time script parses `legacy/index.html` with a JS parser (acorn), finds the
 
 ## 7. Risks and notes
 
-- ADR 0007 accepted 2026-12-03. No Docker: DB tests (seed twice) are written but skipped, per owner.
+- ADR 0007 accepted 2026-12-03. Using local Homebrew Postgres 18 and Redis (no Docker), so DB tests run live.
 - Uzbek apostrophes: content keeps its original characters; the `oʻ`/`gʻ` rule applies to new UI copy only, to avoid changing legal text.
-- Duplicate or near-duplicate questions are reported by the script, not removed.
+- Duplicate or near-duplicate questions reported by extractor (kept as-is): 15 exact normalized groups (16 pairs) + 6 near-duplicate pairs (Jaccard >= 0.85).
