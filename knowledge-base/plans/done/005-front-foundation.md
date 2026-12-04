@@ -1,7 +1,7 @@
 ---
 id: 005
 title: Build the front foundation and site shell
-status: inprogress
+status: done
 depends: [001]
 created: 2026-12-02
 updated: 2026-12-04
@@ -57,4 +57,5 @@ App Router with `app/[locale]/` thin routes rendering `src/views` slices. Tailwi
 
 ## 7. Risks and notes
 
-- Header nav items link to routes built by later plans; until then they point to a simple "not ready" 404 in dev only.
+- Header nav items link to routes built by later plans; until then they point to the localized `not-found` view via `app/[locale]/[...rest]/page.tsx`.
+- Commits: `b0f3df8..4f76805` (ADR 0016 Dynamic SSR + Data Cache + per-request nonce CSP).
