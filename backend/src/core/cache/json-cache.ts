@@ -1,0 +1,93 @@
+import type { z } from 'zod';
+import { CACHE_OP_TIMEOUT_MS } from '../config/constants.js';
+import type { Logger } from '../logger/logger.js';
+import type { RedisHandle } from './redis.js';
+import { withTimeout } from './with-timeout.js';
+
+export type CacheReadOptions<T> = {
+  redis: RedisHandle | null;
+  logger: Logger;
+  key: string;
+  schema: z.ZodType<T>;
+  timeoutMs?: number;
+};
+
+export type CacheWriteOptions = {
+  redis: RedisHandle | null;
+  logger: Logger;
+  key: string;
+  value: unknown;
+  ttlSeconds: number;
+  timeoutMs?: number;
+};
+
+export type CacheInvalidateOptions = {
+  redis: RedisHandle | null;
+  logger: Logger;
+  key: string;
+  timeoutMs?: number;
+};
+
+function activeRedis(redis: RedisHandle | null): RedisHandle | null {
+  return redis?.isReady() ? redis : null;
+}
+
+export async function readJsonCache<T>({
+  redis,
+  logger,
+  key,
+  schema,
+  timeoutMs = CACHE_OP_TIMEOUT_MS,
+}: CacheReadOptions<T>): Promise<T | null> {
+  const active = activeRedis(redis);
+  if (!active) return null;
+
+  try {
+    const raw = await withTimeout(active.client.get(key), timeoutMs);
+    if (raw === null) return null;
+    const parsedJson: unknown = JSON.parse(raw);
+    const result = schema.safeParse(parsedJson);
+    if (!result.success) {
+      logger.warn({ key, issues: result.error.issues }, 'cache payload failed schema check');
+      return null;
+    }
+    return result.data;
+  } catch (error) {
+    logger.warn({ err: error, key }, 'cache read failed, falling back to database');
+    return null;
+  }
+}
+
+export async function writeJsonCache({
+  redis,
+  logger,
+  key,
+  value,
+  ttlSeconds,
+  timeoutMs = CACHE_OP_TIMEOUT_MS,
+}: CacheWriteOptions): Promise<void> {
+  const active = activeRedis(redis);
+  if (!active) return;
+
+  try {
+    await withTimeout(active.client.set(key, JSON.stringify(value), 'EX', ttlSeconds), timeoutMs);
+  } catch (error) {
+    logger.warn({ err: error, key }, 'cache write failed');
+  }
+}
+
+export async function invalidateCache({
+  redis,
+  logger,
+  key,
+  timeoutMs = CACHE_OP_TIMEOUT_MS,
+}: CacheInvalidateOptions): Promise<void> {
+  const active = activeRedis(redis);
+  if (!active) return;
+
+  try {
+    await withTimeout(active.client.del(key), timeoutMs);
+  } catch (error) {
+    logger.warn({ err: error, key }, 'cache invalidation failed');
+  }
+}

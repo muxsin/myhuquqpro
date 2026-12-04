@@ -5,6 +5,7 @@ export const JSON_BODY_LIMIT = '100kb';
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 export const RATE_LIMIT_STORE_TIMEOUT_MS = 300;
 export const RATE_LIMIT_KEY_PREFIX = 'mhp:rl:';
+export const CACHE_OP_TIMEOUT_MS = 300;
 
 export const REDIS_CONNECT_TIMEOUT_MS = 2_000;
 export const REDIS_RETRY_BASE_MS = 500;

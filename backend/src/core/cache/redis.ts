@@ -13,6 +13,9 @@ export type RedisClient = {
   readonly status: string;
   on: (event: string, listener: (...args: unknown[]) => void) => unknown;
   ping: () => Promise<string>;
+  get: (key: string) => Promise<string | null>;
+  set: (key: string, value: string, secondsToken: 'EX', seconds: number) => Promise<'OK' | null>;
+  del: (...keys: string[]) => Promise<number>;
   eval: (script: string, numkeys: number, ...args: (string | number)[]) => Promise<unknown>;
   quit: () => Promise<unknown>;
   disconnect: () => void;

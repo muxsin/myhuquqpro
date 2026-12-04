@@ -8,6 +8,8 @@ export class FakeRedisClient extends EventEmitter implements RedisClient {
   mode: Mode = 'ok';
   quitMode: Mode = 'ok';
   readonly counters = new Map<string, number>();
+  readonly values = new Map<string, string>();
+  readonly ttlExArgs = new Map<string, number>();
   readonly calls: string[] = [];
 
   connect(): void {
@@ -24,6 +26,31 @@ export class FakeRedisClient extends EventEmitter implements RedisClient {
   ping(): Promise<string> {
     this.calls.push('ping');
     return this.reply('PONG');
+  }
+
+  get(key: string): Promise<string | null> {
+    this.calls.push(`get:${key}`);
+    return this.reply(this.values.get(key) ?? null);
+  }
+
+  set(key: string, value: string, _secondsToken: 'EX', seconds: number): Promise<'OK' | null> {
+    this.calls.push(`set:${key}`);
+    if (this.mode === 'ok') {
+      this.values.set(key, value);
+      this.ttlExArgs.set(key, seconds);
+    }
+    return this.reply<'OK' | null>('OK');
+  }
+
+  del(...keys: string[]): Promise<number> {
+    this.calls.push(`del:${keys.join(',')}`);
+    if (this.mode !== 'ok') return this.reply(0);
+    let removed = 0;
+    for (const key of keys) {
+      if (this.values.delete(key)) removed += 1;
+      this.ttlExArgs.delete(key);
+    }
+    return this.reply(removed);
   }
 
   eval(script: string, _numkeys: number, ...args: (string | number)[]): Promise<unknown> {
