@@ -1,7 +1,7 @@
 ---
 id: 004
 title: Extract legacy content into seed data
-status: inprogress
+status: done
 depends: [003]
 created: 2026-12-02
 updated: 2026-12-04
@@ -51,3 +51,4 @@ A one-time script parses `legacy/index.html` with a JS parser (acorn), finds the
 - ADR 0007 accepted 2026-12-03. Using local Homebrew Postgres 18 and Redis (no Docker), so DB tests run live.
 - Uzbek apostrophes: content keeps its original characters; the `oʻ`/`gʻ` rule applies to new UI copy only, to avoid changing legal text.
 - Duplicate or near-duplicate questions reported by extractor (kept as-is): 15 exact normalized groups (16 pairs) + 6 near-duplicate pairs (Jaccard >= 0.85).
+- Commits: `83ecab4..aa71232`.
