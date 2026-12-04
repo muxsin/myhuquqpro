@@ -5,22 +5,24 @@ Express 5 app built by `createApp(deps)` in `src/app.ts`; `src/server.ts` wires 
 ## Layout
 
 ```
-backend/src/
-  app.ts, server.ts
-  core/
-    config/        env.ts (Zod, fails fast, never prints values), constants
-    logger/        pino with redaction
-    http/          AppError, error handler, validate(), async handler, require-same-origin.ts
-    db/            drizzle client, schema/, migrations/, transaction helper
-    cache/         redis client (optional), cache helpers, rate-limit store
-    auth/          sessions, tokens, cookies, requireAuth, requireAdmin, password, google
-    audit/         write-audit.ts (audit_log row inside the write's transaction)
-    revalidate/    revalidate.ts (posts tags to the front), tags.ts (entity → tags)
-    mail/          SMTP sender and templates
-    realtime/      Socket.IO server, auth handshake
-  modules/<domain>/
-    <domain>.routes.ts · .controller.ts · .service.ts · .repository.ts · .schema.ts · tests
-  seed/            content/ (JSON, from legacy), dev owner seed
+backend/
+  src/
+    app.ts, server.ts
+    core/
+      config/        env.ts (Zod, fails fast, never prints values), constants
+      logger/        pino with redaction
+      http/          AppError, error handler, validate(), async handler, require-same-origin.ts
+      db/            drizzle client, schema/, migrations/, transaction helper
+      cache/         redis client (optional), cache helpers, rate-limit store
+      auth/          sessions, tokens, cookies, requireAuth, requireAdmin, password, google
+      audit/         write-audit.ts (audit_log row inside the write's transaction)
+      revalidate/    revalidate.ts (posts tags to the front), tags.ts (entity → tags)
+      mail/          SMTP sender and templates
+      realtime/      Socket.IO server, auth handshake
+    modules/<domain>/
+      <domain>.routes.ts · .controller.ts · .service.ts · .repository.ts · .schema.ts · tests
+  seed/              content/ (JSON, from legacy), schemas, seed-content.ts, dev owner seed
+  scripts/           one-time tools (extract-legacy.ts)
 ```
 
 Domains: `auth`, `users`, `topics`, `questions`, `practice`, `exams`, `course`, `duels`, `progress` (xp, coins, leaderboard), `pro`, `shop`, `articles`, `media` (video, audio), `cheatsheets`, `legal-english`, `consulting`, `site` (ticker, settings), `search`, `admin`.

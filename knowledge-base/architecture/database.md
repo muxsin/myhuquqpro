@@ -1,6 +1,6 @@
 # Database
 
-PostgreSQL with Drizzle ([ADR 0004](../decisions/0004-postgres-drizzle.md)). Schema in `backend/src/core/db/schema/`, one file per area. Ids are UUID v7 unless noted; content seeded from legacy keeps its legacy id as a text key.
+PostgreSQL with Drizzle ([ADR 0004](../decisions/0004-postgres-drizzle.md)). Schema in `backend/src/core/db/schema/`, one file per area. Ids are UUID v7 unless noted; content seeded from legacy keeps its legacy id as a text key (or deterministic UUID v5 for UUID-PK tables).
 
 Translatable text is `jsonb` `{ "uz": "...", "ru"?: "...", "en"?: "..." }` (type `I18nText`); `uz` is required.
 

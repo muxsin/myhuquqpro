@@ -4,7 +4,7 @@ title: Extract legacy content into seed data
 status: inprogress
 depends: [003]
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # 004 · Content extraction and seed
@@ -37,6 +37,7 @@ A one-time script parses `legacy/index.html` with a JS parser (acorn), finds the
 | `backend/scripts/extract-legacy.ts` | backend scripts | new |
 | `backend/seed/content/*.json` | seed data | generated |
 | `backend/seed/seed-content.ts`, `backend/seed/schemas.ts` | backend | new |
+| `backend/seed/seed-content.test.ts`, `backend/seed/seed-content.db.test.ts` | backend tests | new |
 
 ## 6. Acceptance criteria
 

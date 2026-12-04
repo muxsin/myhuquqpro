@@ -6,11 +6,11 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio` |
+| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content` |
 | `drizzle.config.ts` | drizzle-kit config for `db:*` scripts |
-| `tsconfig.json` | Strict TS; `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
+| `tsconfig.json` | Strict TS (`src`, `tests`, `scripts`, `seed`); `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
 | `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
-| `vitest.config.ts` | Tests `src/**/*.test.ts` (`unit`, plus `db` when Postgres is available); v8 coverage 90% lines / 85% branches (`src/core/**` too); `server.ts` excluded |
+| `vitest.config.ts` | Tests `{src,seed}/**/*.test.ts` (`unit`), `{src,seed}/**/*.db.test.ts` (`db` when Postgres is available); v8 coverage 90% lines / 85% branches (`src/**`, `src/core/**` too); `server.ts` excluded |
 | `.env.example` | Every env var with comments |
 | `docker-compose.yml` | Dev Postgres 18 (user and db `mhp`) and Redis 8 (no persistence), both on 127.0.0.1 |
 | `README.md` | Run locally and command table |
@@ -51,6 +51,17 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | ---- | ------- |
 | `src/modules/health/` | `GET /api/health/live` `{ status }`, `GET /api/health/ready` `{ status, redis }`, `no-store`; routes, controller, service, schema, tests |
 
+## Seed and scripts
+
+| Path | Purpose |
+| ---- | ------- |
+| `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
+| `seed/schemas.ts` | Zod schemas for all 13 seed files (rejects HTML tags and `<script`) |
+| `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) |
+| `seed/content/*.json` | 13 extracted legacy content files (1101 seeded rows total; denied to agent reads) |
+| `seed/seed-content.test.ts` | Unit tests for seed schemas, counts, question keys, and no-HTML checks |
+| `seed/seed-content.db.test.ts` | DB tests verifying 1101 seeded rows and 0 changes on second run |
+
 ## Tests
 
 Unit and route tests sit next to the code as `*.test.ts`. Shared fakes in `tests/helpers/`:
@@ -64,7 +75,7 @@ Unit and route tests sit next to the code as `*.test.ts`. Shared fakes in `tests
 | `tests/helpers/fake-db.ts` | Fake database handle for unit tests |
 | `tests/helpers/db-fixtures.ts` | Row factories for DB tests |
 
-DB tests are `src/**/*.db.test.ts`, vitest project `db` (run `npm run test:db`); `unit` is the other project. Setup in `tests/setup/`:
+DB tests are `{src,seed}/**/*.db.test.ts`, vitest project `db` (run `npm run test:db`); `unit` is the other project. Setup in `tests/setup/`:
 
 | Path | Purpose |
 | ---- | ------- |
