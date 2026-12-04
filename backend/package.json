@@ -20,7 +20,8 @@
     "test:coverage": "vitest run --coverage",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "seed:content": "tsx --env-file-if-exists=.env seed/seed-content.ts"
   },
   "dependencies": {
     "cookie-parser": "1.4.7",
