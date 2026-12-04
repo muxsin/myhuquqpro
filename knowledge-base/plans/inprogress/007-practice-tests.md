@@ -1,10 +1,10 @@
 ---
 id: 007
 title: Build the attempt engine and practice tests
-status: idea
+status: inprogress
 depends: [004, 006]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
 # 007 · Practice tests
