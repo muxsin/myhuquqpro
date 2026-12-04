@@ -7,6 +7,8 @@ import {
   revokeRefreshFamilyByToken,
   rotateRefreshToken,
 } from '../../core/auth/refresh.js';
+import { toSessionUser } from '../../core/auth/session-user.js';
+import type { SessionUser } from '../../core/auth/session-user.js';
 import { generateOpaqueToken, hashToken, signAccessToken } from '../../core/auth/tokens.js';
 import { writeAudit } from '../../core/audit/write-audit.js';
 import { DEFAULT_LOCALE, PASSWORD_RESET_TTL_MINUTES } from '../../core/config/constants.js';
@@ -27,14 +29,12 @@ import {
   linkUserGoogleSub,
   updateActiveUserPassword,
 } from './auth.repository.js';
-import { toSessionUser } from './auth.schema.js';
 import type {
   ForgotPasswordBody,
   GoogleBody,
   LoginBody,
   RegisterBody,
   ResetPasswordBody,
-  SessionUser,
 } from './auth.schema.js';
 
 export { toSessionUser };
@@ -425,16 +425,16 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
       });
 
       const resetUrl = buildResetUrl(deps.env.APP_URL, user.locale, rawToken);
-      try {
-        await deps.mailer.sendPasswordReset({
+      void deps.mailer
+        .sendPasswordReset({
           to: input.email,
           locale: user.locale,
           resetUrl,
           ttlMinutes: PASSWORD_RESET_TTL_MINUTES,
+        })
+        .catch((error: unknown) => {
+          deps.logger.error({ err: error }, 'password reset email failed');
         });
-      } catch (error) {
-        deps.logger.error({ err: error }, 'password reset email failed');
-      }
     },
 
     resetPassword: async (input, meta) => {

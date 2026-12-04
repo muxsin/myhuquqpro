@@ -1,7 +1,7 @@
 import { z } from 'zod';
+import { sessionUserSchema, toSessionUser } from '../../core/auth/session-user.js';
+import type { SessionUser } from '../../core/auth/session-user.js';
 import { APP_LOCALES } from '../../core/config/constants.js';
-import { sessionUserSchema, toSessionUser } from '../auth/auth.schema.js';
-import type { SessionUser } from '../auth/auth.schema.js';
 
 export { sessionUserSchema, toSessionUser };
 export type { SessionUser };

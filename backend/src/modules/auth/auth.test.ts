@@ -9,7 +9,7 @@ import { createGoogleVerifier } from '../../core/auth/google.js';
 import type { GoogleIdTokenClient } from '../../core/auth/google.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { Mailer } from '../../core/mail/mailer.js';
-import { sessionUserSchema, toSessionUser } from './auth.schema.js';
+import { sessionUserSchema, toSessionUser } from '../../core/auth/session-user.js';
 import { createAuthService } from './auth.service.js';
 
 function fakeRootDb(): RootDatabase {
@@ -198,7 +198,64 @@ describe('auth service edge cases (unit)', () => {
     });
 
     await expect(service.forgotPassword({ email: 'ali@example.uz' })).resolves.toBeUndefined();
-    expect(lines.some((l) => l.msg === 'password reset email failed')).toBe(true);
+    await vi.waitFor(() => {
+      expect(lines.some((l) => l.msg === 'password reset email failed')).toBe(true);
+    });
     expect(raw.join('')).not.toContain('ali@example.uz');
+  });
+
+  it('dispatches reset email without waiting on slow SMTP delivery', async () => {
+    const { logger } = captureLogger();
+    const sendPasswordReset = vi.fn().mockImplementation(() => new Promise(() => undefined));
+    const slowMailer: Mailer = {
+      send: vi.fn(),
+      sendPasswordReset,
+      close: vi.fn(),
+    };
+
+    const userId = randomUUID();
+    const selectWhere = vi.fn().mockResolvedValue([
+      {
+        id: userId,
+        email: 'slow@example.uz',
+        name: 'Slow',
+        role: 'user',
+        isOwner: false,
+        locale: 'uz',
+        proUntil: null,
+        coins: 0,
+        xp: 0,
+        attemptsCount: 0,
+        bestPercent: null,
+        bestGrade: null,
+        passwordHash: 'hash',
+        googleSub: null,
+        blockedAt: null,
+      },
+    ]);
+    const tx = {
+      update: () => ({ set: () => ({ where: () => Promise.resolve() }) }),
+      insert: () => ({ values: () => ({ returning: () => Promise.resolve([{ id: 'r1' }]) }) }),
+    };
+    const db = {
+      select: vi.fn().mockReturnValue({ from: vi.fn().mockReturnValue({ where: selectWhere }) }),
+      transaction: vi.fn((work: (t: unknown) => Promise<unknown>) => work(tx)),
+    } as unknown as RootDatabase;
+
+    const service = createAuthService({
+      db,
+      env: {
+        JWT_ACCESS_SECRET: 'test-access-secret-at-least-32-chars!!',
+        ACCESS_TOKEN_TTL_MINUTES: 15,
+        REFRESH_TOKEN_TTL_DAYS: 30,
+        APP_URL: 'https://myhuquqpro.uz',
+      },
+      googleVerifier: createGoogleVerifier({}),
+      mailer: slowMailer,
+      logger,
+    });
+
+    await expect(service.forgotPassword({ email: 'slow@example.uz' })).resolves.toBeUndefined();
+    expect(sendPasswordReset).toHaveBeenCalledTimes(1);
   });
 });
