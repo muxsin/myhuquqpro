@@ -1,7 +1,7 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 import { resolvePgTarget } from './tests/setup/postgres.js';
 
-const DB_TESTS = 'src/**/*.db.test.ts';
+const DB_TESTS = ['src/**/*.db.test.ts', 'seed/**/*.db.test.ts'];
 const hasDb = (await resolvePgTarget()) !== undefined;
 
 export default defineConfig({
@@ -13,8 +13,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          include: ['src/**/*.test.ts'],
-          exclude: [...configDefaults.exclude, DB_TESTS],
+          include: ['src/**/*.test.ts', 'seed/**/*.test.ts'],
+          exclude: [...configDefaults.exclude, ...DB_TESTS],
         },
       },
       ...(hasDb
@@ -23,7 +23,7 @@ export default defineConfig({
               extends: true as const,
               test: {
                 name: 'db',
-                include: [DB_TESTS],
+                include: DB_TESTS,
                 globalSetup: ['tests/setup/global-setup.ts'],
                 hookTimeout: 120_000,
                 testTimeout: 20_000,

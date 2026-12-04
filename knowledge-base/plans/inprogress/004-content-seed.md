@@ -28,7 +28,7 @@ A one-time script parses `legacy/index.html` with a JS parser (acorn), finds the
 - [x] Write `backend/seed/content/*.json` and commit them (the script is kept for reference, not run again).
 - [x] `backend/seed/seed-content.ts` + `npm run seed:content`: upsert in one transaction per entity, report counts.
 - [x] Zod schemas for each seed file; the seed refuses invalid data.
-- [ ] Tests: counts (12 topics, 800 + 44 + 12 + 20 = 876 questions, 72 lecture paragraphs, 3 articles, 12 cheatsheet rows, 40 laws, 50 terms, 6 collocations, 4 cases, 15 shop items, 4 ticker lines, 6 landing pages); every question has 4 options and a valid key or accepted answers; running the seed twice changes nothing.
+- [x] Tests: counts (12 topics, 800 + 44 + 12 + 20 = 876 questions, 72 lecture paragraphs, 3 articles, 12 cheatsheet rows, 40 laws, 50 terms, 6 collocations, 4 cases, 15 shop items, 4 ticker lines, 6 landing pages); every question has 4 options and a valid key or accepted answers; running the seed twice changes nothing.
 
 ## 5. Files
 
@@ -40,9 +40,9 @@ A one-time script parses `legacy/index.html` with a JS parser (acorn), finds the
 
 ## 6. Acceptance criteria
 
-- [ ] All counts above match exactly.
-- [ ] No HTML tags or script remain in any seeded text field.
-- [ ] `npm run seed:content` twice in a row: second run reports 0 changes.
+- [x] All counts above match exactly.
+- [x] No HTML tags or script remain in any seeded text field.
+- [x] `npm run seed:content` twice in a row: second run reports 0 changes.
 - [ ] Owner spot-checks 10 random questions, 1 lecture and 1 article in the dev app (after 007/009/011).
 
 ## 7. Risks and notes
