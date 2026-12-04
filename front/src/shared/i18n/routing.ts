@@ -8,4 +8,5 @@ export const routing = defineRouting({
   locales: LOCALES,
   defaultLocale: 'uz',
   localePrefix: 'as-needed',
+  localeDetection: false,
 });

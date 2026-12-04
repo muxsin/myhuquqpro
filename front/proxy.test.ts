@@ -32,4 +32,15 @@ describe('proxy', () => {
     expect(uzRedirect.headers.get('location')).toBe('https://myhuquqpro.uz/');
     expect(uzRedirect.headers.get('Content-Security-Policy')).toContain("default-src 'self'");
   });
+
+  it('serves default uz on / regardless of Accept-Language header', () => {
+    const request = new NextRequest('https://myhuquqpro.uz/', {
+      headers: { 'accept-language': 'en-US,en;q=0.9,ru;q=0.8' },
+    });
+    const response = proxy(request);
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('location')).toBeNull();
+    expect(response.headers.get('x-middleware-rewrite')).toBe('https://myhuquqpro.uz/uz');
+  });
 });
