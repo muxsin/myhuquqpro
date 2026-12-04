@@ -1,8 +1,9 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { verifyPassword } from '../src/core/auth/password.js';
+import { issueRefreshToken } from '../src/core/auth/refresh.js';
 import { SEEDED_ADMIN_EMAIL } from '../src/core/config/constants.js';
-import { users } from '../src/core/db/schema/accounts.js';
+import { passwordResets, refreshTokens, users } from '../src/core/db/schema/accounts.js';
 import { auditLog } from '../src/core/db/schema/audit.js';
 import { proEvents } from '../src/core/db/schema/pro.js';
 import { insertUser } from '../tests/helpers/db-fixtures.js';
@@ -73,6 +74,7 @@ describe('seedOwner (postgres)', () => {
     });
     const adminCandidate = await insertUser(t.db, {
       email: SEEDED_ADMIN_EMAIL,
+      googleSub: 'google-sub-nodirbek-1',
       role: 'user',
       isOwner: false,
     });
@@ -120,6 +122,13 @@ describe('seedOwner (postgres)', () => {
     expect(second.adminPromotion.status).toBe('unchanged');
     expect(await t.db.select().from(auditLog)).toHaveLength(2);
 
+    await issueRefreshToken(t.db, { userId: existingOwnerCandidate.id });
+    await t.db.insert(passwordResets).values({
+      userId: existingOwnerCandidate.id,
+      tokenHash: 'reset-hash-1',
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+
     const rotated = await seedOwner(t.db, {
       ownerEmail: 'owner@myhuquqpro.uz',
       ownerPassword: 'RotatedPassword456!',
@@ -131,6 +140,64 @@ describe('seedOwner (postgres)', () => {
       .where(eq(users.id, existingOwnerCandidate.id));
     expect(await verifyPassword(ownerRotated!.passwordHash!, 'RotatedPassword456!')).toBe(true);
     expect(await verifyPassword(ownerRotated!.passwordHash!, 'OwnerPassword123!')).toBe(false);
+
+    const [tokenAfterRotate] = await t.db
+      .select()
+      .from(refreshTokens)
+      .where(eq(refreshTokens.userId, existingOwnerCandidate.id));
+    expect(tokenAfterRotate?.revokedAt).not.toBeNull();
+
+    const [resetAfterRotate] = await t.db
+      .select()
+      .from(passwordResets)
+      .where(eq(passwordResets.userId, existingOwnerCandidate.id));
+    expect(resetAfterRotate?.usedAt).not.toBeNull();
+  });
+
+  it('does not promote password-only (googleSub === null) or blocked jnbek93@gmail.com rows', async () => {
+    const passwordOnly = await insertUser(t.db, {
+      email: SEEDED_ADMIN_EMAIL,
+      googleSub: null,
+      passwordHash:
+        '$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQxMjM0NTY3OA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      role: 'user',
+    });
+
+    const first = await seedOwner(t.db, {
+      ownerEmail: 'owner@myhuquqpro.uz',
+      ownerPassword: 'OwnerPassword123!',
+    });
+    expect(first.adminPromotion).toEqual({
+      email: SEEDED_ADMIN_EMAIL,
+      id: null,
+      status: 'not_found',
+    });
+    const [passwordOnlyAfter] = await t.db
+      .select()
+      .from(users)
+      .where(eq(users.id, passwordOnly.id));
+    expect(passwordOnlyAfter?.role).toBe('user');
+
+    await t.db.update(users).set({ deletedAt: new Date() }).where(eq(users.id, passwordOnly.id));
+
+    const blockedVerified = await insertUser(t.db, {
+      email: SEEDED_ADMIN_EMAIL,
+      googleSub: 'google-sub-nodirbek-blocked',
+      blockedAt: new Date(),
+      role: 'user',
+    });
+
+    const second = await seedOwner(t.db, {
+      ownerEmail: 'owner@myhuquqpro.uz',
+      ownerPassword: 'OwnerPassword123!',
+    });
+    expect(second.adminPromotion).toEqual({
+      email: SEEDED_ADMIN_EMAIL,
+      id: null,
+      status: 'not_found',
+    });
+    const [blockedAfter] = await t.db.select().from(users).where(eq(users.id, blockedVerified.id));
+    expect(blockedAfter?.role).toBe('user');
   });
 });
 

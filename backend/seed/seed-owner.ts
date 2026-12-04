@@ -1,13 +1,14 @@
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAudit } from '../src/core/audit/write-audit.js';
 import { hashPassword, verifyPassword } from '../src/core/auth/password.js';
+import { revokeAllUserSessions } from '../src/core/auth/refresh.js';
 import { DEFAULT_LOCALE, SEEDED_ADMIN_EMAIL } from '../src/core/config/constants.js';
 import { parseEnv } from '../src/core/config/env.js';
 import { createDb } from '../src/core/db/client.js';
-import { users } from '../src/core/db/schema/accounts.js';
+import { passwordResets, users } from '../src/core/db/schema/accounts.js';
 import { withTx } from '../src/core/db/tx.js';
 import type { RootDatabase } from '../src/core/db/tx.js';
 import { createLogger } from '../src/core/logger/logger.js';
@@ -138,7 +139,13 @@ export async function seedOwner(
           blockedAt: null,
         };
         if (!passwordMatches) {
+          const now = new Date();
           updates.passwordHash = await hashPassword(ownerPassword);
+          await revokeAllUserSessions(tx, existingOwner.id, now);
+          await tx
+            .update(passwordResets)
+            .set({ usedAt: now })
+            .where(and(eq(passwordResets.userId, existingOwner.id), isNull(passwordResets.usedAt)));
         }
 
         await tx
@@ -168,7 +175,14 @@ export async function seedOwner(
         role: users.role,
       })
       .from(users)
-      .where(and(eq(users.email, SEEDED_ADMIN_EMAIL), isNull(users.deletedAt)));
+      .where(
+        and(
+          eq(users.email, SEEDED_ADMIN_EMAIL),
+          isNotNull(users.googleSub),
+          isNull(users.blockedAt),
+          isNull(users.deletedAt),
+        ),
+      );
 
     let adminPromotion: SeedOwnerResult['adminPromotion'];
 
@@ -177,21 +191,33 @@ export async function seedOwner(
     } else if (adminCandidate.role === 'admin') {
       adminPromotion = { email: SEEDED_ADMIN_EMAIL, id: adminCandidate.id, status: 'unchanged' };
     } else {
-      await tx
+      const [promoted] = await tx
         .update(users)
         .set({ role: 'admin' })
-        .where(and(eq(users.id, adminCandidate.id), isNull(users.deletedAt)));
+        .where(
+          and(
+            eq(users.id, adminCandidate.id),
+            isNotNull(users.googleSub),
+            isNull(users.blockedAt),
+            isNull(users.deletedAt),
+          ),
+        )
+        .returning({ id: users.id });
 
-      await writeAudit(tx, {
-        actorId: ownerId,
-        action: 'user.role_change',
-        entity: 'user',
-        entityId: adminCandidate.id,
-        before: { role: adminCandidate.role },
-        after: { role: 'admin' },
-      });
+      if (!promoted) {
+        adminPromotion = { email: SEEDED_ADMIN_EMAIL, id: null, status: 'not_found' };
+      } else {
+        await writeAudit(tx, {
+          actorId: ownerId,
+          action: 'user.role_change',
+          entity: 'user',
+          entityId: adminCandidate.id,
+          before: { role: adminCandidate.role },
+          after: { role: 'admin' },
+        });
 
-      adminPromotion = { email: SEEDED_ADMIN_EMAIL, id: adminCandidate.id, status: 'promoted' };
+        adminPromotion = { email: SEEDED_ADMIN_EMAIL, id: adminCandidate.id, status: 'promoted' };
+      }
     }
 
     return {
