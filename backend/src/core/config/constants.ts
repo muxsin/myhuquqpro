@@ -19,10 +19,13 @@ export const LOG_SENSITIVE_FIELDS = [
   'password',
   'newPassword',
   'currentPassword',
+  'passwordHash',
+  'smtpPassword',
   'code',
   'token',
   'accessToken',
   'refreshToken',
+  'resetToken',
   'idToken',
   'secret',
 ] as const;
@@ -55,3 +58,42 @@ export const DB_TX_RETRY_BACKOFF_MIN_MS = 20;
 export const DB_TX_RETRY_BACKOFF_MAX_MS = 80;
 export const DB_CONNECTION_TIMEOUT_MS = 2_000;
 export const DB_IDLE_IN_TX_TIMEOUT_MS = 10_000;
+
+export const ACCESS_COOKIE_NAME = 'mhp_access';
+export const REFRESH_COOKIE_NAME = 'mhp_refresh';
+export const ACCESS_COOKIE_PATH = '/api';
+export const REFRESH_COOKIE_PATH = '/api/auth';
+
+export const ACCESS_TOKEN_TTL_MINUTES_DEFAULT = 15;
+export const REFRESH_TOKEN_TTL_DAYS_DEFAULT = 30;
+export const PASSWORD_RESET_TTL_MINUTES = 30;
+
+export const PASSWORD_MIN_LENGTH = 8;
+export const PASSWORD_MAX_LENGTH = 128;
+export const OPAQUE_TOKEN_BYTES = 32;
+
+export const JWT_ALGORITHM = 'HS256';
+export const JWT_SECRET_MIN_LENGTH = 32;
+export const DEV_JWT_ACCESS_SECRET = 'dev-only-jwt-access-secret-not-for-production';
+
+export const GOOGLE_ISSUERS: readonly string[] = [
+  'accounts.google.com',
+  'https://accounts.google.com',
+];
+
+export const APP_LOCALES = ['uz', 'ru', 'en'] as const;
+export type AppLocale = (typeof APP_LOCALES)[number];
+export const DEFAULT_LOCALE: AppLocale = 'uz';
+export const DEFAULT_APP_URL = 'http://localhost:3000';
+
+export const LOGIN_FAILURE_LIMIT = 10;
+export const LOGIN_FAILURE_WINDOW_MS = 15 * 60_000;
+export const PASSWORD_RESET_EMAIL_LIMIT = 3;
+export const PASSWORD_RESET_EMAIL_WINDOW_MS = 60 * 60_000;
+export const AUTH_ROUTE_RATE_LIMIT_MAX = 20;
+export const AUTH_ROUTE_RATE_LIMIT_WINDOW_MS = 15 * 60_000;
+
+export const SMTP_DEFAULT_PORT = 587;
+export const SMTP_CONNECTION_TIMEOUT_MS = 5_000;
+export const SMTP_SOCKET_TIMEOUT_MS = 10_000;
+export const DEFAULT_MAIL_FROM = 'no-reply@myhuquqpro.uz';

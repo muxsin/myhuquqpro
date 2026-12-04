@@ -23,10 +23,10 @@ Spec 02 (screens, display name rule), ADR 0003, 0011, Q14; architecture/security
 
 ## 4. Steps
 
-- [ ] `core/auth/password.ts` (argon2id), `tokens.ts` (jose HS256), `cookies.ts`, `refresh.ts` (rotation, reuse detection), `google.ts` (verify audience, issuer, expiry, `email_verified`).
-- [ ] `core/auth/guards.ts`: `requireAuth`, `requireAdmin`, per-request user check (blocked/deleted → 401).
+- [x] `core/auth/password.ts` (argon2id), `tokens.ts` (jose HS256), `cookies.ts`, `refresh.ts` (rotation, reuse detection), `google.ts` (verify audience, issuer, expiry, `email_verified`).
+- [x] `core/auth/guards.ts`: `requireAuth`, `requireAdmin`, per-request user check (blocked/deleted → 401).
 - [ ] `modules/auth`: register, login, google, refresh, logout, forgot, reset; login and reset rate limits per security.md.
-- [ ] `core/mail`: SMTP sender (nodemailer) and the reset email in uz/ru/en; plain, no images.
+- [x] `core/mail`: SMTP sender (nodemailer) and the reset email in uz/ru/en; plain, no images.
 - [ ] `modules/users`: `GET /auth/me`, `PATCH /me` (name 2–60 chars, locale).
 - [ ] Seed: owner account from `OWNER_EMAIL`/`OWNER_PASSWORD` (role admin, `is_owner`), plus admin role for `jnbek93@gmail.com` when that account exists (Q14).
 - [ ] Audit rows for login, failed login, logout, password change, role change.
