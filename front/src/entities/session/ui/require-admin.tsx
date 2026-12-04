@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
 import { ErrorState } from '@/shared/ui';
+import { clearLogout, isLoggingOutOnCurrentPath } from '../model/logout-state';
 import { useSession } from '../model/use-session';
 import { AuthGuardSkeleton } from './auth-guard-skeleton';
 
@@ -27,11 +28,19 @@ export function RequireAdmin({
   const tAuth = useTranslations('auth');
 
   useEffect(() => {
+    return () => {
+      clearLogout();
+    };
+  }, []);
+
+  useEffect(() => {
     if (isLoading || isError) {
       return;
     }
     if (!user) {
-      router.replace(redirectTo);
+      if (!isLoggingOutOnCurrentPath()) {
+        router.replace(redirectTo);
+      }
       return;
     }
     if (user.role !== 'admin') {

@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sessionKeys } from '@/entities/session';
+import { clearLogout, RequireAuth, sessionKeys, type SessionUser } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
@@ -32,11 +32,15 @@ vi.mock('@/shared/i18n', async () => {
 describe('LogoutButton', () => {
   beforeEach(() => {
     resetAuthRefreshState();
+    clearLogout();
+    window.history.replaceState({}, '', '/');
     replaceMock.mockReset();
     toastErrorMock.mockReset();
   });
 
   afterEach(() => {
+    clearLogout();
+    window.history.replaceState({}, '', '/');
     vi.unstubAllGlobals();
   });
 
@@ -124,5 +128,52 @@ describe('LogoutButton', () => {
     );
     expect(client.getQueryData(sessionKeys.me())).toEqual({ id: 'u-1' });
     expect(replaceMock).not.toHaveBeenCalled();
+  });
+
+  it('signing out inside RequireAuth on /profil redirects to / and never /kirish', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState({}, '', '/profil');
+
+    const signedInUser: SessionUser = {
+      id: 'u-1',
+      email: 'ali@example.uz',
+      name: 'Ali Valiyev',
+      role: 'user',
+      isOwner: false,
+      locale: 'uz',
+      proUntil: null,
+      coins: 0,
+      xp: 0,
+      attemptsCount: 0,
+      bestPercent: null,
+      bestGrade: null,
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(() =>
+          Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 })),
+        ),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), signedInUser);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <RequireAuth>
+            <LogoutButton />
+          </RequireAuth>
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.auth.signOut }));
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/'));
+    expect(replaceMock).not.toHaveBeenCalledWith('/kirish');
   });
 });

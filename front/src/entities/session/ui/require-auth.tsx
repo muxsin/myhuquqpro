@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
 import { ErrorState } from '@/shared/ui';
+import { clearLogout, isLoggingOutOnCurrentPath } from '../model/logout-state';
 import { useSession } from '../model/use-session';
 import { AuthGuardSkeleton } from './auth-guard-skeleton';
 
@@ -21,7 +22,13 @@ export function RequireAuth({ children, redirectTo = ROUTES.login, fallback }: R
   const tAuth = useTranslations('auth');
 
   useEffect(() => {
-    if (!isLoading && !isError && !user) {
+    return () => {
+      clearLogout();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isLoading && !isError && !user && !isLoggingOutOnCurrentPath()) {
       router.replace(redirectTo);
     }
   }, [isError, isLoading, redirectTo, router, user]);

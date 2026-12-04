@@ -111,6 +111,21 @@ describe('ProfileView', () => {
     expect(screen.getByRole('button', { name: uzMessages.auth.signOut })).toBeInTheDocument();
   });
 
+  it('wraps long 60-character names with break-words instead of truncating', () => {
+    const longName = 'A'.repeat(60);
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), {
+      ...adminUser,
+      name: longName,
+    });
+
+    renderProfileView(client);
+
+    const heading = screen.getByRole('heading', { level: 1, name: longName });
+    expect(heading).toHaveClass('break-words');
+    expect(heading).not.toHaveClass('truncate');
+  });
+
   it('validates and submits profile edits to PATCH /api/me', async () => {
     const user = userEvent.setup();
     const initialUser: SessionUser = {

@@ -8,6 +8,8 @@ import { ApiError, resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 import {
+  beginLogout,
+  clearLogout,
   forgotPassword,
   getMe,
   googleLogin,
@@ -65,10 +67,14 @@ function createTestWrapper(client: QueryClient) {
 describe('entities/session', () => {
   beforeEach(() => {
     resetAuthRefreshState();
+    clearLogout();
+    window.history.replaceState({}, '', '/');
     replaceMock.mockReset();
   });
 
   afterEach(() => {
+    clearLogout();
+    window.history.replaceState({}, '', '/');
     vi.unstubAllGlobals();
   });
 
@@ -304,5 +310,37 @@ describe('entities/session', () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/profil'));
     expect(screen.queryByText('Should Hide')).not.toBeInTheDocument();
+  });
+
+  it('RequireAuth suppresses login redirect during logout on the same path and resumes on another path', async () => {
+    window.history.replaceState({}, '', '/profil');
+    beginLogout('/profil');
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    const Wrapper = createTestWrapper(client);
+
+    const { unmount } = render(
+      <Wrapper>
+        <RequireAuth>
+          <div>Profile</div>
+        </RequireAuth>
+      </Wrapper>,
+    );
+
+    expect(replaceMock).not.toHaveBeenCalled();
+    unmount();
+
+    beginLogout('/');
+    window.history.replaceState({}, '', '/profil');
+    render(
+      <Wrapper>
+        <RequireAuth>
+          <div>Profile</div>
+        </RequireAuth>
+      </Wrapper>,
+    );
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
   });
 });

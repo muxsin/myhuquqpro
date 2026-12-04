@@ -32,7 +32,7 @@ export function ProfileContent() {
         <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-h2 text-foreground">{user.name}</h1>
+              <h1 className="break-words text-h2 text-foreground">{user.name}</h1>
               {user.role === 'admin' ? <Badge variant="info">{t('adminBadge')}</Badge> : null}
               <Badge variant={isPro ? 'accent' : 'neutral'}>
                 {isPro ? t('proActive') : t('freePlan')}

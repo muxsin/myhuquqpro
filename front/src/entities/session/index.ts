@@ -35,6 +35,7 @@ export {
   type UpdateProfileInput,
   type UserRole,
 } from './model/schemas';
+export { beginLogout, clearLogout, isLoggingOutOnCurrentPath } from './model/logout-state';
 export { sessionKeys, useSession } from './model/use-session';
 export {
   GuestOnly,
