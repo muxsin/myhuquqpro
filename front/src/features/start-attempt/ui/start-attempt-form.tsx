@@ -18,6 +18,7 @@ export type StartAttemptFormProps = Readonly<{
   source?: AttemptSource | undefined;
   retryOf?: string | undefined;
   defaultTimerMinutes?: TimerChoice | undefined;
+  fixedTimerMinutes?: TimerChoice | undefined;
   showTimerSelect?: boolean | undefined;
   buttonLabel?: string | undefined;
   variant?: ButtonProps['variant'];
@@ -32,6 +33,7 @@ export function StartAttemptForm({
   source,
   retryOf,
   defaultTimerMinutes = 30,
+  fixedTimerMinutes,
   showTimerSelect = true,
   buttonLabel,
   variant = 'default',
@@ -46,6 +48,7 @@ export function StartAttemptForm({
     source,
     retryOf,
     defaultTimerMinutes,
+    fixedTimerMinutes,
     includeTimer: showTimerSelect,
     onStarted,
   });

@@ -27,10 +27,11 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 export type NotebookListProps = Readonly<{
   initialTab?: NotebookTab | undefined;
+  onTabChange?: ((tab: NotebookTab) => void) | undefined;
   className?: string | undefined;
 }>;
 
-export function NotebookList({ initialTab = 'wrong', className }: NotebookListProps) {
+export function NotebookList({ initialTab = 'wrong', onTabChange, className }: NotebookListProps) {
   const locale = useLocale();
   const t = useTranslations('practice');
   const tCommon = useTranslations('common');
@@ -50,6 +51,7 @@ export function NotebookList({ initialTab = 'wrong', className }: NotebookListPr
   const handleTabChange = (value: string) => {
     if (value === 'wrong' || value === 'saved') {
       setTab(value);
+      onTabChange?.(value);
     }
   };
 

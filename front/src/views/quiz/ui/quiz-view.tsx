@@ -1,0 +1,175 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  attemptKeys,
+  getAttempt,
+  useAttemptPositionStore,
+  type AttemptView,
+} from '@/entities/attempt';
+import { useFinishAttempt } from '@/features/finish-attempt';
+import { ROUTES } from '@/shared/config';
+import { useRouter } from '@/shared/i18n';
+import { Button, ErrorState, Skeleton } from '@/shared/ui';
+import { ExamBar } from '@/widgets/exam-bar';
+import { QuestionCard } from '@/widgets/question-card';
+
+export type QuizViewProps = Readonly<{
+  attemptId: string;
+}>;
+
+export function QuizView({ attemptId }: QuizViewProps) {
+  const router = useRouter();
+  const t = useTranslations('testsViews.quiz');
+  const tPractice = useTranslations('practice');
+  const tCommon = useTranslations('common');
+
+  const storedPosition = useAttemptPositionStore((state) => state.positions[attemptId] ?? 0);
+  const setPosition = useAttemptPositionStore((state) => state.setPosition);
+  const [savedMap, setSavedMap] = useState<Readonly<Record<string, boolean>>>({});
+
+  const {
+    data: attempt,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<AttemptView>({
+    queryKey: attemptKeys.detail(attemptId),
+    queryFn: ({ signal }) => getAttempt(attemptId, { signal }),
+    retry: false,
+  });
+
+  const { finish } = useFinishAttempt({ attemptId });
+
+  useEffect(() => {
+    if (attempt && (attempt.status === 'finished' || attempt.status === 'expired')) {
+      router.replace(ROUTES.result(attempt.id));
+    }
+  }, [attempt, router]);
+
+  const handleTimeUp = useCallback(() => {
+    void finish();
+  }, [finish]);
+
+  if (isLoading) {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={tCommon('loading')}
+        className="mx-auto w-full max-w-3xl space-y-4"
+      >
+        <Skeleton className="h-16 w-full rounded-card" />
+        <Skeleton className="h-80 w-full rounded-card" />
+      </div>
+    );
+  }
+
+  if (isError || !attempt) {
+    return (
+      <div className="mx-auto w-full max-w-3xl">
+        <ErrorState
+          title={t('loadError')}
+          retryLabel={tCommon('retry')}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    );
+  }
+
+  if (attempt.status === 'finished' || attempt.status === 'expired') {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label={tCommon('loading')}
+        className="mx-auto w-full max-w-3xl space-y-4"
+      >
+        <Skeleton className="h-16 w-full rounded-card" />
+        <Skeleton className="h-80 w-full rounded-card" />
+      </div>
+    );
+  }
+
+  const totalCount = attempt.items.length;
+  const maxPosition = Math.max(0, totalCount - 1);
+  const currentPosition = Math.min(maxPosition, Math.max(0, storedPosition));
+  const currentItem = attempt.items[currentPosition];
+
+  if (!currentItem) {
+    return (
+      <div className="mx-auto w-full max-w-3xl">
+        <ErrorState
+          title={t('loadError')}
+          retryLabel={tCommon('retry')}
+          onRetry={() => void refetch()}
+        />
+      </div>
+    );
+  }
+
+  const hasPrev = currentPosition > 0;
+  const hasNext = currentPosition < maxPosition;
+
+  const goToPosition = (nextPos: number) => {
+    const clamped = Math.min(maxPosition, Math.max(0, nextPos));
+    setPosition(attempt.id, clamped);
+  };
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-20 md:pb-4">
+      <ExamBar
+        attemptId={attempt.id}
+        items={attempt.items}
+        currentPosition={currentPosition}
+        serverNow={attempt.serverNow}
+        deadlineAt={attempt.deadlineAt}
+        onSelectPosition={goToPosition}
+        onTimeUp={handleTimeUp}
+      />
+
+      <QuestionCard
+        attemptId={attempt.id}
+        mode={attempt.mode}
+        item={currentItem}
+        totalCount={totalCount}
+        isSaved={Boolean(savedMap[currentItem.questionId])}
+        onSavedChange={(questionId, saved) =>
+          setSavedMap((prev) => ({ ...prev, [questionId]: saved }))
+        }
+        hasPrev={hasPrev}
+        hasNext={hasNext}
+        onPrev={() => goToPosition(currentPosition - 1)}
+        onNext={() => goToPosition(currentPosition + 1)}
+      />
+
+      <div className="sticky bottom-18 z-20 flex items-center justify-between gap-2 rounded-card border border-border bg-card p-3 md:hidden">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={!hasPrev}
+          onClick={() => goToPosition(currentPosition - 1)}
+          className="flex-1"
+        >
+          <ChevronLeft className="size-4" aria-hidden="true" />
+          <span>{tPractice('previousQuestion')}</span>
+        </Button>
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          disabled={!hasNext}
+          onClick={() => goToPosition(currentPosition + 1)}
+          className="flex-1"
+        >
+          <span>{tPractice('nextQuestion')}</span>
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+    </div>
+  );
+}

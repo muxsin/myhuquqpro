@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import type { AttemptView } from '@/entities/attempt';
+import { TIMER_CHOICES, type AttemptView, type TimerChoice } from '@/entities/attempt';
 import { CoinBalance } from '@/entities/user';
 import { StartAttemptForm } from '@/features/start-attempt';
 import { cn, formatThinSpace, pickI18nText } from '@/shared/lib';
@@ -92,6 +92,12 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
             retryOf={attempt.id}
             topicId={attempt.topicId ?? undefined}
             source={attempt.source ?? undefined}
+            fixedTimerMinutes={
+              attempt.timerMinutes !== null &&
+              (TIMER_CHOICES as readonly number[]).includes(attempt.timerMinutes)
+                ? (attempt.timerMinutes as TimerChoice)
+                : undefined
+            }
             showTimerSelect={false}
             buttonLabel={t('retryButton')}
           />

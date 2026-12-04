@@ -24,6 +24,7 @@ export type UseStartAttemptOptions = {
   source?: AttemptSource | undefined;
   retryOf?: string | undefined;
   defaultTimerMinutes?: TimerChoice | undefined;
+  fixedTimerMinutes?: TimerChoice | undefined;
   includeTimer?: boolean | undefined;
   onStarted?: ((attempt: AttemptView) => void) | undefined;
 };
@@ -34,6 +35,7 @@ export function useStartAttempt({
   source,
   retryOf,
   defaultTimerMinutes = 30,
+  fixedTimerMinutes,
   includeTimer = true,
   onStarted,
 }: UseStartAttemptOptions) {
@@ -77,12 +79,14 @@ export function useStartAttempt({
   };
 
   const start = () => {
+    const resolvedTimer =
+      fixedTimerMinutes !== undefined ? fixedTimerMinutes : includeTimer ? timerMinutes : undefined;
     const payload: CreateAttemptBody = {
       kind,
       ...(topicId !== undefined ? { topicId } : {}),
       ...(source !== undefined ? { source } : {}),
       ...(retryOf !== undefined ? { retryOf } : {}),
-      ...(includeTimer ? { timerMinutes } : {}),
+      ...(resolvedTimer !== undefined ? { timerMinutes: resolvedTimer } : {}),
     };
     mutation.mutate(payload);
   };

@@ -126,7 +126,9 @@ describe('SiteHeader', () => {
     const accountTrigger = screen.getByRole('button', { name: 'Ali' });
     await user.click(accountTrigger);
 
-    expect(await screen.findByRole('menuitem', { name: uzMessages.nav.profile })).toHaveAttribute(
+    expect(await screen.findByText('120')).toBeInTheDocument();
+    expect(screen.getByText('Stajyor')).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: uzMessages.nav.profile })).toHaveAttribute(
       'href',
       '/profil',
     );
@@ -164,6 +166,8 @@ describe('SiteHeader', () => {
     await user.click(screen.getByRole('button', { name: 'Menyuni ochish' }));
     const authDialog = await screen.findByRole('dialog');
     expect(authDialog).toHaveTextContent('Ali Valiyev');
+    expect(authDialog).toHaveTextContent('120');
+    expect(authDialog).toHaveTextContent('Stajyor');
     expect(authDialog).toHaveTextContent(uzMessages.nav.profile);
     expect(authDialog).toHaveTextContent(uzMessages.nav.results);
     expect(authDialog).toHaveTextContent(uzMessages.auth.signOut);

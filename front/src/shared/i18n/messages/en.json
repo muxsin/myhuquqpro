@@ -136,7 +136,11 @@
     "editTitle": "Account settings",
     "localeLabel": "Language",
     "saveButton": "Save",
-    "saved": "Changes saved."
+    "saved": "Changes saved.",
+    "rankLabel": "Rank",
+    "nextRankProgress": "Next: {label} — {remaining} XP left",
+    "maxRankReached": "Highest rank",
+    "bestResultLabel": "Best score"
   },
   "practice": {
     "timerLabel": "Time limit",
@@ -209,6 +213,65 @@
       "conflictExpired": "This attempt has expired or already finished.",
       "rateLimited": "Too many requests. Wait and try again.",
       "authRequired": "Sign in to continue."
+    },
+    "questionCount": "{count} questions",
+    "kindLabels": {
+      "demo": "Demo test",
+      "practice": "Topic practice",
+      "exam": "Exam",
+      "notebook": "Notebook practice",
+      "course_s2": "Course test",
+      "course_s3": "Final course test",
+      "duel": "Duel",
+      "legal_en": "Legal English"
+    }
+  },
+  "testsViews": {
+    "topics": {
+      "metaTitle": "Tests — MyHuquqPro",
+      "metaDescription": "Practice tests by Uzbekistan law topics and a free demo test.",
+      "title": "Tests",
+      "demoTitle": "Free demo test",
+      "demoDescription": "Check your knowledge with 25 mixed questions across all topics.",
+      "resumeTitle": "Unfinished test in progress",
+      "resumeAction": "Resume",
+      "topicsTitle": "Topics",
+      "topicsEmpty": "No topics available yet.",
+      "topicsLoadError": "Could not load topics. Try again."
+    },
+    "topicDetail": {
+      "metaTitle": "Topic test — MyHuquqPro",
+      "metaDescription": "Practice test for the selected law topic.",
+      "backToTopics": "All topics",
+      "notFoundTitle": "Topic not found",
+      "notFoundDescription": "The requested topic was not found."
+    },
+    "quiz": {
+      "metaTitle": "Test — MyHuquqPro",
+      "metaDescription": "Test attempt screen.",
+      "loadError": "Could not load this attempt. Try again."
+    },
+    "result": {
+      "metaTitle": "Test result — MyHuquqPro",
+      "metaDescription": "Test score, grade, and answer review.",
+      "loadError": "Could not load this result. Try again.",
+      "backToTopics": "Back to tests"
+    },
+    "notebook": {
+      "metaTitle": "Mistakes notebook — MyHuquqPro",
+      "metaDescription": "Review wrong and bookmarked questions.",
+      "title": "Mistakes notebook"
+    },
+    "resultsHistory": {
+      "metaTitle": "Results history — MyHuquqPro",
+      "metaDescription": "History of finished tests and scores.",
+      "title": "Results history",
+      "emptyTitle": "No results yet",
+      "emptyDescription": "Complete your first test.",
+      "startTests": "Browse tests",
+      "viewResult": "View",
+      "loadMore": "Load more",
+      "loadError": "Could not load results. Try again."
     }
   }
 }

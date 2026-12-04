@@ -136,7 +136,11 @@
     "editTitle": "Настройки аккаунта",
     "localeLabel": "Язык",
     "saveButton": "Сохранить",
-    "saved": "Изменения сохранены."
+    "saved": "Изменения сохранены.",
+    "rankLabel": "Звание",
+    "nextRankProgress": "Следующее: {label} — осталось {remaining} XP",
+    "maxRankReached": "Высшее звание",
+    "bestResultLabel": "Лучший результат"
   },
   "practice": {
     "timerLabel": "Ограничение времени",
@@ -209,6 +213,65 @@
       "conflictExpired": "Время теста истекло или он уже завершён.",
       "rateLimited": "Слишком много запросов. Подождите и повторите.",
       "authRequired": "Войдите, чтобы продолжить."
+    },
+    "questionCount": "{count} вопр.",
+    "kindLabels": {
+      "demo": "Демо-тест",
+      "practice": "Практика по теме",
+      "exam": "Экзамен",
+      "notebook": "Работа над ошибками",
+      "course_s2": "Тест курса",
+      "course_s3": "Итоговый тест курса",
+      "duel": "Дуэль",
+      "legal_en": "Legal English"
+    }
+  },
+  "testsViews": {
+    "topics": {
+      "metaTitle": "Тесты — MyHuquqPro",
+      "metaDescription": "Тесты по темам права Узбекистана и бесплатный демо-тест.",
+      "title": "Тесты",
+      "demoTitle": "Бесплатный демо-тест",
+      "demoDescription": "Проверьте знания на 25 случайных вопросах по всем темам.",
+      "resumeTitle": "Есть незавершённый тест",
+      "resumeAction": "Продолжить",
+      "topicsTitle": "Темы",
+      "topicsEmpty": "Пока нет доступных тем.",
+      "topicsLoadError": "Не удалось загрузить темы. Попробуйте ещё раз."
+    },
+    "topicDetail": {
+      "metaTitle": "Тест по теме — MyHuquqPro",
+      "metaDescription": "Практический тест по выбранной теме права.",
+      "backToTopics": "Все темы",
+      "notFoundTitle": "Тема не найдена",
+      "notFoundDescription": "Запрошенная тема не найдена."
+    },
+    "quiz": {
+      "metaTitle": "Тест — MyHuquqPro",
+      "metaDescription": "Страница прохождения теста.",
+      "loadError": "Не удалось загрузить тест. Попробуйте ещё раз."
+    },
+    "result": {
+      "metaTitle": "Результат теста — MyHuquqPro",
+      "metaDescription": "Результат теста, оценка и разбор вопросов.",
+      "loadError": "Не удалось загрузить результат. Попробуйте ещё раз.",
+      "backToTopics": "К тестам"
+    },
+    "notebook": {
+      "metaTitle": "Работа над ошибками — MyHuquqPro",
+      "metaDescription": "Список ошибочных и сохранённых вопросов.",
+      "title": "Работа над ошибками"
+    },
+    "resultsHistory": {
+      "metaTitle": "История результатов — MyHuquqPro",
+      "metaDescription": "История завершённых тестов и результатов.",
+      "title": "История результатов",
+      "emptyTitle": "Пока нет результатов",
+      "emptyDescription": "Пройдите свой первый тест.",
+      "startTests": "Перейти к тестам",
+      "viewResult": "Открыть",
+      "loadMore": "Загрузить ещё",
+      "loadError": "Не удалось загрузить историю. Попробуйте ещё раз."
     }
   }
 }

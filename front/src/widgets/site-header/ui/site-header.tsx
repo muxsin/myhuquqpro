@@ -4,6 +4,7 @@ import { ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/entities/session';
+import { CoinBalance, RankBadge } from '@/entities/user';
 import { LanguageSwitch } from '@/features/language-switch';
 import { LogoutButton, useLogout } from '@/features/logout';
 import { ROUTES } from '@/shared/config';
@@ -148,7 +149,18 @@ export function SiteHeader() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel className="max-w-48 truncate">{user.name}</DropdownMenuLabel>
+                <DropdownMenuLabel className="max-w-52 space-y-1.5">
+                  <p className="truncate text-foreground">{user.name}</p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <CoinBalance coins={user.coins} size="sm" variant="soft" />
+                    <RankBadge
+                      icon={user.rank.icon}
+                      label={user.rank.label}
+                      size="sm"
+                      variant="neutral"
+                    />
+                  </div>
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href={ROUTES.profile}>{t('profile')}</Link>
@@ -230,6 +242,15 @@ export function SiteHeader() {
                 ) : user ? (
                   <div className="flex flex-col gap-2">
                     <p className="truncate px-1 text-body2-m text-foreground">{user.name}</p>
+                    <div className="flex flex-wrap items-center gap-1.5 px-1">
+                      <CoinBalance coins={user.coins} size="sm" variant="soft" />
+                      <RankBadge
+                        icon={user.rank.icon}
+                        label={user.rank.label}
+                        size="sm"
+                        variant="neutral"
+                      />
+                    </div>
                     <Link
                       href={ROUTES.profile}
                       onClick={() => setMenuOpen(false)}

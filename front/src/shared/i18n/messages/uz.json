@@ -136,7 +136,11 @@
     "editTitle": "Hisob sozlamalari",
     "localeLabel": "Til",
     "saveButton": "Saqlash",
-    "saved": "Maʼlumotlar saqlandi."
+    "saved": "Maʼlumotlar saqlandi.",
+    "rankLabel": "Unvon",
+    "nextRankProgress": "Keyingi: {label} — {remaining} XP qoldi",
+    "maxRankReached": "Eng yuqori unvon",
+    "bestResultLabel": "Eng yaxshi natija"
   },
   "practice": {
     "timerLabel": "Vaqt chegarasi",
@@ -209,6 +213,65 @@
       "conflictExpired": "Test vaqti tugagan yoki yakunlangan.",
       "rateLimited": "Soʻrovlar juda koʻp. Biroz kutib qayta urining.",
       "authRequired": "Davom etish uchun tizimga kiring."
+    },
+    "questionCount": "{count} ta savol",
+    "kindLabels": {
+      "demo": "Demo test",
+      "practice": "Mavzu mashqi",
+      "exam": "Imtihon",
+      "notebook": "Xatolar ustida ishlash",
+      "course_s2": "Kurs testi",
+      "course_s3": "Yakuniy kurs testi",
+      "duel": "Duel",
+      "legal_en": "Legal English"
+    }
+  },
+  "testsViews": {
+    "topics": {
+      "metaTitle": "Testlar — MyHuquqPro",
+      "metaDescription": "Oʻzbekiston huquqi mavzulari boʻyicha testlar va bepul demo test.",
+      "title": "Testlar",
+      "demoTitle": "Bepul demo test",
+      "demoDescription": "Barcha mavzulardan 25 ta aralash savol bilan bilimingizni tekshiring.",
+      "resumeTitle": "Tugallanmagan test mavjud",
+      "resumeAction": "Davom ettirish",
+      "topicsTitle": "Mavzular",
+      "topicsEmpty": "Hozircha mavzular mavjud emas.",
+      "topicsLoadError": "Mavzularni yuklab boʻlmadi. Qayta urinib koʻring."
+    },
+    "topicDetail": {
+      "metaTitle": "Mavzu testi — MyHuquqPro",
+      "metaDescription": "Tanlangan huquq mavzusi boʻyicha mashq testi.",
+      "backToTopics": "Barcha mavzular",
+      "notFoundTitle": "Mavzu topilmadi",
+      "notFoundDescription": "Soʻralgan mavzu mavjud emas."
+    },
+    "quiz": {
+      "metaTitle": "Test — MyHuquqPro",
+      "metaDescription": "Test savollarini yechish sahifasi.",
+      "loadError": "Testni yuklab boʻlmadi. Qayta urinib koʻring."
+    },
+    "result": {
+      "metaTitle": "Test natijasi — MyHuquqPro",
+      "metaDescription": "Test natijasi, baho va savollar tahlili.",
+      "loadError": "Natijani yuklab boʻlmadi. Qayta urinib koʻring.",
+      "backToTopics": "Testlarga qaytish"
+    },
+    "notebook": {
+      "metaTitle": "Xatolar daftari — MyHuquqPro",
+      "metaDescription": "Xato qilingan va saqlangan savollar roʻyxati.",
+      "title": "Xatolar daftari"
+    },
+    "resultsHistory": {
+      "metaTitle": "Natijalar tarixi — MyHuquqPro",
+      "metaDescription": "Yakunlangan testlar va natijalar tarixi.",
+      "title": "Natijalar tarixi",
+      "emptyTitle": "Hali natijalar yoʻq",
+      "emptyDescription": "Birinchi testingizni yeching.",
+      "startTests": "Testlarni koʻrish",
+      "viewResult": "Koʻrish",
+      "loadMore": "Koʻproq yuklash",
+      "loadError": "Natijalarni yuklab boʻlmadi. Qayta urinib koʻring."
     }
   }
 }

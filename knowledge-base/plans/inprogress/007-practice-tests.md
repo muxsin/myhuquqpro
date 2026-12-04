@@ -45,7 +45,7 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 - [x] front entities: `entities/attempt` (Zod models, api, query keys, Zustand position store), `entities/question` (`AnswerOption`), `entities/user` (`CoinBalance`, `RankBadge`, `shared/config/ranks.ts` key to lucide icon), `entities/topic` api
 - [x] front features: `start-attempt` (timer select), `answer-question` (keys 1-4 / A-D, Enter next, retry kept offline), `toggle-flag`, `toggle-saved`, `finish-attempt` (confirm with unanswered count), `clear-notebook` (`ConfirmDialog`)
 - [x] front widgets: `question-card`, `exam-bar` (`ExamBar`, `QuestionMap`; timer hidden at 0), `result-summary` (ring, c / t, grade, coins/XP, topic bars green >= 70, amber >= 50, red < 50), `attempt-review` (All / Only wrong), `leaderboard`, `notebook-list`
-- [ ] front views: `views/topics` (`/testlar`, demo button, leaderboard), `views/topic` (`/testlar/[topic]`), `views/quiz` (`/test/[attemptId]`), `views/result` (`/natija/[attemptId]`), `views/notebook` (`/profil/xatolar`), `views/results-history` (`/profil/natijalar`); header user menu shows `CoinBalance` and `RankBadge` (final header in 016)
+- [x] front views: `views/topics` (`/testlar`, demo button, leaderboard), `views/topic` (`/testlar/[topic]`), `views/quiz` (`/test/[attemptId]`), `views/result` (`/natija/[attemptId]`), `views/notebook` (`/profil/xatolar`), `views/results-history` (`/profil/natijalar`); header user menu shows `CoinBalance` and `RankBadge` (final header in 016)
 - [ ] e2e `front/e2e/practice.spec.ts`: guest demo, signed-in topic practice to results, refresh resume, notebook practice
 - [ ] docs: api.md, database.md, security.md (guest cookie), codebase map
 

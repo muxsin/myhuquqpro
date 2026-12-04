@@ -107,7 +107,15 @@ describe('ProfileView', () => {
     expect(screen.getByText(uzMessages.profile.proActive)).toBeInTheDocument();
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('1 250')).toBeInTheDocument();
-    expect(screen.getByText('3 400')).toBeInTheDocument();
+    expect(screen.getByText('Prokuror')).toBeInTheDocument();
+    expect(screen.getByText('3 400 XP')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Prokuror' })).toHaveAttribute(
+      'aria-valuenow',
+      '40',
+    );
+    expect(screen.getByText('Keyingi: Sudya — 600 XP qoldi')).toBeInTheDocument();
+    expect(screen.getByText('95%')).toBeInTheDocument();
+    expect(screen.getByText('A+')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: uzMessages.profile.resultsLink })).toHaveAttribute(
       'href',
       '/profil/natijalar',
@@ -117,6 +125,31 @@ describe('ProfileView', () => {
       '/profil/xatolar',
     );
     expect(screen.getByRole('button', { name: uzMessages.auth.signOut })).toBeInTheDocument();
+  });
+
+  it('shows maxRankReached and dash best score when user is at top rank with no attempts', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), {
+      ...adminUser,
+      xp: 8500,
+      rank: {
+        key: 'huquq_akademigi',
+        label: 'Huquq akademigi',
+        icon: 'award',
+        minXp: 8000,
+        nextMinXp: null,
+        nextLabel: null,
+      },
+      attemptsCount: 0,
+      bestPercent: null,
+      bestGrade: null,
+    });
+
+    renderProfileView(client);
+
+    expect(screen.getByText('Huquq akademigi')).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.profile.maxRankReached)).toBeInTheDocument();
+    expect(screen.getByText('—')).toBeInTheDocument();
   });
 
   it('wraps long 60-character names cleanly without truncating', () => {
