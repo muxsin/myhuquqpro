@@ -1,8 +1,12 @@
 import { z } from 'zod';
+import { RankInfoSchema } from '@/shared/config';
 import { LOCALES } from '@/shared/i18n';
 
 export const UserRoleSchema = z.enum(['user', 'admin']);
 export type UserRole = z.infer<typeof UserRoleSchema>;
+
+export const SessionRankSchema = RankInfoSchema;
+export type SessionRank = z.infer<typeof SessionRankSchema>;
 
 export const SessionUserSchema = z.object({
   id: z.string().min(1),
@@ -14,6 +18,7 @@ export const SessionUserSchema = z.object({
   proUntil: z.string().nullable(),
   coins: z.number().int().nonnegative(),
   xp: z.number().int().nonnegative(),
+  rank: SessionRankSchema,
   attemptsCount: z.number().int().nonnegative(),
   bestPercent: z.number().nullable(),
   bestGrade: z.string().nullable(),

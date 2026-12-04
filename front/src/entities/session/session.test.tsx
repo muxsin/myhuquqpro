@@ -51,6 +51,14 @@ const sampleUser: SessionUser = {
   proUntil: null,
   coins: 120,
   xp: 250,
+  rank: {
+    key: 'stajyor',
+    label: 'Stajyor',
+    icon: 'notebook-pen',
+    minXp: 200,
+    nextMinXp: 500,
+    nextLabel: 'Huquqshunos',
+  },
   attemptsCount: 4,
   bestPercent: 85,
   bestGrade: 'A',
@@ -96,6 +104,16 @@ describe('entities/session', () => {
       SessionUserSchema.parse({
         ...sampleUser,
         role: 'superadmin',
+      }),
+    ).toThrow();
+
+    expect(() =>
+      SessionUserSchema.parse({
+        ...sampleUser,
+        rank: {
+          ...sampleUser.rank,
+          key: 'unknown_rank',
+        },
       }),
     ).toThrow();
   });
