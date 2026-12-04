@@ -21,7 +21,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
-    "seed:content": "tsx --env-file-if-exists=.env seed/seed-content.ts"
+    "seed:content": "tsx --env-file-if-exists=.env seed/seed-content.ts",
+    "seed:owner": "tsx --env-file-if-exists=.env seed/seed-owner.ts",
+    "seed:dev": "tsx --env-file-if-exists=.env seed/seed-dev.ts"
   },
   "dependencies": {
     "argon2": "0.45.2",
