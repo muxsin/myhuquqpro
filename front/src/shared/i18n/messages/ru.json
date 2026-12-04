@@ -3,11 +3,50 @@
     "appName": "MyHuquqPro",
     "loading": "Загрузка",
     "retry": "Повторить",
-    "notFound": "Страница не найдена"
+    "notFound": "Страница не найдена",
+    "close": "Закрыть",
+    "developedBy": "Разработано Muxsinjon"
+  },
+  "nav": {
+    "mainLabel": "Основная навигация",
+    "mobileLabel": "Мобильная навигация",
+    "openMenu": "Открыть меню",
+    "selectLanguage": "Выбор языка",
+    "home": "Главная",
+    "tests": "Тесты",
+    "course": "Курс",
+    "duel": "Дуэль",
+    "articles": "Статьи",
+    "media": "Медиа",
+    "more": "Ещё",
+    "cheatsheet": "Шпаргалка",
+    "legalEnglish": "Legal English",
+    "consulting": "Консультация",
+    "shop": "Магазин",
+    "profile": "Профиль",
+    "signIn": "Войти"
+  },
+  "footer": {
+    "sectionsTitle": "Разделы",
+    "supportTitle": "Поддержка",
+    "pro": "PRO-подписка",
+    "telegram": "Telegram: @Nodirbek_Jalilov",
+    "copyright": "MyHuquqPro"
   },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Тесты, экзамен и уроки по праву Узбекистана",
-    "startTest": "Начать тест"
+    "startTest": "Начать тест",
+    "openCourse": "Учебный курс"
+  },
+  "notFoundPage": {
+    "title": "Страница не найдена",
+    "description": "Запрошенная страница не существует или была перемещена.",
+    "backHome": "На главную"
+  },
+  "errorPage": {
+    "title": "Произошла ошибка",
+    "description": "Не удалось загрузить страницу. Попробуйте ещё раз.",
+    "retry": "Повторить"
   }
 }

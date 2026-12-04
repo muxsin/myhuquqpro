@@ -30,7 +30,7 @@ App Router with `app/[locale]/` thin routes rendering `src/views` slices. Tailwi
 - [x] UI kit port (Actions, Fields, Switching, Data, Feedback groups from components.md) with their tests.
 - [x] `shared/api/http-client.ts` (credentials include, Accept-Language, one refresh on 401, `ApiError`), Zod response parsing, TanStack Query provider.
 - [x] `shared/config`: routes, contacts (Telegram, phone, email, card), external URLs, constants.
-- [ ] Shell widgets: `site-header` (Logo, nav per patterns.md, LanguageSwitch, sign-in button placeholder until 006), `site-footer`, `mobile-tab-bar`; layouts; `not-found` and `error` pages.
+- [x] Shell widgets: `site-header` (Logo, nav per patterns.md, LanguageSwitch, sign-in button placeholder until 006), `site-footer`, `mobile-tab-bar`; layouts; `not-found` and `error` pages.
 - [x] Brand: `Logo` component; optimized logo and icons in `public/` (same legacy paths).
 - [x] GA4 loader from `NEXT_PUBLIC_GA_ID` with page views on route change.
 - [x] Revalidate route `app/api/revalidate/route.ts` (secret header, tags).

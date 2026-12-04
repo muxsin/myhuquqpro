@@ -3,11 +3,50 @@
     "appName": "MyHuquqPro",
     "loading": "Yuklanmoqda",
     "retry": "Qayta urinish",
-    "notFound": "Sahifa topilmadi"
+    "notFound": "Sahifa topilmadi",
+    "close": "Yopish",
+    "developedBy": "Muxsinjon tomonidan ishlab chiqilgan"
+  },
+  "nav": {
+    "mainLabel": "Asosiy navigatsiya",
+    "mobileLabel": "Mobil navigatsiya",
+    "openMenu": "Menyuni ochish",
+    "selectLanguage": "Tilni tanlash",
+    "home": "Bosh sahifa",
+    "tests": "Testlar",
+    "course": "Kurs",
+    "duel": "Duel",
+    "articles": "Maqolalar",
+    "media": "Media",
+    "more": "Koʻproq",
+    "cheatsheet": "Cheatsheet",
+    "legalEnglish": "Legal English",
+    "consulting": "Maslahat",
+    "shop": "Doʻkon",
+    "profile": "Profil",
+    "signIn": "Kirish"
+  },
+  "footer": {
+    "sectionsTitle": "Boʻlimlar",
+    "supportTitle": "Qoʻllab-quvvatlash",
+    "pro": "PRO obuna",
+    "telegram": "Telegram: @Nodirbek_Jalilov",
+    "copyright": "MyHuquqPro"
   },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar",
-    "startTest": "Testni boshlash"
+    "startTest": "Testni boshlash",
+    "openCourse": "Oʻquv kursi"
+  },
+  "notFoundPage": {
+    "title": "Sahifa topilmadi",
+    "description": "Soʻralgan sahifa mavjud emas yoki koʻchirilgan.",
+    "backHome": "Bosh sahifaga qaytish"
+  },
+  "errorPage": {
+    "title": "Xatolik yuz berdi",
+    "description": "Sahifani yuklashda muammo chiqdi. Qayta urinib koʻring.",
+    "retry": "Qayta urinish"
   }
 }

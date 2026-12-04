@@ -3,11 +3,50 @@
     "appName": "MyHuquqPro",
     "loading": "Loading",
     "retry": "Try again",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "close": "Close",
+    "developedBy": "Developed by Muxsinjon"
+  },
+  "nav": {
+    "mainLabel": "Main navigation",
+    "mobileLabel": "Mobile navigation",
+    "openMenu": "Open menu",
+    "selectLanguage": "Select language",
+    "home": "Home",
+    "tests": "Tests",
+    "course": "Course",
+    "duel": "Duel",
+    "articles": "Articles",
+    "media": "Media",
+    "more": "More",
+    "cheatsheet": "Cheatsheet",
+    "legalEnglish": "Legal English",
+    "consulting": "Consulting",
+    "shop": "Shop",
+    "profile": "Profile",
+    "signIn": "Sign in"
+  },
+  "footer": {
+    "sectionsTitle": "Sections",
+    "supportTitle": "Support",
+    "pro": "PRO plan",
+    "telegram": "Telegram: @Nodirbek_Jalilov",
+    "copyright": "MyHuquqPro"
   },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Tests, exam simulator, and lessons on Uzbekistan law",
-    "startTest": "Start test"
+    "startTest": "Start test",
+    "openCourse": "Study course"
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "description": "The requested page does not exist or has been moved.",
+    "backHome": "Back to home"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "Could not load this page. Try again.",
+    "retry": "Try again"
   }
 }

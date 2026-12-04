@@ -36,6 +36,18 @@ vi.mock('next/navigation', async () => {
   };
 });
 
+vi.mock('@/widgets/site-header', () => ({
+  SiteHeader: () => <header data-testid="site-header" />,
+}));
+
+vi.mock('@/widgets/site-footer', () => ({
+  SiteFooter: () => <footer data-testid="site-footer" />,
+}));
+
+vi.mock('@/widgets/mobile-tab-bar', () => ({
+  MobileTabBar: () => <nav data-testid="mobile-tab-bar" />,
+}));
+
 const { default: LocaleLayout, generateStaticParams } = await import('./layout');
 
 describe('LocaleLayout', () => {
@@ -43,7 +55,7 @@ describe('LocaleLayout', () => {
     expect(generateStaticParams()).toEqual([{ locale: 'uz' }, { locale: 'ru' }, { locale: 'en' }]);
   });
 
-  it('renders html with requested locale lang and geologica variable', async () => {
+  it('renders html with requested locale lang, geologica variable, and shell regions', async () => {
     const element = await LocaleLayout({
       children: <p>Content</p>,
       params: Promise.resolve({ locale: 'ru' }),
@@ -53,6 +65,9 @@ describe('LocaleLayout', () => {
     expect(setRequestLocaleMock).toHaveBeenCalledWith('ru');
     expect(html).toContain('lang="ru"');
     expect(html).toContain('--font-geologica');
+    expect(html).toContain('data-testid="site-header"');
+    expect(html).toContain('data-testid="site-footer"');
+    expect(html).toContain('data-testid="mobile-tab-bar"');
     expect(html).toContain('Content');
   });
 

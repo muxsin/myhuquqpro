@@ -7,10 +7,22 @@ import { Ga4Analytics } from '@/app/analytics';
 import { geologica } from '@/app/fonts/geologica';
 import { QueryProvider } from '@/app/providers';
 import '@/app/styles/globals.css';
+import { SITE_NAME } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { MobileTabBar } from '@/widgets/mobile-tab-bar';
+import { SiteFooter } from '@/widgets/site-footer';
+import { SiteHeader } from '@/widgets/site-header';
 
 export const metadata: Metadata = {
-  title: 'MyHuquqPro',
+  title: SITE_NAME,
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-192x192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export function generateStaticParams() {
@@ -34,7 +46,16 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     <html lang={locale} className={geologica.variable}>
       <body className="bg-canvas font-sans text-body-s text-foreground antialiased">
         <NextIntlClientProvider>
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider>
+            <div className="flex min-h-screen flex-col">
+              <SiteHeader />
+              <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8">
+                {children}
+              </main>
+              <SiteFooter />
+              <MobileTabBar />
+            </div>
+          </QueryProvider>
         </NextIntlClientProvider>
         <Ga4Analytics />
       </body>
