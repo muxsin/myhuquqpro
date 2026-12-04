@@ -34,7 +34,7 @@ App Router with `app/[locale]/` thin routes rendering `src/views` slices. Tailwi
 - [x] Brand: `Logo` component; optimized logo and icons in `public/` (same legacy paths).
 - [x] GA4 loader from `NEXT_PUBLIC_GA_ID` with page views on route change.
 - [x] Revalidate route `app/api/revalidate/route.ts` (secret header, tags).
-- [ ] E2E: shell renders in uz/ru/en at 1440/768/390 with no console errors.
+- [x] E2E: shell renders in uz/ru/en at 1440/768/390 with no console errors.
 
 ## 5. Files
 
@@ -49,11 +49,11 @@ App Router with `app/[locale]/` thin routes rendering `src/views` slices. Tailwi
 
 ## 6. Acceptance criteria
 
-- [ ] `/`, `/ru`, `/en` render the shell with correct `lang` and switch languages without losing the path.
-- [ ] A missing `ru` or `en` message key fails typecheck.
-- [ ] An upward FSD import fails lint.
+- [x] `/`, `/ru`, `/en` render the shell with correct `lang` and switch languages without losing the path.
+- [x] A missing `ru` or `en` message key fails typecheck.
+- [x] An upward FSD import fails lint.
 - [ ] Lighthouse on the shell page: performance ≥ 95, accessibility ≥ 95.
-- [ ] No raw hex colors outside `globals.css` (lint rule or grep check in verify).
+- [x] No raw hex colors outside `globals.css` (lint rule or grep check in verify).
 
 ## 7. Risks and notes
 

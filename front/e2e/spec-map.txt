@@ -1,0 +1,6 @@
+app/[locale]/ shell.spec.ts
+src/widgets/site-header/ shell.spec.ts
+src/widgets/site-footer/ shell.spec.ts
+src/widgets/mobile-tab-bar/ shell.spec.ts
+src/features/language-switch/ shell.spec.ts
+src/views/home/ shell.spec.ts
