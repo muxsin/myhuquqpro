@@ -20,7 +20,7 @@ nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything el
 ## Env
 
 - API: [backend.md](backend.md). Secrets in `/etc/myhuquqpro/{api,web,ops}.env`.
-- Front runtime: `API_INTERNAL_URL`, `REVALIDATE_SECRET`. Front build-time (GitHub variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- Front runtime: `API_INTERNAL_URL` (also used by `next.config.ts` `/api/*` rewrite), `REVALIDATE_SECRET`. Front build-time (GitHub variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
 
 ## Releases
 

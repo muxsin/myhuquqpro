@@ -6,7 +6,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content` |
+| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content`, `seed:owner`, `seed:dev`, `e2e:server` |
 | `drizzle.config.ts` | drizzle-kit config for `db:*` scripts |
 | `tsconfig.json` | Strict TS (`src`, `tests`, `scripts`, `seed`); `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
 | `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
@@ -19,7 +19,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis })`: helmet, pino-http (UUID in `x-request-id`) before rate limit and json, routes, 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users` routes, 404, error handler |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -44,20 +44,28 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/cache/redis.ts` | `createRedis()`: optional ioredis handle, background reconnect with backoff, `ping()` with timeout, `close()` |
 | `src/core/cache/rate-limit-store.ts` | `FallbackRateLimitStore`: Redis Lua counter, memory fallback on missing, not ready or 300 ms timeout |
 | `src/core/cache/with-timeout.ts` | `withTimeout()`, `TimeoutError` |
+| `src/core/auth/` | `password.ts` (argon2id), `tokens.ts` (HS256 JWT + SHA-256 opaque hash), `cookies.ts` (`mhp_access`/`mhp_refresh`), `refresh.ts` (rotation + reuse revoke), `google.ts`, `active-user.ts`, `guards.ts` (`requireAuth`, `requireAdmin`, `optionalAuth`) |
+| `src/core/audit/write-audit.ts` | `writeAudit(tx, entry)` appends `audit_log` row inside transaction |
+| `src/core/mail/` | `mailer.ts` (nodemailer SMTP or memory transport), `templates.ts` (uz/ru/en password reset email) |
 
 ## Modules
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/modules/health/` | `GET /api/health/live` `{ status }`, `GET /api/health/ready` `{ status, redis }`, `no-store`; routes, controller, service, schema, tests |
+| `src/modules/health/` | `GET /api/health/live` `{ status }`, `GET /api/health/ready` `{ status, redis, postgres }`, `no-store`; routes, controller, service, schema, tests |
+| `src/modules/auth/` | `POST /api/auth/{register,login,google,refresh,logout,password/forgot,password/reset}`, rate limits, `no-store`, audit; routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/users/` | `GET /api/auth/me` and `PATCH /api/me` (`name`, `locale`), `no-store`; routes, controller, service, repository, schema, unit + DB tests |
 
 ## Seed and scripts
 
 | Path | Purpose |
 | ---- | ------- |
 | `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
+| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier and memory mail transport (`/__e2e/*`) |
 | `seed/schemas.ts` | Zod schemas for all 13 seed files (rejects HTML tags and `<script`) |
 | `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) |
+| `seed/seed-owner.ts` | `npm run seed:owner`: upserts `is_owner` admin from `OWNER_EMAIL`/`OWNER_PASSWORD` and promotes `jnbek93@gmail.com` when present |
+| `seed/seed-dev.ts` | `npm run seed:dev`: non-prod only; seeds `user@example.uz`, `pro@example.uz`, and owner if configured |
 | `seed/content/*.json` | 13 extracted legacy content files (1101 seeded rows total; denied to agent reads) |
 | `seed/seed-content.test.ts` | Unit tests for seed schemas, counts, question keys, and no-HTML checks |
 | `seed/seed-content.db.test.ts` | DB tests verifying 1101 seeded rows and 0 changes on second run |

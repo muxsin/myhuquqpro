@@ -33,11 +33,12 @@ front/
 - `app/[locale]/layout.tsx` calls `await connection()` ([ADR 0016](../decisions/0016-dynamic-ssr-nonce-csp.md)) and reads `x-nonce` from `headers()` for `<Ga4Analytics nonce={nonce} />`. `app/[locale]/[...rest]/page.tsx` calls `notFound()` for unmatched paths inside `[locale]`.
 - Server components fetch the API with `shared/api/server-fetch.ts` (`API_INTERNAL_URL`, `next: { revalidate, tags }`, Zod validation). Admin writes call `app/api/revalidate/route.ts` with `x-revalidate-secret` (`revalidateTag`).
 - Client components use `shared/api/http-client.ts`: JSON, `credentials: 'include'`, `Accept-Language`, one refresh on 401, typed `ApiError`.
+- `next.config.ts` rewrites `/api/:path*` (excluding `/api/revalidate`) to `API_INTERNAL_URL` (`beforeFiles`) so same-origin browser cookies work without nginx, and adds baseline security headers (`poweredByHeader: false`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`).
 - `proxy.ts` runs `next-intl` routing and sets the page CSP with a per-request nonce via `shared/config/csp.ts` (sources in [security.md](security.md)). Env vars: [deployment.md](deployment.md).
 
 ## Session
 
-- `entities/session` holds the current user (id, name, role, pro_until, coins, xp) from `GET /api/auth/me`. Never tokens.
+- `entities/session` holds `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `attemptsCount`, `bestPercent`, `bestGrade`) from `GET /api/auth/me` via TanStack Query (`useSession`). Never tokens.
 - Guards: `RequireAuth`, `RequireAdmin`, `GuestOnly`. Pages that need a user render a skeleton until the session loads.
 
 ## i18n

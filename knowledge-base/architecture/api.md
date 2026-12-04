@@ -6,13 +6,13 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
-| POST `/auth/register` | guest | email, password (≥ 8), name → session |
-| POST `/auth/login` | guest | email, password → session |
-| POST `/auth/google` | guest | Google ID token → session |
-| POST `/auth/refresh` · `/auth/logout` | any | rotate · revoke |
-| POST `/auth/password/forgot` · `/auth/password/reset` | guest | email link · new password |
-| GET `/auth/me` | user | user, role, coins, xp, rank, pro_until, attempts_count, best_percent, best_grade |
-| PATCH `/me` | user | name, locale |
+| POST `/auth/register` | guest | `{ name, email, password (≥ 8), locale? }` → `SessionUser` |
+| POST `/auth/login` | guest | `{ email, password }` → `SessionUser` |
+| POST `/auth/google` | guest | `{ credential }` (Google ID token) → `SessionUser` |
+| POST `/auth/refresh` · `/auth/logout` | any | rotate · revoke (`{ ok: true }`) |
+| POST `/auth/password/forgot` · `/auth/password/reset` | guest | `{ email }` → `{ ok: true }` · `{ token, password }` → `{ ok: true }` |
+| GET `/auth/me` | user | `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `attemptsCount`, `bestPercent`, `bestGrade`) |
+| PATCH `/me` | user | `{ name?, locale? }` → `SessionUser` |
 | GET `/me/results` · `/me/notebook?tab=wrong\|saved` | user | results history · notebook |
 | PUT/DELETE `/me/notebook/saved/:questionId` | user | star / unstar |
 | DELETE `/me/notebook/wrong/:questionId` · `/me/notebook?tab` | user | remove one · clear a tab |

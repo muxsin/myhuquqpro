@@ -7,13 +7,13 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `package.json` | Next 16.5, React 19, next-intl, TanStack Query, Zod, Tailwind v4, shadcn/Radix; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:watch`, `test:coverage`, `test:e2e` |
-| `next.config.ts` | `output: 'standalone'`, `next-intl` plugin (`src/shared/i18n/request.ts`), Turbopack root |
+| `next.config.ts` | `output: 'standalone'`, `poweredByHeader: false`, security headers, `beforeFiles` `/api/:path*` rewrite (except `/api/revalidate`) -> `API_INTERNAL_URL`, `next-intl` plugin |
 | `proxy.ts` | Next 16 proxy (`proxy.test.ts`): `next-intl` routing and per-request nonce + `Content-Security-Policy` |
 | `tsconfig.json` | Strict TS (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), `@/*` -> `./src/*` |
 | `eslint.config.js` | Next core-web-vitals + TS, `boundaries` FSD layer/index rules, raw-hex ban outside `globals.css` |
 | `postcss.config.mjs` | `@tailwindcss/postcss` |
 | `vitest.config.ts` | jsdom, `test-setup.ts`, coverage 80% lines / 75% branches (`src/`, `app/`, `proxy.ts`) |
-| `playwright.config.ts` | E2E in `e2e/` on `localhost:3000` (`desktop` 1440, `tablet` 768, `mobile` 390) |
+| `playwright.config.ts` | E2E in `e2e/` on `localhost:3000` (`desktop` 1440, `tablet` 768, `mobile` 390); runs `front` production start + `backend` `e2e:server` |
 | `.env.example` | `NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `REVALIDATE_SECRET` |
 
 ## Routes (`app/`)
@@ -25,6 +25,10 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `app/[locale]/[...rest]/page.tsx` | Catch-all inside `[locale]` calling `notFound()` for localized 404 |
 | `app/[locale]/not-found.tsx` | Locale 404 screen with `EmptyState` and home link |
 | `app/[locale]/error.tsx` | Client error boundary with `ErrorState` and reset |
+| `app/[locale]/kirish/page.tsx` | Sign-in route rendering `LoginView` |
+| `app/[locale]/royxatdan-otish/page.tsx` | Registration route rendering `RegisterView` |
+| `app/[locale]/parol-tiklash/page.tsx` | Password reset route rendering `PasswordResetView` (`?token`) |
+| `app/[locale]/profil/page.tsx` | Profile route rendering `ProfileView` |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
 
 ## App (`src/app/`)
@@ -41,12 +45,16 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/views/home/` | `HomeView` placeholder home card linking to tests and course |
+| `src/views/login/` | `LoginView`: `GuestOnly` + `LoginForm` + `GoogleAuthButton` |
+| `src/views/register/` | `RegisterView`: `GuestOnly` + `RegisterForm` + `GoogleAuthButton` |
+| `src/views/password-reset/` | `PasswordResetView`: `ForgotPasswordForm` or `ResetPasswordForm` (`?token`) |
+| `src/views/profile/` | `ProfileView`: `RequireAuth`, `ProfileContent`, `ProfileEditForm`, stats placeholders, `LogoutButton` |
 
 ## Widgets (`src/widgets/`)
 
 | Path | Purpose |
 | --- | --- |
-| `src/widgets/site-header/` | `SiteHeader`: `Logo`, 5 primary + 4 more-dropdown links, `LanguageSwitch`, sign-in placeholder, mobile `Sheet` |
+| `src/widgets/site-header/` | `SiteHeader`: `Logo`, nav links, `LanguageSwitch`, auth user menu (`Profile`, `Results`, `Language`, `Sign out`) or sign-in link, mobile `Sheet` |
 | `src/widgets/site-footer/` | `SiteFooter`: brand, section links, support contacts, `/dev` link |
 | `src/widgets/mobile-tab-bar/` | `MobileTabBar`: 4 bottom tabs `< md` (home, tests, articles, profile) |
 
@@ -55,6 +63,17 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/features/language-switch/` | `LanguageSwitch`: `UZ`/`RU`/`EN` `SegmentedControl` preserving path and query (`Suspense`) |
+| `src/features/auth-by-email/` | `useLogin`, `LoginForm` |
+| `src/features/register/` | `useRegister`, `RegisterForm` |
+| `src/features/auth-by-google/` | `useGoogleAuth`, `GoogleAuthButton` (Google Identity Services) |
+| `src/features/password-reset/` | `useForgotPassword`, `useResetPassword`, `ForgotPasswordForm`, `ResetPasswordForm` |
+| `src/features/logout/` | `useLogout`, `LogoutButton` (clears TanStack Query cache) |
+
+## Entities (`src/entities/`)
+
+| Path | Purpose |
+| --- | --- |
+| `src/entities/session/` | `session-api.ts` (Zod-validated auth/profile API), `schemas.ts` (`SessionUserSchema`), `use-session.ts` (`sessionKeys`, `useSession`), `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
 
 ## Shared (`src/shared/`)
 
@@ -71,4 +90,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts` (shell render, locale switch, nav, mobile drawer at 1440/768/390); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
+| `e2e/` | `shell.spec.ts` (shell, locale switch, nav, mobile drawer), `auth.spec.ts` (register, sign out, sign in, password reset, XSS check); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |

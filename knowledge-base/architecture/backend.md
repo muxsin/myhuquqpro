@@ -21,8 +21,8 @@ backend/
       realtime/      Socket.IO server, auth handshake
     modules/<domain>/
       <domain>.routes.ts · .controller.ts · .service.ts · .repository.ts · .schema.ts · tests
-  seed/              content/ (JSON, from legacy), schemas, seed-content.ts, dev owner seed
-  scripts/           one-time tools (extract-legacy.ts)
+  seed/              content/ (JSON, from legacy), schemas, seed-content.ts, seed-owner.ts, seed-dev.ts
+  scripts/           extract-legacy.ts, e2e-server.ts (local E2E API with mocked mail/Google)
 ```
 
 Domains: `auth`, `users`, `topics`, `questions`, `practice`, `exams`, `course`, `duels`, `progress` (xp, coins, leaderboard), `pro`, `shop`, `articles`, `media` (video, audio), `cheatsheets`, `legal-english`, `consulting`, `site` (ticker, settings), `search`, `admin`.
@@ -48,9 +48,9 @@ Modules never import each other's internals. Shared needs move to `core/`. A mod
 
 Every var is validated in `core/config/env.ts` and listed in `.env.example`. Env files load via Node `--env-file-if-exists=.env` (`dev`, `start`).
 
-Now (plan 002): `NODE_ENV`, `PORT`, `API_HOST`, `DATABASE_URL` (optional until 003), `REDIS_URL`, `TRUST_PROXY`, `LOG_LEVEL`, `RATE_LIMIT_PER_MINUTE`.
+Current (`core/config/env.ts`, `.env.example`): `NODE_ENV`, `PORT`, `API_HOST`, `DATABASE_URL`, `REDIS_URL`, `TRUST_PROXY`, `LOG_LEVEL`, `RATE_LIMIT_PER_MINUTE`, `JWT_ACCESS_SECRET`, `ACCESS_TOKEN_TTL_MINUTES`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `GOOGLE_CLIENT_ID`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `OWNER_EMAIL`, `OWNER_PASSWORD`.
 
-Later plans add: `JWT_ACCESS_SECRET`, `ACCESS_TOKEN_TTL_MINUTES`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_SECURE`, `GOOGLE_CLIENT_ID`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM`, `APP_URL`, `REVALIDATE_URL`, `REVALIDATE_SECRET`, `OWNER_EMAIL`, `OWNER_PASSWORD`.
+Later plans add: `REVALIDATE_URL`, `REVALIDATE_SECRET`.
 
 ## Tests
 
@@ -58,4 +58,4 @@ Shared fakes (test app, fake Redis, captured logger) live in `backend/tests/help
 
 ## Health
 
-`GET /api/health/live` (process up), `GET /api/health/ready` (Postgres and Redis booleans, 503 if Postgres is down). Until plan 003 `ready` reports Redis only.
+`GET /api/health/live` (process up), `GET /api/health/ready` (Postgres and Redis booleans, 503 if Postgres is down).

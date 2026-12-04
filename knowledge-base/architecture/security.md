@@ -27,8 +27,8 @@ Security wins over speed and convenience.
 ## Web
 
 - Page CSP is set by `front/proxy.ts` (`shared/config/csp.ts`) with a per-request nonce: self, Google Identity, Google Analytics, `img-src i.ytimg.com`, `frame-src www.youtube-nocookie.com www.muxsinjon.uz`. No inline scripts without the nonce.
-- API headers are set by helmet. nginx adds no CSP or other header that conflicts with these.
-- Cookies httpOnly, Secure, SameSite=Lax. Admin writes require `Origin` = `APP_URL`.
+- API headers are set by helmet; Next sets baseline security headers in `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`). nginx adds no conflicting headers.
+- Cookies `mhp_access` (`Path=/api`) and `mhp_refresh` (`Path=/api/auth`): httpOnly, SameSite=Lax, Secure (`COOKIE_SECURE`, default true in prod). Admin writes require `Origin` = `APP_URL`.
 - Articles are stored as Markdown. The server renders it (raw HTML off) and sanitizes the HTML with an allowlist before sending it.
 - No uploads in v1 (no article covers). If added: type sniffed, size capped (2 MB), re-encoded, random file names, served without execution.
 
