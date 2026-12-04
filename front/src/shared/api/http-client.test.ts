@@ -82,11 +82,13 @@ describe('httpClient', () => {
   it('performs single-flight refresh on concurrent 401 responses and retries once', async () => {
     let attemptsCallCount = 0;
     let refreshCallCount = 0;
+    let refreshResponse: Response | undefined;
 
     const fetchMock = vi.fn().mockImplementation((input: string) => {
       if (input.endsWith('/auth/refresh')) {
         refreshCallCount += 1;
-        return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+        refreshResponse = new Response(JSON.stringify({ ok: true }), { status: 200 });
+        return Promise.resolve(refreshResponse);
       }
       attemptsCallCount += 1;
       if (attemptsCallCount <= 2) {
@@ -110,12 +112,18 @@ describe('httpClient', () => {
     expect(second).toEqual({ ok: true });
     expect(refreshCallCount).toBe(1);
     expect(attemptsCallCount).toBe(4);
+    expect(refreshResponse?.bodyUsed).toBe(true);
   });
 
   it('skips refresh on /auth/login and /auth/refresh and surfaces 401 when refresh fails', async () => {
+    let failedRefreshResponse: Response | undefined;
     const fetchMock = vi.fn().mockImplementation((input: string) => {
       if (input.endsWith('/auth/refresh')) {
-        return Promise.resolve(new Response(null, { status: 401 }));
+        failedRefreshResponse = new Response(
+          JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'No refresh token' } }),
+          { status: 401 },
+        );
+        return Promise.resolve(failedRefreshResponse);
       }
       return Promise.resolve(
         new Response(
@@ -139,6 +147,7 @@ describe('httpClient', () => {
       httpClient.get('/auth/me', { baseUrl: 'https://api.test/api' }),
     ).rejects.toMatchObject({ status: 401, code: 'INVALID_CREDENTIALS' });
     expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(failedRefreshResponse?.bodyUsed).toBe(true);
   });
 
   it('wraps network failures in NETWORK_ERROR', async () => {

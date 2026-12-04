@@ -63,18 +63,23 @@ function shouldSkipRefresh(path: string, skipAuthRefresh: boolean): boolean {
     return true;
   }
   const cleanPath = (path.split('?')[0] ?? path).replace(/\/+$/, '');
-  return cleanPath === '/auth/refresh' || cleanPath === '/auth/login';
+  return (
+    cleanPath === '/auth/refresh' ||
+    cleanPath === '/auth/login' ||
+    cleanPath === '/auth/register' ||
+    cleanPath === '/auth/google'
+  );
 }
 
 async function readJsonSafe(response: Response): Promise<unknown> {
   if (response.status === 204) {
     return undefined;
   }
-  const text = await response.text();
-  if (!text) {
-    return undefined;
-  }
   try {
+    const text = await response.text();
+    if (!text) {
+      return undefined;
+    }
     return JSON.parse(text) as unknown;
   } catch {
     return undefined;
@@ -95,6 +100,7 @@ async function refreshSession(baseUrl: string, locale: AppLocale): Promise<boole
             'Accept-Language': locale,
           },
         });
+        await res.arrayBuffer().catch(() => undefined);
         return res.ok;
       } catch {
         return false;
@@ -170,6 +176,7 @@ export async function apiRequest<TResponse = unknown>(
   if (response.status === 401 && !shouldSkipRefresh(path, skipAuthRefresh)) {
     const refreshed = await refreshSession(baseUrl, locale);
     if (refreshed) {
+      await response.arrayBuffer().catch(() => undefined);
       return apiRequest<TResponse>(path, {
         ...options,
         skipAuthRefresh: true,

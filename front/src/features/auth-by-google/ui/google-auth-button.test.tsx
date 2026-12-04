@@ -138,12 +138,14 @@ describe('GoogleAuthButton', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            error: { code: 'GOOGLE_EMAIL_UNVERIFIED', message: 'Email not verified' },
-          }),
-          { status: 401 },
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              error: { code: 'GOOGLE_EMAIL_UNVERIFIED', message: 'Email not verified' },
+            }),
+            { status: 401 },
+          ),
         ),
       ),
     );
