@@ -94,7 +94,7 @@ describe('attempts route validation (422) and rate limits (429)', () => {
         .post('/api/attempts')
         .set('X-Forwarded-For', '203.0.113.10')
         .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-${i}`)
-        .send({ kind: 'exam' });
+        .send({ kind: 'demo', timerMinutes: -1 });
       expect(res.status).toBe(422);
     }
 
@@ -102,7 +102,7 @@ describe('attempts route validation (422) and rate limits (429)', () => {
       .post('/api/attempts')
       .set('X-Forwarded-For', '203.0.113.10')
       .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-rotated-new`)
-      .send({ kind: 'exam' });
+      .send({ kind: 'demo', timerMinutes: -1 });
     expect(blockedSameIpRotatedCookie.status).toBe(429);
     expect(errorBody(blockedSameIpRotatedCookie).error.code).toBe('RATE_LIMITED');
 
@@ -110,7 +110,7 @@ describe('attempts route validation (422) and rate limits (429)', () => {
       .post('/api/attempts')
       .set('X-Forwarded-For', '203.0.113.11')
       .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-0`)
-      .send({ kind: 'exam' });
+      .send({ kind: 'demo', timerMinutes: -1 });
     expect(otherIpCreate.status).toBe(422);
 
     const attemptId = randomUUID();

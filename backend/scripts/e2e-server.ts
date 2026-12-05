@@ -1,10 +1,12 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { and, eq, isNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import express from 'express';
 import pg from 'pg';
+import { z } from 'zod';
 import { createApp } from '../src/app.js';
 import type { AppEnv } from '../src/app.js';
 import { createGoogleVerifier } from '../src/core/auth/google.js';
@@ -13,12 +15,16 @@ import {
   DEFAULT_APP_URL,
   DEFAULT_MAIL_FROM,
   DEV_JWT_ACCESS_SECRET,
+  JSON_BODY_LIMIT,
   REFRESH_TOKEN_TTL_DAYS_DEFAULT,
   SHUTDOWN_TIMEOUT_MS,
   SMTP_DEFAULT_PORT,
 } from '../src/core/config/constants.js';
 import { createDb } from '../src/core/db/client.js';
 import { PG_ERROR, isPgError } from '../src/core/db/errors.js';
+import { users } from '../src/core/db/schema/accounts.js';
+import { proEvents } from '../src/core/db/schema/pro.js';
+import { withTx } from '../src/core/db/tx.js';
 import { createShutdown } from '../src/core/http/graceful-shutdown.js';
 import type { Closer } from '../src/core/http/graceful-shutdown.js';
 import { createLogger } from '../src/core/logger/logger.js';
@@ -43,6 +49,12 @@ const E2E_API_PORT = 4000;
 const E2E_RATE_LIMIT_PER_MINUTE = 1000;
 const DROP_DB_ATTEMPTS = 10;
 const DROP_DB_RETRY_MS = 100;
+const E2E_MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+const grantProBodySchema = z.object({
+  email: z.email().trim().toLowerCase(),
+  days: z.number().int().min(-3650).max(3650),
+});
 
 function nonEmpty(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -189,6 +201,61 @@ async function start(): Promise<void> {
       resetToken: extractResetToken(matched.text) ?? extractResetToken(matched.html),
     });
   });
+
+  outerApp.post(
+    '/__e2e/grant-pro',
+    express.json({ limit: JSON_BODY_LIMIT }),
+    async (req, res, next) => {
+      try {
+        res.set('Cache-Control', 'no-store');
+        const parsed = grantProBodySchema.safeParse(req.body);
+        if (!parsed.success) {
+          res
+            .status(422)
+            .json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid grant-pro payload' } });
+          return;
+        }
+
+        const now = new Date();
+        const proUntil =
+          parsed.data.days === 0
+            ? null
+            : new Date(now.getTime() + parsed.data.days * E2E_MS_PER_DAY);
+
+        const updated = await withTx(database.db, async (tx) => {
+          const [row] = await tx
+            .update(users)
+            .set({ proUntil })
+            .where(and(eq(users.email, parsed.data.email), isNull(users.deletedAt)))
+            .returning({ id: users.id, email: users.email, proUntil: users.proUntil });
+
+          if (!row) return undefined;
+
+          await tx.insert(proEvents).values({
+            userId: row.id,
+            source: 'admin',
+            days: parsed.data.days,
+            proUntilAfter: proUntil ?? now,
+          });
+
+          return row;
+        });
+
+        if (!updated) {
+          res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User not found' } });
+          return;
+        }
+
+        res.status(200).json({
+          id: updated.id,
+          email: updated.email,
+          proUntil: updated.proUntil ? updated.proUntil.toISOString() : null,
+        });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   outerApp.use(innerApp);
 
