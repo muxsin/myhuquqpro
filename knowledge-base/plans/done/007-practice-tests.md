@@ -1,10 +1,10 @@
 ---
 id: 007
 title: Build the attempt engine and practice tests
-status: inprogress
+status: done
 depends: [004, 006]
 created: 2026-12-02
-updated: 2026-12-04
+updated: 2026-12-05
 ---
 
 # 007 · Practice tests
@@ -90,3 +90,4 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 - Retry ("Qayta ishlash") creates a new attempt with `retryOf`: same question ids, new option order, the original timer.
 - Rank icon mapping (graduation-cap, notebook-pen, scale, briefcase, stamp, shield, search, shield-check, gavel, landmark, scroll-text, award) needs design review.
 - Leaderboard shows the profile name as entered; blocked and deleted users excluded.
+- Commits: `baf0375..50e0a77`.
