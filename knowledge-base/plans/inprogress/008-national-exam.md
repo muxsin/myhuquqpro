@@ -29,12 +29,12 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 
 ## 4. Steps
 
-- [ ] constants: `EXAM_Y1 32`, `EXAM_Y2_SETS 1`, `EXAM_OPEN 10`, `EXAM_MINUTES 90` in `backend/src/core/config/constants.ts`
-- [ ] `backend/src/modules/exams/exam.repository.ts`: id pools per part (Redis `mhp:exams:pool:<part>`, invalidated by admin question writes)
-- [ ] `backend/src/modules/exams/exam.policy.ts`: gate, select, duration; registered in `backend/src/app.ts`
-- [ ] engine check: exam-mode answers overwrite until finish, `answer: null` clears; response `{ saved: true }` only
-- [ ] retry: `POST /attempts { kind: 'exam', retryOf }` re-checks PRO, keeps the 45 ids and order, reshuffles options, new 90-minute deadline
-- [ ] backend tests `backend/src/modules/exams/exam.test.ts`
+- [x] constants: `EXAM_Y1 32`, `EXAM_Y2_SETS 1`, `EXAM_OPEN 10`, `EXAM_MINUTES 90` in `backend/src/core/config/constants.ts`
+- [x] `backend/src/modules/exams/exam.repository.ts`: id pools per part (Redis `mhp:exams:pool:<part>`, invalidated by admin question writes)
+- [x] `backend/src/modules/exams/exam.policy.ts`: gate, select, duration; registered in `backend/src/app.ts`
+- [x] engine check: exam-mode answers overwrite until finish, `answer: null` clears; response `{ saved: true }` only
+- [x] retry: `POST /attempts { kind: 'exam', retryOf }` re-checks PRO, keeps the 45 ids and order, reshuffles options, new 90-minute deadline
+- [x] backend tests `backend/src/modules/exams/exam.test.ts`
 - [ ] front `entities/attempt`: `section` per item (`y1 | y2 | open`), server clock offset from `serverNow`
 - [ ] front `widgets/exam-bar`: sticky bar, `mm:ss` timer badge (warning variant under 5 min), "answered / 45", `QuestionMap` (current solid, answered soft, flagged dashed, empty grey, 28 px), map in a `Sheet` below 768
 - [ ] front `views/quiz`: exam mode (selection highlight only, changeable, scenario box for Y-2, text field for open), time-up: toast "Imtihon vaqti tugadi", finish, go to result

@@ -25,6 +25,7 @@ import type { Logger } from './core/logger/logger.js';
 import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createExamPolicy } from './modules/exams/exam.policy.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import { createAttemptsRouter } from './modules/practice/attempts.routes.js';
 import { createNotebookRouter } from './modules/practice/notebook.routes.js';
@@ -147,6 +148,7 @@ export function createApp({
       createDemoPolicy(),
       createPracticePolicy(),
       createNotebookPolicy(),
+      createExamPolicy({ db: db.db, redis, logger }),
       ...(extraAttemptPolicies ?? []),
     ];
     app.use(

@@ -137,3 +137,12 @@ export const NOTEBOOK_PAGE_SIZE_MAX = 50;
 
 export const BEST_SCORE_KINDS = ['demo', 'practice', 'exam', 'course_s2', 'course_s3'] as const;
 export type BestScoreKind = (typeof BEST_SCORE_KINDS)[number];
+
+export const EXAM_Y1 = 32;
+export const EXAM_Y2_SETS = 1;
+export const EXAM_OPEN = 10;
+export const EXAM_MINUTES = 90;
+export const EXAM_POOL_CACHE_PREFIX = 'mhp:exams:pool:';
+export const EXAM_POOL_CACHE_TTL_SECONDS = 3_600;
+export const EXAM_POOL_PARTS = ['y1', 'y2', 'open'] as const;
+export type ExamPoolPart = (typeof EXAM_POOL_PARTS)[number];
