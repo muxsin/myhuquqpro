@@ -274,15 +274,26 @@ describe('national exam module (postgres)', () => {
     const proRes = await request(app)
       .post('/api/attempts')
       .set('Cookie', proCookie)
-      .send({ kind: 'exam', timerMinutes: 15 });
+      .send({ kind: 'exam', timerMinutes: 15, topicId: 'nonexistent', source: 'wrong' });
     expect(proRes.status).toBe(201);
     const proAttempt = attemptViewSchema.parse(proRes.body);
     expect(proAttempt.kind).toBe('exam');
     expect(proAttempt.mode).toBe('exam');
+    expect(proAttempt.topicId).toBeNull();
+    expect(proAttempt.source).toBeNull();
     expect(proAttempt.timerMinutes).toBe(90);
     expect(
       new Date(proAttempt.deadlineAt!).getTime() - new Date(proAttempt.startedAt).getTime(),
     ).toBe(90 * 60 * 1000);
+
+    const demoIgnoringTopic = await request(app)
+      .post('/api/attempts')
+      .set('Cookie', proCookie)
+      .send({ kind: 'demo', topicId: 'nonexistent', source: 'wrong' });
+    expect(demoIgnoringTopic.status).toBe(201);
+    const demoAttempt = attemptViewSchema.parse(demoIgnoringTopic.body);
+    expect(demoAttempt.topicId).toBeNull();
+    expect(demoAttempt.source).toBeNull();
 
     const adminCookie = await makeAccessCookie(adminUser.id, 'admin');
     const adminRes = await request(app)
