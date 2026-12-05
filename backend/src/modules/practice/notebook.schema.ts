@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NOTEBOOK_PAGE_SIZE_DEFAULT, NOTEBOOK_PAGE_SIZE_MAX } from '../../core/config/constants.js';
 import { i18nTextSchema } from '../../core/db/types.js';
 
 export const notebookTabSchema = z.enum(['wrong', 'saved']);
@@ -6,6 +7,13 @@ export type NotebookTab = z.infer<typeof notebookTabSchema>;
 
 export const notebookGetQuerySchema = z.object({
   tab: notebookTabSchema.default('wrong'),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+  size: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(NOTEBOOK_PAGE_SIZE_MAX)
+    .default(NOTEBOOK_PAGE_SIZE_DEFAULT),
 });
 export type NotebookGetQuery = z.infer<typeof notebookGetQuerySchema>;
 
@@ -40,6 +48,8 @@ export const notebookResponseSchema = z.object({
     wrong: z.number().int().nonnegative(),
     saved: z.number().int().nonnegative(),
   }),
+  page: z.number().int().min(1),
+  size: z.number().int().min(1).max(NOTEBOOK_PAGE_SIZE_MAX),
 });
 export type NotebookResponse = z.infer<typeof notebookResponseSchema>;
 

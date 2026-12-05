@@ -11,6 +11,7 @@ import type { RedisHandle } from '../../core/cache/redis.js';
 import {
   BEST_SCORE_KINDS,
   CACHE_OP_TIMEOUT_MS,
+  LEADERBOARD_TOP_CACHE_KEY,
   REWARD_BONUS,
   REWARD_BONUS_MIN_NEW,
   REWARD_BONUS_MIN_PERCENT,
@@ -21,7 +22,6 @@ import { ledger } from '../../core/db/schema/activity.js';
 import type { Tx } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
 import type { Logger } from '../../core/logger/logger.js';
-import { leaderboardTopCacheKey } from './leaderboard.cache.js';
 
 export type RewardsServiceDeps = {
   redis: RedisHandle | null;
@@ -108,7 +108,7 @@ export function createRewardsService({ redis, logger }: RewardsServiceDeps): Rew
                 await invalidateCache({
                   redis,
                   logger,
-                  key: leaderboardTopCacheKey(),
+                  key: LEADERBOARD_TOP_CACHE_KEY,
                   timeoutMs: CACHE_OP_TIMEOUT_MS,
                 });
               },

@@ -85,10 +85,10 @@ export type AttemptsService = {
   finishAttempt: (actor: AttemptActor, attemptId: string) => Promise<AttemptView>;
 };
 
-const MAX_GUEST_COOKIE_LENGTH = 128;
+const GUEST_TOKEN_FORMAT_RE = /^[A-Za-z0-9_-]{43,128}$/;
 
 function resolveGuestTokenHash(guestToken: string | null): string | null {
-  if (!guestToken || guestToken.length === 0 || guestToken.length > MAX_GUEST_COOKIE_LENGTH) {
+  if (!guestToken || !GUEST_TOKEN_FORMAT_RE.test(guestToken)) {
     return null;
   }
   return hashToken(guestToken);
@@ -239,6 +239,7 @@ function toAttemptItemView(
     options,
     answer: parseStoredAnswer(item.answer),
     flagged: item.flagged,
+    isSaved: row.isSaved,
     answeredAt: item.answeredAt ? item.answeredAt.toISOString() : null,
   };
 
@@ -482,7 +483,7 @@ export function createAttemptsService({
     if (!attempt) {
       throw new AppError('NOT_FOUND', 'Attempt not found');
     }
-    const items = await findAttemptItemsWithQuestions(db, attempt.id);
+    const items = await findAttemptItemsWithQuestions(db, attempt.id, attempt.userId);
     return buildAttemptView(attempt, items, now);
   }
 

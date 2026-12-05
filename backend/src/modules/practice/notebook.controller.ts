@@ -19,8 +19,8 @@ export function createNotebookController(service: NotebookService): NotebookCont
   return {
     list: async (req, res) => {
       const user = getAuthUser(req);
-      const { tab } = req.query as NotebookGetQuery;
-      const result = await service.list(user.id, tab);
+      const { tab, page, size } = req.query as unknown as NotebookGetQuery;
+      const result = await service.list(user.id, tab, page, size);
       res.status(200).json(result);
     },
 

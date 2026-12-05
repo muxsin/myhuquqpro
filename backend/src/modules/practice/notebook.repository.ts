@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
-import { userQuestionState } from '../../core/db/schema/activity.js';
+import { NOTEBOOK_PAGE_SIZE_DEFAULT } from '../../core/config/constants.js';
+import { attemptItems, attempts, userQuestionState } from '../../core/db/schema/activity.js';
 import { questions, topics } from '../../core/db/schema/content.js';
 import type { Question } from '../../core/db/schema/content.js';
 import type { I18nText } from '../../core/db/types.js';
@@ -29,13 +30,24 @@ export async function findNotebookItems(
   executor: Executor,
   userId: string,
   tab: NotebookTab,
+  page = 1,
+  size = NOTEBOOK_PAGE_SIZE_DEFAULT,
 ): Promise<NotebookItemRow[]> {
   const tabCondition =
     tab === 'wrong' ? isNotNull(userQuestionState.wrongAt) : isNotNull(userQuestionState.savedAt);
   const tabOrder =
     tab === 'wrong' ? desc(userQuestionState.wrongAt) : desc(userQuestionState.savedAt);
 
-  return executor
+  const inActiveAttemptExpr = sql<boolean>`exists (
+    select 1
+    from ${attemptItems}
+    inner join ${attempts} on ${attempts.id} = ${attemptItems.attemptId}
+    where ${attempts.userId} = ${userId}
+      and ${attempts.status} = 'active'
+      and ${attemptItems.questionId} = ${userQuestionState.questionId}
+  )`;
+
+  const rows = await executor
     .select({
       questionId: questions.id,
       topicId: questions.topicId,
@@ -46,8 +58,10 @@ export async function findNotebookItems(
       correctIndex: questions.correctIndex,
       displayAnswer: questions.displayAnswer,
       explanation: questions.explanation,
+      solvedAt: userQuestionState.solvedAt,
       wrongAt: userQuestionState.wrongAt,
       savedAt: userQuestionState.savedAt,
+      inActiveAttempt: inActiveAttemptExpr,
     })
     .from(userQuestionState)
     .innerJoin(questions, eq(userQuestionState.questionId, questions.id))
@@ -60,7 +74,26 @@ export async function findNotebookItems(
         isNull(questions.deletedAt),
       ),
     )
-    .orderBy(tabOrder, asc(userQuestionState.questionId));
+    .orderBy(tabOrder, asc(userQuestionState.questionId))
+    .limit(size)
+    .offset((page - 1) * size);
+
+  return rows.map((row) => {
+    const hideKey = (row.solvedAt === null && row.wrongAt === null) || row.inActiveAttempt;
+    return {
+      questionId: row.questionId,
+      topicId: row.topicId,
+      topicName: row.topicName,
+      type: row.type,
+      text: row.text,
+      options: row.options,
+      correctIndex: hideKey ? null : row.correctIndex,
+      displayAnswer: hideKey ? null : row.displayAnswer,
+      explanation: hideKey ? null : row.explanation,
+      wrongAt: row.wrongAt,
+      savedAt: row.savedAt,
+    };
+  });
 }
 
 export async function countNotebookTabs(
@@ -95,19 +128,24 @@ export async function isQuestionActive(executor: Executor, questionId: string): 
   return Boolean(row);
 }
 
-export async function upsertSavedQuestion(
+export async function markQuestionSavedIfSeen(
   executor: Executor,
   userId: string,
   questionId: string,
   now: Date,
-): Promise<void> {
-  await executor
-    .insert(userQuestionState)
-    .values({ userId, questionId, savedAt: now })
-    .onConflictDoUpdate({
-      target: [userQuestionState.userId, userQuestionState.questionId],
-      set: { savedAt: now },
-    });
+): Promise<boolean> {
+  const rows = await executor
+    .update(userQuestionState)
+    .set({ savedAt: now })
+    .where(
+      and(
+        eq(userQuestionState.userId, userId),
+        eq(userQuestionState.questionId, questionId),
+        isNotNull(userQuestionState.seenAt),
+      ),
+    )
+    .returning({ questionId: userQuestionState.questionId });
+  return rows.length > 0;
 }
 
 export async function clearSavedQuestion(

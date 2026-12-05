@@ -1,3 +1,4 @@
+import { NOTEBOOK_PAGE_SIZE_DEFAULT } from '../../core/config/constants.js';
 import { withTx } from '../../core/db/tx.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
@@ -8,7 +9,7 @@ import {
   countNotebookTabs,
   findNotebookItems,
   isQuestionActive,
-  upsertSavedQuestion,
+  markQuestionSavedIfSeen,
 } from './notebook.repository.js';
 import type { NotebookItemRow } from './notebook.repository.js';
 import type {
@@ -26,7 +27,12 @@ export type NotebookServiceDeps = {
 };
 
 export type NotebookService = {
-  list: (userId: string, tab: NotebookTab) => Promise<NotebookResponse>;
+  list: (
+    userId: string,
+    tab: NotebookTab,
+    page?: number,
+    size?: number,
+  ) => Promise<NotebookResponse>;
   saveQuestion: (userId: string, questionId: string) => Promise<NotebookSavedResponse>;
   unsaveQuestion: (userId: string, questionId: string) => Promise<NotebookSavedResponse>;
   removeWrongQuestion: (userId: string, questionId: string) => Promise<NotebookRemoveWrongResponse>;
@@ -53,14 +59,16 @@ export function createNotebookService({ db, now }: NotebookServiceDeps): Noteboo
   const getNow = now ?? (() => new Date());
 
   return {
-    async list(userId, tab) {
+    async list(userId, tab, page = 1, size = NOTEBOOK_PAGE_SIZE_DEFAULT) {
       const [rows, counts] = await Promise.all([
-        findNotebookItems(db, userId, tab),
+        findNotebookItems(db, userId, tab, page, size),
         countNotebookTabs(db, userId),
       ]);
       return {
         items: rows.map(toNotebookItem),
         counts,
+        page,
+        size,
       };
     },
 
@@ -71,7 +79,10 @@ export function createNotebookService({ db, now }: NotebookServiceDeps): Noteboo
         if (!active) {
           throw new AppError('NOT_FOUND', 'Question not found');
         }
-        await upsertSavedQuestion(tx, userId, questionId, currentTime);
+        const saved = await markQuestionSavedIfSeen(tx, userId, questionId, currentTime);
+        if (!saved) {
+          throw new AppError('FORBIDDEN', 'Question has not been seen yet');
+        }
       });
       return { saved: true };
     },

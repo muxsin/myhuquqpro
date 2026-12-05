@@ -79,6 +79,7 @@ export const attemptItemViewSchema = z.object({
   options: z.array(i18nTextSchema).nullable(),
   answer: attemptAnswerSchema.nullable(),
   flagged: z.boolean(),
+  isSaved: z.boolean().optional(),
   answeredAt: z.string().nullable(),
   isCorrect: z.boolean().optional(),
   correctIndex: z.number().int().min(0).max(3).nullable().optional(),

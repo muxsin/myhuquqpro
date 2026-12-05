@@ -2,14 +2,11 @@ import { Router } from 'express';
 import type { Request, RequestHandler } from 'express';
 import { ipKeyGenerator } from 'express-rate-limit';
 import type { AttemptPolicy, AttemptRewardsHook } from '../../core/attempts/policy.js';
-import { readCookie } from '../../core/auth/cookies.js';
 import type { AuthGuards } from '../../core/auth/guards.js';
-import { hashToken } from '../../core/auth/tokens.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
 import {
   ATTEMPT_ANSWER_RATE_LIMIT,
   ATTEMPT_CREATE_RATE_LIMIT,
-  GUEST_COOKIE_NAME,
   RATE_LIMIT_WINDOW_MS,
 } from '../../core/config/constants.js';
 import type { Env } from '../../core/config/env.js';
@@ -44,8 +41,6 @@ const noStore: RequestHandler = (_req, res, next) => {
 
 function attemptRateLimitKey(req: Request): string {
   if (req.user) return `user:${req.user.id}`;
-  const guestToken = readCookie(req, GUEST_COOKIE_NAME);
-  if (guestToken) return `guest:${hashToken(guestToken)}`;
   return `ip:${ipKeyGenerator(req.ip ?? '0.0.0.0')}`;
 }
 

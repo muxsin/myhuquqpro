@@ -127,10 +127,13 @@ export const ATTEMPT_CREATE_RATE_LIMIT = 20;
 export const ATTEMPT_ANSWER_RATE_LIMIT = 60;
 
 export const LEADERBOARD_TOP_LIMIT = 10;
+export const LEADERBOARD_TOP_CACHE_KEY = 'mhp:progress:leaderboard:top10';
 export const LEADERBOARD_CACHE_TTL_SECONDS = 30;
 export const TOPICS_CACHE_KEY = 'mhp:topics:list';
 export const TOPICS_CACHE_TTL_SECONDS = 3_600;
 export const RESULTS_PAGE_SIZE = 20;
+export const NOTEBOOK_PAGE_SIZE_DEFAULT = 50;
+export const NOTEBOOK_PAGE_SIZE_MAX = 50;
 
 export const BEST_SCORE_KINDS = ['demo', 'practice', 'exam', 'course_s2', 'course_s3'] as const;
 export type BestScoreKind = (typeof BEST_SCORE_KINDS)[number];

@@ -14,6 +14,7 @@ export type AttemptItemJoinedRow = {
   item: AttemptItem;
   question: Question;
   topic: Pick<Topic, 'id' | 'name' | 'sort'> | null;
+  isSaved: boolean;
 };
 
 export type RetryQuestionRow = {
@@ -141,6 +142,7 @@ export async function findActiveRetryQuestions(
 export async function findAttemptItemsWithQuestions(
   executor: Executor,
   attemptId: string,
+  userId: string | null = null,
 ): Promise<AttemptItemJoinedRow[]> {
   const rows = await executor
     .select({
@@ -151,10 +153,18 @@ export async function findAttemptItemsWithQuestions(
         name: topics.name,
         sort: topics.sort,
       },
+      savedAt: userQuestionState.savedAt,
     })
     .from(attemptItems)
     .innerJoin(questions, eq(attemptItems.questionId, questions.id))
     .leftJoin(topics, eq(questions.topicId, topics.id))
+    .leftJoin(
+      userQuestionState,
+      and(
+        eq(userQuestionState.questionId, attemptItems.questionId),
+        userId !== null ? eq(userQuestionState.userId, userId) : sql`false`,
+      ),
+    )
     .where(eq(attemptItems.attemptId, attemptId))
     .orderBy(asc(attemptItems.position));
 
@@ -162,6 +172,7 @@ export async function findAttemptItemsWithQuestions(
     item: row.item,
     question: row.question,
     topic: row.topic?.id ? row.topic : null,
+    isSaved: row.savedAt !== null,
   }));
 }
 
