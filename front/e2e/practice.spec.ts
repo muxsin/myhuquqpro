@@ -119,7 +119,10 @@ test.describe('Practice and notebook flows', () => {
       ).toBeVisible();
     }
 
-    await page.getByRole('button', { name: 'Keyingi savol' }).first().click();
+    await page
+      .getByRole('button', { name: /^(Keyingi|Keyingi savol)$/ })
+      .first()
+      .click();
     await expect(page.getByText('2 / 25')).toBeVisible();
     const secondResult = await answerCurrentQuestion(page, 1);
     const hasSecondExplanation = await page.getByText('Izoh', { exact: true }).isVisible();
@@ -133,7 +136,10 @@ test.describe('Practice and notebook flows', () => {
       page.getByText(secondResult === 'correct' ? 'Toʻgʻri' : 'Notoʻgʻri', { exact: true }),
     ).toBeVisible();
 
-    await page.getByRole('button', { name: 'Oldingi savol' }).first().click();
+    await page
+      .getByRole('button', { name: /^(Oldingi|Oldingi savol)$/ })
+      .first()
+      .click();
     await expect(page.getByText('1 / 25')).toBeVisible();
     await expect(
       page.getByText(firstResult === 'correct' ? 'Toʻgʻri' : 'Notoʻgʻri', { exact: true }),
@@ -208,7 +214,7 @@ test.describe('Practice and notebook flows', () => {
         break;
       }
 
-      const nextButton = page.getByRole('button', { name: 'Keyingi savol' }).first();
+      const nextButton = page.getByRole('button', { name: /^(Keyingi|Keyingi savol)$/ }).first();
       if (await nextButton.isDisabled()) {
         break;
       }

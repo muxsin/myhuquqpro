@@ -22,11 +22,11 @@ src/entities/attempt/ practice.spec.ts exam.spec.ts
 src/entities/question/ practice.spec.ts
 src/entities/topic/ practice.spec.ts
 src/entities/user/ practice.spec.ts exam.spec.ts
-src/features/start-attempt/ practice.spec.ts
+src/features/start-attempt/ practice.spec.ts exam.spec.ts
 src/features/answer-question/ practice.spec.ts
 src/features/toggle-flag/ practice.spec.ts
 src/features/toggle-saved/ practice.spec.ts
-src/features/finish-attempt/ practice.spec.ts
+src/features/finish-attempt/ practice.spec.ts exam.spec.ts
 src/features/clear-notebook/ practice.spec.ts
 src/widgets/question-card/ practice.spec.ts exam.spec.ts
 src/widgets/exam-bar/ practice.spec.ts exam.spec.ts

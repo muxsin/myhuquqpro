@@ -267,4 +267,100 @@ test.describe('National exam flow', () => {
       /^Qolgan vaqt: (89|90):[0-5]\d$/,
     );
   });
+
+  test('guest sees sign-in prompt, active exam can be restarted, and time-up auto-finishes', async ({
+    page,
+    request,
+  }, testInfo) => {
+    await page.goto('/imtihon');
+    await expect(
+      page.getByRole('heading', { name: 'Boshlash uchun tizimga kiring' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Kirish' }).last()).toBeVisible();
+    expect((await page.locator('main').textContent()) ?? '').not.toMatch(LEGACY_DEMO_CODE_PATTERN);
+
+    for (const [path, guestHeading] of [
+      ['/ru/imtihon', 'Войдите, чтобы начать'],
+      ['/en/imtihon', 'Sign in to start'],
+    ] as const) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { name: guestHeading })).toBeVisible();
+      const hasOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth,
+      );
+      expect(hasOverflow).toBe(false);
+    }
+
+    const suffix = `extra-${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const userEmail = `e2e-exam-${suffix}@example.com`;
+
+    await page.goto('/royxatdan-otish');
+    await page.getByLabel('Ism').fill('Exam Extra Tester');
+    await page.getByLabel('Email').fill(userEmail);
+    await page.getByRole('textbox', { name: 'Parol', exact: true }).fill('ExamPassword123!');
+    await page.getByRole('button', { name: 'Roʼyxatdan oʻtish' }).click();
+    await expect(page).toHaveURL(/\/profil$/);
+
+    const grantResponse = await request.post(`${E2E_API_ORIGIN}/__e2e/grant-pro`, {
+      data: { email: userEmail, days: 30 },
+    });
+    expect(grantResponse.status()).toBe(200);
+
+    await page.goto('/imtihon');
+    await page.getByRole('button', { name: 'Imtihonni boshlash' }).click();
+    await expect(page).toHaveURL(/\/test\/[^/]+$/);
+    const firstAttemptId = page.url().split('/').pop() ?? '';
+
+    const answerOptions = page.locator('button[data-state="idle"], button[data-state="selected"]');
+    await answerOptions.nth(0).click();
+    await expect(page.getByLabel('1 / 45 javob berildi')).toHaveText('1 / 45');
+    await page.getByRole('button', { name: 'Javobni tozalash' }).click();
+    await expect(page.getByLabel('0 / 45 javob berildi')).toHaveText('0 / 45');
+
+    await page.goto('/imtihon');
+    await expect(page.getByRole('heading', { name: 'Faol imtihon mavjud' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Davom ettirish' })).toHaveAttribute(
+      'href',
+      new RegExp(`/test/${firstAttemptId}$`),
+    );
+
+    await page.route('**/api/attempts', async (route) => {
+      if (route.request().method() !== 'POST') {
+        await route.continue();
+        return;
+      }
+      const response = await route.fetch();
+      const body = (await response.json()) as {
+        serverNow?: string;
+        deadlineAt?: string | null;
+      };
+      const serverMs = body.serverNow ? Date.parse(body.serverNow) : Date.now();
+      const patched = {
+        ...body,
+        deadlineAt: new Date(serverMs + 3000).toISOString(),
+      };
+      await route.fulfill({
+        status: response.status(),
+        headers: response.headers(),
+        contentType: 'application/json',
+        body: JSON.stringify(patched),
+      });
+    });
+
+    await page.getByRole('button', { name: 'Yangi boshlash' }).click();
+    const restartDialog = page.getByRole('alertdialog');
+    await expect(restartDialog).toBeVisible();
+    await restartDialog.getByRole('button', { name: 'Yangi boshlash' }).click();
+
+    await expect(page).toHaveURL(/\/test\/[^/]+$/);
+    const secondAttemptId = page.url().split('/').pop() ?? '';
+    expect(secondAttemptId).not.toBe(firstAttemptId);
+
+    const timerBadge = page.locator('[aria-label^="Qolgan vaqt:"]');
+    await expect(timerBadge).toHaveAttribute('data-state', 'warning');
+
+    await expect(page).toHaveURL(new RegExp(`/natija/${secondAttemptId}$`), { timeout: 10_000 });
+    await expect(page.getByText('Imtihon vaqti tugadi')).toBeVisible();
+    await expect(page.getByText('Imtihon natijasi', { exact: true })).toBeVisible();
+  });
 });
