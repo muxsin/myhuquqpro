@@ -19,7 +19,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users`/`topics`/`practice`/`progress` routes + attempt policies, 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users`/`topics`/`practice`/`progress` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`), 404, error handler |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -46,7 +46,8 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/cache/json-cache.ts` | `readJsonCache()`, `writeJsonCache()`, `invalidateCache()` with Zod validation and timeout |
 | `src/core/cache/rate-limit-store.ts` | `FallbackRateLimitStore`: Redis Lua counter, memory fallback on missing, not ready or 300 ms timeout |
 | `src/core/cache/with-timeout.ts` | `withTimeout()`, `TimeoutError` |
-| `src/core/attempts/policy.ts` | `AttemptPolicy`, `AttemptRewardsHook`, `computePercent()`, `computeGrade()`, `ATTEMPT_GRADES` |
+| `src/core/attempts/` | `policy.ts` (`AttemptPolicy`, `AttemptRewardsHook`, `computePercent()`, `computeGrade()`, `ATTEMPT_GRADES`), `shuffle.ts` (`shuffle()`, `shuffleOptionOrder()`), `select-questions.ts` (`selectUnseenFirst()`) |
+| `src/core/pro/is-pro-active.ts` | `isProActive(user, now)`: active PRO check (`role === 'admin'` or `proUntil > now`) |
 | `src/core/auth/` | `password.ts` (argon2id), `tokens.ts` (HS256 JWT + SHA-256 opaque hash), `cookies.ts` (`mhp_access`/`mhp_refresh`), `refresh.ts` (rotation + reuse revoke), `google.ts`, `active-user.ts`, `session-user.ts` (`sessionUserSchema`, `toSessionUser`), `guards.ts` (`requireAuth`, `requireAdmin`, `optionalAuth`) |
 | `src/core/audit/write-audit.ts` | `writeAudit(tx, entry)` appends `audit_log` row inside transaction |
 | `src/core/mail/` | `mailer.ts` (nodemailer SMTP or memory transport), `templates.ts` (uz/ru/en password reset email) |
@@ -59,7 +60,8 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/auth/` | `POST /api/auth/{register,login,google,refresh,logout,password/forgot,password/reset}`, rate limits, `no-store`, audit; routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/users/` | `GET /api/auth/me` and `PATCH /api/me` (`name`, `locale`), `no-store`; routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/topics/` | `GET /api/topics` (`practiceCount`, Redis `mhp:topics:list` 1 h); routes, controller, service, repository, schema, unit + DB tests |
-| `src/modules/practice/` | `/api/attempts*` (`attempts.*`, `policies/{demo,practice,notebook}.ts`, `lib/{shuffle,select-questions,normalize-answer,grade}.ts`), `/api/me/notebook*` (`notebook.*`), `/api/me/results` (`results.*`); unit + DB tests |
+| `src/modules/exams/` | `exam.policy.ts`, `exam.service.ts`, `exam.repository.ts`: national exam policy (`32 y1 + 1 y2 set + 10 open` = 45 questions, 90 min, PRO gate, Redis `mhp:exams:pool:{y1,y2,open}` 1 h); unit + DB tests |
+| `src/modules/practice/` | `/api/attempts*` (`attempts.*`, `policies/{demo,practice,notebook}.ts`, `lib/{normalize-answer,grade}.ts`, re-exports of `shuffle`/`select-questions`), `/api/me/notebook*` (`notebook.*`), `/api/me/results` (`results.*`); unit + DB tests |
 | `src/modules/progress/` | `rewards.service.ts` (idempotent `ledger`, coins/XP, `best_percent`/`best_grade`), `GET /api/leaderboard` (`leaderboard.*`, Redis `mhp:progress:leaderboard:top10` 30 s); unit + DB tests |
 
 ## Seed and scripts
@@ -67,7 +69,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | Path | Purpose |
 | ---- | ------- |
 | `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
-| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier and memory mail transport (`/__e2e/*`) |
+| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier, memory mail transport (`/__e2e/{health,last-mail,grant-pro}`) |
 | `seed/schemas.ts` | Zod schemas for all 13 seed files (rejects HTML tags and `<script`) |
 | `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) |
 | `seed/seed-owner.ts` | `npm run seed:owner`: upserts `is_owner` admin from `OWNER_EMAIL`/`OWNER_PASSWORD` and promotes `jnbek93@gmail.com` when present |

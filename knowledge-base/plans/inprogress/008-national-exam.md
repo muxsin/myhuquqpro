@@ -61,11 +61,11 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
+- [x] `bash scripts/verify.sh changed` passes
 - [x] Backend tests: success, 401/403/404/422, abuse cases
-- [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
+- [x] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] knowledge-base and codebase map updated
 - [x] Guest → 401; signed in without PRO or with `pro_until` in the past → 403 `PRO_REQUIRED`; PRO → 201
 - [x] Exam has exactly 45 items: positions 0-31 `type = mcq` from `practice`/`cert_y1`, 32-34 one `scenario_set_id`, 35-44 `cert_open`; no duplicate question ids
 - [x] `deadline_at = started_at + 90 min`; answer at deadline + 10 s accepted, at deadline + 11 s → 409 and the attempt is finished from saved answers
@@ -84,3 +84,4 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 - Leak paths to close in later plans: `/search` (016) and admin export must not expose `cert_*` banks to non-admins; the course pool (009) uses `cert_y1` by topic, as today.
 - Admins pass the PRO gate (today the admin is always PRO); confirm in plan 010.
 - An exam past its deadline is scored lazily on the next read or new attempt (best % updates only then); one left before its deadline by starting another attempt becomes `expired`, unscored, after the intro-page confirm.
+- Plan 010 `ProOffer` code/coin UI is deferred per owner; `ProLock` opens a PRO benefits/Telegram contact dialog until Plan 010.

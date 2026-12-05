@@ -6,7 +6,7 @@ Security wins over speed and convenience.
 
 - Zod validation of params, query and body; unknown fields stripped.
 - `requireAuth` / `requireAdmin` where needed. Ownership checks: a user reads and writes only their own attempts, results and profile.
-- PRO checks pass when `pro_until > now()` or role is admin (pending Q22).
+- PRO checks pass when `pro_until > now()` or role is admin (`isProActive`; missing/expired returns 403 `PRO_REQUIRED`, guests 401 `UNAUTHORIZED`).
 - Tests: success, 401, 403, 404, 422, and abuse (other users' ids, oversized input, double submit).
 
 ## Auth

@@ -33,6 +33,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `app/[locale]/profil/natijalar/page.tsx` | Results history route rendering `ResultsHistoryView` |
 | `app/[locale]/testlar/page.tsx` | Topics and leaderboard route rendering `TopicsView` |
 | `app/[locale]/testlar/[topic]/page.tsx` | Topic detail and start form route rendering `TopicDetailView` |
+| `app/[locale]/imtihon/page.tsx` | National exam intro route rendering `ExamIntroView` |
 | `app/[locale]/test/[attemptId]/page.tsx` | Active quiz route rendering `QuizView` |
 | `app/[locale]/natija/[attemptId]/page.tsx` | Attempt result and review route rendering `ResultView` |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
@@ -55,8 +56,9 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/register/` | `RegisterView`: `GuestOnly` + `RegisterForm` + `GoogleAuthButton` |
 | `src/views/password-reset/` | `PasswordResetView`: `ForgotPasswordForm` or `ResetPasswordForm` (`?token`) |
 | `src/views/profile/` | `ProfileView`: `RequireAuth`, `ProfileContent`, `ProfileEditForm`, stats, `LogoutButton` |
-| `src/views/topics/` | `TopicsView`: topic grid, demo start, `LeaderboardList` |
+| `src/views/topics/` | `TopicsView`: active attempt resume, demo start, national exam link, topic grid, `LeaderboardList` |
 | `src/views/topic/` | `TopicDetailView`: topic info, `StartAttemptForm` |
+| `src/views/exam-intro/` | `ExamIntroView`: national exam format, grading scale, `ProLock` / guest prompt, active exam resume, start action |
 | `src/views/quiz/` | `QuizView`: active attempt runner (`ExamBar`, `QuestionCard`, keyboard shortcuts, finish) |
 | `src/views/result/` | `ResultView`: `ResultSummary`, retry/notebook actions, `AttemptReview` |
 | `src/views/notebook/` | `NotebookView`: `RequireAuth`, `NotebookList` (wrong/saved tabs, practice start) |
@@ -70,7 +72,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/widgets/site-footer/` | `SiteFooter`: brand, section links, support contacts, `/dev` link |
 | `src/widgets/mobile-tab-bar/` | `MobileTabBar`: 4 bottom tabs `< md` (home, tests, articles, profile) |
 | `src/widgets/question-card/` | `QuestionCard`: topic badge, counter, scenario, MCQ/open input, explanation, flag/save |
-| `src/widgets/exam-bar/` | `ExamBar`, `QuestionMap`: server-synced timer (hidden at 0), 28px question squares, finish |
+| `src/widgets/exam-bar/` | `ExamBar`, `ExamTimer` (`ui/exam-timer.tsx`, server-synced countdown with warning < 5 min and retry on expiry), `QuestionMap` (28px question squares), finish |
 | `src/widgets/result-summary/` | `ResultSummary`: score ring, correct/total, grade, XP/coins, topic accuracy bars |
 | `src/widgets/attempt-review/` | `AttemptReview`: All / Wrong filter and reviewed items |
 | `src/widgets/leaderboard/` | `LeaderboardList`, `useLeaderboard`: top 10 by XP + current user row |
@@ -98,10 +100,10 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/entities/session/` | `session-api.ts`, `schemas.ts` (`SessionUserSchema`), `use-session.ts`, `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
-| `src/entities/attempt/` | `attempt-api.ts`, `schemas.ts` (`AttemptView`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `use-attempt-position-store.ts` (Zustand) |
+| `src/entities/attempt/` | `attempt-api.ts`, `schemas.ts` (`AttemptView`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `clock.ts` (`computeServerClockOffset`, `computeRemainingSeconds`), `exam-section.ts`, `use-attempt-position-store.ts` (Zustand `sessionStorage` `mhp:attempt-positions`) |
 | `src/entities/question/` | `AnswerOption` (idle, selected, correct, wrong, disabled) |
 | `src/entities/topic/` | `topic-api.ts`, `schemas.ts`, `use-topics.ts`, `topic-icons.ts`, `TopicCard` |
-| `src/entities/user/` | `CoinBalance`, `RankBadge` |
+| `src/entities/user/` | `isPro` (`model/is-pro.ts`), `ProLock` (`ui/pro-lock.tsx`), `CoinBalance`, `RankBadge` |
 
 ## Shared (`src/shared/`)
 
@@ -118,4 +120,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts` (shell, locale, nav), `auth.spec.ts` (register, sign out/in, reset, XSS), `practice.spec.ts` (guest demo, topic practice, refresh resume, notebook); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
+| `e2e/` | `shell.spec.ts` (shell, locale, nav), `auth.spec.ts` (register, sign out/in, reset, XSS), `practice.spec.ts` (guest demo, topic practice, refresh resume, notebook), `exam.spec.ts` (PRO gate via `ProLock`/`/__e2e/grant-pro`, 45-question exam, refresh resume, finish, retry); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |

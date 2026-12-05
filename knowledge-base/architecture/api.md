@@ -24,10 +24,10 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
 | GET `/topics` | any | `{ topics }` with `practiceCount` (Redis cached 1 h) |
-| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → `AttemptView` (`serverNow`, `deadlineAt`, items with `isSaved`, no keys) |
+| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → `AttemptView` (`serverNow`, `deadlineAt`, items with `isSaved` & `section`, no keys; exam: 401/403 `PRO_REQUIRED`, fixed 90 min, 45 items from `mhp:exams:pool:{y1,y2,open}`) |
 | GET `/attempts/active` | any | `{ attempt: AttemptView \| null }` (guests by `mhp_guest` cookie) |
 | GET `/attempts/:id` | owner of attempt | `AttemptView` (unfinished items omit keys/explanation; finished includes `topicBreakdown` + review keys) |
-| POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: `{ position, answeredAt, isCorrect, correctIndex, displayAnswer, explanation }`; exam: `{ saved: true, position, answeredAt }` |
+| POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: `{ position, answeredAt, isCorrect, correctIndex, displayAnswer, explanation }`; exam: `{ saved: true, position, answeredAt }` (`answer: null` clears) |
 | POST `/attempts/:id/flag` | owner | `{ position }` → `{ position, flagged }` |
 | POST `/attempts/:id/finish` | owner | `AttemptView` (score, grade, rewards, `topicBreakdown`, review) |
 | GET `/leaderboard` | any | `{ items, myPlace }` (top 10 by XP, cached 30 s, + signed-in row) |
