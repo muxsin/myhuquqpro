@@ -11,25 +11,26 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 | POST `/auth/google` | guest | `{ credential }` (Google ID token) → `SessionUser` |
 | POST `/auth/refresh` · `/auth/logout` | any | rotate · revoke (`{ ok: true }`) |
 | POST `/auth/password/forgot` · `/auth/password/reset` | guest | `{ email }` → `{ ok: true }` · `{ token, password }` → `{ ok: true }` |
-| GET `/auth/me` | user | `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `attemptsCount`, `bestPercent`, `bestGrade`) |
+| GET `/auth/me` | user | `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `rank`, `attemptsCount`, `bestPercent`, `bestGrade`) |
 | PATCH `/me` | user | `{ name?, locale? }` → `SessionUser` |
-| GET `/me/results` · `/me/notebook?tab=wrong\|saved` | user | results history · notebook |
-| PUT/DELETE `/me/notebook/saved/:questionId` | user | star / unstar |
-| DELETE `/me/notebook/wrong/:questionId` · `/me/notebook?tab` | user | remove one · clear a tab |
+| GET `/me/results?cursor` | user | finished attempts newest first, 20/page (`{ items, nextCursor }`) |
+| GET `/me/notebook?tab&page&size` | user | `tab=wrong\|saved`, `page`, `size` ≤ 50 → `{ items, counts: { wrong, saved }, page, size }` (keys redacted if unattempted or in an active attempt) |
+| PUT/DELETE `/me/notebook/saved/:questionId` | user | `{ saved }` (`PUT` requires seen question; 403 if unseen) |
+| DELETE `/me/notebook/wrong/:questionId` · `/me/notebook?tab=wrong\|saved` | user | `{ ok: true }` · `{ cleared }` |
 | GET `/me/duels?page` | user | my duels: opponent, scores, result, status |
 
 ## Tests
 
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
-| GET `/topics` | any | topics with question counts |
-| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → attempt with `serverNow`, `deadlineAt`, items (exam: `section`), no keys |
-| GET `/attempts/active` | any | my active attempt, if any (guests by `mhp_guest` cookie) |
-| GET `/attempts/:id` | owner of attempt | resume state, same shape; `duel { slug }` for duel attempts |
-| POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: correct + explanation; exam: saved |
-| POST `/attempts/:id/flag` | owner | `{ position }` → toggle flag |
-| POST `/attempts/:id/finish` | owner | score, grade, rewards, review |
-| GET `/leaderboard` | any | top 10 by XP + my place |
+| GET `/topics` | any | `{ topics }` with `practiceCount` (Redis cached 1 h) |
+| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → `AttemptView` (`serverNow`, `deadlineAt`, items with `isSaved`, no keys) |
+| GET `/attempts/active` | any | `{ attempt: AttemptView \| null }` (guests by `mhp_guest` cookie) |
+| GET `/attempts/:id` | owner of attempt | `AttemptView` (unfinished items omit keys/explanation; finished includes `topicBreakdown` + review keys) |
+| POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: `{ position, answeredAt, isCorrect, correctIndex, displayAnswer, explanation }`; exam: `{ saved: true, position, answeredAt }` |
+| POST `/attempts/:id/flag` | owner | `{ position }` → `{ position, flagged }` |
+| POST `/attempts/:id/finish` | owner | `AttemptView` (score, grade, rewards, `topicBreakdown`, review) |
+| GET `/leaderboard` | any | `{ items, myPlace }` (top 10 by XP, cached 30 s, + signed-in row) |
 
 ## Course
 

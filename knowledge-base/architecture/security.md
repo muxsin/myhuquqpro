@@ -19,10 +19,10 @@ Security wins over speed and convenience.
 
 ## Cheating and abuse
 
-- Correct answers never reach the client before the answer is submitted ([ADR 0008](../decisions/0008-server-side-scoring.md)).
-- Exam time enforced by the server. Answer endpoints rate-limited per user.
-- Coin and XP changes are idempotent: unique `ledger (user_id, reason, ref_id)`, so a replayed request awards or debits nothing.
-- Guests are tracked by the `mhp_guest` cookie (random, httpOnly, 30 days; stored hashed). Guest attempts are deleted after 7 days.
+- Correct answers never reach the client before the answer is submitted ([ADR 0008](../decisions/0008-server-side-scoring.md)). `PUT /me/notebook/saved/:questionId` requires `user_question_state.seen_at` (403 if unseen), and `GET /me/notebook` redacts `correctIndex`, `displayAnswer`, and `explanation` while unattempted or inside an active attempt.
+- Exam time and attempt deadlines enforced by the server (`ATTEMPT_DEADLINE_GRACE_SECONDS` = 10 s). Attempt create (20/min) and answer (60/min) endpoints rate-limited per user or `req.ip` (guests).
+- Coin and XP changes are idempotent: unique `ledger (user_id, reason, ref_id)`, so a replayed request awards or debits nothing. `best_percent`/`best_grade` update only for `BEST_SCORE_KINDS` (`demo`, `practice`, `exam`, `course_s2`, `course_s3`), not `notebook`/`duel`/`legal_en`.
+- Guests are tracked by `mhp_guest` (`httpOnly`, `Path=/api`, `SameSite=Lax`, 30 days; stored as SHA-256 `guest_token_hash`, max 128 chars). Guest attempts earn no ledger, notebook, or history rows and are deleted after 7 days.
 - PRO codes hashed, redemption rate-limited ([ADR 0009](../decisions/0009-pro-codes.md)).
 
 ## Web

@@ -19,7 +19,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users` routes, 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users`/`topics`/`practice`/`progress` routes + attempt policies, 404, error handler |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -27,7 +27,8 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | Path | Purpose |
 | ---- | ------- |
 | `src/core/config/env.ts` | Zod env schema, `parseEnv()`, `EnvError` lists variable names only |
-| `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown timings, log redact paths |
+| `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/cache constants, log redact paths |
+| `src/core/config/ranks.ts` | `RANKS`, `RANK_KEYS`, `getRankForXp()` (12 Uzbek ranks from 0 to 8000 XP) |
 | `src/core/logger/logger.ts` | pino with explicit redact paths, `serializeRequest` (path without query); pino-pretty in development |
 | `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map, `AppError`, `toErrorBody()` |
 | `src/core/http/error-handler.ts` | Maps body-parser errors (413, 400, 415) and AppError; anything else logged 500 with generic message |
@@ -40,10 +41,12 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/db/tx.ts` | `withTx()`, `Tx`, `Executor`, `RootDatabase` |
 | `src/core/db/errors.ts` | `PG_ERROR` codes, `isPgError()` |
 | `src/core/db/schema/` | `accounts.ts`, `content.ts`, `activity.ts`, `pro.ts`, `audit.ts`; see [database](../architecture/database.md) |
-| `src/core/db/migrations/` | `0000_init.sql`, `0001_audit_log_append_only.sql`, drizzle `meta/` |
+| `src/core/db/migrations/` | `0000_init.sql`, `0001_audit_log_append_only.sql`, `0002_complete_thor_girl.sql`, drizzle `meta/` |
 | `src/core/cache/redis.ts` | `createRedis()`: optional ioredis handle, background reconnect with backoff, `ping()` with timeout, `close()` |
+| `src/core/cache/json-cache.ts` | `readJsonCache()`, `writeJsonCache()`, `invalidateCache()` with Zod validation and timeout |
 | `src/core/cache/rate-limit-store.ts` | `FallbackRateLimitStore`: Redis Lua counter, memory fallback on missing, not ready or 300 ms timeout |
 | `src/core/cache/with-timeout.ts` | `withTimeout()`, `TimeoutError` |
+| `src/core/attempts/policy.ts` | `AttemptPolicy`, `AttemptRewardsHook`, `computePercent()`, `computeGrade()`, `ATTEMPT_GRADES` |
 | `src/core/auth/` | `password.ts` (argon2id), `tokens.ts` (HS256 JWT + SHA-256 opaque hash), `cookies.ts` (`mhp_access`/`mhp_refresh`), `refresh.ts` (rotation + reuse revoke), `google.ts`, `active-user.ts`, `session-user.ts` (`sessionUserSchema`, `toSessionUser`), `guards.ts` (`requireAuth`, `requireAdmin`, `optionalAuth`) |
 | `src/core/audit/write-audit.ts` | `writeAudit(tx, entry)` appends `audit_log` row inside transaction |
 | `src/core/mail/` | `mailer.ts` (nodemailer SMTP or memory transport), `templates.ts` (uz/ru/en password reset email) |
@@ -55,6 +58,9 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/health/` | `GET /api/health/live` `{ status }`, `GET /api/health/ready` `{ status, redis, postgres }`, `no-store`; routes, controller, service, schema, tests |
 | `src/modules/auth/` | `POST /api/auth/{register,login,google,refresh,logout,password/forgot,password/reset}`, rate limits, `no-store`, audit; routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/users/` | `GET /api/auth/me` and `PATCH /api/me` (`name`, `locale`), `no-store`; routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/topics/` | `GET /api/topics` (`practiceCount`, Redis `mhp:topics:list` 1 h); routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/practice/` | `/api/attempts*` (`attempts.*`, `policies/{demo,practice,notebook}.ts`, `lib/{shuffle,select-questions,normalize-answer,grade}.ts`), `/api/me/notebook*` (`notebook.*`), `/api/me/results` (`results.*`); unit + DB tests |
+| `src/modules/progress/` | `rewards.service.ts` (idempotent `ledger`, coins/XP, `best_percent`/`best_grade`), `GET /api/leaderboard` (`leaderboard.*`, Redis `mhp:progress:leaderboard:top10` 30 s); unit + DB tests |
 
 ## Seed and scripts
 

@@ -67,11 +67,11 @@ Alternatives: client-side timer or scoring (ADR 0008 forbids); a separate `attem
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
+- [x] `bash scripts/verify.sh changed` passes
 - [x] Backend tests: success, 401/403/404/422, abuse cases
-- [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
+- [x] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] knowledge-base and codebase map updated
 - [x] Demo has 25 items, topic practice 25 from one topic; unseen ids are picked before seen ones (test with 60 seen of 72)
 - [x] `GET /attempts/:id` and `POST /attempts` never contain `correct_index`, `accepted_answers` or explanations for unanswered items
 - [x] Across 1 000 shuffles each original option lands in each position 20-30% of the time

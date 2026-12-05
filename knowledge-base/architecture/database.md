@@ -55,7 +55,7 @@ Translatable text is `jsonb` `{ "uz": "...", "ru"?: "...", "en"?: "..." }` (type
 ## Indexes and rules
 
 - Every foreign key indexed. `users (xp desc) where deleted_at is null` for the leaderboard.
-- `questions (topic_id, bank) where is_active`. `attempts (user_id, finished_at desc)`. `articles (status, published_at desc)`.
+- `questions (topic_id, bank) where is_active`. `attempts (user_id, finished_at desc)`. `user_question_state (user_id, wrong_at) where wrong_at is not null` and `(user_id, saved_at) where saved_at is not null` (migration `0002_complete_thor_girl.sql`). `articles (status, published_at desc)`.
 - `coins`, `xp`, `pro_until` change only in a transaction that also writes `ledger` or `pro_events`.
 - Check constraints: `users.coins >= 0`, `users.xp >= 0`; `attempts` has exactly one of `user_id` or `guest_token_hash`; `pro_codes` `duration_days > 0`, `max_uses > 0`, `uses_count` between 0 and `max_uses`.
 - `audit_log` is append-only: a trigger rejects UPDATE, DELETE and TRUNCATE (migration `0001`). Test cleanup disables it with `session_replication_role`.

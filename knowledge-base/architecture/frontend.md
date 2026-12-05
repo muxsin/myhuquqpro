@@ -38,7 +38,7 @@ front/
 
 ## Session
 
-- `entities/session` holds `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `attemptsCount`, `bestPercent`, `bestGrade`) from `GET /api/auth/me` via TanStack Query (`useSession`). Never tokens.
+- `entities/session` holds `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `rank`, `attemptsCount`, `bestPercent`, `bestGrade`) from `GET /api/auth/me` via TanStack Query (`useSession`). Never tokens.
 - Guards: `RequireAuth`, `RequireAdmin`, `GuestOnly`. Pages that need a user render a skeleton until the session loads.
 
 ## i18n

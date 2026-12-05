@@ -29,6 +29,12 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `app/[locale]/royxatdan-otish/page.tsx` | Registration route rendering `RegisterView` |
 | `app/[locale]/parol-tiklash/page.tsx` | Password reset route rendering `PasswordResetView` (`?token`) |
 | `app/[locale]/profil/page.tsx` | Profile route rendering `ProfileView` |
+| `app/[locale]/profil/xatolar/page.tsx` | Mistakes/saved notebook route rendering `NotebookView` |
+| `app/[locale]/profil/natijalar/page.tsx` | Results history route rendering `ResultsHistoryView` |
+| `app/[locale]/testlar/page.tsx` | Topics and leaderboard route rendering `TopicsView` |
+| `app/[locale]/testlar/[topic]/page.tsx` | Topic detail and start form route rendering `TopicDetailView` |
+| `app/[locale]/test/[attemptId]/page.tsx` | Active quiz route rendering `QuizView` |
+| `app/[locale]/natija/[attemptId]/page.tsx` | Attempt result and review route rendering `ResultView` |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
 
 ## App (`src/app/`)
@@ -48,15 +54,27 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/login/` | `LoginView`: `GuestOnly` + `LoginForm` + `GoogleAuthButton` |
 | `src/views/register/` | `RegisterView`: `GuestOnly` + `RegisterForm` + `GoogleAuthButton` |
 | `src/views/password-reset/` | `PasswordResetView`: `ForgotPasswordForm` or `ResetPasswordForm` (`?token`) |
-| `src/views/profile/` | `ProfileView`: `RequireAuth`, `ProfileContent`, `ProfileEditForm`, stats placeholders, `LogoutButton` |
+| `src/views/profile/` | `ProfileView`: `RequireAuth`, `ProfileContent`, `ProfileEditForm`, stats, `LogoutButton` |
+| `src/views/topics/` | `TopicsView`: topic grid, demo start, `LeaderboardList` |
+| `src/views/topic/` | `TopicDetailView`: topic info, `StartAttemptForm` |
+| `src/views/quiz/` | `QuizView`: active attempt runner (`ExamBar`, `QuestionCard`, keyboard shortcuts, finish) |
+| `src/views/result/` | `ResultView`: `ResultSummary`, retry/notebook actions, `AttemptReview` |
+| `src/views/notebook/` | `NotebookView`: `RequireAuth`, `NotebookList` (wrong/saved tabs, practice start) |
+| `src/views/results-history/` | `ResultsHistoryView`: `RequireAuth`, cursor-paginated finished attempts |
 
 ## Widgets (`src/widgets/`)
 
 | Path | Purpose |
 | --- | --- |
-| `src/widgets/site-header/` | `SiteHeader`: `Logo`, nav links, `LanguageSwitch`, auth user menu (`Profile`, `Results`, `Language`, `Sign out`) or sign-in link, mobile `Sheet` |
+| `src/widgets/site-header/` | `SiteHeader`: `Logo`, nav links, `LanguageSwitch`, auth user menu (`CoinBalance`, `RankBadge`, `Profile`, `Results`, `Language`, `Sign out`) or sign-in, mobile `Sheet` |
 | `src/widgets/site-footer/` | `SiteFooter`: brand, section links, support contacts, `/dev` link |
 | `src/widgets/mobile-tab-bar/` | `MobileTabBar`: 4 bottom tabs `< md` (home, tests, articles, profile) |
+| `src/widgets/question-card/` | `QuestionCard`: topic badge, counter, scenario, MCQ/open input, explanation, flag/save |
+| `src/widgets/exam-bar/` | `ExamBar`, `QuestionMap`: server-synced timer (hidden at 0), 28px question squares, finish |
+| `src/widgets/result-summary/` | `ResultSummary`: score ring, correct/total, grade, XP/coins, topic accuracy bars |
+| `src/widgets/attempt-review/` | `AttemptReview`: All / Wrong filter and reviewed items |
+| `src/widgets/leaderboard/` | `LeaderboardList`, `useLeaderboard`: top 10 by XP + current user row |
+| `src/widgets/notebook-list/` | `NotebookList`, `useNotebook`: wrong/saved tabs, remove/clear, notebook practice |
 
 ## Features (`src/features/`)
 
@@ -68,19 +86,29 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/features/auth-by-google/` | `useGoogleAuth`, `GoogleAuthButton` (Google Identity Services) |
 | `src/features/password-reset/` | `useForgotPassword`, `useResetPassword`, `ForgotPasswordForm`, `ResetPasswordForm` |
 | `src/features/logout/` | `useLogout`, `LogoutButton` (clears TanStack Query cache) |
+| `src/features/start-attempt/` | `useStartAttempt`, `StartAttemptForm` (timer choices) |
+| `src/features/answer-question/` | `useAnswerQuestion` (1-4/A-D/Enter shortcuts, offline-safe retry) |
+| `src/features/toggle-flag/` | `useToggleFlag`, `ToggleFlagButton` |
+| `src/features/toggle-saved/` | `useToggleSaved`, `ToggleSavedButton` |
+| `src/features/finish-attempt/` | `useFinishAttempt`, `FinishAttemptButton` (unanswered confirm) |
+| `src/features/clear-notebook/` | `useClearNotebook`, `ClearNotebookButton` (`ConfirmDialog`) |
 
 ## Entities (`src/entities/`)
 
 | Path | Purpose |
 | --- | --- |
-| `src/entities/session/` | `session-api.ts` (Zod-validated auth/profile API), `schemas.ts` (`SessionUserSchema`), `use-session.ts` (`sessionKeys`, `useSession`), `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
+| `src/entities/session/` | `session-api.ts`, `schemas.ts` (`SessionUserSchema`), `use-session.ts`, `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
+| `src/entities/attempt/` | `attempt-api.ts`, `schemas.ts` (`AttemptView`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `use-attempt-position-store.ts` (Zustand) |
+| `src/entities/question/` | `AnswerOption` (idle, selected, correct, wrong, disabled) |
+| `src/entities/topic/` | `topic-api.ts`, `schemas.ts`, `use-topics.ts`, `topic-icons.ts`, `TopicCard` |
+| `src/entities/user/` | `CoinBalance`, `RankBadge` |
 
 ## Shared (`src/shared/`)
 
 | Path | Purpose |
 | --- | --- |
 | `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod) |
-| `src/shared/config/` | `constants.ts`, `contacts.ts`, `routes.ts`, `csp.ts` (`buildCspHeader`, `generateNonce`), `test-setup.ts` |
+| `src/shared/config/` | `constants.ts`, `contacts.ts`, `routes.ts`, `ranks.ts` (`RANK_ICON_MAP`, `RankInfoSchema`, `getRankIcon`), `csp.ts` (`buildCspHeader`, `generateNonce`), `test-setup.ts` |
 | `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity vs `uz`), `messages/{uz,ru,en}.json` |
 | `src/shared/lib/` | `cn.ts` (`clsx` + `tailwind-merge` aware of `text-h1`..`text-reading`) |
 | `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
@@ -90,4 +118,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts` (shell, locale switch, nav, mobile drawer), `auth.spec.ts` (register, sign out, sign in, password reset, XSS check); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
+| `e2e/` | `shell.spec.ts` (shell, locale, nav), `auth.spec.ts` (register, sign out/in, reset, XSS), `practice.spec.ts` (guest demo, topic practice, refresh resume, notebook); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
