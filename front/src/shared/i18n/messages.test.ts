@@ -32,4 +32,26 @@ describe('i18n messages and routing', () => {
     expect(ruKeys).toEqual(uzKeys);
     expect(enKeys).toEqual(uzKeys);
   });
+
+  it('never contains legacy demo promo codes HUQUQ2026, PRO2026, or uppercase SERTIFIKAT', () => {
+    function collectValues(obj: Record<string, unknown>): string[] {
+      return Object.values(obj).flatMap((value) => {
+        if (typeof value === 'string') {
+          return [value];
+        }
+        if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+          return collectValues(value as Record<string, unknown>);
+        }
+        return [];
+      });
+    }
+
+    for (const bundle of [uzMessages, ruMessages, enMessages]) {
+      for (const text of collectValues(bundle)) {
+        expect(text).not.toContain('HUQUQ2026');
+        expect(text).not.toContain('PRO2026');
+        expect(text).not.toContain('SERTIFIKAT');
+      }
+    }
+  });
 });

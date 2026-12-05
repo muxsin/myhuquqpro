@@ -76,4 +76,44 @@ describe('widgets/attempt-review', () => {
     await user.click(screen.getByRole('radio', { name: uzMessages.practice.filterWrong }));
     expect(screen.getByText(uzMessages.practice.noWrongAnswers)).toBeInTheDocument();
   });
+
+  it('renders localized exam section badges and Y-2 scenario text on review rows', () => {
+    const examItems: AttemptItemView[] = [
+      { ...reviewItems[0]!, position: 0, questionId: 'e-1', section: 'y1' },
+      {
+        ...reviewItems[1]!,
+        position: 32,
+        questionId: 'e-2',
+        section: 'y2',
+        scenarioText: { uz: 'Vaziyat matni' },
+      },
+      {
+        position: 35,
+        questionId: 'e-3',
+        topicId: null,
+        topicName: null,
+        type: 'open',
+        section: 'open',
+        scenarioText: null,
+        text: { uz: 'Ochiq savol matni' },
+        options: null,
+        answer: { text: 'Sudya' },
+        flagged: false,
+        answeredAt: '2026-12-04T12:02:00.000Z',
+        isCorrect: true,
+        displayAnswer: { uz: 'Sudya' },
+      },
+    ];
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <AttemptReview items={examItems} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText(uzMessages.practice.examSections.y1)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.practice.examSections.y2)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.practice.examSections.open)).toBeInTheDocument();
+    expect(screen.getByText('Vaziyat matni')).toBeInTheDocument();
+  });
 });

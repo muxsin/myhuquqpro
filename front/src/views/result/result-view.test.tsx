@@ -10,9 +10,17 @@ import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 import { ResultView } from './index';
 
-const { pushMock, replaceMock } = vi.hoisted(() => ({
+const { pushMock, replaceMock, toastErrorMock } = vi.hoisted(() => ({
   pushMock: vi.fn(),
   replaceMock: vi.fn(),
+  toastErrorMock: vi.fn(),
+}));
+
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: toastErrorMock,
+  },
 }));
 
 vi.mock('@/shared/i18n', async () => {
@@ -73,6 +81,7 @@ describe('views/result', () => {
     resetAuthRefreshState();
     pushMock.mockReset();
     replaceMock.mockReset();
+    toastErrorMock.mockReset();
   });
 
   afterEach(() => {
@@ -137,5 +146,82 @@ describe('views/result', () => {
     );
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/test/${finishedAttempt.id}`));
+  });
+
+  it('shows Imtihon natijasi, section badges, exam retryOf, and handles 403 PRO_REQUIRED', async () => {
+    const user = userEvent.setup();
+    const examResult: AttemptView = {
+      ...finishedAttempt,
+      id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      kind: 'exam',
+      mode: 'exam',
+      topicId: null,
+      timerMinutes: 90,
+      percent: 80,
+      grade: 'A',
+      items: [
+        {
+          ...finishedAttempt.items[0]!,
+          section: 'y1',
+        },
+        {
+          ...finishedAttempt.items[0]!,
+          position: 32,
+          questionId: 'q-y2',
+          section: 'y2',
+          scenarioText: { uz: 'Vaziyat matni' },
+        },
+      ],
+    };
+
+    const retryAttempt: AttemptView = {
+      ...examResult,
+      id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      status: 'active',
+      retryOf: examResult.id,
+    };
+
+    let shouldFailPro = false;
+    const fetchMock = vi.fn().mockImplementation(() => {
+      if (shouldFailPro) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ error: { code: 'PRO_REQUIRED', message: 'PRO ended' } }), {
+            status: 403,
+          }),
+        );
+      }
+      return Promise.resolve(new Response(JSON.stringify(retryAttempt), { status: 201 }));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(attemptKeys.detail(examResult.id), examResult);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <ResultView attemptId={examResult.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText(uzMessages.practice.examResultTitle)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.practice.examSections.y1)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.practice.examSections.y2)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.retryButton }));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/test/${retryAttempt.id}`));
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({
+      kind: 'exam',
+      retryOf: examResult.id,
+    });
+
+    shouldFailPro = true;
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.retryButton }));
+    await waitFor(() =>
+      expect(toastErrorMock).toHaveBeenCalledWith(uzMessages.practice.errors.proRequired),
+    );
   });
 });

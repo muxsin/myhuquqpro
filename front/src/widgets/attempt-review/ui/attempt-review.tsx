@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
-import type { AttemptItemView } from '@/entities/attempt';
+import { parseExamSection, type AttemptItemView } from '@/entities/attempt';
 import { cn, pickI18nText } from '@/shared/lib';
 import {
   Badge,
@@ -83,7 +83,11 @@ export function AttemptReview({ items, className }: AttemptReviewProps) {
       ) : (
         <div className="space-y-3">
           {filteredItems.map((item) => {
+            const examSection = parseExamSection(item.section);
             const topicLabel = item.topicName ? pickI18nText(item.topicName, locale) : null;
+            const scenarioLabel = item.scenarioText
+              ? pickI18nText(item.scenarioText, locale)
+              : null;
             const userAnswer = formatUserAnswer(item, locale, t('unanswered'));
             const correctAnswer = formatCorrectAnswer(item, locale);
             const explanation = item.explanation ? pickI18nText(item.explanation, locale) : null;
@@ -96,6 +100,11 @@ export function AttemptReview({ items, className }: AttemptReviewProps) {
                       <span className="text-label-m text-muted-foreground tabular-nums">
                         #{item.position + 1}
                       </span>
+                      {examSection ? (
+                        <Badge variant="neutral" size="sm">
+                          {t(`examSections.${examSection}`)}
+                        </Badge>
+                      ) : null}
                       {topicLabel ? (
                         <Badge variant="info" size="sm">
                           {topicLabel}
@@ -125,6 +134,11 @@ export function AttemptReview({ items, className }: AttemptReviewProps) {
                 </CardHeader>
 
                 <CardContent className="space-y-2 text-body2-s">
+                  {scenarioLabel ? (
+                    <div className="rounded-control border border-border bg-secondary px-3 py-2 text-foreground">
+                      {scenarioLabel}
+                    </div>
+                  ) : null}
                   <p className="text-muted-foreground">
                     <span className="font-medium text-foreground">{t('yourAnswer')}: </span>
                     <span>{userAnswer}</span>

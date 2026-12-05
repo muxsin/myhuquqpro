@@ -32,7 +32,7 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
     <Card className={cn('w-full', className)}>
       <CardHeader className="border-b border-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>{t('scoreLabel')}</CardTitle>
+          <CardTitle>{attempt.kind === 'exam' ? t('examResultTitle') : t('scoreLabel')}</CardTitle>
           <Badge variant={gradeVariant}>
             {t('gradeLabel')}: {gradeLabel}
           </Badge>
@@ -93,6 +93,7 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
             topicId={attempt.topicId ?? undefined}
             source={attempt.source ?? undefined}
             fixedTimerMinutes={
+              attempt.kind !== 'exam' &&
               attempt.timerMinutes !== null &&
               (TIMER_CHOICES as readonly number[]).includes(attempt.timerMinutes)
                 ? (attempt.timerMinutes as TimerChoice)

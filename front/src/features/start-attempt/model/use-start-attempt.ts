@@ -62,6 +62,10 @@ export function useStartAttempt({
           toast.error(t('errors.authRequired'));
           return;
         }
+        if (error.status === 403 || error.code === 'PRO_REQUIRED') {
+          toast.error(t('errors.proRequired'));
+          return;
+        }
         if (error.status === 429 || error.code === 'RATE_LIMITED') {
           toast.error(t('errors.rateLimited'));
           return;
@@ -78,23 +82,29 @@ export function useStartAttempt({
     }
   };
 
-  const start = () => {
+  const buildPayload = (): CreateAttemptBody => {
     const resolvedTimer =
       fixedTimerMinutes !== undefined ? fixedTimerMinutes : includeTimer ? timerMinutes : undefined;
-    const payload: CreateAttemptBody = {
+    return {
       kind,
       ...(topicId !== undefined ? { topicId } : {}),
       ...(source !== undefined ? { source } : {}),
       ...(retryOf !== undefined ? { retryOf } : {}),
       ...(resolvedTimer !== undefined ? { timerMinutes: resolvedTimer } : {}),
     };
-    mutation.mutate(payload);
   };
+
+  const start = () => {
+    mutation.mutate(buildPayload());
+  };
+
+  const startAsync = () => mutation.mutateAsync(buildPayload());
 
   return {
     timerMinutes,
     setTimerMinutes: handleTimerChange,
     start,
+    startAsync,
     isPending: mutation.isPending,
   };
 }

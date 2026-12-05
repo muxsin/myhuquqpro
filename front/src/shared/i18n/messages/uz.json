@@ -142,6 +142,23 @@
     "maxRankReached": "Eng yuqori unvon",
     "bestResultLabel": "Eng yaxshi natija"
   },
+  "pro": {
+    "badge": "PRO",
+    "lockTitle": "PRO obuna kerak",
+    "lockReason": "Bu boʻlim faqat PRO foydalanuvchilar uchun ochiq.",
+    "unlockButton": "PRO olish",
+    "dialogTitle": "PRO obuna",
+    "dialogDescription": "Milliy sertifikat imtihoni va qoʻshimcha boʻlimlarga toʻliq kirish.",
+    "benefitsTitle": "PRO imkoniyatlari",
+    "benefits": {
+      "exam": "45 savolli Milliy sertifikat imtihoni (90 daqiqa)",
+      "course": "3 bosqichli toʻliq oʻquv kursi",
+      "practice": "Cheklovsiz mavzu testlari va duel",
+      "materials": "Huquqshunos maslahati va materiallar"
+    },
+    "contactNote": "Faollashtirish uchun Telegram orqali {name}ga yozing:",
+    "openTelegram": "Telegramda yozish ({handle})"
+  },
   "practice": {
     "timerLabel": "Vaqt chegarasi",
     "timerUnlimited": "Vaqtsiz",
@@ -182,6 +199,7 @@
     "timeRemainingLabel": "Qolgan vaqt",
     "examTimeUp": "Imtihon vaqti tugadi",
     "timeUp": "Test vaqti tugadi",
+    "examResultTitle": "Imtihon natijasi",
     "examSections": {
       "y1": "Y-1 · Test",
       "y2": "Y-2 · Vaziyat",
@@ -223,6 +241,7 @@
       "actionFailed": "Amalni bajarib boʻlmadi. Qayta urinib koʻring.",
       "conflictExpired": "Test vaqti tugagan yoki yakunlangan.",
       "rateLimited": "Soʻrovlar juda koʻp. Biroz kutib qayta urining.",
+      "proRequired": "Bu imtihon uchun faol PRO obuna kerak.",
       "authRequired": "Davom etish uchun tizimga kiring."
     },
     "questionCount": "{count} ta savol",
@@ -244,6 +263,9 @@
       "title": "Testlar",
       "demoTitle": "Bepul demo test",
       "demoDescription": "Barcha mavzulardan 25 ta aralash savol bilan bilimingizni tekshiring.",
+      "examTitle": "Milliy sertifikat imtihoni",
+      "examDescription": "45 ta savol, 90 daqiqa. Haqiqiy imtihon tartibida bilimni tekshiring.",
+      "examAction": "Imtihonga oʻtish",
       "resumeTitle": "Tugallanmagan test mavjud",
       "resumeAction": "Davom ettirish",
       "topicsTitle": "Mavzular",
@@ -256,6 +278,50 @@
       "backToTopics": "Barcha mavzular",
       "notFoundTitle": "Mavzu topilmadi",
       "notFoundDescription": "Soʻralgan mavzu mavjud emas."
+    },
+    "examIntro": {
+      "metaTitle": "Milliy sertifikat imtihoni — MyHuquqPro",
+      "metaDescription": "45 ta savol, 90 daqiqalik milliy sertifikat imtihoni simulyatori.",
+      "backToTopics": "Barcha testlar",
+      "title": "Milliy sertifikat imtihoni",
+      "subtitle": "45 ta savol va 90 daqiqalik vaqt chegarasi bilan toʻliq imtihon.",
+      "formatTitle": "Imtihon tuzilishi",
+      "totalQuestionsLabel": "Jami savollar",
+      "totalQuestionsValue": "45 ta savol",
+      "durationLabel": "Vaqt chegarasi",
+      "durationValue": "90 daqiqa",
+      "parts": {
+        "y1Label": "Y-1 · Yopiq test",
+        "y1Value": "32 ta savol",
+        "y2Label": "Y-2 · Vaziyatli savol",
+        "y2Value": "3 ta savol",
+        "openLabel": "Ochiq savollar",
+        "openValue": "10 ta savol"
+      },
+      "gradesTitle": "Baholash shkalasi",
+      "grades": {
+        "aPlus": "90% va yuqori — A+",
+        "a": "80%–89% — A",
+        "bPlus": "70%–79% — B+",
+        "b": "60%–69% — B",
+        "cPlus": "50%–59% — C+",
+        "c": "40%–49% — C",
+        "notReady": "40% dan past — Tayyor emas"
+      },
+      "guestTitle": "Boshlash uchun tizimga kiring",
+      "guestDescription": "Milliy sertifikat imtihonini topshirish uchun hisobingizga kiring.",
+      "guestAction": "Kirish",
+      "proLockReason": "Milliy sertifikat imtihoni faqat PRO obunachilar uchun ochiq.",
+      "startButton": "Imtihonni boshlash",
+      "activeTitle": "Faol imtihon mavjud",
+      "activeDescription": "Tugallanmagan imtihonni davom ettiring yoki yangisini boshlang.",
+      "resumeButton": "Davom ettirish",
+      "restartButton": "Yangi boshlash",
+      "restartConfirmTitle": "Yangi imtihon boshlansinmi?",
+      "restartConfirmDescription": "Hozirgi faol imtihon muddati tugatiladi va natija hisoblanmaydi. Davom etasizmi?",
+      "restartConfirmAction": "Yangi boshlash",
+      "restartCancelAction": "Bekor qilish",
+      "loadError": "Maʼlumotlarni yuklab boʻlmadi. Qayta urinib koʻring."
     },
     "quiz": {
       "metaTitle": "Test — MyHuquqPro",

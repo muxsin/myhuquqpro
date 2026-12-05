@@ -142,6 +142,23 @@
     "maxRankReached": "Высшее звание",
     "bestResultLabel": "Лучший результат"
   },
+  "pro": {
+    "badge": "PRO",
+    "lockTitle": "Нужна подписка PRO",
+    "lockReason": "Этот раздел доступен только пользователям с PRO.",
+    "unlockButton": "Получить PRO",
+    "dialogTitle": "Подписка PRO",
+    "dialogDescription": "Полный доступ к национальному экзамену и дополнительным разделам.",
+    "benefitsTitle": "Что даёт PRO",
+    "benefits": {
+      "exam": "Национальный экзамен из 45 вопросов (90 минут)",
+      "course": "Полный 3-этапный учебный курс",
+      "practice": "Тесты по темам и дуэли без ограничений",
+      "materials": "Консультация юриста и материалы"
+    },
+    "contactNote": "Для активации напишите {name} в Telegram:",
+    "openTelegram": "Написать в Telegram ({handle})"
+  },
   "practice": {
     "timerLabel": "Ограничение времени",
     "timerUnlimited": "Без таймера",
@@ -182,6 +199,7 @@
     "timeRemainingLabel": "Оставшееся время",
     "examTimeUp": "Время экзамена истекло",
     "timeUp": "Время теста истекло",
+    "examResultTitle": "Результат экзамена",
     "examSections": {
       "y1": "Y-1 · Тест",
       "y2": "Y-2 · Ситуация",
@@ -223,6 +241,7 @@
       "actionFailed": "Не удалось выполнить действие. Попробуйте ещё раз.",
       "conflictExpired": "Время теста истекло или он уже завершён.",
       "rateLimited": "Слишком много запросов. Подождите и повторите.",
+      "proRequired": "Для этого экзамена нужна активная подписка PRO.",
       "authRequired": "Войдите, чтобы продолжить."
     },
     "questionCount": "{count} вопр.",
@@ -244,6 +263,9 @@
       "title": "Тесты",
       "demoTitle": "Бесплатный демо-тест",
       "demoDescription": "Проверьте знания на 25 случайных вопросах по всем темам.",
+      "examTitle": "Национальный экзамен",
+      "examDescription": "45 вопросов, 90 минут. Проверка знаний в формате реального экзамена.",
+      "examAction": "Перейти к экзамену",
       "resumeTitle": "Есть незавершённый тест",
       "resumeAction": "Продолжить",
       "topicsTitle": "Темы",
@@ -256,6 +278,50 @@
       "backToTopics": "Все темы",
       "notFoundTitle": "Тема не найдена",
       "notFoundDescription": "Запрошенная тема не найдена."
+    },
+    "examIntro": {
+      "metaTitle": "Национальный экзамен — MyHuquqPro",
+      "metaDescription": "Симулятор национального экзамена: 45 вопросов, 90 минут.",
+      "backToTopics": "Все тесты",
+      "title": "Национальный экзамен",
+      "subtitle": "Полный экзамен из 45 вопросов с ограничением 90 минут.",
+      "formatTitle": "Формат экзамена",
+      "totalQuestionsLabel": "Всего вопросов",
+      "totalQuestionsValue": "45 вопросов",
+      "durationLabel": "Время",
+      "durationValue": "90 минут",
+      "parts": {
+        "y1Label": "Y-1 · Закрытый тест",
+        "y1Value": "32 вопроса",
+        "y2Label": "Y-2 · Ситуация",
+        "y2Value": "3 вопроса",
+        "openLabel": "Открытые вопросы",
+        "openValue": "10 вопросов"
+      },
+      "gradesTitle": "Шкала оценок",
+      "grades": {
+        "aPlus": "90% и выше — A+",
+        "a": "80%–89% — A",
+        "bPlus": "70%–79% — B+",
+        "b": "60%–69% — B",
+        "cPlus": "50%–59% — C+",
+        "c": "40%–49% — C",
+        "notReady": "Ниже 40% — Не готов"
+      },
+      "guestTitle": "Войдите, чтобы начать",
+      "guestDescription": "Для прохождения национального экзамена войдите в аккаунт.",
+      "guestAction": "Войти",
+      "proLockReason": "Национальный экзамен доступен только с активной подпиской PRO.",
+      "startButton": "Начать экзамен",
+      "activeTitle": "Есть активный экзамен",
+      "activeDescription": "Продолжите начатый экзамен или запустите новый.",
+      "resumeButton": "Продолжить",
+      "restartButton": "Начать заново",
+      "restartConfirmTitle": "Начать новый экзамен?",
+      "restartConfirmDescription": "Текущий активный экзамен будет закрыт без оценки. Продолжить?",
+      "restartConfirmAction": "Начать заново",
+      "restartCancelAction": "Отмена",
+      "loadError": "Не удалось загрузить данные. Попробуйте ещё раз."
     },
     "quiz": {
       "metaTitle": "Тест — MyHuquqPro",

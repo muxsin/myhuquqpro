@@ -123,4 +123,31 @@ describe('features/start-attempt', () => {
       expect(toastErrorMock).toHaveBeenCalledWith(uzMessages.practice.errors.rateLimited),
     );
   });
+
+  it('shows translated PRO_REQUIRED error toast on 403', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: { code: 'PRO_REQUIRED', message: 'PRO needed' } }), {
+            status: 403,
+          }),
+        ),
+      ),
+    );
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <StartAttemptForm kind="exam" showTimerSelect={false} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.startButton }));
+    await waitFor(() =>
+      expect(toastErrorMock).toHaveBeenCalledWith(uzMessages.practice.errors.proRequired),
+    );
+  });
 });

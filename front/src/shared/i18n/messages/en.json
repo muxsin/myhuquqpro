@@ -142,6 +142,23 @@
     "maxRankReached": "Highest rank",
     "bestResultLabel": "Best score"
   },
+  "pro": {
+    "badge": "PRO",
+    "lockTitle": "PRO plan required",
+    "lockReason": "This section is available only with an active PRO plan.",
+    "unlockButton": "Get PRO",
+    "dialogTitle": "PRO plan",
+    "dialogDescription": "Full access to the national exam simulator and extra sections.",
+    "benefitsTitle": "What PRO includes",
+    "benefits": {
+      "exam": "45-question national exam simulator (90 minutes)",
+      "course": "Full 3-stage study course",
+      "practice": "Unlimited topic practice and duels",
+      "materials": "Lawyer consulting and study materials"
+    },
+    "contactNote": "To activate PRO, message {name} on Telegram:",
+    "openTelegram": "Message on Telegram ({handle})"
+  },
   "practice": {
     "timerLabel": "Time limit",
     "timerUnlimited": "No limit",
@@ -182,6 +199,7 @@
     "timeRemainingLabel": "Time remaining",
     "examTimeUp": "Exam time is up",
     "timeUp": "Test time is up",
+    "examResultTitle": "Exam result",
     "examSections": {
       "y1": "Y-1 · Closed",
       "y2": "Y-2 · Case",
@@ -223,6 +241,7 @@
       "actionFailed": "Action failed. Try again.",
       "conflictExpired": "This attempt has expired or already finished.",
       "rateLimited": "Too many requests. Wait and try again.",
+      "proRequired": "An active PRO plan is required for this exam.",
       "authRequired": "Sign in to continue."
     },
     "questionCount": "{count} questions",
@@ -244,6 +263,9 @@
       "title": "Tests",
       "demoTitle": "Free demo test",
       "demoDescription": "Check your knowledge with 25 mixed questions across all topics.",
+      "examTitle": "National certificate exam",
+      "examDescription": "45 questions, 90 minutes. Test yourself in the official exam format.",
+      "examAction": "Go to exam",
       "resumeTitle": "Unfinished test in progress",
       "resumeAction": "Resume",
       "topicsTitle": "Topics",
@@ -256,6 +278,50 @@
       "backToTopics": "All topics",
       "notFoundTitle": "Topic not found",
       "notFoundDescription": "The requested topic was not found."
+    },
+    "examIntro": {
+      "metaTitle": "National certificate exam — MyHuquqPro",
+      "metaDescription": "National certificate exam simulator: 45 questions in 90 minutes.",
+      "backToTopics": "All tests",
+      "title": "National certificate exam",
+      "subtitle": "Full 45-question exam with a 90-minute time limit.",
+      "formatTitle": "Exam format",
+      "totalQuestionsLabel": "Total questions",
+      "totalQuestionsValue": "45 questions",
+      "durationLabel": "Time limit",
+      "durationValue": "90 minutes",
+      "parts": {
+        "y1Label": "Y-1 · Closed MCQ",
+        "y1Value": "32 questions",
+        "y2Label": "Y-2 · Case scenario",
+        "y2Value": "3 questions",
+        "openLabel": "Open answer",
+        "openValue": "10 questions"
+      },
+      "gradesTitle": "Grading scale",
+      "grades": {
+        "aPlus": "90% and above — A+",
+        "a": "80%–89% — A",
+        "bPlus": "70%–79% — B+",
+        "b": "60%–69% — B",
+        "cPlus": "50%–59% — C+",
+        "c": "40%–49% — C",
+        "notReady": "Below 40% — Not ready"
+      },
+      "guestTitle": "Sign in to start",
+      "guestDescription": "Sign in to your account to take the national certificate exam.",
+      "guestAction": "Sign in",
+      "proLockReason": "The national exam is available only with an active PRO plan.",
+      "startButton": "Start exam",
+      "activeTitle": "Exam in progress",
+      "activeDescription": "Resume your active exam or start a new one.",
+      "resumeButton": "Resume",
+      "restartButton": "Start new",
+      "restartConfirmTitle": "Start a new exam?",
+      "restartConfirmDescription": "Your current active exam will expire without scoring. Continue?",
+      "restartConfirmAction": "Start new",
+      "restartCancelAction": "Cancel",
+      "loadError": "Could not load exam data. Try again."
     },
     "quiz": {
       "metaTitle": "Test — MyHuquqPro",

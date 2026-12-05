@@ -70,6 +70,7 @@ describe('widgets/result-summary', () => {
       </NextIntlClientProvider>,
     );
 
+    expect(screen.getByText(uzMessages.practice.examResultTitle)).toBeInTheDocument();
     expect(screen.getByText('80%')).toBeInTheDocument();
     expect(screen.getByText('36 / 45')).toBeInTheDocument();
     expect(screen.getByText('Baho: A')).toBeInTheDocument();
