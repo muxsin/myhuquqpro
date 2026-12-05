@@ -8,8 +8,10 @@ import { StartAttemptForm } from '@/features/start-attempt';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import {
+  Badge,
   Button,
   Card,
+  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -56,19 +58,38 @@ export function TopicsView() {
         </Card>
       ) : null}
 
-      <Card>
-        <CardHeader className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="space-y-1">
             <CardTitle>{t('demoTitle')}</CardTitle>
             <CardDescription>{t('demoDescription')}</CardDescription>
-          </div>
-          <StartAttemptForm
-            kind="demo"
-            showTimerSelect={false}
-            buttonLabel={tPractice('startDemoButton')}
-          />
-        </CardHeader>
-      </Card>
+          </CardHeader>
+          <CardContent>
+            <StartAttemptForm
+              kind="demo"
+              showTimerSelect={false}
+              buttonLabel={tPractice('startDemoButton')}
+            />
+          </CardContent>
+        </Card>
+
+        <Card className="flex flex-col justify-between">
+          <CardHeader className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Badge variant="accent" size="sm">
+                {tPractice('kindLabels.exam')}
+              </Badge>
+            </div>
+            <CardTitle>{t('examTitle')}</CardTitle>
+            <CardDescription>{t('examDescription')}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild className="w-full sm:w-auto">
+              <Link href={ROUTES.exam}>{t('examAction')}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
 
       <section className="space-y-4">
         <h2 className="text-h3 text-foreground">{t('topicsTitle')}</h2>

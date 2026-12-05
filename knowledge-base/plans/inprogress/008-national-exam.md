@@ -39,8 +39,8 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 - [x] front `widgets/exam-bar`: sticky bar, `mm:ss` timer badge (warning variant under 5 min), "answered / 45", `QuestionMap` (current solid, answered soft, flagged dashed, empty grey, 28 px), map in a `Sheet` below 768
 - [x] front `views/quiz`: exam mode (selection highlight only, changeable, scenario box for Y-2, text field for open), time-up: toast "Imtihon vaqti tugadi", finish, go to result
 - [x] front `features/finish-attempt`: confirm text with unanswered count; reuse in exam
-- [ ] front `views/exam-intro` (`/imtihon`, ISR): format (45 savol: 32 + 3 + 10, 90 daqiqa), start; signed out → sign-in link; not PRO → `ProLock` opening `ProOffer` (plan 010); active exam → "Davom ettirish" or "Yangi boshlash" (confirm, old one expires)
-- [ ] front `views/result`: label "Imtihon natijasi", section label in review rows, retry
+- [x] front `views/exam-intro` (`/imtihon`, ISR): format (45 savol: 32 + 3 + 10, 90 daqiqa), start; signed out → sign-in link; not PRO → `ProLock` opening `ProOffer` (plan 010); active exam → "Davom ettirish" or "Yangi boshlash" (confirm, old one expires)
+- [x] front `views/result`: label "Imtihon natijasi", section label in review rows, retry
 - [ ] e2e `front/e2e/exam.spec.ts`: PRO user starts, answers, refreshes mid-exam, finishes; non-PRO sees `ProLock`
 - [ ] docs: api.md, spec/03 link to this plan, codebase map
 

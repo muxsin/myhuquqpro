@@ -94,6 +94,9 @@ describe('views/topics', () => {
     expect(
       screen.getByRole('button', { name: uzMessages.practice.startDemoButton }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: uzMessages.testsViews.topics.examAction }),
+    ).toHaveAttribute('href', '/imtihon');
     expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument();
     expect(screen.getByText('45 ta savol')).toBeInTheDocument();
     expect(screen.getByText(uzMessages.practice.leaderboardEmpty)).toBeInTheDocument();
