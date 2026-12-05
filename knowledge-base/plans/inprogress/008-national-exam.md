@@ -1,10 +1,10 @@
 ---
 id: 008
 title: Add the PRO national-certificate exam simulator
-status: idea
+status: inprogress
 depends: [007, 010]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-05
 ---
 
 # 008 · National exam
