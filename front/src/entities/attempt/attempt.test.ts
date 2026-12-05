@@ -265,8 +265,17 @@ describe('entities/attempt', () => {
     expect(useAttemptPositionStore.getState().positions['a-1']).toBeUndefined();
 
     store.setPosition('a-2', 3);
+    expect(window.sessionStorage.getItem('mhp:attempt-positions')).toContain('"a-2":3');
+
     store.reset();
     expect(useAttemptPositionStore.getState().positions).toEqual({});
+
+    window.sessionStorage.setItem(
+      'mhp:attempt-positions',
+      JSON.stringify({ state: { positions: { 'a-3': 7 } }, version: 0 }),
+    );
+    void useAttemptPositionStore.persist.rehydrate();
+    expect(useAttemptPositionStore.getState().positions['a-3']).toBe(7);
   });
 
   it('computes server clock offset and remaining seconds cleanly', () => {
