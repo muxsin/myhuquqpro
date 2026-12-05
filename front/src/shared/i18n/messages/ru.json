@@ -173,6 +173,8 @@
     "scenarioTitle": "Ситуация",
     "nextQuestion": "Следующий вопрос",
     "previousQuestion": "Предыдущий вопрос",
+    "nextShort": "Далее",
+    "previousShort": "Назад",
     "flagQuestion": "Отметить",
     "unflagQuestion": "Снять отметку",
     "saveQuestion": "Сохранить",

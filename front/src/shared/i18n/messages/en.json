@@ -173,6 +173,8 @@
     "scenarioTitle": "Case scenario",
     "nextQuestion": "Next question",
     "previousQuestion": "Previous question",
+    "nextShort": "Next",
+    "previousShort": "Prev",
     "flagQuestion": "Flag",
     "unflagQuestion": "Remove flag",
     "saveQuestion": "Save",

@@ -114,10 +114,18 @@ describe('views/quiz', () => {
     expect(screen.getByText('Birinchi savol')).toBeInTheDocument();
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
 
-    const nextButtons = screen.getAllByRole('button', { name: uzMessages.practice.nextQuestion });
-    expect(nextButtons[1]).toHaveClass('min-w-0', 'flex-1');
-    expect(screen.getAllByText(uzMessages.practice.nextQuestion)[1]).toHaveClass('truncate');
-    await user.click(nextButtons[0]!);
+    const desktopNextButton = screen.getByRole('button', {
+      name: uzMessages.practice.nextQuestion,
+    });
+    const mobilePrevButton = screen.getByRole('button', {
+      name: uzMessages.practice.previousShort,
+    });
+    const mobileNextButton = screen.getByRole('button', { name: uzMessages.practice.nextShort });
+
+    expect(mobilePrevButton).toHaveClass('flex-1');
+    expect(mobileNextButton).toHaveClass('flex-1');
+    expect(screen.getByText(uzMessages.practice.nextShort)).not.toHaveClass('truncate');
+    await user.click(desktopNextButton);
 
     expect(screen.getByText('Ikkinchi savol')).toBeInTheDocument();
     expect(useAttemptPositionStore.getState().positions[activeAttempt.id]).toBe(1);

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -149,5 +149,31 @@ describe('features/start-attempt', () => {
     await waitFor(() =>
       expect(toastErrorMock).toHaveBeenCalledWith(uzMessages.practice.errors.proRequired),
     );
+  });
+
+  it('guards against double-click start while request is in flight', async () => {
+    let resolveResponse!: (value: Response) => void;
+    const pendingFetch = new Promise<Response>((resolve) => {
+      resolveResponse = resolve;
+    });
+    const fetchMock = vi.fn().mockImplementation(() => pendingFetch);
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <StartAttemptForm kind="exam" showTimerSelect={false} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const startButton = screen.getByRole('button', { name: uzMessages.practice.startButton });
+    fireEvent.click(startButton);
+    fireEvent.click(startButton);
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    resolveResponse(new Response(JSON.stringify(createdAttempt), { status: 201 }));
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/test/${createdAttempt.id}`));
   });
 });

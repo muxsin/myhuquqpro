@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   attemptKeys,
@@ -44,6 +44,13 @@ export function useStartAttempt({
   const t = useTranslations('practice');
 
   const [timerMinutes, setTimerMinutes] = useState<TimerChoice>(defaultTimerMinutes);
+  const inFlightRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      inFlightRef.current = false;
+    };
+  }, []);
 
   const mutation = useMutation({
     mutationFn: createAttempt,
@@ -73,6 +80,9 @@ export function useStartAttempt({
       }
       toast.error(t('errors.startFailed'));
     },
+    onSettled: () => {
+      inFlightRef.current = false;
+    },
   });
 
   const handleTimerChange = (value: string) => {
@@ -95,10 +105,20 @@ export function useStartAttempt({
   };
 
   const start = () => {
+    if (inFlightRef.current || mutation.isPending) {
+      return;
+    }
+    inFlightRef.current = true;
     mutation.mutate(buildPayload());
   };
 
-  const startAsync = () => mutation.mutateAsync(buildPayload());
+  const startAsync = () => {
+    if (inFlightRef.current || mutation.isPending) {
+      return Promise.resolve(undefined);
+    }
+    inFlightRef.current = true;
+    return mutation.mutateAsync(buildPayload());
+  };
 
   return {
     timerMinutes,

@@ -173,6 +173,8 @@
     "scenarioTitle": "Vaziyat",
     "nextQuestion": "Keyingi savol",
     "previousQuestion": "Oldingi savol",
+    "nextShort": "Keyingi",
+    "previousShort": "Oldingi",
     "flagQuestion": "Belgilash",
     "unflagQuestion": "Belgini olish",
     "saveQuestion": "Saqlash",
