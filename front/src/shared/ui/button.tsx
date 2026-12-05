@@ -108,7 +108,12 @@ export function Button({
       onClick={handleClick}
       {...props}
     >
-      <span className={cn('inline-flex items-center justify-center gap-2', loading && 'invisible')}>
+      <span
+        className={cn(
+          'inline-flex min-w-0 max-w-full items-center justify-center gap-2',
+          loading && 'invisible',
+        )}
+      >
         {children}
       </span>
       {loading ? <Loader2 className="absolute size-4 animate-spin" aria-hidden="true" /> : null}

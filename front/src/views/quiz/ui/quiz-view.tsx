@@ -158,10 +158,10 @@ export function QuizView({ attemptId }: QuizViewProps) {
           size="sm"
           disabled={!hasPrev}
           onClick={() => goToPosition(currentPosition - 1)}
-          className="flex-1"
+          className="min-w-0 flex-1"
         >
-          <ChevronLeft className="size-4" aria-hidden="true" />
-          <span>{tPractice('previousQuestion')}</span>
+          <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{tPractice('previousQuestion')}</span>
         </Button>
         <Button
           type="button"
@@ -169,10 +169,10 @@ export function QuizView({ attemptId }: QuizViewProps) {
           size="sm"
           disabled={!hasNext}
           onClick={() => goToPosition(currentPosition + 1)}
-          className="flex-1"
+          className="min-w-0 flex-1"
         >
-          <span>{tPractice('nextQuestion')}</span>
-          <ChevronRight className="size-4" aria-hidden="true" />
+          <span className="truncate">{tPractice('nextQuestion')}</span>
+          <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
         </Button>
       </div>
     </div>

@@ -112,6 +112,8 @@ describe('views/quiz', () => {
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
 
     const nextButtons = screen.getAllByRole('button', { name: uzMessages.practice.nextQuestion });
+    expect(nextButtons[1]).toHaveClass('min-w-0', 'flex-1');
+    expect(screen.getAllByText(uzMessages.practice.nextQuestion)[1]).toHaveClass('truncate');
     await user.click(nextButtons[0]!);
 
     expect(screen.getByText('Ikkinchi savol')).toBeInTheDocument();
