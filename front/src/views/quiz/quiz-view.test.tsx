@@ -10,14 +10,16 @@ import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 import { QuizView } from './index';
 
-const { replaceMock, toastErrorMock } = vi.hoisted(() => ({
+const { replaceMock, toastErrorMock, toastInfoMock } = vi.hoisted(() => ({
   replaceMock: vi.fn(),
   toastErrorMock: vi.fn(),
+  toastInfoMock: vi.fn(),
 }));
 
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
+    info: toastInfoMock,
     error: toastErrorMock,
   },
 }));
@@ -86,6 +88,7 @@ describe('views/quiz', () => {
     resetAuthRefreshState();
     replaceMock.mockReset();
     toastErrorMock.mockReset();
+    toastInfoMock.mockReset();
     useAttemptPositionStore.getState().reset();
   });
 
@@ -221,5 +224,65 @@ describe('views/quiz', () => {
     await user.click(retryButton);
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/natija/${activeAttempt.id}`));
+  });
+
+  it('shows exam time-up toast, finishes attempt, and navigates to /natija/[id] at 00:00', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'));
+
+    const examAttempt: AttemptView = {
+      ...activeAttempt,
+      kind: 'exam',
+      mode: 'exam',
+      topicId: null,
+      timerMinutes: 90,
+      deadlineAt: '2026-12-04T12:00:02.000Z',
+      items: [
+        { ...activeAttempt.items[0]!, section: 'y1' },
+        { ...activeAttempt.items[1]!, section: 'y1' },
+      ],
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              ...examAttempt,
+              status: 'finished',
+              finishedAt: '2026-12-04T12:00:02.000Z',
+              percent: 50,
+              grade: 'C',
+            }),
+            { status: 200 },
+          ),
+        ),
+      ),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    client.setQueryData(attemptKeys.detail(examAttempt.id), examAttempt);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <QuizView attemptId={examAttempt.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByLabelText('0 / 2 javob berildi')).toHaveTextContent('0 / 2');
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+      await Promise.resolve();
+    });
+
+    vi.useRealTimers();
+
+    await waitFor(() => expect(toastInfoMock).toHaveBeenCalledWith(uzMessages.practice.examTimeUp));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/natija/${examAttempt.id}`));
   });
 });

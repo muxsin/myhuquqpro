@@ -5,18 +5,23 @@ import {
   attemptKeys,
   AttemptViewSchema,
   clearNotebookTab,
+  computeRemainingSeconds,
+  computeServerClockOffset,
   createAttempt,
   CreateAttemptBodySchema,
+  EXAM_SECTIONS,
   finishAttempt,
   getActiveAttempt,
   getAttempt,
   getLeaderboard,
   getNotebook,
   getResults,
+  isExamSection,
   leaderboardKeys,
   LeaderboardResponseSchema,
   notebookKeys,
   NotebookResponseSchema,
+  parseExamSection,
   PracticeAnswerResponseSchema,
   removeWrongNotebookQuestion,
   resultsKeys,
@@ -262,5 +267,30 @@ describe('entities/attempt', () => {
     store.setPosition('a-2', 3);
     store.reset();
     expect(useAttemptPositionStore.getState().positions).toEqual({});
+  });
+
+  it('computes server clock offset and remaining seconds cleanly', () => {
+    const serverNow = '2026-12-05T10:00:10.000Z';
+    const clientNowMs = new Date('2026-12-05T10:00:00.000Z').getTime();
+    const offsetMs = computeServerClockOffset(serverNow, clientNowMs);
+    expect(offsetMs).toBe(10_000);
+
+    expect(computeRemainingSeconds('2026-12-05T10:05:10.000Z', offsetMs, clientNowMs)).toBe(300);
+    expect(computeRemainingSeconds('2026-12-05T10:00:05.000Z', offsetMs, clientNowMs)).toBe(0);
+    expect(computeServerClockOffset('invalid-date', clientNowMs)).toBe(0);
+    expect(computeRemainingSeconds('invalid-date', offsetMs, clientNowMs)).toBe(0);
+  });
+
+  it('validates and parses ExamSection values', () => {
+    expect(EXAM_SECTIONS).toEqual(['y1', 'y2', 'open']);
+    expect(isExamSection('y1')).toBe(true);
+    expect(isExamSection('y2')).toBe(true);
+    expect(isExamSection('open')).toBe(true);
+    expect(isExamSection('S2')).toBe(false);
+    expect(isExamSection(null)).toBe(false);
+
+    expect(parseExamSection('y2')).toBe('y2');
+    expect(parseExamSection('S2')).toBeNull();
+    expect(parseExamSection(undefined)).toBeNull();
   });
 });

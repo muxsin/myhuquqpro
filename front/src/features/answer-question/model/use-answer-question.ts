@@ -64,7 +64,9 @@ export function useAnswerQuestion({
 
   const [syncedKey, setSyncedKey] = useState(`${item.position}:${item.questionId}`);
   const [openText, setOpenText] = useState(() => readInitialOpenText(item));
-  const [pendingAnswer, setPendingAnswer] = useState<AttemptAnswer | null>(null);
+  const [pendingSubmission, setPendingSubmission] = useState<{
+    answer: AttemptAnswer | null;
+  } | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -72,13 +74,13 @@ export function useAnswerQuestion({
   if (currentKey !== syncedKey) {
     setSyncedKey(currentKey);
     setOpenText(readInitialOpenText(item));
-    setPendingAnswer(null);
+    setPendingSubmission(null);
     setNetworkError(null);
     setActionError(null);
   }
 
   const mutation = useMutation({
-    mutationFn: (vars: { position: number; answer: AttemptAnswer }) =>
+    mutationFn: (vars: { position: number; answer: AttemptAnswer | null }) =>
       submitAttemptAnswer(attemptId, vars),
     onSuccess: (result, variables) => {
       queryClient.setQueryData<AttemptView | undefined>(attemptKeys.detail(attemptId), (prev) => {
@@ -110,7 +112,10 @@ export function useAnswerQuestion({
           }),
         };
       });
-      setPendingAnswer(null);
+      if (variables.answer === null && item.type === 'open') {
+        setOpenText('');
+      }
+      setPendingSubmission(null);
       setNetworkError(null);
       setActionError(null);
     },
@@ -120,7 +125,7 @@ export function useAnswerQuestion({
         setActionError(null);
         return;
       }
-      setPendingAnswer(null);
+      setPendingSubmission(null);
       setNetworkError(null);
       if (error instanceof ApiError && error.status === 409) {
         setActionError(t('errors.conflictExpired'));
@@ -135,13 +140,16 @@ export function useAnswerQuestion({
   });
 
   const isLocked = disabled || (mode === 'practice' && Boolean(item.answeredAt));
+  const effectiveAnswer = pendingSubmission ? pendingSubmission.answer : item.answer;
+  const selectedIndex =
+    effectiveAnswer && 'selectedIndex' in effectiveAnswer ? effectiveAnswer.selectedIndex : null;
 
   const submitAnswer = useCallback(
-    (answer: AttemptAnswer) => {
+    (answer: AttemptAnswer | null) => {
       if (isLocked || mutation.isPending) {
         return;
       }
-      setPendingAnswer(answer);
+      setPendingSubmission({ answer });
       setNetworkError(null);
       setActionError(null);
       mutation.mutate({ position: item.position, answer });
@@ -151,31 +159,45 @@ export function useAnswerQuestion({
 
   const selectMcqOption = useCallback(
     (index: number) => {
+      if (mode === 'exam' && selectedIndex === index) {
+        submitAnswer(null);
+        return;
+      }
       submitAnswer({ selectedIndex: index });
     },
-    [submitAnswer],
+    [mode, selectedIndex, submitAnswer],
   );
+
+  const clearAnswer = useCallback(() => {
+    if (mode !== 'exam' || effectiveAnswer === null) {
+      return;
+    }
+    submitAnswer(null);
+  }, [effectiveAnswer, mode, submitAnswer]);
 
   const submitOpenAnswer = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       const trimmed = openText.trim();
       if (!trimmed) {
+        if (mode === 'exam' && effectiveAnswer !== null) {
+          submitAnswer(null);
+        }
         return;
       }
       submitAnswer({ text: trimmed });
     },
-    [openText, submitAnswer],
+    [effectiveAnswer, mode, openText, submitAnswer],
   );
 
   const retry = useCallback(() => {
-    if (!pendingAnswer || mutation.isPending) {
+    if (!pendingSubmission || mutation.isPending) {
       return;
     }
     setNetworkError(null);
     setActionError(null);
-    mutation.mutate({ position: item.position, answer: pendingAnswer });
-  }, [item.position, mutation, pendingAnswer]);
+    mutation.mutate({ position: item.position, answer: pendingSubmission.answer });
+  }, [item.position, mutation, pendingSubmission]);
 
   const latestRef = useRef({
     item,
@@ -241,23 +263,17 @@ export function useAnswerQuestion({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const selectedIndex =
-    pendingAnswer && 'selectedIndex' in pendingAnswer
-      ? pendingAnswer.selectedIndex
-      : item.answer && 'selectedIndex' in item.answer
-        ? item.answer.selectedIndex
-        : null;
-
   return {
     openText,
     setOpenText,
     selectedIndex,
-    pendingAnswer,
+    pendingAnswer: pendingSubmission?.answer ?? null,
     networkError,
     actionError,
     isLocked,
     isPending: mutation.isPending,
     selectMcqOption,
+    clearAnswer,
     submitOpenAnswer,
     retry,
   };

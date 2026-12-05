@@ -35,10 +35,10 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 - [x] engine check: exam-mode answers overwrite until finish, `answer: null` clears; response `{ saved: true }` only
 - [x] retry: `POST /attempts { kind: 'exam', retryOf }` re-checks PRO, keeps the 45 ids and order, reshuffles options, new 90-minute deadline
 - [x] backend tests `backend/src/modules/exams/exam.test.ts`
-- [ ] front `entities/attempt`: `section` per item (`y1 | y2 | open`), server clock offset from `serverNow`
-- [ ] front `widgets/exam-bar`: sticky bar, `mm:ss` timer badge (warning variant under 5 min), "answered / 45", `QuestionMap` (current solid, answered soft, flagged dashed, empty grey, 28 px), map in a `Sheet` below 768
-- [ ] front `views/quiz`: exam mode (selection highlight only, changeable, scenario box for Y-2, text field for open), time-up: toast "Imtihon vaqti tugadi", finish, go to result
-- [ ] front `features/finish-attempt`: confirm text with unanswered count; reuse in exam
+- [x] front `entities/attempt`: `section` per item (`y1 | y2 | open`), server clock offset from `serverNow`
+- [x] front `widgets/exam-bar`: sticky bar, `mm:ss` timer badge (warning variant under 5 min), "answered / 45", `QuestionMap` (current solid, answered soft, flagged dashed, empty grey, 28 px), map in a `Sheet` below 768
+- [x] front `views/quiz`: exam mode (selection highlight only, changeable, scenario box for Y-2, text field for open), time-up: toast "Imtihon vaqti tugadi", finish, go to result
+- [x] front `features/finish-attempt`: confirm text with unanswered count; reuse in exam
 - [ ] front `views/exam-intro` (`/imtihon`, ISR): format (45 savol: 32 + 3 + 10, 90 daqiqa), start; signed out → sign-in link; not PRO → `ProLock` opening `ProOffer` (plan 010); active exam → "Davom ettirish" or "Yangi boshlash" (confirm, old one expires)
 - [ ] front `views/result`: label "Imtihon natijasi", section label in review rows, retry
 - [ ] e2e `front/e2e/exam.spec.ts`: PRO user starts, answers, refreshes mid-exam, finishes; non-PRO sees `ProLock`

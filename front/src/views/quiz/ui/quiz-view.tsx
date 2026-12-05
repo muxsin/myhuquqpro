@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import {
   attemptKeys,
   getAttempt,
@@ -50,14 +51,17 @@ export function QuizView({ attemptId }: QuizViewProps) {
     }
   }, [attempt, router]);
 
+  const isExamMode = attempt?.mode === 'exam';
+
   const handleTimeUp = useCallback(async () => {
     try {
       await finish();
+      toast.info(isExamMode ? tPractice('examTimeUp') : tPractice('timeUp'));
       return true;
     } catch {
       return false;
     }
-  }, [finish]);
+  }, [finish, isExamMode, tPractice]);
 
   if (isLoading) {
     return (

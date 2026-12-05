@@ -181,4 +181,161 @@ describe('features/answer-question', () => {
     await user.keyboard('{Enter}');
     expect(onNext).toHaveBeenCalledOnce();
   });
+
+  it('saves, changes, and clears MCQ answers in exam mode without correctness feedback', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { answer: unknown };
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            saved: true,
+            position: 0,
+            answeredAt: body.answer === null ? null : '2026-12-04T12:01:00.000Z',
+          }),
+          { status: 200 },
+        ),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const examAttempt: AttemptView = {
+      ...baseAttempt,
+      kind: 'exam',
+      mode: 'exam',
+      items: [{ ...baseItem, section: 'y1' }],
+    };
+
+    const client = new QueryClient();
+    client.setQueryData(attemptKeys.detail(examAttempt.id), examAttempt);
+
+    function ExamHarness() {
+      const cached = client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id));
+      const item = cached?.items[0] ?? examAttempt.items[0]!;
+      const hook = useAnswerQuestion({
+        attemptId: examAttempt.id,
+        mode: 'exam',
+        item,
+      });
+
+      return (
+        <div>
+          <span data-testid="selected">{String(hook.selectedIndex)}</span>
+          <button type="button" onClick={() => hook.selectMcqOption(0)}>
+            Option A
+          </button>
+          <button type="button" onClick={() => hook.selectMcqOption(2)}>
+            Option C
+          </button>
+        </div>
+      );
+    }
+
+    const { rerender } = render(<ExamHarness />, { wrapper: createWrapper(client) });
+
+    await user.click(screen.getByRole('button', { name: 'Option A' }));
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))?.items[0]?.answer,
+      ).toEqual({ selectedIndex: 0 }),
+    );
+    expect(
+      client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))?.items[0]?.isCorrect,
+    ).toBeUndefined();
+
+    rerender(<ExamHarness />);
+    await user.keyboard('3');
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))?.items[0]?.answer,
+      ).toEqual({ selectedIndex: 2 }),
+    );
+
+    rerender(<ExamHarness />);
+    await user.click(screen.getByRole('button', { name: 'Option C' }));
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))?.items[0]?.answer,
+      ).toBeNull(),
+    );
+    expect(
+      client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))?.items[0]?.answeredAt,
+    ).toBeNull();
+  });
+
+  it('saves, updates, and clears open answer in exam mode', async () => {
+    const fetchMock = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { answer: unknown };
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            saved: true,
+            position: 0,
+            answeredAt: body.answer === null ? null : '2026-12-04T12:01:00.000Z',
+          }),
+          { status: 200 },
+        ),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const openItem: AttemptItemView = {
+      ...baseItem,
+      type: 'open',
+      section: 'open',
+      options: null,
+    };
+    const examAttempt: AttemptView = {
+      ...baseAttempt,
+      kind: 'exam',
+      mode: 'exam',
+      items: [openItem],
+    };
+
+    const client = new QueryClient();
+    client.setQueryData(attemptKeys.detail(examAttempt.id), examAttempt);
+
+    const { result, rerender } = renderHook(
+      ({ item }: { item: AttemptItemView }) =>
+        useAnswerQuestion({
+          attemptId: examAttempt.id,
+          mode: 'exam',
+          item,
+        }),
+      {
+        wrapper: createWrapper(client),
+        initialProps: { item: openItem },
+      },
+    );
+
+    act(() => {
+      result.current.setOpenText('Sudya');
+    });
+    act(() => {
+      result.current.submitOpenAnswer({
+        preventDefault: () => undefined,
+      } as React.FormEvent<HTMLFormElement>);
+    });
+
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))?.items[0]?.answer,
+      ).toEqual({ text: 'Sudya' }),
+    );
+
+    rerender({
+      item: client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))!.items[0]!,
+    });
+
+    act(() => {
+      result.current.clearAnswer();
+    });
+
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(examAttempt.id))?.items[0]?.answer,
+      ).toBeNull(),
+    );
+    expect(result.current.openText).toBe('');
+  });
 });

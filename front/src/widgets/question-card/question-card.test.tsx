@@ -220,4 +220,167 @@ describe('widgets/question-card', () => {
     const nextButton = screen.getByRole('button', { name: uzMessages.practice.nextQuestion });
     expect(nextButton.parentElement).toHaveClass('hidden', 'md:flex');
   });
+
+  it('supports selecting, changing, and clearing Y-2 MCQ options in exam mode with scenario box', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { answer: unknown };
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            saved: true,
+            position: 0,
+            answeredAt: body.answer === null ? null : '2026-12-04T12:02:00.000Z',
+          }),
+          { status: 200 },
+        ),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const y2Item: AttemptItemView = {
+      ...mcqItem,
+      section: 'y2',
+      scenarioText: { uz: 'Fuqaro shartnoma tuzdi.' },
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    client.setQueryData(attemptKeys.detail(baseAttempt.id), {
+      ...baseAttempt,
+      kind: 'exam',
+      mode: 'exam',
+      items: [y2Item],
+    });
+
+    function Wrapper() {
+      const cached = client.getQueryData<AttemptView>(attemptKeys.detail(baseAttempt.id));
+      const item = cached?.items[0] ?? y2Item;
+      return (
+        <NextIntlClientProvider locale="uz" messages={uzMessages}>
+          <QueryClientProvider client={client}>
+            <QuestionCard attemptId={baseAttempt.id} mode="exam" item={item} totalCount={45} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      );
+    }
+
+    const { rerender } = render(<Wrapper />);
+
+    expect(screen.getByText(uzMessages.practice.examSections.y2)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.practice.scenarioTitle)).toBeInTheDocument();
+    expect(screen.getByText('Fuqaro shartnoma tuzdi.')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /1992-yil/ }));
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(baseAttempt.id))?.items[0]?.answer,
+      ).toEqual({ selectedIndex: 1 }),
+    );
+    rerender(<Wrapper />);
+
+    expect(screen.getByRole('button', { name: /1992-yil/ })).toHaveAttribute(
+      'data-state',
+      'selected',
+    );
+    expect(screen.queryByText(uzMessages.practice.correctBadge)).not.toBeInTheDocument();
+    expect(screen.queryByText(uzMessages.practice.wrongBadge)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /1993-yil/ }));
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(baseAttempt.id))?.items[0]?.answer,
+      ).toEqual({ selectedIndex: 2 }),
+    );
+    rerender(<Wrapper />);
+    expect(screen.getByRole('button', { name: /1993-yil/ })).toHaveAttribute(
+      'data-state',
+      'selected',
+    );
+
+    await user.click(screen.getByRole('button', { name: /1993-yil/ }));
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(baseAttempt.id))?.items[0]?.answer,
+      ).toBeNull(),
+    );
+    rerender(<Wrapper />);
+    expect(screen.getByRole('button', { name: /1993-yil/ })).toHaveAttribute('data-state', 'idle');
+  });
+
+  it('allows updating and clearing an already-saved open answer in exam mode', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockImplementation((_url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { answer: unknown };
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            saved: true,
+            position: 1,
+            answeredAt: body.answer === null ? null : '2026-12-04T12:03:00.000Z',
+          }),
+          { status: 200 },
+        ),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const savedOpenItem: AttemptItemView = {
+      position: 1,
+      questionId: 'q-open',
+      topicId: null,
+      topicName: null,
+      type: 'open',
+      section: 'open',
+      scenarioText: null,
+      text: { uz: 'Atamani yozing' },
+      options: null,
+      answer: { text: 'Sudya' },
+      flagged: false,
+      answeredAt: '2026-12-04T12:02:00.000Z',
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    client.setQueryData(attemptKeys.detail(baseAttempt.id), {
+      ...baseAttempt,
+      kind: 'exam',
+      mode: 'exam',
+      items: [savedOpenItem],
+    });
+
+    function Wrapper() {
+      const cached = client.getQueryData<AttemptView>(attemptKeys.detail(baseAttempt.id));
+      const item = cached?.items[0] ?? savedOpenItem;
+      return (
+        <NextIntlClientProvider locale="uz" messages={uzMessages}>
+          <QueryClientProvider client={client}>
+            <QuestionCard attemptId={baseAttempt.id} mode="exam" item={item} totalCount={45} />
+          </QueryClientProvider>
+        </NextIntlClientProvider>
+      );
+    }
+
+    const { rerender } = render(<Wrapper />);
+
+    expect(screen.getByText(uzMessages.practice.examSections.open)).toBeInTheDocument();
+    const input = screen.getByLabelText(uzMessages.practice.openPlaceholder);
+    await user.clear(input);
+    await user.type(input, 'Advokat');
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.openUpdate }));
+
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(baseAttempt.id))?.items[0]?.answer,
+      ).toEqual({ text: 'Advokat' }),
+    );
+    rerender(<Wrapper />);
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.clearAnswer }));
+    await waitFor(() =>
+      expect(
+        client.getQueryData<AttemptView>(attemptKeys.detail(baseAttempt.id))?.items[0]?.answer,
+      ).toBeNull(),
+    );
+  });
 });

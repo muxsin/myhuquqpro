@@ -16,6 +16,13 @@ export {
   type SignalOption,
 } from './api/attempt-api';
 export { attemptKeys, leaderboardKeys, notebookKeys, resultsKeys } from './model/query-keys';
+export { computeRemainingSeconds, computeServerClockOffset } from './model/clock';
+export {
+  EXAM_SECTIONS,
+  isExamSection,
+  parseExamSection,
+  type ExamSection,
+} from './model/exam-section';
 export {
   ActiveAttemptResponseSchema,
   ATTEMPT_GRADES,

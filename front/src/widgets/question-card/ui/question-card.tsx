@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { AttemptItemView } from '@/entities/attempt';
+import { parseExamSection, type AttemptItemView } from '@/entities/attempt';
 import { AnswerOption, type AnswerOptionState } from '@/entities/question';
 import { useAnswerQuestion } from '@/features/answer-question';
 import { ToggleFlagButton } from '@/features/toggle-flag';
@@ -63,6 +63,7 @@ export function QuestionCard({
     isLocked,
     isPending,
     selectMcqOption,
+    clearAnswer,
     submitOpenAnswer,
     retry,
   } = useAnswerQuestion({
@@ -74,6 +75,8 @@ export function QuestionCard({
   });
 
   const isPracticeAnswered = mode === 'practice' && Boolean(item.answeredAt);
+  const examSection = parseExamSection(item.section);
+  const sectionLabel = examSection ? t(`examSections.${examSection}`) : item.section;
   const topicLabel = item.topicName ? pickI18nText(item.topicName, locale) : null;
   const scenarioLabel = item.scenarioText ? pickI18nText(item.scenarioText, locale) : null;
   const questionLabel = pickI18nText(item.text, locale);
@@ -105,7 +108,7 @@ export function QuestionCard({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {topicLabel ? <Badge variant="info">{topicLabel}</Badge> : null}
-            {item.section ? <Badge variant="neutral">{item.section}</Badge> : null}
+            {sectionLabel ? <Badge variant="neutral">{sectionLabel}</Badge> : null}
             <span className="text-body2-m text-muted-foreground tabular-nums">
               {t('questionCounter', { current: item.position + 1, total: totalCount })}
             </span>
@@ -129,8 +132,9 @@ export function QuestionCard({
         </div>
 
         {scenarioLabel ? (
-          <div className="rounded-control border border-border bg-secondary px-4 py-3 text-body2-s text-foreground">
-            {scenarioLabel}
+          <div className="space-y-1 rounded-control border border-border bg-secondary px-4 py-3">
+            <p className="text-label-m text-muted-foreground">{t('scenarioTitle')}</p>
+            <p className="whitespace-pre-line text-body2-s text-foreground">{scenarioLabel}</p>
           </div>
         ) : null}
 
@@ -151,6 +155,19 @@ export function QuestionCard({
                 onClick={() => selectMcqOption(idx)}
               />
             ))}
+            {mode === 'exam' && selectedIndex !== null ? (
+              <div className="flex justify-end pt-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={isLocked || isPending}
+                  onClick={clearAnswer}
+                >
+                  {t('clearAnswer')}
+                </Button>
+              </div>
+            ) : null}
           </div>
         ) : (
           <form onSubmit={submitOpenAnswer} noValidate className="flex flex-col gap-3 sm:flex-row">
@@ -162,14 +179,27 @@ export function QuestionCard({
               disabled={isLocked || isPending}
               containerClassName="flex-1"
             />
-            <Button
-              type="submit"
-              loading={isPending}
-              disabled={isLocked || openText.trim().length === 0}
-              className="sm:h-12"
-            >
-              {t('openSubmit')}
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="submit"
+                loading={isPending}
+                disabled={isLocked || openText.trim().length === 0}
+                className="flex-1 sm:h-12 sm:flex-none"
+              >
+                {mode === 'exam' && item.answer ? t('openUpdate') : t('openSubmit')}
+              </Button>
+              {mode === 'exam' && item.answer !== null ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isLocked || isPending}
+                  onClick={clearAnswer}
+                  className="sm:h-12"
+                >
+                  {t('clearAnswer')}
+                </Button>
+              ) : null}
+            </div>
           </form>
         )}
 

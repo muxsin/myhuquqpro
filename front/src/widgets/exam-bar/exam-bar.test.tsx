@@ -91,6 +91,7 @@ describe('widgets/exam-bar', () => {
     );
 
     expect(screen.queryByLabelText(/Qolgan vaqt/)).not.toBeInTheDocument();
+    expect(screen.getByLabelText('1 / 3 javob berildi')).toHaveTextContent('1 / 3');
 
     const q1 = screen.getByRole('button', { name: '1-savol' });
     const q2 = screen.getByRole('button', { name: '2-savol' });
@@ -190,5 +191,36 @@ describe('widgets/exam-bar', () => {
 
     expect(onTimeUp).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole('button', { name: uzMessages.common.retry })).not.toBeInTheDocument();
+  });
+
+  it('switches ExamTimer to warning variant strictly under 300 seconds (04:59)', () => {
+    const serverNow = '2026-12-04T12:00:00.000Z';
+    const deadlineAt = '2026-12-04T12:05:00.000Z';
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'));
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExamBar
+            attemptId="a-1"
+            items={items}
+            currentPosition={0}
+            serverNow={serverNow}
+            deadlineAt={deadlineAt}
+            onSelectPosition={vi.fn()}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const badgeAtFiveMin = screen.getByLabelText('Qolgan vaqt: 05:00');
+    expect(badgeAtFiveMin).toHaveAttribute('data-state', 'neutral');
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    const badgeAtFourFiftyNine = screen.getByLabelText('Qolgan vaqt: 04:59');
+    expect(badgeAtFourFiftyNine).toHaveAttribute('data-state', 'warning');
   });
 });
