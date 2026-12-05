@@ -272,4 +272,56 @@ test.describe('Practice and notebook flows', () => {
     await expect(page.getByText('Xato qilingan savollar yoʻq.')).toBeVisible();
     await expect(wrongTab).toContainText('(0)');
   });
+
+  test('signed-in user uses unlimited timer, keyboard shortcuts, retry, profile stats, and notebook practice', async ({
+    page,
+  }, testInfo) => {
+    const suffix = `extra-${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const userEmail = `e2e-extra-${suffix}@example.com`;
+
+    await page.goto('/royxatdan-otish');
+    await page.getByLabel('Ism').fill('Extra Tester');
+    await page.getByLabel('Email').fill(userEmail);
+    await page.getByRole('textbox', { name: 'Parol', exact: true }).fill('PracticePass123!');
+    await page.getByRole('button', { name: 'Roʼyxatdan oʻtish' }).click();
+    await expect(page).toHaveURL(/\/profil$/);
+
+    await page.goto('/testlar/konstitutsiya');
+    await page.getByRole('combobox').click();
+    await page.getByRole('option', { name: 'Vaqtsiz' }).click();
+    await page.getByRole('button', { name: 'Testni boshlash' }).click();
+    await expect(page).toHaveURL(/\/test\/[^/]+$/);
+
+    await expect(page.locator('[aria-label^="Qolgan vaqt:"]')).toHaveCount(0);
+
+    const openInput = page.getByRole('textbox', { name: 'Javobingizni yozing' });
+    if (await openInput.isVisible()) {
+      await openInput.fill('__e2e_wrong_answer__');
+      await page.getByRole('button', { name: 'Javobni yuborish' }).click();
+      await expect(page.getByText(/^(Toʻgʻri|Notoʻgʻri)$/)).toBeVisible();
+    } else {
+      await page.keyboard.press('1');
+      await expect(page.getByText(/^(Toʻgʻri|Notoʻgʻri)$/)).toBeVisible();
+      await page.keyboard.press('Enter');
+      await expect(page.getByText('2 / 25')).toBeVisible();
+    }
+
+    const firstAttemptId = await finishAttemptViaDialog(page);
+    await expect(page.getByText('Natija', { exact: true })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Qayta ishlash' }).click();
+    await expect(page).toHaveURL(/\/test\/[^/]+$/);
+    expect(page.url().split('/').pop()).not.toBe(firstAttemptId);
+    await finishAttemptViaDialog(page);
+
+    await page.goto('/profil');
+    await expect(page.getByText('Urinishlar')).toBeVisible();
+    await expect(page.getByText('2', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('Talaba')).toBeVisible();
+
+    await page.goto('/profil/xatolar');
+    await expect(page.getByRole('button', { name: 'Qayta ishlash' })).toBeVisible();
+    await page.getByRole('button', { name: 'Qayta ishlash' }).click();
+    await expect(page).toHaveURL(/\/test\/[^/]+$/);
+  });
 });
