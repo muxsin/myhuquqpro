@@ -8,6 +8,7 @@ import {
   ACCESS_COOKIE_NAME,
   DEV_JWT_ACCESS_SECRET,
   GUEST_COOKIE_NAME,
+  LEADERBOARD_TOP_CACHE_KEY,
 } from '../../core/config/constants.js';
 import { users } from '../../core/db/schema/accounts.js';
 import {
@@ -23,7 +24,6 @@ import { insertTopic, insertUser } from '../../../tests/helpers/db-fixtures.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { LEADERBOARD_TOP_CACHE_KEY } from '../progress/leaderboard.cache.js';
 import {
   activeAttemptResponseSchema,
   attemptViewSchema,
@@ -714,7 +714,8 @@ describe('practice attempts engine (postgres)', () => {
     expect(dbAttempt?.guestTokenHash).not.toBe(guestCookieValue);
 
     const guestCookie = `${GUEST_COOKIE_NAME}=${guestCookieValue}`;
-    const otherGuestCookie = `${GUEST_COOKIE_NAME}=other-guest-token`;
+    const validMismatchedGuestCookie = `${GUEST_COOKIE_NAME}=${'A'.repeat(43)}`;
+    const malformedGuestCookie = `${GUEST_COOKIE_NAME}=short-bad`;
     const userA = await insertUser(t.db);
     const userB = await insertUser(t.db);
     const cookieA = await makeAccessCookie(userA.id);
@@ -722,12 +723,36 @@ describe('practice attempts engine (postgres)', () => {
 
     expect((await request(app).get(`/api/attempts/${guestAttempt.id}`)).status).toBe(403);
     expect(
-      (await request(app).get(`/api/attempts/${guestAttempt.id}`).set('Cookie', otherGuestCookie))
-        .status,
+      (
+        await request(app)
+          .get(`/api/attempts/${guestAttempt.id}`)
+          .set('Cookie', validMismatchedGuestCookie)
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .get(`/api/attempts/${guestAttempt.id}`)
+          .set('Cookie', malformedGuestCookie)
+      ).status,
     ).toBe(403);
     expect(
       (await request(app).get(`/api/attempts/${guestAttempt.id}`).set('Cookie', cookieA)).status,
     ).toBe(403);
+
+    const malformedActive = await request(app)
+      .get('/api/attempts/active')
+      .set('Cookie', malformedGuestCookie);
+    expect(malformedActive.status).toBe(200);
+    expect(activeAttemptResponseSchema.parse(malformedActive.body).attempt).toBeNull();
+
+    const malformedCreate = await request(app)
+      .post('/api/attempts')
+      .set('Cookie', `${GUEST_COOKIE_NAME}=not-valid!@#`)
+      .send({ kind: 'demo' });
+    expect(malformedCreate.status).toBe(201);
+    const mintedCookie = extractCookieValue(malformedCreate, GUEST_COOKIE_NAME);
+    expect(mintedCookie).toMatch(/^[A-Za-z0-9_-]{43,128}$/);
 
     const dbItems = await t.db
       .select()
@@ -894,5 +919,45 @@ describe('practice attempts engine (postgres)', () => {
     expect(retryAttempt.items.map((i) => i.questionId)).toEqual(
       practiceCreate.items.map((i) => i.questionId),
     );
+  });
+
+  it('populates isSaved on attempt items for signed-in users and false for guests', async () => {
+    const topic = await insertTopic(t.db, { id: 'istemolchi_im' });
+    await seedTopicQuestions(topic.id, 3);
+    const user = await insertUser(t.db);
+    const cookie = await makeAccessCookie(user.id);
+    const { app } = buildTestApp({ db: t.handle });
+
+    const created = attemptViewSchema.parse(
+      (
+        await request(app)
+          .post('/api/attempts')
+          .set('Cookie', cookie)
+          .send({ kind: 'practice', topicId: topic.id })
+      ).body,
+    );
+    expect(created.items.every((item) => item.isSaved === false)).toBe(true);
+
+    const starredId = created.items[0]!.questionId;
+    const starRes = await request(app)
+      .put(`/api/me/notebook/saved/${starredId}`)
+      .set('Cookie', cookie);
+    expect(starRes.status).toBe(200);
+
+    const resumed = attemptViewSchema.parse(
+      (await request(app).get(`/api/attempts/${created.id}`).set('Cookie', cookie)).body,
+    );
+    expect(resumed.items.find((item) => item.questionId === starredId)?.isSaved).toBe(true);
+    expect(resumed.items.find((item) => item.questionId !== starredId)?.isSaved).toBe(false);
+
+    const active = activeAttemptResponseSchema.parse(
+      (await request(app).get('/api/attempts/active').set('Cookie', cookie)).body,
+    );
+    expect(active.attempt?.items.find((item) => item.questionId === starredId)?.isSaved).toBe(true);
+
+    const guestAttempt = attemptViewSchema.parse(
+      (await request(app).post('/api/attempts').send({ kind: 'demo' })).body,
+    );
+    expect(guestAttempt.items.every((item) => item.isSaved === false)).toBe(true);
   });
 });

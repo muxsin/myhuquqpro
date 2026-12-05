@@ -83,47 +83,53 @@ describe('attempts route validation (422) and rate limits (429)', () => {
     expect(errorBody(badFlag).error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('enforces create (20/min) and answer (60/min) rate limits keyed by guest cookie or user', async () => {
+  it('enforces create (20/min) and answer (60/min) rate limits strictly by IP for guests even when rotating mhp_guest cookie', async () => {
     const { app } = buildTestApp({
       db: { ...fakeDb(), db: makeFakeRootDb() },
+      env: { TRUST_PROXY: 1 },
     });
 
     for (let i = 0; i < ATTEMPT_CREATE_RATE_LIMIT; i += 1) {
       const res = await request(app)
         .post('/api/attempts')
-        .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-1`)
+        .set('X-Forwarded-For', '203.0.113.10')
+        .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-${i}`)
         .send({ kind: 'exam' });
       expect(res.status).toBe(422);
     }
 
-    const blockedCreate = await request(app)
+    const blockedSameIpRotatedCookie = await request(app)
       .post('/api/attempts')
-      .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-1`)
+      .set('X-Forwarded-For', '203.0.113.10')
+      .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-rotated-new`)
       .send({ kind: 'exam' });
-    expect(blockedCreate.status).toBe(429);
-    expect(errorBody(blockedCreate).error.code).toBe('RATE_LIMITED');
+    expect(blockedSameIpRotatedCookie.status).toBe(429);
+    expect(errorBody(blockedSameIpRotatedCookie).error.code).toBe('RATE_LIMITED');
 
-    const otherGuestCreate = await request(app)
+    const otherIpCreate = await request(app)
       .post('/api/attempts')
-      .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-2`)
+      .set('X-Forwarded-For', '203.0.113.11')
+      .set('Cookie', `${GUEST_COOKIE_NAME}=guest-rate-0`)
       .send({ kind: 'exam' });
-    expect(otherGuestCreate.status).toBe(422);
+    expect(otherIpCreate.status).toBe(422);
 
     const attemptId = randomUUID();
     for (let i = 0; i < ATTEMPT_ANSWER_RATE_LIMIT; i += 1) {
       const res = await request(app)
         .post(`/api/attempts/${attemptId}/answers`)
-        .set('Cookie', `${GUEST_COOKIE_NAME}=guest-ans-1`)
+        .set('X-Forwarded-For', '203.0.113.20')
+        .set('Cookie', `${GUEST_COOKIE_NAME}=guest-ans-${i}`)
         .send({ position: -1, answer: null });
       expect(res.status).toBe(422);
     }
 
-    const blockedAnswer = await request(app)
+    const blockedAnswerRotated = await request(app)
       .post(`/api/attempts/${attemptId}/answers`)
-      .set('Cookie', `${GUEST_COOKIE_NAME}=guest-ans-1`)
+      .set('X-Forwarded-For', '203.0.113.20')
+      .set('Cookie', `${GUEST_COOKIE_NAME}=guest-ans-rotated`)
       .send({ position: 0, answer: null });
-    expect(blockedAnswer.status).toBe(429);
-    expect(errorBody(blockedAnswer).error.code).toBe('RATE_LIMITED');
+    expect(blockedAnswerRotated.status).toBe(429);
+    expect(errorBody(blockedAnswerRotated).error.code).toBe('RATE_LIMITED');
   });
 });
 

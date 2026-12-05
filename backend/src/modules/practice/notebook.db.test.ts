@@ -1,13 +1,13 @@
 import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { insertTopic, insertUser } from '../../../tests/helpers/db-fixtures.js';
+import { insertAttempt, insertTopic, insertUser } from '../../../tests/helpers/db-fixtures.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
 import { signAccessToken } from '../../core/auth/tokens.js';
 import { ACCESS_COOKIE_NAME, DEV_JWT_ACCESS_SECRET } from '../../core/config/constants.js';
-import { userQuestionState } from '../../core/db/schema/activity.js';
+import { attemptItems, attempts, userQuestionState } from '../../core/db/schema/activity.js';
 import { questions } from '../../core/db/schema/content.js';
 import {
   notebookClearResponseSchema,
@@ -209,5 +209,142 @@ describe('notebook endpoints (postgres)', () => {
       );
     expect(otherState?.wrongAt).toEqual(t2);
     expect(otherState?.savedAt).toEqual(t2);
+  });
+
+  it('forbids starring unseen questions (403) and redacts keys for unsolved/unwronged or active-attempt items', async () => {
+    const user = await insertUser(t.db, { email: 'guard@example.uz' });
+    const topic = await insertTopic(t.db, { id: 'topic_guard', name: { uz: 'Jinoyat' } });
+
+    await t.db.insert(questions).values([
+      {
+        id: 'q_unseen_cert',
+        topicId: topic.id,
+        type: 'mcq',
+        bank: 'cert_y1',
+        text: { uz: 'Unseen cert question' },
+        options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+        correctIndex: 1,
+        explanation: { uz: 'Secret cert izoh' },
+        isActive: true,
+      },
+      {
+        id: 'q_seen_mid_quiz',
+        topicId: topic.id,
+        type: 'open',
+        bank: 'cert_open',
+        text: { uz: 'Mid-quiz open question' },
+        acceptedAnswers: ['javob'],
+        displayAnswer: { uz: 'Secret Javob' },
+        explanation: { uz: 'Secret mid-quiz izoh' },
+        isActive: true,
+      },
+      {
+        id: 'q_solved_but_active',
+        topicId: topic.id,
+        type: 'mcq',
+        bank: 'practice',
+        text: { uz: 'Previously solved, now in active exam' },
+        options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+        correctIndex: 3,
+        explanation: { uz: 'Secret active exam izoh' },
+        isActive: true,
+      },
+      {
+        id: 'q_solved_safe',
+        topicId: topic.id,
+        type: 'mcq',
+        bank: 'practice',
+        text: { uz: 'Solved and not in active attempt' },
+        options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+        correctIndex: 2,
+        explanation: { uz: 'Visible izoh' },
+        isActive: true,
+      },
+    ]);
+
+    const t1 = new Date('2026-02-01T10:00:00.000Z');
+    const t2 = new Date('2026-02-01T11:00:00.000Z');
+    const t3 = new Date('2026-02-01T12:00:00.000Z');
+
+    await t.db.insert(userQuestionState).values([
+      { userId: user.id, questionId: 'q_seen_mid_quiz', seenAt: t1 },
+      { userId: user.id, questionId: 'q_solved_but_active', seenAt: t1, solvedAt: t1, savedAt: t2 },
+      { userId: user.id, questionId: 'q_solved_safe', seenAt: t1, solvedAt: t1, savedAt: t3 },
+    ]);
+
+    const activeAttempt = await insertAttempt(t.db, {
+      userId: user.id,
+      kind: 'exam',
+      status: 'active',
+      questionCount: 1,
+    });
+    await t.db.insert(attemptItems).values({
+      attemptId: activeAttempt.id,
+      position: 0,
+      questionId: 'q_solved_but_active',
+      optionOrder: [0, 1, 2, 3],
+    });
+
+    const cookie = await makeAccessCookie(user.id);
+    const { app } = buildTestApp({ db: t.handle });
+
+    const unseenRes = await request(app)
+      .put('/api/me/notebook/saved/q_unseen_cert')
+      .set('Cookie', cookie);
+    expect(unseenRes.status).toBe(403);
+    expect(errorBody(unseenRes).error.code).toBe('FORBIDDEN');
+
+    const starSeenRes = await request(app)
+      .put('/api/me/notebook/saved/q_seen_mid_quiz')
+      .set('Cookie', cookie);
+    expect(starSeenRes.status).toBe(200);
+
+    const savedList = notebookResponseSchema.parse(
+      (await request(app).get('/api/me/notebook?tab=saved').set('Cookie', cookie)).body,
+    );
+    expect(savedList.counts.saved).toBe(3);
+
+    const midQuizItem = savedList.items.find((i) => i.questionId === 'q_seen_mid_quiz')!;
+    expect(midQuizItem.correctIndex).toBeNull();
+    expect(midQuizItem.displayAnswer).toBeNull();
+    expect(midQuizItem.explanation).toBeNull();
+
+    const activeAttemptItem = savedList.items.find((i) => i.questionId === 'q_solved_but_active')!;
+    expect(activeAttemptItem.correctIndex).toBeNull();
+    expect(activeAttemptItem.displayAnswer).toBeNull();
+    expect(activeAttemptItem.explanation).toBeNull();
+
+    const safeItem = savedList.items.find((i) => i.questionId === 'q_solved_safe')!;
+    expect(safeItem.correctIndex).toBe(2);
+    expect(safeItem.explanation).toEqual({ uz: 'Visible izoh' });
+
+    const page1 = notebookResponseSchema.parse(
+      (await request(app).get('/api/me/notebook?tab=saved&page=1&size=2').set('Cookie', cookie))
+        .body,
+    );
+    expect(page1.page).toBe(1);
+    expect(page1.size).toBe(2);
+    expect(page1.items).toHaveLength(2);
+    expect(page1.counts.saved).toBe(3);
+
+    const page2 = notebookResponseSchema.parse(
+      (await request(app).get('/api/me/notebook?tab=saved&page=2&size=2').set('Cookie', cookie))
+        .body,
+    );
+    expect(page2.page).toBe(2);
+    expect(page2.size).toBe(2);
+    expect(page2.items).toHaveLength(1);
+
+    await t.db
+      .update(attempts)
+      .set({ status: 'finished', finishedAt: new Date() })
+      .where(eq(attempts.id, activeAttempt.id));
+
+    const afterFinish = notebookResponseSchema.parse(
+      (await request(app).get('/api/me/notebook?tab=saved').set('Cookie', cookie)).body,
+    );
+    const revealedItem = afterFinish.items.find((i) => i.questionId === 'q_solved_but_active')!;
+    expect(revealedItem.correctIndex).toBe(3);
+    expect(revealedItem.explanation).toEqual({ uz: 'Secret active exam izoh' });
   });
 });
