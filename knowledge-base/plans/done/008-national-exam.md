@@ -1,7 +1,7 @@
 ---
 id: 008
 title: Add the PRO national-certificate exam simulator
-status: inprogress
+status: done
 depends: [007, 010]
 created: 2026-12-02
 updated: 2026-12-05
@@ -85,3 +85,4 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 - Admins pass the PRO gate (today the admin is always PRO); confirm in plan 010.
 - An exam past its deadline is scored lazily on the next read or new attempt (best % updates only then); one left before its deadline by starting another attempt becomes `expired`, unscored, after the intro-page confirm.
 - Plan 010 `ProOffer` code/coin UI is deferred per owner; `ProLock` opens a PRO benefits/Telegram contact dialog until Plan 010.
+- Commits: `30b82d6..dd71d05`.
