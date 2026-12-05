@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -140,5 +140,55 @@ describe('widgets/exam-bar', () => {
       vi.advanceTimersByTime(2000);
     });
     expect(onTimeUp).toHaveBeenCalledOnce();
+  });
+
+  it('unlocks and exposes retry when onTimeUp rejects', async () => {
+    const serverNow = '2026-12-04T12:00:00.000Z';
+    const deadlineAt = '2026-12-04T12:00:02.000Z';
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'));
+
+    const onTimeUp = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Network error'))
+      .mockResolvedValueOnce(undefined);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ExamBar
+            attemptId="a-1"
+            items={items}
+            currentPosition={0}
+            serverNow={serverNow}
+            deadlineAt={deadlineAt}
+            onSelectPosition={vi.fn()}
+            onTimeUp={onTimeUp}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+      await Promise.resolve();
+    });
+
+    expect(onTimeUp).toHaveBeenCalledTimes(1);
+    const retryButton = screen.getByRole('button', { name: uzMessages.common.retry });
+    expect(retryButton).toBeInTheDocument();
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+      await Promise.resolve();
+    });
+    expect(onTimeUp).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      fireEvent.click(retryButton);
+      await Promise.resolve();
+    });
+
+    expect(onTimeUp).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole('button', { name: uzMessages.common.retry })).not.toBeInTheDocument();
   });
 });

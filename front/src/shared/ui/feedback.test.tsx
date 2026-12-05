@@ -108,4 +108,26 @@ describe('Feedback components', () => {
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
+
+  it('catches rejected onConfirm and keeps ConfirmDialog open', async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn().mockRejectedValueOnce(new Error('Network error'));
+
+    render(
+      <ConfirmDialog
+        trigger={<Button variant="destructive">Oʻchirish</Button>}
+        title="Testni yakunlaysizmi?"
+        confirmLabel="Yakunlash"
+        cancelLabel="Bekor qilish"
+        onConfirm={onConfirm}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Oʻchirish' }));
+    expect(await screen.findByRole('alertdialog')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Yakunlash' }));
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(screen.getByRole('alertdialog')).toBeVisible();
+  });
 });

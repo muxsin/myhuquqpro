@@ -56,9 +56,9 @@ export function ConfirmDialog({
     setSubmitting(true);
     try {
       await onConfirm();
-      if (!isControlled) {
-        setInternalOpen(false);
-      }
+      setOpen(false);
+    } catch {
+      // Caller handles error notification; keep dialog open so user can retry or cancel.
     } finally {
       setSubmitting(false);
     }

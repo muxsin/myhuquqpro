@@ -60,6 +60,7 @@ const sampleAttempt = {
       options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
       answer: null,
       flagged: false,
+      isSaved: true,
       answeredAt: null,
     },
   ],
@@ -104,8 +105,10 @@ describe('entities/attempt', () => {
       NotebookResponseSchema.parse({
         items: [],
         counts: { wrong: 2, saved: 1 },
+        page: 1,
+        size: 20,
       }),
-    ).toEqual({ items: [], counts: { wrong: 2, saved: 1 } });
+    ).toEqual({ items: [], counts: { wrong: 2, saved: 1 }, page: 1, size: 20 });
 
     expect(
       ResultsResponseSchema.parse({

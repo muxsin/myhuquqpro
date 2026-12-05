@@ -41,6 +41,14 @@ export function ProfileContent() {
   const xpRemaining = nextMinXp !== null ? Math.max(0, nextMinXp - user.xp) : 0;
   const bestGradeLabel =
     user.bestGrade === 'not_ready' ? tPractice('gradeNotReady') : user.bestGrade;
+  const bestGradeVariant =
+    user.bestPercent === null
+      ? 'neutral'
+      : user.bestPercent >= 70
+        ? 'success'
+        : user.bestPercent >= 50
+          ? 'warning'
+          : 'destructive';
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -117,7 +125,7 @@ export function ProfileContent() {
               {user.bestPercent !== null ? `${user.bestPercent}%` : '—'}
             </p>
             {bestGradeLabel ? (
-              <Badge variant="info" size="sm">
+              <Badge variant={bestGradeVariant} size="sm">
                 {bestGradeLabel}
               </Badge>
             ) : null}

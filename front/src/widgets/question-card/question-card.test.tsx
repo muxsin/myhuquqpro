@@ -194,4 +194,30 @@ describe('widgets/question-card', () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toEqual({ position: 1, answer: { text: 'Sudya' } });
   });
+
+  it('hides CardFooter Prev/Next below md breakpoint so mobile uses QuizView sticky bar', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    client.setQueryData(attemptKeys.detail(baseAttempt.id), baseAttempt);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <QuestionCard
+            attemptId={baseAttempt.id}
+            mode="practice"
+            item={mcqItem}
+            totalCount={2}
+            hasPrev={false}
+            hasNext={true}
+            onPrev={vi.fn()}
+            onNext={vi.fn()}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const nextButton = screen.getByRole('button', { name: uzMessages.practice.nextQuestion });
+    expect(nextButton.parentElement).toHaveClass('hidden', 'md:flex');
+  });
 });

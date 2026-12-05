@@ -218,7 +218,7 @@ export function QuestionCard({
       </CardContent>
 
       {onPrev || onNext ? (
-        <CardFooter className="justify-between border-t border-border pt-4">
+        <CardFooter className="hidden justify-between border-t border-border pt-4 md:flex">
           <Button
             type="button"
             variant="outline"

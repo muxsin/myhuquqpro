@@ -50,8 +50,13 @@ export function QuizView({ attemptId }: QuizViewProps) {
     }
   }, [attempt, router]);
 
-  const handleTimeUp = useCallback(() => {
-    void finish();
+  const handleTimeUp = useCallback(async () => {
+    try {
+      await finish();
+      return true;
+    } catch {
+      return false;
+    }
   }, [finish]);
 
   if (isLoading) {
@@ -136,7 +141,7 @@ export function QuizView({ attemptId }: QuizViewProps) {
         mode={attempt.mode}
         item={currentItem}
         totalCount={totalCount}
-        isSaved={Boolean(savedMap[currentItem.questionId])}
+        isSaved={savedMap[currentItem.questionId] ?? currentItem.isSaved ?? false}
         onSavedChange={(questionId, saved) =>
           setSavedMap((prev) => ({ ...prev, [questionId]: saved }))
         }

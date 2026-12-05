@@ -115,7 +115,9 @@ describe('ProfileView', () => {
     );
     expect(screen.getByText('Keyingi: Sudya — 600 XP qoldi')).toBeInTheDocument();
     expect(screen.getByText('95%')).toBeInTheDocument();
-    expect(screen.getByText('A+')).toBeInTheDocument();
+    const bestGradeBadge = screen.getByText('A+');
+    expect(bestGradeBadge).toBeInTheDocument();
+    expect(bestGradeBadge).toHaveClass('bg-success-soft', 'text-success-soft-foreground');
     expect(screen.getByRole('link', { name: uzMessages.profile.resultsLink })).toHaveAttribute(
       'href',
       '/profil/natijalar',
@@ -261,5 +263,33 @@ describe('ProfileView', () => {
     expect(JSON.parse(String(init.body))).toEqual({ name: 'Ali Valiyev', locale: 'ru' });
     expect(toastSuccessMock).toHaveBeenCalledWith(uzMessages.profile.saved);
     expect(replaceMock).toHaveBeenCalledWith('/profil', { locale: 'ru' });
+  });
+
+  it('maps bestPercent badge variant to warning for 50-69% and destructive below 50%', () => {
+    const warningClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    warningClient.setQueryData(sessionKeys.me(), {
+      ...adminUser,
+      bestPercent: 55,
+      bestGrade: 'C+',
+    });
+
+    const { unmount } = renderProfileView(warningClient);
+    expect(screen.getByText('C+')).toHaveClass('bg-warning-soft', 'text-warning-soft-foreground');
+    unmount();
+
+    const destructiveClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity } },
+    });
+    destructiveClient.setQueryData(sessionKeys.me(), {
+      ...adminUser,
+      bestPercent: 40,
+      bestGrade: 'not_ready',
+    });
+
+    renderProfileView(destructiveClient);
+    expect(screen.getByText(uzMessages.practice.gradeNotReady)).toHaveClass(
+      'bg-destructive-soft',
+      'text-destructive-soft-foreground',
+    );
   });
 });

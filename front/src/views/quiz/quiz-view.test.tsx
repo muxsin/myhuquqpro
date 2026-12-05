@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,8 +10,16 @@ import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 import { QuizView } from './index';
 
-const { replaceMock } = vi.hoisted(() => ({
+const { replaceMock, toastErrorMock } = vi.hoisted(() => ({
   replaceMock: vi.fn(),
+  toastErrorMock: vi.fn(),
+}));
+
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: toastErrorMock,
+  },
 }));
 
 vi.mock('@/shared/i18n', async () => {
@@ -77,10 +85,12 @@ describe('views/quiz', () => {
   beforeEach(() => {
     resetAuthRefreshState();
     replaceMock.mockReset();
+    toastErrorMock.mockReset();
     useAttemptPositionStore.getState().reset();
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -123,6 +133,90 @@ describe('views/quiz', () => {
         </QueryClientProvider>
       </NextIntlClientProvider>,
     );
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/natija/${activeAttempt.id}`));
+  });
+
+  it('preserves initial saved state from item.isSaved on refresh', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    client.setQueryData(attemptKeys.detail(activeAttempt.id), {
+      ...activeAttempt,
+      items: [{ ...activeAttempt.items[0]!, isSaved: true }, activeAttempt.items[1]!],
+    });
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <QuizView attemptId={activeAttempt.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    const saveButton = screen.getByRole('button', { name: uzMessages.practice.unsaveQuestion });
+    expect(saveButton).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('handles failed finish on time up without unhandled rejection and allows retry', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-04T12:00:00.000Z'));
+
+    let shouldFail = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(() => {
+        if (shouldFail) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ error: { code: 'INTERNAL', message: 'Failed' } }), {
+              status: 500,
+            }),
+          );
+        }
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              ...activeAttempt,
+              status: 'finished',
+              finishedAt: '2026-12-04T12:00:02.000Z',
+              percent: 50,
+              grade: 'C',
+            }),
+            { status: 200 },
+          ),
+        );
+      }),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    client.setQueryData(attemptKeys.detail(activeAttempt.id), {
+      ...activeAttempt,
+      deadlineAt: '2026-12-04T12:00:02.000Z',
+    });
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <QuizView attemptId={activeAttempt.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await act(async () => {
+      vi.advanceTimersByTime(2000);
+      await Promise.resolve();
+    });
+
+    vi.useRealTimers();
+
+    await waitFor(() =>
+      expect(toastErrorMock).toHaveBeenCalledWith(uzMessages.practice.errors.finishFailed),
+    );
+    const retryButton = await screen.findByRole('button', { name: uzMessages.common.retry });
+
+    shouldFail = false;
+    const user = userEvent.setup();
+    await user.click(retryButton);
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/natija/${activeAttempt.id}`));
   });

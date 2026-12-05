@@ -2,7 +2,7 @@
 
 import { Clock, LayoutGrid } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AttemptItemView, AttemptView } from '@/entities/attempt';
 import { FinishAttemptButton } from '@/features/finish-attempt';
 import { cn } from '@/shared/lib';
@@ -41,7 +41,7 @@ export type ExamBarProps = Readonly<{
   serverNow: string;
   deadlineAt: string | null;
   onSelectPosition: (position: number) => void;
-  onTimeUp?: (() => void) | undefined;
+  onTimeUp?: (() => void | boolean | Promise<void | boolean>) | undefined;
   onFinished?: ((attempt: AttemptView) => void) | undefined;
   className?: string | undefined;
 }>;
@@ -68,7 +68,36 @@ export function ExamBar({
   const [remainingSeconds, setRemainingSeconds] = useState(() =>
     deadlineAt ? computeRemainingSeconds(deadlineAt, serverOffsetMs) : 0,
   );
+  const [timeUpFailed, setTimeUpFailed] = useState(false);
   const timeUpCalledRef = useRef(false);
+  const timeUpFailedRef = useRef(false);
+  const onTimeUpRef = useRef(onTimeUp);
+
+  useEffect(() => {
+    onTimeUpRef.current = onTimeUp;
+  }, [onTimeUp]);
+
+  const triggerTimeUp = useCallback(async () => {
+    if (timeUpCalledRef.current) {
+      return;
+    }
+    timeUpCalledRef.current = true;
+    timeUpFailedRef.current = false;
+    setTimeUpFailed(false);
+
+    try {
+      const result = await onTimeUpRef.current?.();
+      if (result === false) {
+        timeUpCalledRef.current = false;
+        timeUpFailedRef.current = true;
+        setTimeUpFailed(true);
+      }
+    } catch {
+      timeUpCalledRef.current = false;
+      timeUpFailedRef.current = true;
+      setTimeUpFailed(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (!deadlineAt) {
@@ -78,16 +107,15 @@ export function ExamBar({
     const tick = () => {
       const next = computeRemainingSeconds(deadlineAt, serverOffsetMs);
       setRemainingSeconds(next);
-      if (next === 0 && !timeUpCalledRef.current) {
-        timeUpCalledRef.current = true;
-        onTimeUp?.();
+      if (next === 0 && !timeUpCalledRef.current && !timeUpFailedRef.current) {
+        void triggerTimeUp();
       }
     };
 
     tick();
     const interval = window.setInterval(tick, 1000);
     return () => window.clearInterval(interval);
-  }, [deadlineAt, onTimeUp, serverOffsetMs]);
+  }, [deadlineAt, serverOffsetMs, triggerTimeUp]);
 
   const unansweredCount = items.filter((item) => !item.answer).length;
   const isWarning = deadlineAt !== null && remainingSeconds <= 300;
@@ -105,6 +133,12 @@ export function ExamBar({
               <Clock className="size-3.5" aria-hidden="true" />
               <span>{formatDuration(remainingSeconds)}</span>
             </Badge>
+          ) : null}
+
+          {timeUpFailed ? (
+            <Button type="button" variant="outline" size="sm" onClick={() => void triggerTimeUp()}>
+              {tCommon('retry')}
+            </Button>
           ) : null}
 
           <Sheet open={mapOpen} onOpenChange={setMapOpen}>

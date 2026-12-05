@@ -75,6 +75,7 @@ export const AttemptItemViewSchema = z.object({
   options: z.array(I18nTextSchema).nullable(),
   answer: AttemptAnswerSchema.nullable(),
   flagged: z.boolean(),
+  isSaved: z.boolean().optional(),
   answeredAt: z.string().nullable(),
   isCorrect: z.boolean().optional(),
   correctIndex: z.number().int().min(0).max(3).nullable().optional(),
@@ -174,6 +175,8 @@ export const NotebookResponseSchema = z.object({
     wrong: z.number().int().nonnegative(),
     saved: z.number().int().nonnegative(),
   }),
+  page: z.number().int().min(1).optional(),
+  size: z.number().int().min(1).optional(),
 });
 export type NotebookResponse = z.infer<typeof NotebookResponseSchema>;
 
