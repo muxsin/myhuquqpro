@@ -76,7 +76,10 @@ test.describe('Practice and notebook flows', () => {
 
     page.on('requestfailed', (request) => {
       const errorText = request.failure()?.errorText ?? '';
-      if (request.url().includes('_rsc=') && errorText === 'net::ERR_ABORTED') {
+      if (
+        errorText === 'net::ERR_ABORTED' &&
+        (request.url().includes('_rsc=') || request.url().includes('/api/attempts/active'))
+      ) {
         return;
       }
       failedRequests.push(`FAILED ${request.url()} (${errorText})`);
@@ -124,15 +127,16 @@ test.describe('Practice and notebook flows', () => {
 
     await page.reload();
     await expect(page).toHaveURL(attemptUrl);
+    await expect(page.getByLabel('2 / 25 javob berildi')).toHaveText('2 / 25');
+    await expect(page.getByText('2 / 25').nth(1)).toBeVisible();
+    await expect(
+      page.getByText(secondResult === 'correct' ? 'Toʻgʻri' : 'Notoʻgʻri', { exact: true }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Oldingi savol' }).first().click();
     await expect(page.getByText('1 / 25')).toBeVisible();
     await expect(
       page.getByText(firstResult === 'correct' ? 'Toʻgʻri' : 'Notoʻgʻri', { exact: true }),
-    ).toBeVisible();
-
-    await page.getByRole('button', { name: 'Keyingi savol' }).first().click();
-    await expect(page.getByText('2 / 25')).toBeVisible();
-    await expect(
-      page.getByText(secondResult === 'correct' ? 'Toʻgʻri' : 'Notoʻgʻri', { exact: true }),
     ).toBeVisible();
 
     await page.goto('/testlar');

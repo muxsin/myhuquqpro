@@ -18,29 +18,31 @@ app/[locale]/kirish/ auth.spec.ts
 app/[locale]/royxatdan-otish/ auth.spec.ts
 app/[locale]/parol-tiklash/ auth.spec.ts
 app/[locale]/profil/ auth.spec.ts
-src/entities/attempt/ practice.spec.ts
+src/entities/attempt/ practice.spec.ts exam.spec.ts
 src/entities/question/ practice.spec.ts
 src/entities/topic/ practice.spec.ts
-src/entities/user/ practice.spec.ts
+src/entities/user/ practice.spec.ts exam.spec.ts
 src/features/start-attempt/ practice.spec.ts
 src/features/answer-question/ practice.spec.ts
 src/features/toggle-flag/ practice.spec.ts
 src/features/toggle-saved/ practice.spec.ts
 src/features/finish-attempt/ practice.spec.ts
 src/features/clear-notebook/ practice.spec.ts
-src/widgets/question-card/ practice.spec.ts
-src/widgets/exam-bar/ practice.spec.ts
-src/widgets/result-summary/ practice.spec.ts
-src/widgets/attempt-review/ practice.spec.ts
+src/widgets/question-card/ practice.spec.ts exam.spec.ts
+src/widgets/exam-bar/ practice.spec.ts exam.spec.ts
+src/widgets/result-summary/ practice.spec.ts exam.spec.ts
+src/widgets/attempt-review/ practice.spec.ts exam.spec.ts
 src/widgets/leaderboard/ practice.spec.ts
 src/widgets/notebook-list/ practice.spec.ts
 src/views/topics/ practice.spec.ts
 src/views/topic/ practice.spec.ts
-src/views/quiz/ practice.spec.ts
-src/views/result/ practice.spec.ts
+src/views/quiz/ practice.spec.ts exam.spec.ts
+src/views/result/ practice.spec.ts exam.spec.ts
+src/views/exam-intro/ exam.spec.ts
 src/views/notebook/ practice.spec.ts
 src/views/results-history/ practice.spec.ts
 app/[locale]/testlar/ practice.spec.ts
+app/[locale]/imtihon/ exam.spec.ts
 app/[locale]/test/ practice.spec.ts
 app/[locale]/natija/ practice.spec.ts
 app/[locale]/profil/xatolar/ practice.spec.ts

@@ -41,7 +41,7 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 - [x] front `features/finish-attempt`: confirm text with unanswered count; reuse in exam
 - [x] front `views/exam-intro` (`/imtihon`, ISR): format (45 savol: 32 + 3 + 10, 90 daqiqa), start; signed out → sign-in link; not PRO → `ProLock` opening `ProOffer` (plan 010); active exam → "Davom ettirish" or "Yangi boshlash" (confirm, old one expires)
 - [x] front `views/result`: label "Imtihon natijasi", section label in review rows, retry
-- [ ] e2e `front/e2e/exam.spec.ts`: PRO user starts, answers, refreshes mid-exam, finishes; non-PRO sees `ProLock`
+- [x] e2e `front/e2e/exam.spec.ts`: PRO user starts, answers, refreshes mid-exam, finishes; non-PRO sees `ProLock`
 - [ ] docs: api.md, spec/03 link to this plan, codebase map
 
 ## 5. Files
@@ -62,21 +62,21 @@ Alternatives: a separate exam engine (duplicates scoring and rewards); client co
 ## 6. Acceptance criteria
 
 - [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: success, 401/403/404/422, abuse cases
+- [x] Backend tests: success, 401/403/404/422, abuse cases
 - [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
 - [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [ ] knowledge-base and codebase map updated
-- [ ] Guest → 401; signed in without PRO or with `pro_until` in the past → 403 `PRO_REQUIRED`; PRO → 201
-- [ ] Exam has exactly 45 items: positions 0-31 `type = mcq` from `practice`/`cert_y1`, 32-34 one `scenario_set_id`, 35-44 `cert_open`; no duplicate question ids
-- [ ] `deadline_at = started_at + 90 min`; answer at deadline + 10 s accepted, at deadline + 11 s → 409 and the attempt is finished from saved answers
-- [ ] No answer, flag or resume response before finish contains correctness, keys, accepted answers or explanations
-- [ ] Changing an answer twice keeps only the last; finish twice → same result, one ledger row
-- [ ] 36 / 45 → 80% → A; 40 / 45 → 89% → A; 41 / 45 → 91% → A+; 17 / 45 → 38% → Tayyor emas
-- [ ] Retry: same 45 ids in the same order, new option order, new 90-minute deadline; refused with 403 if PRO ended
-- [ ] PRO expiring during an active exam does not block answers or finish
-- [ ] Refresh mid-exam restores answers, flags, position and the remaining time within 2 s
-- [ ] Timer badge turns warning at 04:59; at 00:00 the result page opens
-- [ ] Front bundle and messages do not contain `HUQUQ2026`, `PRO2026` or `SERTIFIKAT` codes
+- [x] Guest → 401; signed in without PRO or with `pro_until` in the past → 403 `PRO_REQUIRED`; PRO → 201
+- [x] Exam has exactly 45 items: positions 0-31 `type = mcq` from `practice`/`cert_y1`, 32-34 one `scenario_set_id`, 35-44 `cert_open`; no duplicate question ids
+- [x] `deadline_at = started_at + 90 min`; answer at deadline + 10 s accepted, at deadline + 11 s → 409 and the attempt is finished from saved answers
+- [x] No answer, flag or resume response before finish contains correctness, keys, accepted answers or explanations
+- [x] Changing an answer twice keeps only the last; finish twice → same result, one ledger row
+- [x] 36 / 45 → 80% → A; 40 / 45 → 89% → A; 41 / 45 → 91% → A+; 17 / 45 → 38% → Tayyor emas
+- [x] Retry: same 45 ids in the same order, new option order, new 90-minute deadline; refused with 403 if PRO ended
+- [x] PRO expiring during an active exam does not block answers or finish
+- [x] Refresh mid-exam restores answers, flags, position and the remaining time within 2 s
+- [x] Timer badge turns warning at 04:59; at 00:00 the result page opens
+- [x] Front bundle and messages do not contain `HUQUQ2026`, `PRO2026` or `SERTIFIKAT` codes
 
 ## 7. Risks and notes
 
