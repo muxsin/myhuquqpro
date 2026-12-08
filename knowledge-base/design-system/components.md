@@ -45,7 +45,12 @@ Not ported (no use here): money, quantity, colour, FIFO, import, source and prin
 | `ShopItemCard`       | `entities/shop-item`           | Category badge, price in so'm (`tabular-nums`), title, 3-line description, order button |
 | `OrderDialog`        | `features/order-shop-item`     | Contacts + card details modal; confirm opens Telegram and copies order text |
 | `CoinBalance`        | `entities/user`                | Number with coin icon, tabular digits |
-| `DuelInvite`         | `features/create-duel`         | Mode choice (link or live), copy link, share to Telegram |
+| `DuelInvite`         | `features/create-duel`         | Link-mode duel creation card (25 questions, 7 d TTL, guest sign-in or create) |
+| `ShareDuelBox`       | `features/share-duel`          | Read-only duel URL input, copy link button (2 s check + toast), Telegram share link |
+| `JoinDuelButton`     | `features/join-duel`           | FormError + accept challenge button (`POST /duels/:slug/join`) |
+| `DuelStatusBadge`    | `entities/duel`                | `Badge` mapping `waiting`/`in_progress`/`finished`/`expired`/`abandoned` |
+| `DuelResult`         | `widgets/duel-result`          | Outcome header + 2-column seat comparison cards (`tabular-nums` score + `mm:ss`, `(Siz)` tag) |
+| `MyDuelsList`        | `widgets/my-duels`             | Paginated duel history card (`10/page`) with opponent, status/result badges, continue/view action |
 | `DuelScoreboard`     | `widgets/duel-live`            | Both players, progress, live score |
 | `LanguageSwitch`     | `features/language-switch`     | Segmented UZ RU EN |
 | `DevFrame`           | `views/dev`                    | Full-screen iframe of `https://www.muxsinjon.uz/dev` with fallback link |

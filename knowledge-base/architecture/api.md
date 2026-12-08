@@ -17,16 +17,16 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 | GET `/me/notebook?tab&page&size` | user | `tab=wrong\|saved`, `page`, `size` ≤ 50 → `{ items, counts: { wrong, saved }, page, size }` (keys redacted if unattempted or in an active attempt) |
 | PUT/DELETE `/me/notebook/saved/:questionId` | user | `{ saved }` (`PUT` requires seen question; 403 if unseen) |
 | DELETE `/me/notebook/wrong/:questionId` · `/me/notebook?tab=wrong\|saved` | user | `{ ok: true }` · `{ cleared }` |
-| GET `/me/duels?page` | user | my duels: opponent, scores, result, status |
+| GET `/me/duels?page&size` | user | `no-store`; `page` ≥ 1 (default 1), `size` ≤ 50 (default 10) → `200 { items, total, page, size }`; `MyDuelItem`: `slug`, `mode`, `status`, `mySeat`, `myAttemptId`, `myCorrectCount`, `myDurationMs`, `opponentName`, `opponentCorrectCount`, `opponentDurationMs`, `result`, `questionCount`, `createdAt`, `expiresAt`, `finishedAt` |
 
 ## Tests
 
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
 | GET `/topics` | any | `{ topics }` with `practiceCount` (Redis cached 1 h) |
-| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → `AttemptView` (`serverNow`, `deadlineAt`, items with `isSaved` & `section`, no keys; exam: 401/403 `PRO_REQUIRED`, fixed 90 min, 45 items from `mhp:exams:pool:{y1,y2,open}`; `legal_en`: guest-open, `practice` mode, no timer, 15 items from bank `legal_en`, skips `bestPercent`/`bestGrade`) |
+| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → `AttemptView` (`serverNow`, `deadlineAt`, items with `isSaved` & `section`, no keys; exam: 401/403 `PRO_REQUIRED`, fixed 90 min, 45 items from `mhp:exams:pool:{y1,y2,open}`; `legal_en`: guest-open, `practice` mode, no timer, 15 items from bank `legal_en`, skips `bestPercent`/`bestGrade`; `duel` rejected with 422 `VALIDATION_ERROR`) |
 | GET `/attempts/active` | any | `{ attempt: AttemptView \| null }` (guests by `mhp_guest` cookie) |
-| GET `/attempts/:id` | owner of attempt | `AttemptView` (unfinished items omit keys/explanation; finished includes `topicBreakdown` + review keys) |
+| GET `/attempts/:id` | owner of attempt | `AttemptView` (unfinished items omit keys/explanation; finished includes `topicBreakdown` + review keys; `duel: { slug } \| null` when `kind === 'duel'`) |
 | POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: `{ position, answeredAt, isCorrect, correctIndex, displayAnswer, explanation }`; exam: `{ saved: true, position, answeredAt }` (`answer: null` clears) |
 | POST `/attempts/:id/flag` | owner | `{ position }` → `{ position, flagged }` |
 | POST `/attempts/:id/finish` | owner | `AttemptView` (score, grade, rewards, `topicBreakdown`, review, `certificateCode?` on `course_s3` ≥ 90%) |
@@ -45,7 +45,15 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 
 ## Duel
 
-POST `/duels` `{ mode }` (live without Redis: 503 `LIVE_UNAVAILABLE`) · GET `/duels/:slug` · POST `/duels/:slug/join` · link mode plays through its attempt endpoints · live mode uses Socket.IO ([realtime.md](realtime.md)).
+All endpoints require auth and set `Cache-Control: no-store`.
+
+| Method + path | Who | Does |
+| ------------- | --- | ---- |
+| POST `/duels` | user | `{ mode: 'link' \| 'live' }` (10/h per user) → `201 { slug, attemptId }` (25 unseen-first active `practice` MCQs, 7 d TTL, seat 1 + `duel` attempt); 401 `UNAUTHORIZED`, 422 `VALIDATION_ERROR`, 429 `RATE_LIMITED`, 503 `LIVE_UNAVAILABLE` (`live`) |
+| GET `/duels/:slug` | user | lazily expires past-due `waiting` link duels → `200 { slug, mode, status, questionCount, expiresAt, finishedAt, seats: [{ seat, name, finished, correctCount, durationMs, result }], me: { seat, attemptId } \| null }` (creator stats `null` until finished; no keys); 401, 404, 422 |
+| POST `/duels/:slug/join` | user | inserts seat 2 + `duel` attempt (`status -> 'in_progress'`), repeat join by seat 2 returns existing attempt → `200 { slug, attemptId }`; 401, 403 creator, 404, 409 (seat 1 unfinished / seat 2 taken / not `waiting`), 410 `GONE` (expired), 422, 503 `LIVE_UNAVAILABLE` |
+
+Link mode plays through `/attempts/:id` (`kind: 'duel'`, `mode: 'exam'`, no timer; `onFinish` settles seat score/duration and winner). Live mode uses Socket.IO ([realtime.md](realtime.md)).
 
 ## PRO, shop, content
 
