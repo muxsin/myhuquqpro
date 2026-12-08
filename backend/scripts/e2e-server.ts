@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import express from 'express';
@@ -23,6 +23,8 @@ import {
 import { createDb } from '../src/core/db/client.js';
 import { PG_ERROR, isPgError } from '../src/core/db/errors.js';
 import { users } from '../src/core/db/schema/accounts.js';
+import { attemptItems } from '../src/core/db/schema/activity.js';
+import { questions } from '../src/core/db/schema/content.js';
 import { proEvents } from '../src/core/db/schema/pro.js';
 import { withTx } from '../src/core/db/tx.js';
 import { createShutdown } from '../src/core/http/graceful-shutdown.js';
@@ -55,6 +57,13 @@ const grantProBodySchema = z.object({
   email: z.email().trim().toLowerCase(),
   days: z.number().int().min(-3650).max(3650),
 });
+
+const setNameBodySchema = z.object({
+  email: z.email().trim().toLowerCase(),
+  name: z.string().max(60),
+});
+
+const attemptIdParamSchema = z.uuid();
 
 function nonEmpty(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -256,6 +265,86 @@ async function start(): Promise<void> {
       }
     },
   );
+
+  outerApp.post(
+    '/__e2e/set-name',
+    express.json({ limit: JSON_BODY_LIMIT }),
+    async (req, res, next) => {
+      try {
+        res.set('Cache-Control', 'no-store');
+        const parsed = setNameBodySchema.safeParse(req.body);
+        if (!parsed.success) {
+          res
+            .status(422)
+            .json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid set-name payload' } });
+          return;
+        }
+
+        const [updated] = await database.db
+          .update(users)
+          .set({ name: parsed.data.name })
+          .where(and(eq(users.email, parsed.data.email), isNull(users.deletedAt)))
+          .returning({ id: users.id, email: users.email, name: users.name });
+
+        if (!updated) {
+          res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User not found' } });
+          return;
+        }
+
+        res.status(200).json(updated);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  outerApp.get('/__e2e/attempt-answers/:attemptId', async (req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      const parsedId = attemptIdParamSchema.safeParse(req.params.attemptId);
+      if (!parsedId.success) {
+        res.status(422).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid attemptId' } });
+        return;
+      }
+
+      const rows = await database.db
+        .select({
+          position: attemptItems.position,
+          optionOrder: attemptItems.optionOrder,
+          type: questions.type,
+          correctIndex: questions.correctIndex,
+          acceptedAnswers: questions.acceptedAnswers,
+        })
+        .from(attemptItems)
+        .innerJoin(questions, eq(attemptItems.questionId, questions.id))
+        .where(eq(attemptItems.attemptId, parsedId.data))
+        .orderBy(asc(attemptItems.position));
+
+      if (rows.length === 0) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Attempt items not found' } });
+        return;
+      }
+
+      const items = rows.map((row) => {
+        const uiCorrectIndex =
+          row.type === 'mcq' && row.correctIndex !== null
+            ? row.optionOrder
+              ? row.optionOrder.indexOf(row.correctIndex)
+              : row.correctIndex
+            : null;
+        return {
+          position: row.position,
+          type: row.type,
+          correctIndex: uiCorrectIndex,
+          acceptedAnswer: row.acceptedAnswers?.[0] ?? null,
+        };
+      });
+
+      res.status(200).json({ attemptId: parsedId.data, items });
+    } catch (error) {
+      next(error);
+    }
+  });
 
   outerApp.use(innerApp);
 
