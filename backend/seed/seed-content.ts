@@ -25,6 +25,7 @@ import {
 import { withTx } from '../src/core/db/tx.js';
 import type { RootDatabase, Tx } from '../src/core/db/tx.js';
 import { createLogger } from '../src/core/logger/logger.js';
+import { syncLegalEnglishQuestions } from '../src/modules/legal-english/legal-english.questions.js';
 import {
   articlesSeedFileSchema,
   cheatsheetItemsSeedFileSchema,
@@ -625,23 +626,22 @@ export async function seedContent(
   const bundle = loadAndValidateSeedContent(options.contentDir);
 
   const entities: Record<string, EntitySeedStats> = {};
-  entities['topics'] = await withTx(db, (tx) => upsertTopics(tx, bundle.topics));
-  entities['scenario_sets'] = await withTx(db, (tx) => upsertScenarioSets(tx, bundle.scenarioSets));
-  entities['questions'] = await withTx(db, (tx) => upsertQuestions(tx, bundle.questions));
-  entities['lectures'] = await withTx(db, (tx) => upsertLectures(tx, bundle.lectures));
-  entities['articles'] = await withTx(db, (tx) => upsertArticles(tx, bundle.articles));
-  entities['cheatsheet_items'] = await withTx(db, (tx) =>
-    upsertCheatsheetItems(tx, bundle.cheatsheetItems),
-  );
-  entities['laws'] = await withTx(db, (tx) => upsertLaws(tx, bundle.laws));
-  entities['legal_terms'] = await withTx(db, (tx) => upsertLegalTerms(tx, bundle.legalTerms));
-  entities['collocations'] = await withTx(db, (tx) => upsertCollocations(tx, bundle.collocations));
-  entities['consulting_cases'] = await withTx(db, (tx) =>
-    upsertConsultingCases(tx, bundle.consultingCases),
-  );
-  entities['shop_items'] = await withTx(db, (tx) => upsertShopItems(tx, bundle.shopItems));
-  entities['landing_pages'] = await withTx(db, (tx) => upsertLandingPages(tx, bundle.landingPages));
-  entities['site_settings'] = await withTx(db, (tx) => upsertTickerSetting(tx, bundle.ticker));
+  await withTx(db, async (tx) => {
+    entities['topics'] = await upsertTopics(tx, bundle.topics);
+    entities['scenario_sets'] = await upsertScenarioSets(tx, bundle.scenarioSets);
+    entities['questions'] = await upsertQuestions(tx, bundle.questions);
+    entities['lectures'] = await upsertLectures(tx, bundle.lectures);
+    entities['articles'] = await upsertArticles(tx, bundle.articles);
+    entities['cheatsheet_items'] = await upsertCheatsheetItems(tx, bundle.cheatsheetItems);
+    entities['laws'] = await upsertLaws(tx, bundle.laws);
+    entities['legal_terms'] = await upsertLegalTerms(tx, bundle.legalTerms);
+    entities['legal_en_questions'] = await syncLegalEnglishQuestions(tx);
+    entities['collocations'] = await upsertCollocations(tx, bundle.collocations);
+    entities['consulting_cases'] = await upsertConsultingCases(tx, bundle.consultingCases);
+    entities['shop_items'] = await upsertShopItems(tx, bundle.shopItems);
+    entities['landing_pages'] = await upsertLandingPages(tx, bundle.landingPages);
+    entities['site_settings'] = await upsertTickerSetting(tx, bundle.ticker);
+  });
 
   const totalChanges = Object.values(entities).reduce(
     (sum, stats) => sum + stats.inserted + stats.updated,
