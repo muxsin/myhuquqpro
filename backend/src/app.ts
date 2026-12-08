@@ -25,6 +25,12 @@ import type { Logger } from './core/logger/logger.js';
 import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import {
+  createCertificatesRouter,
+  createMyCertificatesRouter,
+} from './modules/course/certificates.routes.js';
+import { createCourseS2Policy, createCourseS3Policy } from './modules/course/course.policies.js';
+import { createCourseRouter } from './modules/course/course.routes.js';
 import { createExamPolicy } from './modules/exams/exam.policy.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import { createAttemptsRouter } from './modules/practice/attempts.routes.js';
@@ -137,6 +143,9 @@ export function createApp({
     );
     app.use(API_PREFIX, createUsersRouter({ db: db.db, guards }));
     app.use(`${API_PREFIX}/topics`, createTopicsRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/course`, createCourseRouter({ db: db.db, redis, logger, guards, now }));
+    app.use(`${API_PREFIX}/certificates`, createCertificatesRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/me/certificates`, createMyCertificatesRouter({ db: db.db, guards }));
     app.use(`${API_PREFIX}/me/notebook`, createNotebookRouter({ db: db.db, guards, now }));
     app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
     app.use(
@@ -149,6 +158,8 @@ export function createApp({
       createPracticePolicy(),
       createNotebookPolicy(),
       createExamPolicy({ db: db.db, redis, logger }),
+      createCourseS2Policy(),
+      createCourseS3Policy(),
       ...(extraAttemptPolicies ?? []),
     ];
     app.use(
