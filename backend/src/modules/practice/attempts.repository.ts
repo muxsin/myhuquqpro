@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type { AttemptGrade, SelectedAttemptItem } from '../../core/attempts/policy.js';
 import {
   attempts,
@@ -63,7 +63,7 @@ export async function findLatestActiveAttemptByOwner(
   const [row] = await executor
     .select()
     .from(attempts)
-    .where(and(ownerPredicate(owner), eq(attempts.status, 'active')))
+    .where(and(ownerPredicate(owner), eq(attempts.status, 'active'), ne(attempts.kind, 'duel')))
     .orderBy(desc(attempts.startedAt))
     .limit(1);
   return row;
@@ -73,7 +73,7 @@ export async function expireActiveAttemptsForOwner(tx: Tx, owner: AttemptOwnerRe
   await tx
     .update(attempts)
     .set({ status: 'expired' })
-    .where(and(ownerPredicate(owner), eq(attempts.status, 'active')));
+    .where(and(ownerPredicate(owner), eq(attempts.status, 'active'), ne(attempts.kind, 'duel')));
 }
 
 export async function insertAttemptWithItems(

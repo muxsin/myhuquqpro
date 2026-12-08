@@ -28,5 +28,19 @@ export function resolveSafeNextPath(next: string | null | undefined, fallback: s
   }
 
   const strippedPathname = parsed.pathname.replace(LOCALE_PREFIX_RE, '') || '/';
-  return `${strippedPathname}${parsed.search}${parsed.hash}`;
+  if (!strippedPathname.startsWith('/') || strippedPathname.startsWith('//')) {
+    return fallback;
+  }
+
+  const candidate = `${strippedPathname}${parsed.search}${parsed.hash}`;
+  try {
+    const reparsed = new URL(candidate, 'http://localhost');
+    if (reparsed.origin !== 'http://localhost') {
+      return fallback;
+    }
+  } catch {
+    return fallback;
+  }
+
+  return candidate;
 }

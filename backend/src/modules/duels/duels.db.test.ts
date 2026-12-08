@@ -25,7 +25,11 @@ import { insertTopic, insertUser } from '../../../tests/helpers/db-fixtures.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { attemptViewSchema, examAnswerResponseSchema } from '../practice/attempts.schema.js';
+import {
+  activeAttemptResponseSchema,
+  attemptViewSchema,
+  examAnswerResponseSchema,
+} from '../practice/attempts.schema.js';
 import {
   createDuelResponseSchema,
   duelViewResponseSchema,
@@ -737,5 +741,102 @@ describe('link-mode duels (DB)', () => {
     const liveRes = await request(app).post('/api/duels/LiveRow123/join').set('Cookie', oCookie);
     expect(liveRes.status).toBe(503);
     expect(errorBody(liveRes).error.code).toBe('LIVE_UNAVAILABLE');
+  });
+
+  it('keeps active duel attempts independent of practice/active attempts for both seats', async () => {
+    await seedDuelQuestionBank(t.db);
+    const userA = await insertUser(t.db, { email: 'indep-a@example.uz', name: 'Player A' });
+    const userB = await insertUser(t.db, { email: 'indep-b@example.uz', name: 'Player B' });
+    const { app } = buildTestApp({ db: { ping: () => Promise.resolve(true), db: t.db } });
+    const aCookie = await makeAccessCookie(userA.id);
+    const bCookie = await makeAccessCookie(userB.id);
+
+    const d1 = createDuelResponseSchema.parse(
+      (await request(app).post('/api/duels').set('Cookie', aCookie).send({ mode: 'link' })).body,
+    );
+
+    const aActiveBeforePractice = activeAttemptResponseSchema.parse(
+      (await request(app).get('/api/attempts/active').set('Cookie', aCookie)).body,
+    );
+    expect(aActiveBeforePractice.attempt).toBeNull();
+
+    const pA = attemptViewSchema.parse(
+      (
+        await request(app)
+          .post('/api/attempts')
+          .set('Cookie', aCookie)
+          .send({ kind: 'practice', topicId: 'konstitutsiya' })
+      ).body,
+    );
+    const aActiveDuringPractice = activeAttemptResponseSchema.parse(
+      (await request(app).get('/api/attempts/active').set('Cookie', aCookie)).body,
+    );
+    expect(aActiveDuringPractice.attempt?.id).toBe(pA.id);
+
+    const pAFin = await request(app).post(`/api/attempts/${pA.id}/finish`).set('Cookie', aCookie);
+    expect(pAFin.status).toBe(200);
+
+    const d2 = createDuelResponseSchema.parse(
+      (await request(app).post('/api/duels').set('Cookie', aCookie).send({ mode: 'link' })).body,
+    );
+
+    const [a1Row] = await t.db.select().from(attempts).where(eq(attempts.id, d1.attemptId));
+    const [a2Row] = await t.db.select().from(attempts).where(eq(attempts.id, d2.attemptId));
+    expect(a1Row!.status).toBe('active');
+    expect(a2Row!.status).toBe('active');
+
+    const d1FinA = await request(app)
+      .post(`/api/attempts/${d1.attemptId}/finish`)
+      .set('Cookie', aCookie);
+    expect(d1FinA.status).toBe(200);
+    const d2FinA = await request(app)
+      .post(`/api/attempts/${d2.attemptId}/finish`)
+      .set('Cookie', aCookie);
+    expect(d2FinA.status).toBe(200);
+
+    const pB1 = attemptViewSchema.parse(
+      (
+        await request(app)
+          .post('/api/attempts')
+          .set('Cookie', bCookie)
+          .send({ kind: 'practice', topicId: 'konstitutsiya' })
+      ).body,
+    );
+    const joinedD1 = joinDuelResponseSchema.parse(
+      (await request(app).post(`/api/duels/${d1.slug}/join`).set('Cookie', bCookie)).body,
+    );
+
+    const bActiveAfterJoin = activeAttemptResponseSchema.parse(
+      (await request(app).get('/api/attempts/active').set('Cookie', bCookie)).body,
+    );
+    expect(bActiveAfterJoin.attempt?.id).toBe(pB1.id);
+
+    const pB2 = attemptViewSchema.parse(
+      (
+        await request(app)
+          .post('/api/attempts')
+          .set('Cookie', bCookie)
+          .send({ kind: 'practice', topicId: 'mehnat' })
+      ).body,
+    );
+    const [pB1Row] = await t.db.select().from(attempts).where(eq(attempts.id, pB1.id));
+    const [pB2Row] = await t.db.select().from(attempts).where(eq(attempts.id, pB2.id));
+    const [d1BAttemptRow] = await t.db
+      .select()
+      .from(attempts)
+      .where(eq(attempts.id, joinedD1.attemptId));
+    expect(pB1Row!.status).toBe('expired');
+    expect(pB2Row!.status).toBe('active');
+    expect(d1BAttemptRow!.status).toBe('active');
+
+    const d1FinB = await request(app)
+      .post(`/api/attempts/${joinedD1.attemptId}/finish`)
+      .set('Cookie', bCookie);
+    expect(d1FinB.status).toBe(200);
+
+    const settledD1 = duelViewResponseSchema.parse(
+      (await request(app).get(`/api/duels/${d1.slug}`).set('Cookie', aCookie)).body,
+    );
+    expect(settledD1.status).toBe('finished');
   });
 });

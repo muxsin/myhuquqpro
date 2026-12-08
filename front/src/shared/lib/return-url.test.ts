@@ -23,5 +23,9 @@ describe('resolveSafeNextPath', () => {
     expect(resolveSafeNextPath('/\\evil.example', fallback)).toBe(fallback);
     expect(resolveSafeNextPath('javascript:alert(1)', fallback)).toBe(fallback);
     expect(resolveSafeNextPath('/duel/x\nSet-Cookie:a=1', fallback)).toBe(fallback);
+    expect(resolveSafeNextPath('/en//evil.com', fallback)).toBe(fallback);
+    expect(resolveSafeNextPath('/ru//evil.com', fallback)).toBe(fallback);
+    expect(resolveSafeNextPath('/uz//evil.com', fallback)).toBe(fallback);
+    expect(resolveSafeNextPath('/en///evil.com', fallback)).toBe(fallback);
   });
 });

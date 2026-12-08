@@ -111,9 +111,12 @@ async function persistNewAttemptInTx(
     deadlineAt: Date | null;
     selectedItems: readonly SelectedAttemptItem[];
     userIdForSeen: string | null;
+    expirePreviousActive?: boolean;
   },
 ): Promise<Attempt> {
-  await expireActiveAttemptsForOwner(tx, input.owner);
+  if (input.expirePreviousActive ?? true) {
+    await expireActiveAttemptsForOwner(tx, input.owner);
+  }
 
   const created = await insertAttemptWithItems(
     tx,
@@ -168,6 +171,7 @@ export async function createDuelAttemptInTx(
     deadlineAt: null,
     selectedItems: input.items,
     userIdForSeen: input.userId,
+    expirePreviousActive: false,
   });
 }
 
