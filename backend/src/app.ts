@@ -15,6 +15,7 @@ import {
   RATE_LIMIT_WINDOW_MS,
   REQUEST_ID_HEADER,
 } from './core/config/constants.js';
+import { ARTICLE_ADMIN_JSON_BODY_LIMIT } from './core/config/articles.js';
 import type { Env } from './core/config/env.js';
 import type { DbHandle } from './core/db/client.js';
 import { createErrorHandler } from './core/http/error-handler.js';
@@ -26,6 +27,7 @@ import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createRevalidator } from './core/revalidate/revalidate.js';
 import type { Revalidator } from './core/revalidate/revalidate.js';
+import { createAdminArticlesRouter } from './modules/articles/articles.admin.routes.js';
 import { createArticlesRouter } from './modules/articles/articles.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import {
@@ -122,6 +124,7 @@ export function createApp({
       logger,
     }),
   );
+  app.use(`${API_PREFIX}/admin/articles`, express.json({ limit: ARTICLE_ADMIN_JSON_BODY_LIMIT }));
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
 
@@ -137,13 +140,13 @@ export function createApp({
     const resolvedGoogle =
       googleVerifier ?? createGoogleVerifier({ clientId: env.GOOGLE_CLIENT_ID });
     const resolvedMailer = mailer ?? createMailer({ env, logger });
-    if (!revalidator) {
+    const resolvedRevalidator =
+      revalidator ??
       createRevalidator({
         url: env.REVALIDATE_URL,
         secret: env.REVALIDATE_SECRET,
         logger,
       });
-    }
     app.use(
       `${API_PREFIX}/auth`,
       createAuthRouter({
@@ -167,6 +170,18 @@ export function createApp({
     app.use(`${API_PREFIX}/pro`, createProRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/shop`, createShopRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/articles`, createArticlesRouter({ db: db.db, redis, logger }));
+    app.use(
+      `${API_PREFIX}/admin/articles`,
+      createAdminArticlesRouter({
+        db: db.db,
+        env,
+        redis,
+        logger,
+        guards,
+        revalidator: resolvedRevalidator,
+        now,
+      }),
+    );
     app.use(
       `${API_PREFIX}/leaderboard`,
       createLeaderboardRouter({ db: db.db, redis, logger, guards }),
