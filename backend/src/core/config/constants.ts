@@ -146,3 +146,14 @@ export const EXAM_POOL_CACHE_PREFIX = 'mhp:exams:pool:';
 export const EXAM_POOL_CACHE_TTL_SECONDS = 3_600;
 export const EXAM_POOL_PARTS = ['y1', 'y2', 'open'] as const;
 export type ExamPoolPart = (typeof EXAM_POOL_PARTS)[number];
+
+export const COURSE_S2_QUESTION_COUNT = 15;
+export const COURSE_S2_PASS_PERCENT = 80;
+export const COURSE_S3_QUESTION_COUNT = 20;
+export const COURSE_S3_MINUTES = 12;
+export const COURSE_S3_PASS_PERCENT = 90;
+export const CERTIFICATE_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const CERTIFICATE_CODE_RE = /^MHP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+export const CERTIFICATE_VERIFY_RATE_LIMIT = 30;
+export const LECTURES_CACHE_PREFIX = 'mhp:course:lectures:';
+export const LECTURES_CACHE_TTL_SECONDS = 3_600;
