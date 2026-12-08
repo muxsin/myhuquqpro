@@ -29,3 +29,9 @@ export type AudioSpeechRate = (typeof AUDIO_SPEECH_RATES)[number];
 export const LEGAL_EN_SPEECH_RATE = 0.92;
 export const LEGAL_EN_QUESTION_COUNT = 15;
 export const AUDIO_CHANNEL_SHOP_ITEM_ID = 'sp15';
+
+export const DUEL_QUESTION_COUNT = 25;
+export const DUEL_LINK_TTL_DAYS = 7;
+export const DUEL_NAME_MAX_LENGTH = 60;
+export const DUEL_PAGE_SIZE_DEFAULT = 10;
+export const DUEL_SLUG_RE = /^[A-Za-z0-9_-]{4,32}$/;
