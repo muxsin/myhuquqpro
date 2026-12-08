@@ -43,6 +43,7 @@ import { createCourseS2Policy, createCourseS3Policy } from './modules/course/cou
 import { createCourseRouter } from './modules/course/course.routes.js';
 import { createExamPolicy } from './modules/exams/exam.policy.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
+import { createLegalEnglishPolicy } from './modules/legal-english/legal-english.kind-policy.js';
 import { createLegalEnglishRouter } from './modules/legal-english/legal-english.routes.js';
 import { createLecturesRouter, createVideosRouter } from './modules/media/media.routes.js';
 import { createAttemptsRouter } from './modules/practice/attempts.routes.js';
@@ -207,6 +208,7 @@ export function createApp({
       createExamPolicy({ db: db.db, redis, logger }),
       createCourseS2Policy(),
       createCourseS3Policy(),
+      createLegalEnglishPolicy(),
       ...(extraAttemptPolicies ?? []),
     ];
     app.use(

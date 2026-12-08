@@ -91,6 +91,10 @@ export type AttemptsService = {
 
 const GUEST_TOKEN_FORMAT_RE = /^[A-Za-z0-9_-]{43,128}$/;
 
+function ignoresTopicAndSource(kind: AttemptKind): boolean {
+  return kind === 'exam' || kind === 'demo' || kind === 'legal_en';
+}
+
 function resolveGuestTokenHash(guestToken: string | null): string | null {
   if (!guestToken || !GUEST_TOKEN_FORMAT_RE.test(guestToken)) {
     return null;
@@ -555,10 +559,9 @@ export function createAttemptsService({
       const createdId = await withTx(db, async (tx) => {
         await acquireOwnerAttemptLock(tx, lockKey);
 
-        let effectiveInput: AttemptCreateInput =
-          input.kind === 'exam' || input.kind === 'demo'
-            ? { kind: input.kind, timerMinutes: input.timerMinutes, retryOf: input.retryOf }
-            : input;
+        let effectiveInput: AttemptCreateInput = ignoresTopicAndSource(input.kind)
+          ? { kind: input.kind, timerMinutes: input.timerMinutes, retryOf: input.retryOf }
+          : input;
         let retryItems: SelectedAttemptItem[] | null = null;
 
         if (input.retryOf !== undefined) {
@@ -570,20 +573,19 @@ export function createAttemptsService({
           if (original.kind !== input.kind) {
             throw new AppError('VALIDATION_ERROR', 'Retry kind does not match original attempt');
           }
-          effectiveInput =
-            input.kind === 'exam' || input.kind === 'demo'
-              ? {
-                  kind: input.kind,
-                  timerMinutes: original.timerMinutes ?? input.timerMinutes,
-                  retryOf: original.id,
-                }
-              : {
-                  kind: input.kind,
-                  topicId: original.topicId ?? input.topicId,
-                  source: original.source ?? input.source,
-                  timerMinutes: original.timerMinutes ?? input.timerMinutes,
-                  retryOf: original.id,
-                };
+          effectiveInput = ignoresTopicAndSource(input.kind)
+            ? {
+                kind: input.kind,
+                timerMinutes: original.timerMinutes ?? input.timerMinutes,
+                retryOf: original.id,
+              }
+            : {
+                kind: input.kind,
+                topicId: original.topicId ?? input.topicId,
+                source: original.source ?? input.source,
+                timerMinutes: original.timerMinutes ?? input.timerMinutes,
+                retryOf: original.id,
+              };
           const rows = await findActiveRetryQuestions(tx, original.id);
           if (rows.length === 0) {
             throw new AppError('VALIDATION_ERROR', 'No active questions remain for retry');
@@ -609,8 +611,7 @@ export function createAttemptsService({
         const deadlineAt =
           durationSeconds !== null ? new Date(now.getTime() + durationSeconds * 1000) : null;
         const timerMinutes = durationSeconds === null ? 0 : Math.round(durationSeconds / 60);
-        const ignoreTopicAndSource =
-          effectiveInput.kind === 'exam' || effectiveInput.kind === 'demo';
+        const ignoreTopicAndSource = ignoresTopicAndSource(effectiveInput.kind);
 
         const created = await insertAttemptWithItems(
           tx,

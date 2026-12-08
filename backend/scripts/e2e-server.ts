@@ -21,14 +21,16 @@ import {
   REFRESH_TOKEN_TTL_DAYS_DEFAULT,
   SHUTDOWN_TIMEOUT_MS,
   SMTP_DEFAULT_PORT,
+  YOUTUBE_ID_RE,
 } from '../src/core/config/constants.js';
 import { createDb } from '../src/core/db/client.js';
 import { PG_ERROR, isPgError } from '../src/core/db/errors.js';
 import { users } from '../src/core/db/schema/accounts.js';
 import { attemptItems } from '../src/core/db/schema/activity.js';
-import { questions } from '../src/core/db/schema/content.js';
+import { questions, topics, videos } from '../src/core/db/schema/content.js';
 import { proEvents } from '../src/core/db/schema/pro.js';
 import { withTx } from '../src/core/db/tx.js';
+import { i18nTextSchema } from '../src/core/db/types.js';
 import { createShutdown } from '../src/core/http/graceful-shutdown.js';
 import type { Closer } from '../src/core/http/graceful-shutdown.js';
 import { createLogger } from '../src/core/logger/logger.js';
@@ -75,6 +77,13 @@ const grantCoinsBodySchema = z.object({
 const setNameBodySchema = z.object({
   email: z.email().trim().toLowerCase(),
   name: z.string().max(60),
+});
+
+const seedVideoBodySchema = z.object({
+  title: i18nTextSchema,
+  topicId: z.string().trim().min(1).max(64).nullable().optional(),
+  youtubeId: z.string().regex(YOUTUBE_ID_RE),
+  position: z.number().int().nonnegative().optional(),
 });
 
 const attemptIdParamSchema = z.uuid();
@@ -418,6 +427,71 @@ async function start(): Promise<void> {
       });
 
       res.status(200).json({ attemptId: parsedId.data, items });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  outerApp.post(
+    '/__e2e/seed-video',
+    express.json({ limit: JSON_BODY_LIMIT }),
+    async (req, res, next) => {
+      try {
+        res.set('Cache-Control', 'no-store');
+        const parsed = seedVideoBodySchema.safeParse(req.body);
+        if (!parsed.success) {
+          res.status(422).json({
+            error: { code: 'VALIDATION_ERROR', message: 'Invalid seed-video payload' },
+          });
+          return;
+        }
+
+        const topicId = parsed.data.topicId ?? null;
+        if (topicId !== null) {
+          const [topic] = await database.db
+            .select({ id: topics.id })
+            .from(topics)
+            .where(eq(topics.id, topicId))
+            .limit(1);
+          if (!topic) {
+            res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Topic not found' } });
+            return;
+          }
+        }
+
+        const [inserted] = await database.db
+          .insert(videos)
+          .values({
+            title: parsed.data.title,
+            topicId,
+            youtubeId: parsed.data.youtubeId,
+            position: parsed.data.position ?? 1,
+          })
+          .returning({
+            id: videos.id,
+            title: videos.title,
+            topicId: videos.topicId,
+            youtubeId: videos.youtubeId,
+            position: videos.position,
+          });
+
+        if (!inserted) {
+          res.status(500).json({ error: { code: 'INTERNAL', message: 'Failed to insert video' } });
+          return;
+        }
+
+        res.status(201).json(inserted);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  outerApp.delete('/__e2e/videos', async (_req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      await database.db.delete(videos);
+      res.status(200).json({ ok: true });
     } catch (error) {
       next(error);
     }
