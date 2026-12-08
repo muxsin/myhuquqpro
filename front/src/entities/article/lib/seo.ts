@@ -6,18 +6,13 @@ import {
   SITE_NAME,
 } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
+import { buildLocalePath, serializeJsonLd } from '@/shared/lib';
 import type { ArticleCard, ArticleDetail } from '../model/schemas';
+
+export { buildLocalePath, serializeJsonLd };
 
 function normalizeSiteUrl(siteUrl: string): string {
   return siteUrl.endsWith('/') ? siteUrl.slice(0, -1) : siteUrl;
-}
-
-export function buildLocalePath(path: string, locale: AppLocale): string {
-  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  if (locale === 'uz') {
-    return normalizedPath;
-  }
-  return normalizedPath === '/' ? `/${locale}` : `/${locale}${normalizedPath}`;
 }
 
 export function truncateMetaDescription(
@@ -152,8 +147,4 @@ export function buildArticleJsonLd({
       },
     ],
   };
-}
-
-export function serializeJsonLd(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, '\\u003c');
 }

@@ -6,6 +6,11 @@ const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  images: {
+    remotePatterns: [
+      { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/*/hqdefault.jpg' },
+    ],
+  },
   outputFileTracingRoot: import.meta.dirname,
   turbopack: {
     root: import.meta.dirname,

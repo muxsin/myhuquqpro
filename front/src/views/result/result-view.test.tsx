@@ -281,4 +281,34 @@ describe('views/result', () => {
       screen.getByRole('button', { name: uzMessages.certificate.downloadPng }),
     ).toBeInTheDocument();
   });
+
+  it('links back to /legal-english when attempt kind is legal_en', () => {
+    const legalEnResult: AttemptView = {
+      ...finishedAttempt,
+      id: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+      kind: 'legal_en',
+      mode: 'practice',
+      topicId: null,
+      timerMinutes: null,
+      questionCount: 15,
+      correctCount: 12,
+      percent: 80,
+      grade: 'A',
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(attemptKeys.detail(legalEnResult.id), legalEnResult);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <ResultView attemptId={legalEnResult.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: uzMessages.testsViews.result.backToLegalEnglish }),
+    ).toHaveAttribute('href', '/legal-english');
+  });
 });

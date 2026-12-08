@@ -160,4 +160,47 @@ describe('widgets/result-summary', () => {
       retryOf: courseAttempt.id,
     });
   });
+
+  it('omits timerMinutes when retrying legal_en attempts', async () => {
+    const user = userEvent.setup();
+    const legalEnAttempt: AttemptView = {
+      ...finishedAttempt,
+      id: '11111111-1111-4111-8111-111111111111',
+      kind: 'legal_en',
+      mode: 'practice',
+      topicId: null,
+      timerMinutes: 15,
+      topicBreakdown: [],
+    };
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            ...legalEnAttempt,
+            id: '22222222-2222-4222-8222-222222222222',
+            status: 'active',
+          }),
+          { status: 201 },
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ResultSummary attempt={legalEnAttempt} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.retryButton }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({
+      kind: 'legal_en',
+      retryOf: legalEnAttempt.id,
+    });
+  });
 });

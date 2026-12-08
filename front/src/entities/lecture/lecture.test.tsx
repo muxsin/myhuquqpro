@@ -1,9 +1,21 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, renderHook, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it } from 'vitest';
+import type { ReactNode } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import ruMessages from '@/shared/i18n/messages/ru.json';
 import uzMessages from '@/shared/i18n/messages/uz.json';
-import { LectureBody, LectureItemSchema, type LectureItem } from './index';
+import {
+  getLectures,
+  getLecturesServer,
+  LectureBody,
+  LectureItemSchema,
+  lectureKeys,
+  LecturesResponseSchema,
+  useLectures,
+  type LectureItem,
+  type LecturesResponse,
+} from './index';
 
 const sampleLectures: readonly LectureItem[] = [
   {
@@ -56,5 +68,53 @@ describe('entities/lecture', () => {
 
     expect(screen.getByRole('heading', { level: 2, name: 'Первый раздел' })).toBeInTheDocument();
     expect(screen.getByText('Второй абзац.')).toBeInTheDocument();
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('validates LecturesResponseSchema, fetches lectures, and exposes items from useLectures', async () => {
+    const sampleResponse: LecturesResponse = {
+      items: [
+        {
+          topicId: 'konstitutsiya',
+          topicName: { uz: 'Konstitutsiya' },
+          sort: 1,
+          paragraphs: [
+            {
+              position: 0,
+              heading: { uz: 'Kirish' },
+              body: { uz: 'Asosiy qoidalar.' },
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(LecturesResponseSchema.parse(sampleResponse)).toEqual(sampleResponse);
+    expect(lectureKeys.list()).toEqual(['lectures', 'list']);
+
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(new Response(JSON.stringify(sampleResponse), { status: 200 })),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    expect(await getLectures()).toEqual(sampleResponse);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/lectures');
+
+    expect(await getLecturesServer({ locale: 'uz' })).toEqual(sampleResponse);
+    expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({
+      next: { revalidate: 3_600, tags: ['lectures'] },
+    });
+
+    const client = new QueryClient();
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useLectures({ initialData: sampleResponse }), { wrapper });
+    await waitFor(() => expect(result.current.items).toEqual(sampleResponse.items));
   });
 });

@@ -14,7 +14,7 @@ export const ROUTES = {
   media: '/media',
   videos: '/video',
   audio: '/audio',
-  cheatsheet: '/cheatsheet',
+  cheatsheet: '/shpargalka',
   shpargalka: '/shpargalka',
   legalEnglish: '/legal-english',
   consulting: '/maslahat',

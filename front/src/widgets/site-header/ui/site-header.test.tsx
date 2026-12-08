@@ -88,8 +88,22 @@ describe('SiteHeader', () => {
     expect(screen.queryByRole('link', { name: 'Bepul' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'PRO' })).not.toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Media' }));
+    expect(await screen.findByRole('menuitem', { name: uzMessages.nav.videos })).toHaveAttribute(
+      'href',
+      '/video',
+    );
+    expect(screen.getByRole('menuitem', { name: uzMessages.nav.audio })).toHaveAttribute(
+      'href',
+      '/audio',
+    );
+    await user.keyboard('{Escape}');
+
     await user.click(screen.getByRole('button', { name: 'Koʻproq' }));
-    expect(await screen.findByRole('menuitem', { name: 'Cheatsheet' })).toBeVisible();
+    expect(await screen.findByRole('menuitem', { name: 'Cheatsheet' })).toHaveAttribute(
+      'href',
+      '/shpargalka',
+    );
     expect(screen.getByRole('menuitem', { name: 'Legal English' })).toBeVisible();
     expect(screen.getByRole('menuitem', { name: 'Maslahat' })).toBeVisible();
     expect(screen.getByRole('menuitem', { name: 'Doʻkon' })).toBeVisible();
@@ -161,6 +175,8 @@ describe('SiteHeader', () => {
     const guestDialog = await screen.findByRole('dialog');
     expect(guestDialog).toBeVisible();
     expect(guestDialog).toHaveTextContent(uzMessages.nav.signIn);
+    expect(guestDialog).toHaveTextContent(uzMessages.nav.videos);
+    expect(guestDialog).toHaveTextContent(uzMessages.nav.audio);
 
     await user.click(screen.getByRole('button', { name: 'Yopish' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

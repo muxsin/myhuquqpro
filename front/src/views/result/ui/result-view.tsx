@@ -104,8 +104,17 @@ export function ResultView({ attemptId }: ResultViewProps) {
   }
 
   const backHref =
-    isCourseStage && attempt.topicId ? ROUTES.courseTopic(attempt.topicId) : ROUTES.tests;
-  const backLabel = isCourseStage && attempt.topicId ? t('backToCourse') : t('backToTopics');
+    attempt.kind === 'legal_en'
+      ? ROUTES.legalEnglish
+      : isCourseStage && attempt.topicId
+        ? ROUTES.courseTopic(attempt.topicId)
+        : ROUTES.tests;
+  const backLabel =
+    attempt.kind === 'legal_en'
+      ? t('backToLegalEnglish')
+      : isCourseStage && attempt.topicId
+        ? t('backToCourse')
+        : t('backToTopics');
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">

@@ -15,3 +15,17 @@ export const PRO_COIN_PRICE = 5_000;
 export const PRO_COIN_DAYS = 30;
 export const SHOP_REVALIDATE_SECONDS = 3_600;
 export const SHOP_CACHE_TAG = 'shop';
+
+export const MEDIA_REVALIDATE_SECONDS = 3_600;
+export const VIDEOS_CACHE_TAG = 'videos';
+export const LECTURES_CACHE_TAG = 'lectures';
+export const CHEATSHEET_CACHE_TAG = 'cheatsheet';
+export const LAWS_CACHE_TAG = 'laws';
+export const LEGAL_ENGLISH_CACHE_TAG = 'legal-english';
+export const CONSULTING_CACHE_TAG = 'consulting';
+export const LEX_UZ_URL = 'https://lex.uz';
+export const AUDIO_SPEECH_RATES = [0.9, 1.0, 1.2, 1.4] as const;
+export type AudioSpeechRate = (typeof AUDIO_SPEECH_RATES)[number];
+export const LEGAL_EN_SPEECH_RATE = 0.92;
+export const LEGAL_EN_QUESTION_COUNT = 15;
+export const AUDIO_CHANNEL_SHOP_ITEM_ID = 'sp15';

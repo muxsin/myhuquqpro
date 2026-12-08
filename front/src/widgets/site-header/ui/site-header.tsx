@@ -34,7 +34,8 @@ type NavItem = {
     | 'course'
     | 'duel'
     | 'articles'
-    | 'media'
+    | 'videos'
+    | 'audio'
     | 'cheatsheet'
     | 'legalEnglish'
     | 'consulting'
@@ -47,7 +48,11 @@ const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { key: 'course', href: ROUTES.course },
   { key: 'duel', href: ROUTES.duel },
   { key: 'articles', href: ROUTES.articles },
-  { key: 'media', href: ROUTES.media },
+];
+
+const MEDIA_NAV_ITEMS: readonly NavItem[] = [
+  { key: 'videos', href: ROUTES.videos },
+  { key: 'audio', href: ROUTES.audio },
 ];
 
 const MORE_NAV_ITEMS: readonly NavItem[] = [
@@ -76,6 +81,7 @@ export function SiteHeader() {
   const hasPro = isPro(user);
   const { signOut, isPending: isLogoutPending } = useLogout();
 
+  const isMediaActive = MEDIA_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
   const isMoreActive = MORE_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
   const trimmedName = user ? user.name.trim() : '';
   const displayName = user ? trimmedName || user.email || t('profile') : '';
@@ -111,6 +117,31 @@ export function SiteHeader() {
                 </Link>
               );
             })}
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-pill px-3 py-1.5 text-body2-m whitespace-nowrap transition-colors duration-300 ease-out',
+                    'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
+                    isMediaActive
+                      ? 'bg-primary-soft text-primary-soft-foreground'
+                      : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                  )}
+                >
+                  <span>{t('media')}</span>
+                  <ChevronDown className="size-4" aria-hidden="true" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                {MEDIA_NAV_ITEMS.map((item) => (
+                  <DropdownMenuItem key={item.href} asChild>
+                    <Link href={item.href}>{t(item.key)}</Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -229,7 +260,7 @@ export function SiteHeader() {
               </SheetHeader>
 
               <div className="flex flex-col gap-1">
-                {[...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS].map((item) => {
+                {[...PRIMARY_NAV_ITEMS, ...MEDIA_NAV_ITEMS, ...MORE_NAV_ITEMS].map((item) => {
                   const active = isRouteActive(pathname, item.href);
                   return (
                     <Link
