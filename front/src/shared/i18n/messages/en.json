@@ -541,5 +541,42 @@
       "loadError": "Could not verify certificate",
       "loadErrorDescription": "Try again later."
     }
+  },
+  "articles": {
+    "metaTitle": "Articles — MyHuquqPro",
+    "metaDescription": "Articles on Uzbekistan law, National Certificate preparation, and legal guidance.",
+    "title": "Articles",
+    "subtitle": "Legal analyses, exam preparation guides, and practical articles.",
+    "filterLabel": "Filter by category",
+    "allCategory": "All",
+    "showAllCategories": "All articles",
+    "categories": {
+      "milliy-sertifikat": "National certificate",
+      "konstitutsiya": "Constitution",
+      "davlat-va-huquq-nazariyasi": "Theory of state and law",
+      "fuqarolik-huquqi": "Civil law",
+      "oila-huquqi": "Family law",
+      "mehnat-huquqi": "Labor law",
+      "mamuriy-huquq": "Administrative law",
+      "jinoyat-huquqi": "Criminal law",
+      "ekologiya-huquqi": "Environmental law",
+      "xalqaro-huquq": "International law",
+      "huquqiy-maslahat": "Legal advice"
+    },
+    "emptyTitle": "No articles in this category yet.",
+    "loadError": "Could not load articles. Try again.",
+    "paidServiceLabel": "Article publication service ({price} UZS)",
+    "paidServiceAction": "Message on Telegram",
+    "readMore": "Read",
+    "readingMinutes": "{minutes} min",
+    "backToList": "All articles",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "copyFailed": "Could not copy link.",
+    "tocTitle": "Contents",
+    "relatedTitle": "Related articles",
+    "topicPracticeBtn": "Topic practice",
+    "notFoundTitle": "Article not found",
+    "notFoundDescription": "The requested article does not exist or was removed."
   }
 }

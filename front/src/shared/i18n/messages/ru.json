@@ -541,5 +541,42 @@
       "loadError": "Не удалось проверить сертификат",
       "loadErrorDescription": "Попробуйте ещё раз позже."
     }
+  },
+  "articles": {
+    "metaTitle": "Статьи — MyHuquqPro",
+    "metaDescription": "Статьи по праву Узбекистана, подготовке к национальному сертификату и юридическим вопросам.",
+    "title": "Статьи",
+    "subtitle": "Разборы юриста, материалы для подготовки к сертификату и практические статьи.",
+    "filterLabel": "Фильтр по рубрикам",
+    "allCategory": "Все",
+    "showAllCategories": "Все статьи",
+    "categories": {
+      "milliy-sertifikat": "Национальный сертификат",
+      "konstitutsiya": "Конституция",
+      "davlat-va-huquq-nazariyasi": "Теория государства и права",
+      "fuqarolik-huquqi": "Гражданское право",
+      "oila-huquqi": "Семейное право",
+      "mehnat-huquqi": "Трудовое право",
+      "mamuriy-huquq": "Административное право",
+      "jinoyat-huquqi": "Уголовное право",
+      "ekologiya-huquqi": "Экологическое право",
+      "xalqaro-huquq": "Международное право",
+      "huquqiy-maslahat": "Юридическая консультация"
+    },
+    "emptyTitle": "В этом разделе пока нет статей.",
+    "loadError": "Не удалось загрузить статьи. Попробуйте ещё раз.",
+    "paidServiceLabel": "Публикация авторской статьи ({price} сум)",
+    "paidServiceAction": "Написать в Telegram",
+    "readMore": "Читать",
+    "readingMinutes": "{minutes} мин",
+    "backToList": "Все статьи",
+    "copyLink": "Скопировать ссылку",
+    "linkCopied": "Ссылка скопирована",
+    "copyFailed": "Не удалось скопировать ссылку.",
+    "tocTitle": "Содержание",
+    "relatedTitle": "Похожие статьи",
+    "topicPracticeBtn": "Тест по теме",
+    "notFoundTitle": "Статья не найдена",
+    "notFoundDescription": "Запрошенная статья не найдена или удалена."
   }
 }

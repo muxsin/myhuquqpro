@@ -70,7 +70,7 @@ describe('POST /api/revalidate', () => {
       tags: ['topics', 'articles'],
     });
     expect(revalidateTagMock).toHaveBeenCalledTimes(2);
-    expect(revalidateTagMock).toHaveBeenNthCalledWith(1, 'topics', 'max');
-    expect(revalidateTagMock).toHaveBeenNthCalledWith(2, 'articles', 'max');
+    expect(revalidateTagMock).toHaveBeenNthCalledWith(1, 'topics', { expire: 0 });
+    expect(revalidateTagMock).toHaveBeenNthCalledWith(2, 'articles', { expire: 0 });
   });
 });

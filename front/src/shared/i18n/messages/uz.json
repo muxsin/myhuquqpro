@@ -541,5 +541,42 @@
       "loadError": "Sertifikatni tekshirib boʻlmadi",
       "loadErrorDescription": "Keyinroq qayta urinib koʻring."
     }
+  },
+  "articles": {
+    "metaTitle": "Maqolalar — MyHuquqPro",
+    "metaDescription": "Oʻzbekiston huquqi, Milliy sertifikat tayyorgarligi va huquqiy maslahatlar boʻyicha maqolalar.",
+    "title": "Maqolalar",
+    "subtitle": "Huquqshunos tahlillari, Milliy sertifikat boʻyicha qoʻllanmalar va amaliy maqolalar.",
+    "filterLabel": "Boʻlim boʻyicha saralash",
+    "allCategory": "Barchasi",
+    "showAllCategories": "Barcha maqolalar",
+    "categories": {
+      "milliy-sertifikat": "Milliy sertifikat",
+      "konstitutsiya": "Konstitutsiya",
+      "davlat-va-huquq-nazariyasi": "Davlat va huquq nazariyasi",
+      "fuqarolik-huquqi": "Fuqarolik huquqi",
+      "oila-huquqi": "Oila huquqi",
+      "mehnat-huquqi": "Mehnat huquqi",
+      "mamuriy-huquq": "Maʼmuriy huquq",
+      "jinoyat-huquqi": "Jinoyat huquqi",
+      "ekologiya-huquqi": "Ekologiya huquqi",
+      "xalqaro-huquq": "Xalqaro huquq",
+      "huquqiy-maslahat": "Huquqiy maslahat"
+    },
+    "emptyTitle": "Bu boʻlimda hozircha maqolalar yoʻq.",
+    "loadError": "Maqolalarni yuklab boʻlmadi. Qayta urinib koʻring.",
+    "paidServiceLabel": "Maqola joylashtirish xizmati ({price} soʻm)",
+    "paidServiceAction": "Telegramda yozish",
+    "readMore": "Oʻqish",
+    "readingMinutes": "{minutes} daqiqa",
+    "backToList": "Barcha maqolalar",
+    "copyLink": "Havolani nusxalash",
+    "linkCopied": "Havola nusxalandi",
+    "copyFailed": "Havolani nusxalab boʻlmadi.",
+    "tocTitle": "Mundarija",
+    "relatedTitle": "Oʻxshash maqolalar",
+    "topicPracticeBtn": "Mavzu boʻyicha test",
+    "notFoundTitle": "Maqola topilmadi",
+    "notFoundDescription": "Soʻralgan maqola mavjud emas yoki oʻchirilgan."
   }
 }

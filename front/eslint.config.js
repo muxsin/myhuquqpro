@@ -5,6 +5,17 @@ import boundaries from 'eslint-plugin-boundaries';
 const HEX_COLOR_PATTERN =
   /#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?:$|[^0-9a-fA-F\w-])/;
 
+const HEX_COLOR_RESTRICTIONS = [
+  {
+    selector: `Literal[value=${HEX_COLOR_PATTERN}]`,
+    message: 'Raw hex colors are forbidden outside src/app/styles/globals.css. Use design tokens.',
+  },
+  {
+    selector: `TemplateElement[value.raw=${HEX_COLOR_PATTERN}]`,
+    message: 'Raw hex colors are forbidden outside src/app/styles/globals.css. Use design tokens.',
+  },
+];
+
 const config = [
   {
     ignores: [
@@ -47,15 +58,11 @@ const config = [
       'no-console': ['error', { allow: ['warn', 'error'] }],
       'no-restricted-syntax': [
         'error',
+        ...HEX_COLOR_RESTRICTIONS,
         {
-          selector: `Literal[value=${HEX_COLOR_PATTERN}]`,
+          selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
           message:
-            'Raw hex colors are forbidden outside src/app/styles/globals.css. Use design tokens.',
-        },
-        {
-          selector: `TemplateElement[value.raw=${HEX_COLOR_PATTERN}]`,
-          message:
-            'Raw hex colors are forbidden outside src/app/styles/globals.css. Use design tokens.',
+            'dangerouslySetInnerHTML is forbidden outside src/widgets/article-body/ui/article-body.tsx.',
         },
       ],
       'boundaries/no-unknown-files': 'error',
@@ -150,6 +157,12 @@ const config = [
         { fixStyle: 'separate-type-imports' },
       ],
       '@typescript-eslint/no-import-type-side-effects': 'error',
+    },
+  },
+  {
+    files: ['src/widgets/article-body/ui/article-body.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', ...HEX_COLOR_RESTRICTIONS],
     },
   },
 ];
