@@ -1,7 +1,7 @@
 ---
 id: 010
 title: Add server-checked PRO and the shop page
-status: inprogress
+status: done
 depends: [006]
 created: 2026-12-02
 updated: 2026-12-08
@@ -63,10 +63,10 @@ Alternatives: plain-text codes (ADR 0009); refusing coin purchase while PRO (leg
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: success, 401/403/404/422, abuse cases
-- [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests: success, 401/403/404/422, abuse cases
+- [x] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
 - [x] Valid 30-day code, user not PRO → `pro_until = now + 30 d`; user PRO until D → `D + 30 d`; one `pro_events` row; `uses_count + 1`
 - [x] Unknown, revoked, expired and used-up codes all → 422 with the same message; same user, same code → 409
@@ -85,3 +85,4 @@ Alternatives: plain-text codes (ADR 0009); refusing coin purchase while PRO (leg
 - Owner question: Q16 keeps donate cards in the footer only; this plan keeps the card number inside the order dialog because it is the payment step, not a donate block.
 - Codes are created by admins in plan 015; until then tests and staging call `pro.service.createCode`.
 - Shop items are seeded by plan 004; shop item editing is plan 015.
+- Commits: `8e433fa..dc63e1c` (`code-reviewer` SHIP after docs update, `security-reviewer` SECURE).
