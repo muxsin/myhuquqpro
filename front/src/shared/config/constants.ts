@@ -10,3 +10,8 @@ export const COURSE_S3_QUESTION_COUNT = 20;
 export const COURSE_S3_MINUTES = 12;
 export const COURSE_S3_PASS_PERCENT = 90;
 export const CERTIFICATE_CODE_RE = /^MHP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+
+export const PRO_COIN_PRICE = 5_000;
+export const PRO_COIN_DAYS = 30;
+export const SHOP_REVALIDATE_SECONDS = 3_600;
+export const SHOP_CACHE_TAG = 'shop';

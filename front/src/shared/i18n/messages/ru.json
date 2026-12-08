@@ -23,6 +23,7 @@
     "legalEnglish": "Legal English",
     "consulting": "Консультация",
     "shop": "Магазин",
+    "pro": "PRO",
     "profile": "Профиль",
     "results": "Результаты",
     "signIn": "Войти",
@@ -140,7 +141,8 @@
     "rankLabel": "Звание",
     "nextRankProgress": "Следующее: {label} — осталось {remaining} XP",
     "maxRankReached": "Высшее звание",
-    "bestResultLabel": "Лучший результат"
+    "bestResultLabel": "Лучший результат",
+    "subscriptionLabel": "Подписка"
   },
   "pro": {
     "badge": "PRO",
@@ -157,7 +159,84 @@
       "materials": "Консультация юриста и материалы"
     },
     "contactNote": "Для активации напишите {name} в Telegram:",
-    "openTelegram": "Написать в Telegram ({handle})"
+    "openTelegram": "Написать в Telegram ({handle})",
+    "activeUntil": "PRO активен · до {date}",
+    "active": "PRO активен",
+    "free": "Бесплатно",
+    "metaTitle": "Подписка PRO — MyHuquqPro",
+    "metaDescription": "Активация PRO-кода или покупка 30 дней PRO за монеты.",
+    "pageTitle": "Подписка PRO",
+    "pageSubtitle": "Полный доступ к национальному экзамену и дополнительным разделам.",
+    "statusLabel": "Статус подписки",
+    "currentBalance": "Текущий баланс: {coins} монет",
+    "redeemTitle": "Активировать PRO-код",
+    "codeLabel": "PRO-код",
+    "codeHint": "Например: ABCD-EFGH-JKLM",
+    "activateButton": "Активировать",
+    "redeemSuccess": "PRO активирован на {days} дн.",
+    "guestTitle": "Войдите для активации",
+    "guestDescription": "Войдите в аккаунт, чтобы активировать код или купить PRO за монеты.",
+    "guestAction": "Войти",
+    "coinBuyTitle": "PRO за монеты",
+    "coinBuyDescription": "{days} дней PRO за {price} монет.",
+    "coinBuyButton": "Открыть за {price} монет",
+    "coinBuyDisabledReason": "Нужно минимум {price} монет. Сейчас: {coins}.",
+    "coinBuyConfirmTitle": "{days} дней PRO за {price} монет",
+    "coinBuyConfirmDescription": "С баланса спишется {price} монет, а PRO продлится на {days} дн. XP не изменится.",
+    "coinBuyConfirmAction": "Подтвердить",
+    "coinBuyCancelAction": "Отмена",
+    "coinBuySuccess": "PRO продлён на {days} дн.",
+    "errors": {
+      "codeRequired": "Введите PRO-код.",
+      "codeInvalid": "Код недействителен или истёк. Проверьте данные.",
+      "codeAlreadyUsed": "Вы уже использовали этот код.",
+      "notEnoughCoins": "Недостаточно монет. Нужно минимум {price} монет.",
+      "rateLimited": "Слишком много попыток. Подождите и повторите.",
+      "authRequired": "Войдите, чтобы продолжить.",
+      "network": "Нет соединения с сервером. Проверьте сеть и повторите.",
+      "generic": "Не удалось выполнить запрос. Попробуйте ещё раз."
+    }
+  },
+  "shop": {
+    "metaTitle": "Магазин — MyHuquqPro",
+    "metaDescription": "Правовые материалы, базы тестов, книги и образцы документов.",
+    "title": "Магазин правовых материалов",
+    "subtitle": "Базы тестов, книги, образцы документов и дополнительные материалы.",
+    "filterLabel": "Фильтр по категориям",
+    "chips": {
+      "all": "Все",
+      "testBazasi": "База тестов",
+      "kitob": "Книги",
+      "hujjat": "Образцы документов"
+    },
+    "categories": {
+      "testBazasi": "База тестов",
+      "kitob": "Книга",
+      "hujjat": "Документ",
+      "xizmat": "Услуга",
+      "audio": "Аудио"
+    },
+    "price": "{amount} сум",
+    "orderButton": "Заказать",
+    "emptyTitle": "В этом разделе материалов нет",
+    "emptyDescription": "Сбросьте фильтр, чтобы увидеть все материалы.",
+    "resetFilter": "Показать все",
+    "loadError": "Не удалось загрузить каталог магазина. Попробуйте ещё раз.",
+    "orderDialog": {
+      "title": "Оформление заказа",
+      "itemLabel": "Выбранный материал",
+      "instructions": "Для заказа напишите на {phone}, в Telegram {telegram} или на {email}. Переведите оплату на карту {card} ({owner}) и отправьте чек — после этого вы получите файл или код.",
+      "phoneLabel": "Телефон",
+      "telegramLabel": "Telegram",
+      "emailLabel": "Эл. почта",
+      "cardLabel": "Карта для оплаты",
+      "cardValue": "{card} ({owner})",
+      "confirmButton": "Заказать в Telegram",
+      "cancelButton": "Отмена",
+      "orderTextPrefix": "Здравствуйте! Заказ",
+      "copiedToast": "Данные заказа скопированы: {title}",
+      "copyFailedToast": "Не удалось скопировать текст. Отправьте его в Telegram."
+    }
   },
   "practice": {
     "timerLabel": "Ограничение времени",

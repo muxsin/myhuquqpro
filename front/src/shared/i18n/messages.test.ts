@@ -1,8 +1,36 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import enMessages from './messages/en.json';
 import ruMessages from './messages/ru.json';
 import uzMessages from './messages/uz.json';
 import { LOCALES, routing } from './routing';
+
+const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.json', '.css', '.mdx']);
+const LEGACY_DEMO_CODE_RE = /HUQUQ2026|PRO2026|SERTIFIKAT/;
+
+function collectSourceFiles(dir: string): string[] {
+  const entries = readdirSync(dir);
+  const files: string[] = [];
+
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry);
+    const stat = statSync(fullPath);
+    if (stat.isDirectory()) {
+      files.push(...collectSourceFiles(fullPath));
+      continue;
+    }
+    if (!SOURCE_EXTENSIONS.has(path.extname(entry))) {
+      continue;
+    }
+    if (entry.includes('.test.') || entry.includes('.spec.')) {
+      continue;
+    }
+    files.push(fullPath);
+  }
+
+  return files;
+}
 
 function collectKeys(obj: Record<string, unknown>, prefix = ''): string[] {
   return Object.entries(obj)
@@ -52,6 +80,21 @@ describe('i18n messages and routing', () => {
         expect(text).not.toContain('PRO2026');
         expect(text).not.toContain('SERTIFIKAT');
       }
+    }
+  });
+
+  it('never contains legacy demo promo codes in non-test front/src or front/app files', () => {
+    const frontRoot = path.resolve(__dirname, '../../..');
+    const sourceFiles = [
+      ...collectSourceFiles(path.join(frontRoot, 'src')),
+      ...collectSourceFiles(path.join(frontRoot, 'app')),
+    ];
+
+    expect(sourceFiles.length).toBeGreaterThan(0);
+
+    for (const filePath of sourceFiles) {
+      const content = readFileSync(filePath, 'utf8');
+      expect(content, `Legacy demo code found in ${filePath}`).not.toMatch(LEGACY_DEMO_CODE_RE);
     }
   });
 });

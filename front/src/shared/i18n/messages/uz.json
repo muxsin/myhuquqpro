@@ -23,6 +23,7 @@
     "legalEnglish": "Legal English",
     "consulting": "Maslahat",
     "shop": "Doʻkon",
+    "pro": "PRO",
     "profile": "Profil",
     "results": "Natijalar",
     "signIn": "Kirish",
@@ -140,7 +141,8 @@
     "rankLabel": "Unvon",
     "nextRankProgress": "Keyingi: {label} — {remaining} XP qoldi",
     "maxRankReached": "Eng yuqori unvon",
-    "bestResultLabel": "Eng yaxshi natija"
+    "bestResultLabel": "Eng yaxshi natija",
+    "subscriptionLabel": "Obuna"
   },
   "pro": {
     "badge": "PRO",
@@ -157,7 +159,84 @@
       "materials": "Huquqshunos maslahati va materiallar"
     },
     "contactNote": "Faollashtirish uchun Telegram orqali {name}ga yozing:",
-    "openTelegram": "Telegramda yozish ({handle})"
+    "openTelegram": "Telegramda yozish ({handle})",
+    "activeUntil": "PRO faol · {date} gacha",
+    "active": "PRO faol",
+    "free": "Bepul",
+    "metaTitle": "PRO obuna — MyHuquqPro",
+    "metaDescription": "PRO kodini faollashtirish yoki coin evaziga 30 kunlik PRO obuna olish.",
+    "pageTitle": "PRO obuna",
+    "pageSubtitle": "Milliy sertifikat imtihoni va qoʻshimcha boʻlimlarga toʻliq kirish.",
+    "statusLabel": "Obuna holati",
+    "currentBalance": "Joriy balans: {coins} coin",
+    "redeemTitle": "PRO kodini faollashtirish",
+    "codeLabel": "PRO kodi",
+    "codeHint": "Masalan: ABCD-EFGH-JKLM",
+    "activateButton": "Faollashtirish",
+    "redeemSuccess": "PRO {days} kunga faollashtirildi.",
+    "guestTitle": "Faollashtirish uchun tizimga kiring",
+    "guestDescription": "PRO kodini kiritish yoki coin bilan obuna olish uchun hisobingizga kiring.",
+    "guestAction": "Kirish",
+    "coinBuyTitle": "Coin bilan PRO olish",
+    "coinBuyDescription": "{price} coin evaziga {days} kunlik PRO obuna ochiladi.",
+    "coinBuyButton": "{price} coin evaziga ochish",
+    "coinBuyDisabledReason": "Kamida {price} coin kerak. Hozir: {coins}.",
+    "coinBuyConfirmTitle": "{price} coin evaziga {days} kun PRO",
+    "coinBuyConfirmDescription": "Hisobingizdan {price} coin yechiladi va PRO obuna {days} kunga uzaytiriladi. XP oʻzgarmaydi.",
+    "coinBuyConfirmAction": "Tasdiqlash",
+    "coinBuyCancelAction": "Bekor qilish",
+    "coinBuySuccess": "PRO {days} kunga uzaytirildi.",
+    "errors": {
+      "codeRequired": "PRO kodini kiriting.",
+      "codeInvalid": "Kod notoʻgʻri yoki muddati tugagan. Qayta tekshiring.",
+      "codeAlreadyUsed": "Bu koddan allaqachon foydalangansiz.",
+      "notEnoughCoins": "Coin yetarli emas. Kamida {price} coin kerak.",
+      "rateLimited": "Urinishlar juda koʻp. Biroz kutib qayta urining.",
+      "authRequired": "Davom etish uchun tizimga kiring.",
+      "network": "Tarmoqqa ulanib boʻlmadi. Internetni tekshirib qayta urining.",
+      "generic": "Soʻrovni bajarib boʻlmadi. Qayta urinib koʻring."
+    }
+  },
+  "shop": {
+    "metaTitle": "Doʻkon — MyHuquqPro",
+    "metaDescription": "Huquqiy materiallar, test bazalari, kitoblar va hujjat namunalari.",
+    "title": "Huquqiy materiallar doʻkoni",
+    "subtitle": "Test bazalari, kitoblar, hujjat namunalari va qoʻshimcha materiallar.",
+    "filterLabel": "Kategoriya boʻyicha saralash",
+    "chips": {
+      "all": "Barchasi",
+      "testBazasi": "Test bazasi",
+      "kitob": "Kitoblar",
+      "hujjat": "Hujjat namunalari"
+    },
+    "categories": {
+      "testBazasi": "Test bazasi",
+      "kitob": "Kitob",
+      "hujjat": "Hujjat",
+      "xizmat": "Xizmat",
+      "audio": "Audio"
+    },
+    "price": "{amount} soʻm",
+    "orderButton": "Buyurtma berish",
+    "emptyTitle": "Bu boʻlimda materiallar topilmadi",
+    "emptyDescription": "Barcha materiallarni koʻrish uchun filterni tiklang.",
+    "resetFilter": "Barchasini koʻrsatish",
+    "loadError": "Doʻkon materiallarini yuklab boʻlmadi. Qayta urinib koʻring.",
+    "orderDialog": {
+      "title": "Buyurtma berish",
+      "itemLabel": "Tanlangan material",
+      "instructions": "Buyurtma uchun {phone} raqamiga, Telegram {telegram} yoki {email} manziliga yozing. Toʻlovni {card} ({owner}) kartasiga oʻtkazing va chekni yuboring — fayl yoki kod yuboriladi.",
+      "phoneLabel": "Telefon",
+      "telegramLabel": "Telegram",
+      "emailLabel": "Email",
+      "cardLabel": "Toʻlov kartasi",
+      "cardValue": "{card} ({owner})",
+      "confirmButton": "Telegramda buyurtma berish",
+      "cancelButton": "Bekor qilish",
+      "orderTextPrefix": "Assalomu alaykum! Buyurtma",
+      "copiedToast": "Buyurtma maʼlumoti nusxalandi: {title}",
+      "copyFailedToast": "Buyurtma matnini nusxalab boʻlmadi. Telegram oynasida yuboring."
+    }
   },
   "practice": {
     "timerLabel": "Vaqt chegarasi",

@@ -23,6 +23,7 @@
     "legalEnglish": "Legal English",
     "consulting": "Consulting",
     "shop": "Shop",
+    "pro": "PRO",
     "profile": "Profile",
     "results": "Results",
     "signIn": "Sign in",
@@ -140,7 +141,8 @@
     "rankLabel": "Rank",
     "nextRankProgress": "Next: {label} — {remaining} XP left",
     "maxRankReached": "Highest rank",
-    "bestResultLabel": "Best score"
+    "bestResultLabel": "Best score",
+    "subscriptionLabel": "Subscription"
   },
   "pro": {
     "badge": "PRO",
@@ -157,7 +159,84 @@
       "materials": "Lawyer consulting and study materials"
     },
     "contactNote": "To activate PRO, message {name} on Telegram:",
-    "openTelegram": "Message on Telegram ({handle})"
+    "openTelegram": "Message on Telegram ({handle})",
+    "activeUntil": "PRO active · until {date}",
+    "active": "PRO active",
+    "free": "Free",
+    "metaTitle": "PRO plan — MyHuquqPro",
+    "metaDescription": "Redeem a PRO code or unlock 30 days of PRO with coins.",
+    "pageTitle": "PRO plan",
+    "pageSubtitle": "Full access to the national exam simulator and extra sections.",
+    "statusLabel": "Subscription status",
+    "currentBalance": "Current balance: {coins} coins",
+    "redeemTitle": "Redeem PRO code",
+    "codeLabel": "PRO code",
+    "codeHint": "Example: ABCD-EFGH-JKLM",
+    "activateButton": "Activate",
+    "redeemSuccess": "PRO activated for {days} days.",
+    "guestTitle": "Sign in to activate",
+    "guestDescription": "Sign in to redeem a PRO code or unlock PRO with coins.",
+    "guestAction": "Sign in",
+    "coinBuyTitle": "Get PRO with coins",
+    "coinBuyDescription": "Unlock {days} days of PRO for {price} coins.",
+    "coinBuyButton": "Unlock for {price} coins",
+    "coinBuyDisabledReason": "At least {price} coins required. Current: {coins}.",
+    "coinBuyConfirmTitle": "{days} days of PRO for {price} coins",
+    "coinBuyConfirmDescription": "{price} coins will be deducted and PRO will be extended for {days} days. XP stays unchanged.",
+    "coinBuyConfirmAction": "Confirm",
+    "coinBuyCancelAction": "Cancel",
+    "coinBuySuccess": "PRO extended for {days} days.",
+    "errors": {
+      "codeRequired": "Enter a PRO code.",
+      "codeInvalid": "Code is invalid or expired. Check and try again.",
+      "codeAlreadyUsed": "You have already used this code.",
+      "notEnoughCoins": "Not enough coins. At least {price} coins required.",
+      "rateLimited": "Too many attempts. Wait a moment and try again.",
+      "authRequired": "Sign in to continue.",
+      "network": "Network error. Check your connection and try again.",
+      "generic": "Request failed. Try again."
+    }
+  },
+  "shop": {
+    "metaTitle": "Shop — MyHuquqPro",
+    "metaDescription": "Law study materials, test banks, books, and document templates.",
+    "title": "Legal materials shop",
+    "subtitle": "Test banks, books, document templates, and study materials.",
+    "filterLabel": "Filter by category",
+    "chips": {
+      "all": "All",
+      "testBazasi": "Test banks",
+      "kitob": "Books",
+      "hujjat": "Documents"
+    },
+    "categories": {
+      "testBazasi": "Test bank",
+      "kitob": "Book",
+      "hujjat": "Document",
+      "xizmat": "Service",
+      "audio": "Audio"
+    },
+    "price": "{amount} UZS",
+    "orderButton": "Order",
+    "emptyTitle": "No items in this category",
+    "emptyDescription": "Reset the filter to view all materials.",
+    "resetFilter": "Show all",
+    "loadError": "Could not load shop items. Try again.",
+    "orderDialog": {
+      "title": "Place order",
+      "itemLabel": "Selected item",
+      "instructions": "To order, contact {phone}, Telegram {telegram}, or {email}. Transfer payment to card {card} ({owner}) and send the receipt to receive the file or code.",
+      "phoneLabel": "Phone",
+      "telegramLabel": "Telegram",
+      "emailLabel": "Email",
+      "cardLabel": "Payment card",
+      "cardValue": "{card} ({owner})",
+      "confirmButton": "Order on Telegram",
+      "cancelButton": "Cancel",
+      "orderTextPrefix": "Hello! Order",
+      "copiedToast": "Order details copied: {title}",
+      "copyFailedToast": "Could not copy order text. Send it in Telegram."
+    }
   },
   "practice": {
     "timerLabel": "Time limit",
