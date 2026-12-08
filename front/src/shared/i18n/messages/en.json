@@ -589,7 +589,7 @@
     "subtitle": "Watch topic video lessons and walkthroughs.",
     "filterLabel": "Filter by topic",
     "allTopics": "All",
-    "play": "Watch",
+    "play": "Watch lesson",
     "closePlayer": "Close",
     "emptyTitle": "No video lessons in this section yet",
     "emptyDescription": "You can practice the topics with tests.",
@@ -619,7 +619,7 @@
     "noUzVoiceNotice": "No Uzbek voice found in this browser. Using the default voice.",
     "speechUnsupported": "Speech synthesis is not supported in this browser.",
     "telegramChannelNote": "Full audio lectures are also available on the Telegram channel.",
-    "telegramChannelAction": "Open in shop",
+    "telegramChannelAction": "Get on Telegram",
     "emptyTitle": "No audio lectures yet",
     "loadError": "Could not load audio lectures. Try again."
   },

@@ -589,7 +589,7 @@
     "subtitle": "Mavzu boʻyicha video tahlillarni koʻring.",
     "filterLabel": "Mavzu boʻyicha saralash",
     "allTopics": "Barchasi",
-    "play": "Koʻrish",
+    "play": "Darsni koʻrish",
     "closePlayer": "Yopish",
     "emptyTitle": "Bu boʻlimda video darslar hozircha qoʻshilmagan",
     "emptyDescription": "Testlar orqali mavzularni mashq qilishingiz mumkin.",
@@ -619,7 +619,7 @@
     "noUzVoiceNotice": "Brauzerda oʻzbekcha ovoz topilmadi. Standart ovoz ishlatiladi.",
     "speechUnsupported": "Bu brauzer nutq sintezini qoʻllab-quvvatlamaydi.",
     "telegramChannelNote": "Barcha audio maʼruzalar Telegram kanalida ham mavjud.",
-    "telegramChannelAction": "Doʻkondan olish",
+    "telegramChannelAction": "Telegramdan olish",
     "emptyTitle": "Hozircha audio maʼruzalar yoʻq",
     "loadError": "Audio maʼruzalarni yuklab boʻlmadi. Qayta urinib koʻring."
   },
