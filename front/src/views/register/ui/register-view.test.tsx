@@ -95,4 +95,32 @@ describe('RegisterView', () => {
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/profil'));
     expect(screen.queryByLabelText(uzMessages.auth.nameLabel)).not.toBeInTheDocument();
   });
+
+  it('redirects to safe internal next path and preserves next on login link', async () => {
+    const client = new QueryClient();
+    client.setQueryData(sessionKeys.me(), null);
+
+    const { rerender } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <RegisterView googleClientId="" next="/duel/Abc1234567" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: uzMessages.authViews.register.signIn }),
+    ).toHaveAttribute('href', '/kirish?next=%2Fduel%2FAbc1234567');
+
+    client.setQueryData(sessionKeys.me(), sampleUser);
+    rerender(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <RegisterView googleClientId="" next="/duel/Abc1234567" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/duel/Abc1234567'));
+  });
 });

@@ -9,6 +9,7 @@ import { LoginView } from '@/views/login';
 
 type LoginPageProps = Readonly<{
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ next?: string | string[] | undefined }>;
 }>;
 
 export async function generateMetadata({ params }: LoginPageProps): Promise<Metadata> {
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: LoginPageProps): Promise<Meta
   };
 }
 
-export default async function LoginPage({ params }: LoginPageProps) {
+export default async function LoginPage({ params, searchParams }: LoginPageProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -41,6 +42,10 @@ export default async function LoginPage({ params }: LoginPageProps) {
 
   setRequestLocale(locale);
   const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const resolvedSearchParams = await searchParams;
+  const rawNext = resolvedSearchParams.next;
+  const next =
+    typeof rawNext === 'string' ? rawNext : Array.isArray(rawNext) ? rawNext[0] : undefined;
 
-  return <LoginView nonce={nonce} />;
+  return <LoginView nonce={nonce} next={next} />;
 }

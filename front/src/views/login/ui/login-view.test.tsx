@@ -94,4 +94,47 @@ describe('LoginView', () => {
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/profil'));
     expect(screen.queryByLabelText(uzMessages.auth.emailLabel)).not.toBeInTheDocument();
   });
+
+  it('redirects to safe internal next path and rejects external next URLs', async () => {
+    const client = new QueryClient();
+    client.setQueryData(sessionKeys.me(), sampleUser);
+
+    const { rerender } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <LoginView next="/duel/Abc1234567" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/duel/Abc1234567'));
+
+    replaceMock.mockReset();
+    rerender(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <LoginView next="https://evil.example/phish" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/profil'));
+  });
+
+  it('preserves safe next query on register link', () => {
+    const client = new QueryClient();
+    client.setQueryData(sessionKeys.me(), null);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <LoginView googleClientId="" next="/duel/Abc1234567" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: uzMessages.authViews.login.createAccount }),
+    ).toHaveAttribute('href', '/royxatdan-otish?next=%2Fduel%2FAbc1234567');
+  });
 });

@@ -9,6 +9,7 @@ import { RegisterView } from '@/views/register';
 
 type RegisterPageProps = Readonly<{
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ next?: string | string[] | undefined }>;
 }>;
 
 export async function generateMetadata({ params }: RegisterPageProps): Promise<Metadata> {
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: RegisterPageProps): Promise<M
   };
 }
 
-export default async function RegisterPage({ params }: RegisterPageProps) {
+export default async function RegisterPage({ params, searchParams }: RegisterPageProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -41,6 +42,10 @@ export default async function RegisterPage({ params }: RegisterPageProps) {
 
   setRequestLocale(locale);
   const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const resolvedSearchParams = await searchParams;
+  const rawNext = resolvedSearchParams.next;
+  const next =
+    typeof rawNext === 'string' ? rawNext : Array.isArray(rawNext) ? rawNext[0] : undefined;
 
-  return <RegisterView nonce={nonce} />;
+  return <RegisterView nonce={nonce} next={next} />;
 }
