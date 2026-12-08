@@ -68,3 +68,12 @@ app/[locale]/test/ practice.spec.ts course.spec.ts
 app/[locale]/natija/ practice.spec.ts course.spec.ts
 app/[locale]/profil/xatolar/ practice.spec.ts
 app/[locale]/profil/natijalar/ practice.spec.ts
+src/shared/config/article-categories.ts articles.spec.ts
+src/entities/article/ articles.spec.ts
+src/features/filter-articles/ articles.spec.ts
+src/features/copy-link/ articles.spec.ts
+src/widgets/article-body/ articles.spec.ts
+src/widgets/related-articles/ articles.spec.ts
+src/views/articles/ articles.spec.ts
+src/views/article/ articles.spec.ts
+app/[locale]/maqolalar/ articles.spec.ts
