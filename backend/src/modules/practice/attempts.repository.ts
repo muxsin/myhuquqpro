@@ -4,6 +4,8 @@ import {
   attempts,
   attemptItems,
   certificates,
+  duelParticipants,
+  duels,
   userQuestionState,
 } from '../../core/db/schema/activity.js';
 import type { Attempt, AttemptItem, NewAttempt } from '../../core/db/schema/activity.js';
@@ -375,4 +377,17 @@ export async function findCertificatePublicCodeByUserTopic(
     .from(certificates)
     .where(and(eq(certificates.userId, userId), eq(certificates.topicId, topicId)));
   return row?.publicCode ?? null;
+}
+
+export async function findDuelSlugByAttemptId(
+  executor: Executor,
+  attemptId: string,
+): Promise<{ slug: string } | null> {
+  const [row] = await executor
+    .select({ slug: duels.slug })
+    .from(duelParticipants)
+    .innerJoin(duels, eq(duelParticipants.duelId, duels.id))
+    .where(eq(duelParticipants.attemptId, attemptId))
+    .limit(1);
+  return row ? { slug: row.slug } : null;
 }

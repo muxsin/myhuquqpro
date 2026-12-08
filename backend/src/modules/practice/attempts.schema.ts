@@ -99,6 +99,12 @@ export const topicBreakdownItemSchema = z.object({
 
 export type TopicBreakdownItem = z.infer<typeof topicBreakdownItemSchema>;
 
+export const attemptDuelSchema = z.object({
+  slug: z.string().min(1),
+});
+
+export type AttemptDuelMeta = z.infer<typeof attemptDuelSchema>;
+
 export const attemptViewSchema = z.object({
   id: z.string().min(1),
   kind: attemptKindSchema,
@@ -121,6 +127,7 @@ export const attemptViewSchema = z.object({
   items: z.array(attemptItemViewSchema),
   topicBreakdown: z.array(topicBreakdownItemSchema).optional(),
   certificateCode: z.string().nullable().optional(),
+  duel: attemptDuelSchema.nullable().optional(),
 });
 
 export type AttemptView = z.infer<typeof attemptViewSchema>;

@@ -5,6 +5,7 @@ import type {
   AttemptMode,
   AttemptPolicy,
   AttemptRewardsHook,
+  AttemptSource,
   SelectedAttemptItem,
 } from '../../core/attempts/policy.js';
 import { computeGrade, computePercent } from '../../core/attempts/policy.js';
@@ -32,6 +33,7 @@ import {
   findAttemptItemWithQuestion,
   findAttemptItemsWithQuestions,
   findCertificatePublicCodeByUserTopic,
+  findDuelSlugByAttemptId,
   findLatestActiveAttemptByOwner,
   insertAttemptWithItems,
   markAttemptFinished,
@@ -46,6 +48,7 @@ import type { AttemptItemJoinedRow, AttemptOwnerRef } from './attempts.repositor
 import { attemptAnswerSchema, mcqAnswerSchema, openAnswerSchema } from './attempts.schema.js';
 import type {
   AttemptAnswer,
+  AttemptDuelMeta,
   AttemptItemView,
   AttemptView,
   CreateAttemptBody,
@@ -92,7 +95,80 @@ export type AttemptsService = {
 const GUEST_TOKEN_FORMAT_RE = /^[A-Za-z0-9_-]{43,128}$/;
 
 function ignoresTopicAndSource(kind: AttemptKind): boolean {
-  return kind === 'exam' || kind === 'demo' || kind === 'legal_en';
+  return kind === 'exam' || kind === 'demo' || kind === 'legal_en' || kind === 'duel';
+}
+
+async function persistNewAttemptInTx(
+  tx: Tx,
+  input: {
+    owner: AttemptOwnerRef;
+    kind: AttemptKind;
+    source: AttemptSource | null;
+    retryOf: string | null;
+    timerMinutes: number;
+    topicId: string | null;
+    startedAt: Date;
+    deadlineAt: Date | null;
+    selectedItems: readonly SelectedAttemptItem[];
+    userIdForSeen: string | null;
+  },
+): Promise<Attempt> {
+  await expireActiveAttemptsForOwner(tx, input.owner);
+
+  const created = await insertAttemptWithItems(
+    tx,
+    {
+      userId: input.owner.userId ?? null,
+      guestTokenHash: input.owner.guestTokenHash ?? null,
+      kind: input.kind,
+      source: input.source,
+      retryOf: input.retryOf,
+      timerMinutes: input.timerMinutes,
+      topicId: input.topicId,
+      status: 'active',
+      startedAt: input.startedAt,
+      deadlineAt: input.deadlineAt,
+      questionCount: input.selectedItems.length,
+    },
+    input.selectedItems,
+  );
+
+  if (input.userIdForSeen !== null) {
+    await markQuestionsSeen(
+      tx,
+      input.userIdForSeen,
+      input.selectedItems.map((item) => item.questionId),
+      input.startedAt,
+    );
+  }
+
+  return created;
+}
+
+export async function createDuelAttemptInTx(
+  tx: Tx,
+  input: {
+    userId: string;
+    items: readonly SelectedAttemptItem[];
+    now: Date;
+  },
+): Promise<Attempt> {
+  if (input.items.length === 0) {
+    throw new AppError('VALIDATION_ERROR', 'No questions available for attempt');
+  }
+  await acquireOwnerAttemptLock(tx, `attempt:owner:user:${input.userId}`);
+  return persistNewAttemptInTx(tx, {
+    owner: { userId: input.userId },
+    kind: 'duel',
+    source: null,
+    retryOf: null,
+    timerMinutes: 0,
+    topicId: null,
+    startedAt: input.now,
+    deadlineAt: null,
+    selectedItems: input.items,
+    userIdForSeen: input.userId,
+  });
 }
 
 function resolveGuestTokenHash(guestToken: string | null): string | null {
@@ -318,6 +394,7 @@ export function createAttemptsService({
     rows: readonly AttemptItemJoinedRow[],
     serverNow: Date,
     certificateCode?: string | null,
+    duel?: AttemptDuelMeta | null,
   ): AttemptView {
     const mode = getMode(attempt.kind);
     const items = rows.map((row) => toAttemptItemView(row, attempt, mode));
@@ -341,6 +418,7 @@ export function createAttemptsService({
       coinsAwarded: attempt.coinsAwarded,
       xpAwarded: attempt.xpAwarded,
       items,
+      ...(duel !== undefined ? { duel } : {}),
     };
 
     if (attempt.status === 'finished') {
@@ -528,11 +606,18 @@ export function createAttemptsService({
         resolvedCertificateCode = null;
       }
     }
-    return buildAttemptView(attempt, items, now, resolvedCertificateCode);
+    let duel: AttemptDuelMeta | null | undefined;
+    if (attempt.kind === 'duel') {
+      duel = await findDuelSlugByAttemptId(db, attempt.id);
+    }
+    return buildAttemptView(attempt, items, now, resolvedCertificateCode, duel);
   }
 
   return {
     async createAttempt(actor, input) {
+      if (input.kind === 'duel') {
+        throw new AppError('VALIDATION_ERROR', 'Duel attempts must be created through /api/duels');
+      }
       const policy = getPolicy(input.kind);
       const now = getNow();
 
@@ -570,6 +655,9 @@ export function createAttemptsService({
             throw new AppError('NOT_FOUND', 'Original attempt not found');
           }
           assertAttemptOwnership(original, actor);
+          if (original.kind === 'duel') {
+            throw new AppError('VALIDATION_ERROR', 'Duel attempts cannot be retried');
+          }
           if (original.kind !== input.kind) {
             throw new AppError('VALIDATION_ERROR', 'Retry kind does not match original attempt');
           }
@@ -605,40 +693,24 @@ export function createAttemptsService({
           throw new AppError('VALIDATION_ERROR', 'No questions available for attempt');
         }
 
-        await expireActiveAttemptsForOwner(tx, owner);
-
         const durationSeconds = policy.durationSeconds(effectiveInput);
         const deadlineAt =
           durationSeconds !== null ? new Date(now.getTime() + durationSeconds * 1000) : null;
         const timerMinutes = durationSeconds === null ? 0 : Math.round(durationSeconds / 60);
         const ignoreTopicAndSource = ignoresTopicAndSource(effectiveInput.kind);
 
-        const created = await insertAttemptWithItems(
-          tx,
-          {
-            userId: owner.userId ?? null,
-            guestTokenHash: owner.guestTokenHash ?? null,
-            kind: effectiveInput.kind,
-            source: effectiveInput.kind === 'notebook' ? (effectiveInput.source ?? null) : null,
-            retryOf: effectiveInput.retryOf ?? null,
-            timerMinutes,
-            topicId: ignoreTopicAndSource ? null : (effectiveInput.topicId ?? null),
-            status: 'active',
-            startedAt: now,
-            deadlineAt,
-            questionCount: selectedItems.length,
-          },
+        const created = await persistNewAttemptInTx(tx, {
+          owner,
+          kind: effectiveInput.kind,
+          source: effectiveInput.kind === 'notebook' ? (effectiveInput.source ?? null) : null,
+          retryOf: effectiveInput.retryOf ?? null,
+          timerMinutes,
+          topicId: ignoreTopicAndSource ? null : (effectiveInput.topicId ?? null),
+          startedAt: now,
+          deadlineAt,
           selectedItems,
-        );
-
-        if (actor.user) {
-          await markQuestionsSeen(
-            tx,
-            actor.user.id,
-            selectedItems.map((item) => item.questionId),
-            now,
-          );
-        }
+          userIdForSeen: actor.user?.id ?? null,
+        });
 
         return created.id;
       });
