@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attemptKeys, useAttemptPositionStore, type AttemptView } from '@/entities/attempt';
+import { duelKeys, type DuelViewResponse } from '@/entities/duel';
 import { sessionKeys } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
@@ -292,5 +293,65 @@ describe('views/quiz', () => {
 
     await waitFor(() => expect(toastInfoMock).toHaveBeenCalledWith(uzMessages.practice.examTimeUp));
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/natija/${examAttempt.id}`));
+  });
+
+  it('renders 1v1: <p1> vs <p2> heading safely for duel attempts', () => {
+    const duelAttempt: AttemptView = {
+      ...activeAttempt,
+      kind: 'duel',
+      mode: 'exam',
+      topicId: null,
+      timerMinutes: 0,
+      duel: { slug: 'Abc1234567' },
+    };
+    const xssOpponent = '<script>alert(1)</script>';
+    const duelData: DuelViewResponse = {
+      slug: 'Abc1234567',
+      mode: 'link',
+      status: 'in_progress',
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: null,
+      seats: [
+        {
+          seat: 1,
+          name: 'Ali',
+          finished: true,
+          correctCount: 20,
+          durationMs: 250_000,
+          result: null,
+        },
+        {
+          seat: 2,
+          name: xssOpponent,
+          finished: false,
+          correctCount: null,
+          durationMs: null,
+          result: null,
+        },
+      ],
+      me: {
+        seat: 2,
+        attemptId: duelAttempt.id,
+      },
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+    client.setQueryData(attemptKeys.detail(duelAttempt.id), duelAttempt);
+    client.setQueryData(duelKeys.detail('Abc1234567'), duelData);
+
+    const { container } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <QuizView attemptId={duelAttempt.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: `1v1: Ali vs ${xssOpponent}` }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('script')).toBeNull();
   });
 });

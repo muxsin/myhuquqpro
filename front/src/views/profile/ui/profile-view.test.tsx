@@ -5,8 +5,10 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { certificateKeys } from '@/entities/certificate';
+import { duelKeys } from '@/entities/duel';
 import { sessionKeys, type SessionUser } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
+import { DUEL_PAGE_SIZE_DEFAULT } from '@/shared/config';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 import { ProfileView } from './profile-view';
@@ -63,6 +65,14 @@ const adminUser: SessionUser = {
 function renderProfileView(client: QueryClient) {
   if (client.getQueryData(certificateKeys.mine()) === undefined) {
     client.setQueryData(certificateKeys.mine(), { items: [] });
+  }
+  if (client.getQueryData(duelKeys.mineList(1, DUEL_PAGE_SIZE_DEFAULT)) === undefined) {
+    client.setQueryData(duelKeys.mineList(1, DUEL_PAGE_SIZE_DEFAULT), {
+      items: [],
+      total: 0,
+      page: 1,
+      size: DUEL_PAGE_SIZE_DEFAULT,
+    });
   }
   return render(
     <NextIntlClientProvider locale="uz" messages={uzMessages}>

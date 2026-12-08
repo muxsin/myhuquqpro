@@ -87,25 +87,27 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
             </div>
           </div>
 
-          <StartAttemptForm
-            kind={attempt.kind}
-            retryOf={attempt.id}
-            topicId={attempt.topicId ?? undefined}
-            source={attempt.source ?? undefined}
-            includeTimer={false}
-            fixedTimerMinutes={
-              attempt.kind !== 'exam' &&
-              attempt.kind !== 'course_s2' &&
-              attempt.kind !== 'course_s3' &&
-              attempt.kind !== 'legal_en' &&
-              attempt.timerMinutes !== null &&
-              (TIMER_CHOICES as readonly number[]).includes(attempt.timerMinutes)
-                ? (attempt.timerMinutes as TimerChoice)
-                : undefined
-            }
-            showTimerSelect={false}
-            buttonLabel={t('retryButton')}
-          />
+          {attempt.kind !== 'duel' ? (
+            <StartAttemptForm
+              kind={attempt.kind}
+              retryOf={attempt.id}
+              topicId={attempt.topicId ?? undefined}
+              source={attempt.source ?? undefined}
+              includeTimer={false}
+              fixedTimerMinutes={
+                attempt.kind !== 'exam' &&
+                attempt.kind !== 'course_s2' &&
+                attempt.kind !== 'course_s3' &&
+                attempt.kind !== 'legal_en' &&
+                attempt.timerMinutes !== null &&
+                (TIMER_CHOICES as readonly number[]).includes(attempt.timerMinutes)
+                  ? (attempt.timerMinutes as TimerChoice)
+                  : undefined
+              }
+              showTimerSelect={false}
+              buttonLabel={t('retryButton')}
+            />
+          ) : null}
         </div>
 
         {attempt.topicBreakdown && attempt.topicBreakdown.length > 0 ? (

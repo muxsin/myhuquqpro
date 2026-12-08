@@ -14,6 +14,7 @@ import {
 } from '@/entities/attempt';
 import { certificateKeys } from '@/entities/certificate';
 import { courseKeys } from '@/entities/course-progress';
+import { duelKeys } from '@/entities/duel';
 import { sessionKeys } from '@/entities/session';
 import { ApiError } from '@/shared/api';
 import { COURSE_S2_PASS_PERCENT, COURSE_S3_PASS_PERCENT, ROUTES } from '@/shared/config';
@@ -42,6 +43,9 @@ export function useFinishAttempt({ attemptId, onFinished }: UseFinishAttemptOpti
       void queryClient.invalidateQueries({ queryKey: notebookKeys.all });
       void queryClient.invalidateQueries({ queryKey: courseKeys.all });
       void queryClient.invalidateQueries({ queryKey: certificateKeys.all });
+      if (finishedAttempt.kind === 'duel') {
+        void queryClient.invalidateQueries({ queryKey: duelKeys.all });
+      }
 
       if (finishedAttempt.kind === 'course_s2') {
         if ((finishedAttempt.percent ?? 0) >= COURSE_S2_PASS_PERCENT) {

@@ -9,6 +9,7 @@ import { Link } from '@/shared/i18n';
 import { formatThinSpace } from '@/shared/lib';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Progress } from '@/shared/ui';
 import { CertificateList } from '@/widgets/certificate-list';
+import { MyDuelsList } from '@/widgets/my-duels';
 import { ProfileEditForm } from './profile-edit-form';
 
 export function ProfileContent() {
@@ -148,6 +149,8 @@ export function ProfileContent() {
       </Card>
 
       <CertificateList />
+
+      <MyDuelsList />
 
       <Card>
         <CardHeader>

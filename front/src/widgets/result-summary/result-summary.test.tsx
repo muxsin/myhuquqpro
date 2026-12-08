@@ -203,4 +203,29 @@ describe('widgets/result-summary', () => {
       retryOf: legalEnAttempt.id,
     });
   });
+
+  it('does not render retry button when attempt kind is duel', () => {
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ResultSummary
+            attempt={{
+              ...finishedAttempt,
+              kind: 'duel',
+              mode: 'exam',
+              topicId: null,
+              timerMinutes: 0,
+              questionCount: 25,
+              correctCount: 20,
+              topicBreakdown: [],
+            }}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: uzMessages.practice.retryButton }),
+    ).not.toBeInTheDocument();
+  });
 });

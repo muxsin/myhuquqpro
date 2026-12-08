@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attemptKeys, type AttemptView } from '@/entities/attempt';
 import { certificateKeys } from '@/entities/certificate';
+import { duelKeys, type DuelViewResponse } from '@/entities/duel';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
@@ -310,5 +311,129 @@ describe('views/result', () => {
     expect(
       screen.getByRole('link', { name: uzMessages.testsViews.result.backToLegalEnglish }),
     ).toHaveAttribute('href', '/legal-english');
+  });
+
+  it('shows ShareDuelBox on top, no retry button, and back to /duel for waiting creator', () => {
+    const duelAttempt: AttemptView = {
+      ...finishedAttempt,
+      id: '12121212-1212-4121-8121-121212121212',
+      kind: 'duel',
+      mode: 'exam',
+      topicId: null,
+      timerMinutes: 0,
+      questionCount: 25,
+      correctCount: 20,
+      percent: 80,
+      grade: 'A',
+      duel: { slug: 'Abc1234567' },
+    };
+    const waitingDuel: DuelViewResponse = {
+      slug: 'Abc1234567',
+      mode: 'link',
+      status: 'waiting',
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: null,
+      seats: [
+        {
+          seat: 1,
+          name: 'Ali',
+          finished: true,
+          correctCount: 20,
+          durationMs: 250_000,
+          result: null,
+        },
+      ],
+      me: {
+        seat: 1,
+        attemptId: duelAttempt.id,
+      },
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(attemptKeys.detail(duelAttempt.id), duelAttempt);
+    client.setQueryData(duelKeys.detail('Abc1234567'), waitingDuel);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <ResultView attemptId={duelAttempt.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: uzMessages.testsViews.result.backToDuel }),
+    ).toHaveAttribute('href', '/duel');
+    expect(screen.getByLabelText(uzMessages.duel.shareLinkLabel)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: uzMessages.practice.retryButton }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows DuelResult comparison with (Siz) on top when duel is finished', () => {
+    const duelAttempt: AttemptView = {
+      ...finishedAttempt,
+      id: '34343434-3434-4343-8343-343434343434',
+      kind: 'duel',
+      mode: 'exam',
+      topicId: null,
+      timerMinutes: 0,
+      questionCount: 25,
+      correctCount: 22,
+      percent: 88,
+      grade: 'A',
+      duel: { slug: 'Abc1234567' },
+    };
+    const finishedDuel: DuelViewResponse = {
+      slug: 'Abc1234567',
+      mode: 'link',
+      status: 'finished',
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: '2026-12-08T12:00:00.000Z',
+      seats: [
+        {
+          seat: 1,
+          name: 'Ali',
+          finished: true,
+          correctCount: 20,
+          durationMs: 300_000,
+          result: 'lose',
+        },
+        {
+          seat: 2,
+          name: 'Vali',
+          finished: true,
+          correctCount: 22,
+          durationMs: 280_000,
+          result: 'win',
+        },
+      ],
+      me: {
+        seat: 2,
+        attemptId: duelAttempt.id,
+      },
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(attemptKeys.detail(duelAttempt.id), duelAttempt);
+    client.setQueryData(duelKeys.detail('Abc1234567'), finishedDuel);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <ResultView attemptId={duelAttempt.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText(uzMessages.duel.outcomeWinTitle)).toBeInTheDocument();
+    expect(screen.getByText('Vali (Siz)')).toBeInTheDocument();
+    expect(screen.getByText('20 / 25')).toBeInTheDocument();
+    expect(screen.getAllByText('22 / 25')).toHaveLength(2);
+    expect(
+      screen.queryByRole('button', { name: uzMessages.practice.retryButton }),
+    ).not.toBeInTheDocument();
   });
 });

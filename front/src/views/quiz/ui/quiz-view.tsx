@@ -11,6 +11,7 @@ import {
   useAttemptPositionStore,
   type AttemptView,
 } from '@/entities/attempt';
+import { useDuel } from '@/entities/duel';
 import { useFinishAttempt } from '@/features/finish-attempt';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
@@ -41,6 +42,11 @@ export function QuizView({ attemptId }: QuizViewProps) {
     queryKey: attemptKeys.detail(attemptId),
     queryFn: ({ signal }) => getAttempt(attemptId, { signal }),
     retry: false,
+  });
+
+  const duelSlug = attempt?.kind === 'duel' ? (attempt.duel?.slug ?? '') : '';
+  const { data: duel } = useDuel(duelSlug, {
+    enabled: Boolean(duelSlug),
   });
 
   const { finish } = useFinishAttempt({ attemptId });
@@ -128,8 +134,20 @@ export function QuizView({ attemptId }: QuizViewProps) {
     setPosition(attempt.id, clamped);
   };
 
+  const seat1Name = duel?.seats.find((seat) => seat.seat === 1)?.name.trim();
+  const seat2Name = duel?.seats.find((seat) => seat.seat === 2)?.name.trim();
+  const duelTitle =
+    attempt.kind === 'duel' && seat1Name
+      ? t('duelTitle', {
+          p1: seat1Name,
+          p2: seat2Name || t('duelOpponentPending'),
+        })
+      : null;
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-20 md:pb-4">
+      {duelTitle ? <h1 className="text-subtitle-l text-foreground">{duelTitle}</h1> : null}
+
       <ExamBar
         attemptId={attempt.id}
         items={attempt.items}

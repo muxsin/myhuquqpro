@@ -6,7 +6,9 @@ import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { attemptKeys, getAttempt, type AttemptView } from '@/entities/attempt';
 import { useMyCertificates } from '@/entities/certificate';
+import { DuelStatusBadge, useDuel } from '@/entities/duel';
 import { DownloadCertificateButtons } from '@/features/download-certificate';
+import { ShareDuelBox } from '@/features/share-duel';
 import { COURSE_S3_PASS_PERCENT, ROUTES } from '@/shared/config';
 import { Link, useRouter } from '@/shared/i18n';
 import {
@@ -21,6 +23,7 @@ import {
   Skeleton,
 } from '@/shared/ui';
 import { AttemptReview } from '@/widgets/attempt-review';
+import { DuelResult } from '@/widgets/duel-result';
 import { ResultSummary } from '@/widgets/result-summary';
 
 export type ResultViewProps = Readonly<{
@@ -30,6 +33,7 @@ export type ResultViewProps = Readonly<{
 export function ResultView({ attemptId }: ResultViewProps) {
   const router = useRouter();
   const t = useTranslations('testsViews.result');
+  const tDuel = useTranslations('duel');
   const tCommon = useTranslations('common');
 
   const {
@@ -41,6 +45,12 @@ export function ResultView({ attemptId }: ResultViewProps) {
     queryKey: attemptKeys.detail(attemptId),
     queryFn: ({ signal }) => getAttempt(attemptId, { signal }),
     retry: false,
+  });
+
+  const isDuelAttempt = attempt?.kind === 'duel';
+  const duelSlug = isDuelAttempt ? (attempt.duel?.slug ?? '') : '';
+  const duelQuery = useDuel(duelSlug, {
+    enabled: Boolean(duelSlug),
   });
 
   const isCourseStage = attempt?.kind === 'course_s2' || attempt?.kind === 'course_s3';
@@ -104,17 +114,23 @@ export function ResultView({ attemptId }: ResultViewProps) {
   }
 
   const backHref =
-    attempt.kind === 'legal_en'
-      ? ROUTES.legalEnglish
-      : isCourseStage && attempt.topicId
-        ? ROUTES.courseTopic(attempt.topicId)
-        : ROUTES.tests;
+    attempt.kind === 'duel'
+      ? ROUTES.duel
+      : attempt.kind === 'legal_en'
+        ? ROUTES.legalEnglish
+        : isCourseStage && attempt.topicId
+          ? ROUTES.courseTopic(attempt.topicId)
+          : ROUTES.tests;
   const backLabel =
-    attempt.kind === 'legal_en'
-      ? t('backToLegalEnglish')
-      : isCourseStage && attempt.topicId
-        ? t('backToCourse')
-        : t('backToTopics');
+    attempt.kind === 'duel'
+      ? t('backToDuel')
+      : attempt.kind === 'legal_en'
+        ? t('backToLegalEnglish')
+        : isCourseStage && attempt.topicId
+          ? t('backToCourse')
+          : t('backToTopics');
+
+  const duel = duelQuery.data;
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -124,6 +140,40 @@ export function ResultView({ attemptId }: ResultViewProps) {
           <span>{backLabel}</span>
         </Link>
       </Button>
+
+      {isDuelAttempt && duelSlug ? (
+        duelQuery.isLoading ? (
+          <Skeleton className="h-44 w-full rounded-card" />
+        ) : duelQuery.isError ? (
+          <ErrorState
+            title={tDuel('loadError')}
+            retryLabel={tCommon('retry')}
+            onRetry={() => void duelQuery.refetch()}
+          />
+        ) : duel ? (
+          duel.status === 'finished' ? (
+            <DuelResult duel={duel} />
+          ) : (
+            <Card>
+              <CardHeader className="border-b border-border pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <CardTitle>{tDuel('title')}</CardTitle>
+                  <DuelStatusBadge status={duel.status} />
+                </div>
+              </CardHeader>
+              <CardContent className="pt-6">
+                {duel.status === 'waiting' && duel.me?.seat === 1 ? (
+                  <ShareDuelBox slug={duel.slug} />
+                ) : (
+                  <Button asChild variant="outline">
+                    <Link href={ROUTES.duelRoom(duel.slug)}>{tDuel('viewDuel')}</Link>
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          )
+        ) : null
+      ) : null}
 
       <ResultSummary attempt={attempt} />
 
