@@ -1,10 +1,10 @@
 ---
 id: 013
 title: Build link-mode duels with server-owned results
-status: idea
+status: inprogress
 depends: [007]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # 013 · Duel: link mode
