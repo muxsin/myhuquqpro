@@ -19,7 +19,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`practice`/`progress`/`pro`/`shop` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`), 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer, revalidator })`: helmet, pino-http (`x-request-id`), rate limit, json (100 KB; 256 KB on `/api/admin/articles`), cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`practice`/`progress`/`pro`/`shop`/`articles`/`admin/articles` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`), 404, error handler |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -29,12 +29,14 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/config/env.ts` | Zod env schema, `parseEnv()`, `EnvError` lists variable names only |
 | `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/course/certificate/PRO/shop/cache constants, log redact paths (incl. `code`) |
 | `src/core/config/ranks.ts` | `RANKS`, `RANK_KEYS`, `getRankForXp()` (12 Uzbek ranks from 0 to 8000 XP) |
+| `src/core/config/articles.ts` | `ARTICLE_CATEGORY_KEYS` (11), `ARTICLE_CATEGORIES` (default topic + uz/ru/en labels), `ARTICLE_LEGACY_CATEGORY_MAP`, reading speed (120 wpm), field limits, cache/rate/body constants |
 | `src/core/logger/logger.ts` | pino with explicit redact paths, `serializeRequest` (path without query); pino-pretty in development |
-| `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map (incl. `STAGE_LOCKED` 403, `PROFILE_NAME_REQUIRED` 409, `PRO_CODE_ALREADY_USED` 409, `NOT_ENOUGH_COINS` 409, `PRO_CODE_INVALID` 422), `AppError`, `toErrorBody()` |
+| `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map (incl. `STAGE_LOCKED` 403, `PROFILE_NAME_REQUIRED` 409, `PRO_CODE_ALREADY_USED` 409, `NOT_ENOUGH_COINS` 409, `PRO_CODE_INVALID` 422, `SLUG_LOCKED` 422), `AppError`, `toErrorBody()` |
 | `src/core/http/error-handler.ts` | Maps body-parser errors (413, 400, 415) and AppError; anything else logged 500 with generic message |
 | `src/core/http/validate.ts` | `validate({ params, query, body })`: Zod parse, 422 `VALIDATION_ERROR` with issues, replaces parsed parts |
 | `src/core/http/not-found.ts` | 404 `NOT_FOUND` |
 | `src/core/http/rate-limit.ts` | `createRateLimit()`: express-rate-limit, draft-8 headers, 429 `RATE_LIMITED` |
+| `src/core/http/require-same-origin.ts` | `createRequireSameOrigin(appUrl)`: enforces `Origin` matching `APP_URL` (403 `FORBIDDEN`) |
 | `src/core/http/graceful-shutdown.ts` | `createShutdown()`: close HTTP then closers (Redis), timeout, exit code |
 | `src/core/db/client.ts` | `createDatabase()`: pg pool with timeouts, Drizzle handle, `ping()`, `close()` |
 | `src/core/db/types.ts` | Shared DB types (`I18nText` and column helpers) |
@@ -43,7 +45,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/db/schema/` | `accounts.ts`, `content.ts`, `activity.ts`, `pro.ts`, `audit.ts`; see [database](../architecture/database.md) |
 | `src/core/db/migrations/` | `0000_init.sql`, `0001_audit_log_append_only.sql`, `0002_complete_thor_girl.sql`, drizzle `meta/` |
 | `src/core/cache/redis.ts` | `createRedis()`: optional ioredis handle, background reconnect with backoff, `ping()` with timeout, `close()` |
-| `src/core/cache/json-cache.ts` | `readJsonCache()`, `writeJsonCache()`, `invalidateCache()` with Zod validation and timeout |
+| `src/core/cache/json-cache.ts` | `readJsonCache()`, `writeJsonCache()`, `invalidateCache()`, `invalidateCacheByPrefix()` (SCAN + DEL) with Zod validation and timeout |
 | `src/core/cache/rate-limit-store.ts` | `FallbackRateLimitStore`: Redis Lua counter, memory fallback on missing, not ready or 300 ms timeout |
 | `src/core/cache/with-timeout.ts` | `withTimeout()`, `TimeoutError` |
 | `src/core/attempts/` | `policy.ts` (`AttemptPolicy`, `AttemptRewardsHook`, `computePercent()`, `computeGrade()`, `ATTEMPT_GRADES`), `shuffle.ts` (`shuffle()`, `shuffleOptionOrder()`), `select-questions.ts` (`selectUnseenFirst()`) |
@@ -51,6 +53,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/auth/` | `password.ts` (argon2id), `tokens.ts` (HS256 JWT + SHA-256 opaque hash), `cookies.ts` (`mhp_access`/`mhp_refresh`), `refresh.ts` (rotation + reuse revoke), `google.ts`, `active-user.ts`, `session-user.ts` (`sessionUserSchema`, `toSessionUser`), `guards.ts` (`requireAuth`, `requireAdmin`, `optionalAuth`) |
 | `src/core/audit/write-audit.ts` | `writeAudit(tx, entry)` appends `audit_log` row inside transaction |
 | `src/core/mail/` | `mailer.ts` (nodemailer SMTP or memory transport), `templates.ts` (uz/ru/en password reset email) |
+| `src/core/revalidate/revalidate.ts` | `createRevalidator({ url, secret, logger })`: posts `{ tags }` to `REVALIDATE_URL` with `x-revalidate-secret` (2 s timeout, 1 retry, logs failure) |
 
 ## Modules
 
@@ -66,6 +69,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/course/` | `/api/course*`, `/api/certificates/:code` (30/min per IP), `/api/me/certificates`, `course.policies.ts` (`course_s2`/`course_s3`), `certificate-code.ts`, Redis `mhp:course:lectures:*` 1 h; routes, controller, services, repositories, schema, unit + DB tests |
 | `src/modules/pro/` | `POST /api/pro/redeem` (5 / 15 min per user + per IP), `POST /api/pro/buy-with-coins` (10/min per user, idempotent `requestId`), `pro-code.ts` (`XXXX-XXXX-XXXX`, SHA-256 + hint), `createCode`, `isActive`; routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/shop/` | `GET /api/shop` (`{ items }`, Redis `mhp:shop:list` 1 h, `invalidateShopCache`); routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/articles/` | `GET /api/articles{,/:slug}` (Redis `mhp:articles:{list,slug}:*` 600 s), `/api/admin/articles*` (`requireAdmin`, `Origin`, 60/min, audit + revalidate), `articles.markdown.ts` (`markdown-it` `html: false` + `sanitize-html` allowlist + TOC + reading time); routes, admin routes, controller, service, repository, schema, unit + DB tests |
 
 ## Seed and scripts
 

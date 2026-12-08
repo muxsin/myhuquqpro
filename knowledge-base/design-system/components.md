@@ -30,7 +30,13 @@ Not ported (no use here): money, quantity, colour, FIFO, import, source and prin
 | `QuestionMap`        | `widgets/exam-bar`             | 28px squares: current solid, answered soft, flagged dashed, empty grey |
 | `ResultSummary`      | `widgets/result-summary`       | Score ring, correct/total, grade, XP/coins earned, review and retry |
 | `LeaderboardList`    | `widgets/leaderboard`          | Rank, avatar initials, name, score; current user row highlighted |
-| `ArticleCard`        | `entities/article`             | Cover or icon tile, category, reading time, title, excerpt |
+| `ArticleCard`         | `entities/article`             | Category icon tile, `CategoryBadge`, reading time, title, 3-line summary, `ArticleMeta` |
+| `ArticleMeta`         | `entities/article`             | Author, `DD.MM.YYYY` date, optional reading time (`tabular-nums`) |
+| `CategoryBadge`       | `entities/article`             | Info `Badge` with localized category label |
+| `ArticleCategoryFilter`| `features/filter-articles`    | 12 pill buttons (`all` + 11 categories) synced to `?kategoriya=` |
+| `CopyLinkButton`      | `features/copy-link`           | Copies canonical URL to clipboard with 2 s check state + toast |
+| `ArticleBody`         | `widgets/article-body`         | `.article-prose` sanitized HTML renderer (sole `dangerouslySetInnerHTML` site) |
+| `RelatedArticles`     | `widgets/related-articles`     | Up to 3 same-category `ArticleCard` items |
 | `ProBadge`           | `entities/user`                | Accent "PRO" or neutral "Bepul" pill in header and PRO page |
 | `ProSubscriptionTile`| `entities/user`                | Profile subscription card ("PRO faol · DD.MM.YYYY gacha" / "Bepul") linking to `/pro` |
 | `ProOffer`           | `features/redeem-pro-code`     | Benefits list, code field, activate (accent), Telegram contact line |

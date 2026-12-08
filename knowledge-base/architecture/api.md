@@ -54,11 +54,12 @@ POST `/duels` `{ mode }` (live without Redis: 503 `LIVE_UNAVAILABLE`) · GET `/d
 | POST `/pro/redeem` | user | `{ code }` (`no-store`, 5 / 15 min per user + IP) → `{ proUntil, days }`; 401 `UNAUTHORIZED`, 409 `PRO_CODE_ALREADY_USED`, 422 `PRO_CODE_INVALID`, 429 `RATE_LIMITED` |
 | POST `/pro/buy-with-coins` | user | `{ requestId }` (uuid, `no-store`, 10/min per user, idempotent `ledger` `pro_purchase`) → `{ proUntil, coins, days }` (-5 000 coins, +30 d); 401 `UNAUTHORIZED`, 409 `NOT_ENOUGH_COINS`, 422 `VALIDATION_ERROR`, 429 `RATE_LIMITED` |
 | GET `/shop` | any | `{ items }` (`id`, `category`, `title`, `description`, `priceUzs`, `position`; active by `position`, Redis `mhp:shop:list` 1 h) |
-| GET `/articles` · `/articles/:slug` | any | published only |
+| GET `/articles?category&page&size&locale` | any | published non-deleted cards (`publishedAt desc`, `size` ≤ 50, `Accept-Language`/`?locale` fallback `uz`, Redis `mhp:articles:list:*` 600 s) → `{ items, page, size, total }` |
+| GET `/articles/:slug?locale` | any | published `{ article (sanitized html, toc, readingMinutes), related (≤ 3 same-category) }` (Redis `mhp:articles:slug:*` 600 s; 404 on draft/deleted) |
 | GET `/videos` · `/lectures` · `/cheatsheet` · `/laws` · `/legal-english` · `/consulting` · `/landing/:slug` · `/ticker` | any | cached reads; `/lectures` is owned by `media` |
 | GET `/search?q=` | any | questions, articles, cheatsheet, laws, terms |
 
-## Admin (`/admin/*`, role admin, `Origin` checked on writes, audited)
+## Admin (`/admin/*`, role admin, `Origin` === `APP_URL` on writes → 403, `no-store`, audited)
 
 | Area | Paths |
 | ---- | ----- |
@@ -66,7 +67,7 @@ POST `/duels` `{ mode }` (live without Redis: 503 `LIVE_UNAVAILABLE`) · GET `/d
 | PRO codes | POST `/admin/pro-codes` (plaintext shown once) · GET `?status&page` · POST `/:id/revoke` |
 | Questions | GET `/admin/questions?topic&bank&type&q&active&page` · GET/POST/PATCH/DELETE `/:id` · POST `/import?dryRun` · GET `/export?topic&bank` |
 | Topics, lectures | `/admin/topics` (POST, PATCH; DELETE 409 while in use) · `/admin/lectures` CRUD + reorder per topic |
-| Articles | GET `/admin/articles?status&q&page` · GET/PATCH/DELETE `/:id` · POST `/` · POST `/:id/publish` · `/:id/unpublish` · POST `/preview` |
+| Articles | GET `/admin/articles?status&q&page&size` (`slugLocked`) · GET `/:id` · POST `/` (201) · PATCH `/:id` (422 `SLUG_LOCKED` after publish) · POST `/:id/publish` · `/:id/unpublish` · DELETE `/:id` (soft) · POST `/preview` (`{ markdown }`); writes 60/min, 256 KB body, cache clear + revalidate (`articles`, `article:<slug>`, `sitemap`) |
 | Simple content | `/admin/{videos,cheatsheet,laws,legal-terms,collocations,consulting}` CRUD + POST `/reorder { ids }` |
 | Landing, shop, ticker | PATCH `/admin/landing-pages/:slug` · `/admin/shop` PATCH, active toggle, reorder · PUT `/admin/ticker` · POST `/admin/ticker/reset` |
 | Audit log | GET `/admin/audit-log?actorId&entity&action&from&to&cursor` (keyset, 50) |
