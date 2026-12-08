@@ -42,6 +42,7 @@ import { createResultsRouter } from './modules/practice/results.routes.js';
 import { createProRouter } from './modules/pro/pro.routes.js';
 import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.js';
 import { createRewardsService } from './modules/progress/rewards.service.js';
+import { createShopRouter } from './modules/shop/shop.routes.js';
 import { createTopicsRouter } from './modules/topics/topics.routes.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 
@@ -150,6 +151,7 @@ export function createApp({
     app.use(`${API_PREFIX}/me/notebook`, createNotebookRouter({ db: db.db, guards, now }));
     app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
     app.use(`${API_PREFIX}/pro`, createProRouter({ db: db.db, redis, logger, guards, now }));
+    app.use(`${API_PREFIX}/shop`, createShopRouter({ db: db.db, redis, logger }));
     app.use(
       `${API_PREFIX}/leaderboard`,
       createLeaderboardRouter({ db: db.db, redis, logger, guards }),
