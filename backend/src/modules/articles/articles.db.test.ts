@@ -215,6 +215,19 @@ describe('GET /api/articles and GET /api/articles/:slug (postgres)', () => {
     expect(parsedEn.article.contentLocale).toBe('uz');
     expect(parsedEn.article.title).toBe('Asosiy maqola');
 
+    const listRu = await request(app).get('/api/articles?category=konstitutsiya&locale=ru');
+    expect(listRu.status).toBe(200);
+    const listRuItems = articleListResponseSchema.parse(listRu.body).items;
+    expect(listRuItems.find((item) => item.id === main.id)?.contentLocale).toBe('ru');
+    expect(listRuItems.find((item) => item.id === rel4.id)?.contentLocale).toBe('uz');
+
+    const listEn = await request(app).get('/api/articles?category=konstitutsiya&locale=en');
+    expect(listEn.status).toBe(200);
+    expect(
+      articleListResponseSchema.parse(listEn.body).items.find((item) => item.id === main.id)
+        ?.contentLocale,
+    ).toBe('uz');
+
     for (const slug of ['draft-const', 'deleted-const', 'unknown-slug', 'Bad_Slug']) {
       const notFoundRes = await request(app).get(`/api/articles/${slug}`);
       expect(notFoundRes.status).toBe(404);

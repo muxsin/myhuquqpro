@@ -19,6 +19,11 @@ export type PublishedArticleRow = {
   readingMinutes: number;
 };
 
+export type PublishedArticleCardRow = Omit<PublishedArticleRow, 'body'> & {
+  hasRuBody: boolean;
+  hasEnBody: boolean;
+};
+
 export type AdminArticleRow = Article;
 
 export type AdminArticleListRow = Omit<Article, 'body' | 'deletedAt'>;
@@ -30,7 +35,7 @@ export type ListPublishedArticlesParams = {
 };
 
 export type ListPublishedArticlesResult = {
-  rows: PublishedArticleRow[];
+  rows: PublishedArticleCardRow[];
   total: number;
 };
 
@@ -68,6 +73,22 @@ export type UpdateArticleValues = {
   authorName?: string | undefined;
   readingMinutes?: number | undefined;
   updatedAt: Date;
+};
+
+const publishedArticleCardColumns = {
+  id: articles.id,
+  legacyId: articles.legacyId,
+  slug: articles.slug,
+  category: articles.category,
+  relatedTopicId: articles.relatedTopicId,
+  title: articles.title,
+  summary: articles.summary,
+  hasRuBody: sql<boolean>`nullif(btrim(${articles.body}->>'ru'), '') is not null`,
+  hasEnBody: sql<boolean>`nullif(btrim(${articles.body}->>'en'), '') is not null`,
+  authorName: articles.authorName,
+  publishedAt: articles.publishedAt,
+  updatedAt: articles.updatedAt,
+  readingMinutes: articles.readingMinutes,
 };
 
 const publishedArticleColumns = {
@@ -119,7 +140,7 @@ export async function findPublishedArticles(
   const [countRow] = await executor.select({ total: count() }).from(articles).where(baseWhere);
 
   const rows = await executor
-    .select(publishedArticleColumns)
+    .select(publishedArticleCardColumns)
     .from(articles)
     .where(baseWhere)
     .orderBy(desc(articles.publishedAt), desc(articles.id))
@@ -149,9 +170,9 @@ export async function findPublishedArticleBySlug(
 export async function findRelatedPublishedArticles(
   executor: Executor,
   params: { category: string; excludeId: string; limit: number },
-): Promise<PublishedArticleRow[]> {
+): Promise<PublishedArticleCardRow[]> {
   return executor
-    .select(publishedArticleColumns)
+    .select(publishedArticleCardColumns)
     .from(articles)
     .where(
       and(

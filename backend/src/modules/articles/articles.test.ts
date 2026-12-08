@@ -38,14 +38,29 @@ const sampleRow = {
   readingMinutes: 3,
 };
 
+const sampleCardRow = {
+  id: sampleRow.id,
+  legacyId: sampleRow.legacyId,
+  slug: sampleRow.slug,
+  category: sampleRow.category,
+  relatedTopicId: sampleRow.relatedTopicId,
+  title: sampleRow.title,
+  summary: sampleRow.summary,
+  hasRuBody: false,
+  hasEnBody: false,
+  authorName: sampleRow.authorName,
+  publishedAt: sampleRow.publishedAt,
+  updatedAt: sampleRow.updatedAt,
+  readingMinutes: sampleRow.readingMinutes,
+};
+
 const relatedRow = {
-  ...sampleRow,
+  ...sampleCardRow,
   id: '0193a6f4-6c2e-7b3a-9c1d-2f4e5a6b7c8e',
   legacyId: null,
   slug: 'konstitutsiya-huquqlari',
   title: { uz: 'Konstitutsiyaviy huquqlar' },
   summary: { uz: 'Fuqarolarning konstitutsiyaviy huquq va erkinliklari.' },
-  body: { uz: '## Huquqlar\n\nBatafsil.' },
   readingMinutes: 2,
 };
 
@@ -144,7 +159,7 @@ describe('articles service (unit)', () => {
   });
 
   it('populates Redis cache on list miss with 600s TTL and falls back body locale to uz', async () => {
-    const db = makeListDb([sampleRow], 1);
+    const db = makeListDb([sampleCardRow], 1);
     const client = new FakeRedisClient();
     const { logger } = captureLogger();
     const service = createArticlesService({
@@ -178,7 +193,7 @@ describe('articles service (unit)', () => {
 
     client.mode = 'hang';
     const serviceHang = createArticlesService({
-      db: makeListDb([sampleRow], 1),
+      db: makeListDb([sampleCardRow], 1),
       redis: fakeRedisHandle(client, true),
       logger,
       cacheTimeoutMs: 15,
@@ -187,7 +202,7 @@ describe('articles service (unit)', () => {
 
     client.mode = 'fail';
     const serviceFail = createArticlesService({
-      db: makeListDb([sampleRow], 1),
+      db: makeListDb([sampleCardRow], 1),
       redis: fakeRedisHandle(client, true),
       logger,
       cacheTimeoutMs: 15,
@@ -197,13 +212,35 @@ describe('articles service (unit)', () => {
     client.mode = 'ok';
     client.values.set(articleListCacheKey('uz', undefined, 1, 20), '{bad-json');
     const serviceCorrupt = createArticlesService({
-      db: makeListDb([sampleRow], 1),
+      db: makeListDb([sampleCardRow], 1),
       redis: fakeRedisHandle(client, true),
       logger,
       cacheTimeoutMs: 15,
     });
     expect((await serviceCorrupt.listPublished({ page: 1, size: 20, locale: 'uz' })).total).toBe(1);
     expect(lines.filter((l) => l.level === LEVEL.warn).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('skips Redis cache write on empty page > 1 while caching empty page 1', async () => {
+    const client = new FakeRedisClient();
+    const { logger } = captureLogger();
+
+    const emptyPage2Service = createArticlesService({
+      db: makeListDb([], 0),
+      redis: fakeRedisHandle(client, true),
+      logger,
+    });
+    const page2 = await emptyPage2Service.listPublished({ page: 2, size: 20, locale: 'uz' });
+    expect(page2).toEqual({ items: [], page: 2, size: 20, total: 0 });
+    expect(client.values.has(articleListCacheKey('uz', undefined, 2, 20))).toBe(false);
+
+    const emptyPage1Service = createArticlesService({
+      db: makeListDb([], 0),
+      redis: fakeRedisHandle(client, true),
+      logger,
+    });
+    await emptyPage1Service.listPublished({ page: 1, size: 20, locale: 'uz' });
+    expect(client.values.has(articleListCacheKey('uz', undefined, 1, 20))).toBe(true);
   });
 
   it('rejects invalid slugs with 404 before hitting Redis or Postgres', async () => {
@@ -328,6 +365,7 @@ describe('public article routes (unit)', () => {
     for (const badQuery of [
       '?category=unknown-cat',
       '?page=0',
+      '?page=10001',
       '?page=abc',
       '?size=0',
       '?size=51',

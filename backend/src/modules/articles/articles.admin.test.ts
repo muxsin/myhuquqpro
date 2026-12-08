@@ -203,6 +203,12 @@ describe('admin article routes auth, origin, limits, and preview (unit)', () => 
       .get('/api/admin/articles?status=archived&size=51')
       .set('Cookie', cookie);
     expect(badQuery.status).toBe(422);
+
+    const hugePageQuery = await request(app)
+      .get('/api/admin/articles?page=10001')
+      .set('Cookie', cookie);
+    expect(hugePageQuery.status).toBe(422);
+    expect(errorBody(hugePageQuery).error.code).toBe('VALIDATION_ERROR');
   });
 
   it('allows up to 256kb JSON on /api/admin/articles while keeping 100kb limit elsewhere', async () => {

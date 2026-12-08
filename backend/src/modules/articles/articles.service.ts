@@ -42,6 +42,7 @@ import {
 import type {
   AdminArticleListRow,
   AdminArticleRow,
+  PublishedArticleCardRow,
   PublishedArticleRow,
 } from './articles.repository.js';
 import { articleDetailResponseSchema, articleListResponseSchema } from './articles.schema.js';
@@ -144,6 +145,35 @@ function pickLocalizedText(
     }
   }
   return { value: text.uz, locale: 'uz' };
+}
+
+function resolvePublishedCardLocale(
+  row: Pick<PublishedArticleCardRow, 'hasRuBody' | 'hasEnBody'>,
+  locale: AppLocale,
+): AppLocale {
+  if (locale === 'ru' && row.hasRuBody) return 'ru';
+  if (locale === 'en' && row.hasEnBody) return 'en';
+  return 'uz';
+}
+
+function toPublishedCardFromSummaryRow(
+  row: PublishedArticleCardRow,
+  locale: AppLocale,
+): ArticleCardDto {
+  return {
+    id: row.id,
+    legacyId: row.legacyId,
+    slug: row.slug,
+    category: row.category,
+    relatedTopicId: row.relatedTopicId,
+    title: pickLocalizedText(row.title, locale).value,
+    summary: pickLocalizedText(row.summary, locale).value,
+    authorName: row.authorName,
+    publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+    updatedAt: row.updatedAt.toISOString(),
+    readingMinutes: row.readingMinutes,
+    contentLocale: resolvePublishedCardLocale(row, locale),
+  };
 }
 
 function toArticleCard(
@@ -307,17 +337,19 @@ export function createArticlesService({
       if (cached) return cached;
 
       const { rows, total } = await findPublishedArticles(db, { category, page, size });
-      const items = rows.map((row) => toArticleCard(row, locale).card);
+      const items = rows.map((row) => toPublishedCardFromSummaryRow(row, locale));
       const response: ArticleListResponse = { items, page, size, total };
 
-      await writeJsonCache({
-        redis,
-        logger,
-        key,
-        value: response,
-        ttlSeconds: ARTICLE_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
-      });
+      if (!(page > 1 && items.length === 0)) {
+        await writeJsonCache({
+          redis,
+          logger,
+          key,
+          value: response,
+          ttlSeconds: ARTICLE_CACHE_TTL_SECONDS,
+          timeoutMs: cacheTimeoutMs,
+        });
+      }
 
       return response;
     },
@@ -358,7 +390,7 @@ export function createArticlesService({
           html: rendered.html,
           toc: rendered.toc,
         },
-        related: relatedRows.map((relatedRow) => toArticleCard(relatedRow, locale).card),
+        related: relatedRows.map((relatedRow) => toPublishedCardFromSummaryRow(relatedRow, locale)),
       };
 
       await writeJsonCache({

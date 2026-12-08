@@ -17,6 +17,14 @@ describe('computeReadingMinutes', () => {
     const body = Array.from({ length: 121 }, () => 'qonun').join(' ');
     expect(computeReadingMinutes(body)).toBe(2);
   });
+
+  it('handles 50,000 unmatched link brackets in linear time without ReDoS', () => {
+    const start = performance.now();
+    expect(computeReadingMinutes('['.repeat(50_000))).toBe(1);
+    expect(computeReadingMinutes('[a]('.repeat(12_500))).toBe(1);
+    expect(computeReadingMinutes('[a]( '.repeat(10_000))).toBe(Math.ceil(10_000 / 120));
+    expect(performance.now() - start).toBeLessThan(200);
+  });
 });
 
 describe('renderArticleMarkdown', () => {

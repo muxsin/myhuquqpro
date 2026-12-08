@@ -136,7 +136,7 @@ const HEADING_LEVEL_MAP: Readonly<Record<string, 2 | 3 | 4>> = {
   h6: 4,
 };
 
-const MARKDOWN_LINK_RE = /!?\[([^\]]*)\]\([^)]*\)/g;
+const MARKDOWN_LINK_RE = /!?\[([^[\]]*)\]\([^()]*\)/g;
 const WORD_CHAR_RE = /[\p{L}\p{N}]/u;
 
 function transliterateCyrillic(input: string): string {

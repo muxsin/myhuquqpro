@@ -21,7 +21,7 @@ export const articleStatusSchema = z.enum(['draft', 'published']);
 
 export const listArticlesQuerySchema = z.object({
   category: articleCategorySchema.optional(),
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
   size: z.coerce
     .number()
     .int()
@@ -100,7 +100,7 @@ export type ArticleIdParams = z.infer<typeof articleIdParamsSchema>;
 export const adminListArticlesQuerySchema = z.object({
   status: articleStatusSchema.optional(),
   q: z.preprocess(emptyToUndefined, z.string().trim().min(1).max(120).optional()),
-  page: z.coerce.number().int().min(1).default(1),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
   size: z.coerce
     .number()
     .int()
