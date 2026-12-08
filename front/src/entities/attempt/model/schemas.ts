@@ -114,6 +114,7 @@ export const AttemptViewSchema = z.object({
   xpAwarded: z.number().int().nonnegative(),
   items: z.array(AttemptItemViewSchema),
   topicBreakdown: z.array(TopicBreakdownItemSchema).optional(),
+  certificateCode: z.string().nullable().optional(),
 });
 export type AttemptView = z.infer<typeof AttemptViewSchema>;
 
