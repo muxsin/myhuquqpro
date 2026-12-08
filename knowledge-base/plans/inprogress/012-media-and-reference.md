@@ -1,10 +1,10 @@
 ---
 id: 012
 title: Build video, audio, cheatsheet, Legal English and consulting pages
-status: idea
+status: inprogress
 depends: [004, 005, 007]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # 012 · Media and reference
