@@ -14,6 +14,7 @@ function resolveInternalUrl(path: string): string {
 export type ServerFetchOptions<TResponse = unknown> = {
   revalidate?: number | false | undefined;
   tags?: string[] | undefined;
+  cache?: RequestCache | undefined;
   locale?: AppLocale | undefined;
   headers?: HeadersInit | undefined;
   schema?: z.ZodType<TResponse> | undefined;
@@ -24,7 +25,7 @@ export async function serverFetch<TResponse = unknown>(
   path: string,
   options: ServerFetchOptions<TResponse> = {},
 ): Promise<TResponse> {
-  const { revalidate, tags, locale = 'uz', headers, schema, signal } = options;
+  const { revalidate, tags, cache, locale = 'uz', headers, schema, signal } = options;
 
   const requestHeaders = new Headers(headers);
   requestHeaders.set('Accept', 'application/json');
@@ -43,6 +44,7 @@ export async function serverFetch<TResponse = unknown>(
     response = await fetch(resolveInternalUrl(path), {
       method: 'GET',
       headers: requestHeaders,
+      ...(cache !== undefined ? { cache } : {}),
       ...(nextOptions !== undefined ? { next: nextOptions } : {}),
       ...(signal !== undefined ? { signal } : {}),
     });

@@ -256,7 +256,11 @@
       "course_s3": "Final course test",
       "duel": "Duel",
       "legal_en": "Legal English"
-    }
+    },
+    "courseStage2Passed": "Stage 2 passed. Final test unlocked.",
+    "courseStage2NotPassed": "Score at least 80% to unlock the final test.",
+    "courseStage3Passed": "Final test passed. Certificate issued.",
+    "courseStage3NotPassed": "Score at least 90% to earn a certificate."
   },
   "testsViews": {
     "topics": {
@@ -334,7 +338,11 @@
       "metaTitle": "Test result — MyHuquqPro",
       "metaDescription": "Test score, grade, and answer review.",
       "loadError": "Could not load this result. Try again.",
-      "backToTopics": "Back to tests"
+      "backToTopics": "Back to tests",
+      "backToCourse": "Back to course",
+      "certificateIssuedTitle": "Certificate issued",
+      "certificateIssuedDescription": "You passed the final course test for this topic.",
+      "viewCertificate": "View certificate"
     },
     "notebook": {
       "metaTitle": "Mistakes notebook — MyHuquqPro",
@@ -351,6 +359,108 @@
       "viewResult": "View",
       "loadMore": "Load more",
       "loadError": "Could not load results. Try again."
+    }
+  },
+  "course": {
+    "readMarkedToast": "Lecture marked as read. Stage 2 unlocked.",
+    "markReadButton": "Mark as read",
+    "readDone": "Read",
+    "alreadyRead": "This lecture is already marked as read.",
+    "stagesTitle": "Course stages",
+    "otherActiveTitle": "Unfinished test in progress",
+    "otherActiveDescription": "Resume your active test or start a new one.",
+    "resumeStage": "Resume",
+    "stage1Badge": "Stage 1",
+    "stage1Title": "Lecture",
+    "stage1Description": "Read the topic lecture and confirm completion.",
+    "stage2Badge": "Stage 2",
+    "stage2Title": "Stage 2 test",
+    "stage2Meta": "{count} questions · No timer · Pass: {passPercent}%",
+    "stage3Badge": "Stage 3",
+    "stage3Title": "Final test",
+    "stage3Meta": "{count} questions · {minutes} min · Pass: {passPercent}%",
+    "stageReadDone": "Read",
+    "stageOpen": "Open",
+    "stagePassed": "Passed",
+    "stageLocked": "Locked",
+    "bestScore": "Best score: {percent}%",
+    "stage2LockReason": "Read and confirm the stage 1 lecture first.",
+    "stage3LockReason": "Pass stage 2 with at least {passPercent}% first.",
+    "signInLockReason": "Sign in to continue.",
+    "signInAction": "Sign in",
+    "startStage2": "Start stage 2",
+    "startStage3": "Start final test",
+    "retakeStage": "Retake",
+    "goToProfile": "Go to profile",
+    "viewCertificate": "Certificate ({code})",
+    "errors": {
+      "authRequired": "Sign in to continue.",
+      "rateLimited": "Too many requests. Wait and try again.",
+      "markReadFailed": "Could not mark lecture as read. Try again.",
+      "stage2Locked": "Complete the lecture first.",
+      "stage3Locked": "Pass stage 2 with at least 80% first.",
+      "profileNameRequired": "Add your name in your profile before starting.",
+      "startStageFailed": "Could not start this stage. Try again."
+    }
+  },
+  "courseViews": {
+    "list": {
+      "metaTitle": "Study course — MyHuquqPro",
+      "metaDescription": "12 topic lectures, staged tests, and verifiable certificates.",
+      "title": "Study course",
+      "subtitle": "Lecture, practice stage, and final test for each topic.",
+      "loadError": "Could not load course topics. Try again.",
+      "emptyTitle": "No course topics yet",
+      "emptyDescription": "Course topics will appear here.",
+      "certifiedPill": "Certificate earned",
+      "progressPill": "Stage 2: {s2} · Final: {s3}"
+    },
+    "workspace": {
+      "metaTitle": "Course topic — MyHuquqPro",
+      "metaDescription": "Topic lecture and staged course tests.",
+      "backToCourse": "All course topics",
+      "notFoundTitle": "Topic not found",
+      "notFoundDescription": "The requested course topic was not found.",
+      "loadError": "Could not load course workspace. Try again.",
+      "certifiedPill": "Certificate earned",
+      "lectureTitle": "Lecture",
+      "lecturesEmpty": "Lecture text is not available for this topic yet."
+    }
+  },
+  "certificate": {
+    "sheetTitle": "Sertifikat",
+    "sheetSubtitle": "MyHuquqPro.uz oʻquv kursi",
+    "holderLabel": "Holder",
+    "topicLabel": "Topic",
+    "scoreLabel": "Score",
+    "issuedAtLabel": "Issued on",
+    "codeLabel": "Certificate code",
+    "verifyUrlLabel": "Verification link",
+    "verifyShortLabel": "Verify",
+    "downloadPng": "PNG",
+    "downloadPdf": "PDF",
+    "downloadError": "Could not download certificate. Try again.",
+    "listTitle": "Certificates",
+    "listLoadError": "Could not load certificates. Try again.",
+    "emptyTitle": "No certificates yet",
+    "emptyDescription": "Pass any course topic final test with at least 90%.",
+    "goToCourse": "Open course",
+    "verifyLink": "Verify"
+  },
+  "certificateViews": {
+    "verify": {
+      "metaTitle": "Verify certificate — MyHuquqPro",
+      "metaDescription": "Verify a MyHuquqPro study course certificate by code.",
+      "goToCourse": "Open course",
+      "verifiedBadge": "Verified certificate",
+      "notFoundTitle": "Certificate not found",
+      "notFoundDescription": "No certificate matches code {code}.",
+      "invalidCodeTitle": "Invalid certificate code",
+      "invalidCodeDescription": "Check the certificate code format and try again.",
+      "rateLimitedTitle": "Too many requests",
+      "rateLimitedDescription": "Wait a moment and refresh this page.",
+      "loadError": "Could not verify certificate",
+      "loadErrorDescription": "Try again later."
     }
   }
 }

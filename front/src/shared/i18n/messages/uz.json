@@ -256,7 +256,11 @@
       "course_s3": "Yakuniy kurs testi",
       "duel": "Duel",
       "legal_en": "Legal English"
-    }
+    },
+    "courseStage2Passed": "2-bosqichdan oʻtdingiz. Yakuniy test ochildi.",
+    "courseStage2NotPassed": "Yakuniy test uchun kamida 80% natija kerak.",
+    "courseStage3Passed": "Yakuniy testdan oʻtdingiz. Sertifikat berildi.",
+    "courseStage3NotPassed": "Sertifikat uchun kamida 90% natija kerak."
   },
   "testsViews": {
     "topics": {
@@ -334,7 +338,11 @@
       "metaTitle": "Test natijasi — MyHuquqPro",
       "metaDescription": "Test natijasi, baho va savollar tahlili.",
       "loadError": "Natijani yuklab boʻlmadi. Qayta urinib koʻring.",
-      "backToTopics": "Testlarga qaytish"
+      "backToTopics": "Testlarga qaytish",
+      "backToCourse": "Kursga qaytish",
+      "certificateIssuedTitle": "Sertifikat berildi",
+      "certificateIssuedDescription": "Yakuniy kurs testini muvaffaqiyatli topshirdingiz.",
+      "viewCertificate": "Sertifikatni koʻrish"
     },
     "notebook": {
       "metaTitle": "Xatolar daftari — MyHuquqPro",
@@ -351,6 +359,108 @@
       "viewResult": "Koʻrish",
       "loadMore": "Koʻproq yuklash",
       "loadError": "Natijalarni yuklab boʻlmadi. Qayta urinib koʻring."
+    }
+  },
+  "course": {
+    "readMarkedToast": "Maʼruza oʻqildi. 2-bosqich ochildi.",
+    "markReadButton": "Oʻqib chiqdim",
+    "readDone": "Oʻqilgan",
+    "alreadyRead": "Maʼruza oʻqilgan deb belgilangan.",
+    "stagesTitle": "Bosqichlar",
+    "otherActiveTitle": "Tugallanmagan test mavjud",
+    "otherActiveDescription": "Avvalgi faol testni davom ettiring yoki yangisini boshlang.",
+    "resumeStage": "Davom ettirish",
+    "stage1Badge": "1-bosqich",
+    "stage1Title": "Maʼruza",
+    "stage1Description": "Mavzu maʼruzasini oʻqib chiqing va tasdiqlang.",
+    "stage2Badge": "2-bosqich",
+    "stage2Title": "Oraliq test",
+    "stage2Meta": "{count} ta savol · Vaqtsiz · Oʻtish bali: {passPercent}%",
+    "stage3Badge": "3-bosqich",
+    "stage3Title": "Yakuniy test",
+    "stage3Meta": "{count} ta savol · {minutes} daqiqa · Oʻtish bali: {passPercent}%",
+    "stageReadDone": "Oʻqildi",
+    "stageOpen": "Ochiq",
+    "stagePassed": "Oʻtildi",
+    "stageLocked": "Yopiq",
+    "bestScore": "Eng yaxshi natija: {percent}%",
+    "stage2LockReason": "Avval 1-bosqichdagi maʼruzani oʻqib chiqing.",
+    "stage3LockReason": "Avval 2-bosqichda kamida {passPercent}% natija oling.",
+    "signInLockReason": "Davom etish uchun tizimga kiring.",
+    "signInAction": "Kirish",
+    "startStage2": "Oraliq testni boshlash",
+    "startStage3": "Yakuniy testni boshlash",
+    "retakeStage": "Qayta topshirish",
+    "goToProfile": "Profilga oʻtish",
+    "viewCertificate": "Sertifikat ({code})",
+    "errors": {
+      "authRequired": "Davom etish uchun tizimga kiring.",
+      "rateLimited": "Soʻrovlar juda koʻp. Biroz kutib qayta urining.",
+      "markReadFailed": "Maʼruzani belgilab boʻlmadi. Qayta urinib koʻring.",
+      "stage2Locked": "Avval maʼruzani oʻqib chiqing.",
+      "stage3Locked": "Avval 2-bosqichdan kamida 80% bilan oʻting.",
+      "profileNameRequired": "Sertifikat uchun profilingizda ismingizni kiriting.",
+      "startStageFailed": "Bosqichni boshlab boʻlmadi. Qayta urinib koʻring."
+    }
+  },
+  "courseViews": {
+    "list": {
+      "metaTitle": "Oʻquv kursi — MyHuquqPro",
+      "metaDescription": "12 mavzu boʻyicha maʼruzalar, bosqichli testlar va sertifikat.",
+      "title": "Oʻquv kursi",
+      "subtitle": "Har bir mavzu boʻyicha maʼruza, oraliq va yakuniy test.",
+      "loadError": "Kurs mavzularini yuklab boʻlmadi. Qayta urinib koʻring.",
+      "emptyTitle": "Hozircha kurs mavzulari yoʻq",
+      "emptyDescription": "Tez orada mavzular qoʻshiladi.",
+      "certifiedPill": "Sertifikat olingan",
+      "progressPill": "Oraliq: {s2} · Yakuniy: {s3}"
+    },
+    "workspace": {
+      "metaTitle": "Kurs mavzusi — MyHuquqPro",
+      "metaDescription": "Mavzu maʼruzasi va bosqichli kurs testlari.",
+      "backToCourse": "Barcha mavzular",
+      "notFoundTitle": "Mavzu topilmadi",
+      "notFoundDescription": "Soʻralgan kurs mavzusi mavjud emas.",
+      "loadError": "Kurs maʼlumotlarini yuklab boʻlmadi. Qayta urinib koʻring.",
+      "certifiedPill": "Sertifikat olingan",
+      "lectureTitle": "Maʼruza",
+      "lecturesEmpty": "Bu mavzu uchun maʼruza matni hali kiritilmagan."
+    }
+  },
+  "certificate": {
+    "sheetTitle": "Sertifikat",
+    "sheetSubtitle": "MyHuquqPro.uz oʻquv kursi",
+    "holderLabel": "Kurs tinglovchisi",
+    "topicLabel": "Mavzu",
+    "scoreLabel": "Natija",
+    "issuedAtLabel": "Berilgan sana",
+    "codeLabel": "Sertifikat kodi",
+    "verifyUrlLabel": "Tekshirish havolasi",
+    "verifyShortLabel": "Tekshirish",
+    "downloadPng": "PNG",
+    "downloadPdf": "PDF",
+    "downloadError": "Sertifikatni yuklab boʻlmadi. Qayta urinib koʻring.",
+    "listTitle": "Sertifikatlar",
+    "listLoadError": "Sertifikatlarni yuklab boʻlmadi. Qayta urinib koʻring.",
+    "emptyTitle": "Hali sertifikatlar yoʻq",
+    "emptyDescription": "Kurs mavzularining yakuniy testini kamida 90% bilan topshiring.",
+    "goToCourse": "Kursga oʻtish",
+    "verifyLink": "Tekshirish"
+  },
+  "certificateViews": {
+    "verify": {
+      "metaTitle": "Sertifikatni tekshirish — MyHuquqPro",
+      "metaDescription": "MyHuquqPro oʻquv kursi sertifikatini kod orqali tekshirish.",
+      "goToCourse": "Kursga oʻtish",
+      "verifiedBadge": "Haqiqiy sertifikat",
+      "notFoundTitle": "Sertifikat topilmadi",
+      "notFoundDescription": "{code} kodli sertifikat mavjud emas.",
+      "invalidCodeTitle": "Sertifikat kodi notoʻgʻri",
+      "invalidCodeDescription": "Kod formatini tekshirib qayta kiriting.",
+      "rateLimitedTitle": "Soʻrovlar juda koʻp",
+      "rateLimitedDescription": "Biroz kutib sahifani qayta oching.",
+      "loadError": "Sertifikatni tekshirib boʻlmadi",
+      "loadErrorDescription": "Keyinroq qayta urinib koʻring."
     }
   }
 }

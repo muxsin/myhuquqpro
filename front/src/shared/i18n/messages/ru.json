@@ -256,7 +256,11 @@
       "course_s3": "Итоговый тест курса",
       "duel": "Дуэль",
       "legal_en": "Legal English"
-    }
+    },
+    "courseStage2Passed": "Этап 2 пройден. Открыт итоговый тест.",
+    "courseStage2NotPassed": "Для итогового теста нужно минимум 80%.",
+    "courseStage3Passed": "Итоговый тест пройден. Сертификат выдан.",
+    "courseStage3NotPassed": "Для сертификата нужно минимум 90%."
   },
   "testsViews": {
     "topics": {
@@ -334,7 +338,11 @@
       "metaTitle": "Результат теста — MyHuquqPro",
       "metaDescription": "Результат теста, оценка и разбор вопросов.",
       "loadError": "Не удалось загрузить результат. Попробуйте ещё раз.",
-      "backToTopics": "К тестам"
+      "backToTopics": "К тестам",
+      "backToCourse": "Вернуться к курсу",
+      "certificateIssuedTitle": "Сертификат выдан",
+      "certificateIssuedDescription": "Вы успешно сдали итоговый тест по теме курса.",
+      "viewCertificate": "Открыть сертификат"
     },
     "notebook": {
       "metaTitle": "Работа над ошибками — MyHuquqPro",
@@ -351,6 +359,108 @@
       "viewResult": "Открыть",
       "loadMore": "Загрузить ещё",
       "loadError": "Не удалось загрузить историю. Попробуйте ещё раз."
+    }
+  },
+  "course": {
+    "readMarkedToast": "Лекция прочитана. Открыт 2-й этап.",
+    "markReadButton": "Отметить прочитанной",
+    "readDone": "Прочитано",
+    "alreadyRead": "Лекция уже отмечена как прочитанная.",
+    "stagesTitle": "Этапы курса",
+    "otherActiveTitle": "Есть незавершённый тест",
+    "otherActiveDescription": "Продолжите активный тест или начните новый.",
+    "resumeStage": "Продолжить",
+    "stage1Badge": "Этап 1",
+    "stage1Title": "Лекция",
+    "stage1Description": "Изучите материал лекции и подтвердите прочтение.",
+    "stage2Badge": "Этап 2",
+    "stage2Title": "Промежуточный тест",
+    "stage2Meta": "{count} вопросов · Без таймера · Порог: {passPercent}%",
+    "stage3Badge": "Этап 3",
+    "stage3Title": "Итоговый тест",
+    "stage3Meta": "{count} вопросов · {minutes} мин · Порог: {passPercent}%",
+    "stageReadDone": "Прочитано",
+    "stageOpen": "Открыт",
+    "stagePassed": "Пройден",
+    "stageLocked": "Закрыт",
+    "bestScore": "Лучший результат: {percent}%",
+    "stage2LockReason": "Сначала прочитайте лекцию на 1-м этапе.",
+    "stage3LockReason": "Сначала наберите минимум {passPercent}% на 2-м этапе.",
+    "signInLockReason": "Войдите в аккаунт, чтобы продолжить.",
+    "signInAction": "Войти",
+    "startStage2": "Начать тест",
+    "startStage3": "Начать итог",
+    "retakeStage": "Пройти снова",
+    "goToProfile": "Перейти в профиль",
+    "viewCertificate": "Сертификат ({code})",
+    "errors": {
+      "authRequired": "Войдите, чтобы продолжить.",
+      "rateLimited": "Слишком много запросов. Подождите и повторите.",
+      "markReadFailed": "Не удалось отметить лекцию. Попробуйте ещё раз.",
+      "stage2Locked": "Сначала прочитайте лекцию.",
+      "stage3Locked": "Сначала пройдите 2-й этап минимум на 80%.",
+      "profileNameRequired": "Для сертификата укажите имя в профиле.",
+      "startStageFailed": "Не удалось запустить этап. Попробуйте ещё раз."
+    }
+  },
+  "courseViews": {
+    "list": {
+      "metaTitle": "Учебный курс — MyHuquqPro",
+      "metaDescription": "Лекции по 12 темам, поэтапные тесты и сертификат.",
+      "title": "Учебный курс",
+      "subtitle": "Лекция, промежуточный и итоговый тест по каждой теме.",
+      "loadError": "Не удалось загрузить темы курса. Попробуйте ещё раз.",
+      "emptyTitle": "Тем курса пока нет",
+      "emptyDescription": "Материалы скоро появятся.",
+      "certifiedPill": "Сертификат получен",
+      "progressPill": "Тест 2: {s2} · Итог: {s3}"
+    },
+    "workspace": {
+      "metaTitle": "Тема курса — MyHuquqPro",
+      "metaDescription": "Лекция по теме и этапы проверки знаний.",
+      "backToCourse": "Все темы курса",
+      "notFoundTitle": "Тема не найдена",
+      "notFoundDescription": "Запрошенная тема курса не найдена.",
+      "loadError": "Не удалось загрузить данные курса. Попробуйте ещё раз.",
+      "certifiedPill": "Сертификат получен",
+      "lectureTitle": "Лекция",
+      "lecturesEmpty": "Текст лекции для этой темы пока не добавлен."
+    }
+  },
+  "certificate": {
+    "sheetTitle": "Sertifikat",
+    "sheetSubtitle": "MyHuquqPro.uz oʻquv kursi",
+    "holderLabel": "Владелец сертификата",
+    "topicLabel": "Тема",
+    "scoreLabel": "Результат",
+    "issuedAtLabel": "Дата выдачи",
+    "codeLabel": "Код сертификата",
+    "verifyUrlLabel": "Ссылка проверки",
+    "verifyShortLabel": "Проверка",
+    "downloadPng": "PNG",
+    "downloadPdf": "PDF",
+    "downloadError": "Не удалось скачать сертификат. Попробуйте ещё раз.",
+    "listTitle": "Сертификаты",
+    "listLoadError": "Не удалось загрузить сертификаты. Попробуйте ещё раз.",
+    "emptyTitle": "Пока нет сертификатов",
+    "emptyDescription": "Сдайте итоговый тест темы курса минимум на 90%.",
+    "goToCourse": "Перейти к курсу",
+    "verifyLink": "Проверить"
+  },
+  "certificateViews": {
+    "verify": {
+      "metaTitle": "Проверка сертификата — MyHuquqPro",
+      "metaDescription": "Проверка подлинности сертификата учебного курса MyHuquqPro.",
+      "goToCourse": "Перейти к курсу",
+      "verifiedBadge": "Сертификат подтверждён",
+      "notFoundTitle": "Сертификат не найден",
+      "notFoundDescription": "Сертификат с кодом {code} не найден.",
+      "invalidCodeTitle": "Неверный код сертификата",
+      "invalidCodeDescription": "Проверьте формат кода и откройте страницу снова.",
+      "rateLimitedTitle": "Слишком много запросов",
+      "rateLimitedDescription": "Подождите немного и обновите страницу.",
+      "loadError": "Не удалось проверить сертификат",
+      "loadErrorDescription": "Попробуйте ещё раз позже."
     }
   }
 }
