@@ -92,8 +92,11 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
             retryOf={attempt.id}
             topicId={attempt.topicId ?? undefined}
             source={attempt.source ?? undefined}
+            includeTimer={false}
             fixedTimerMinutes={
               attempt.kind !== 'exam' &&
+              attempt.kind !== 'course_s2' &&
+              attempt.kind !== 'course_s3' &&
               attempt.timerMinutes !== null &&
               (TIMER_CHOICES as readonly number[]).includes(attempt.timerMinutes)
                 ? (attempt.timerMinutes as TimerChoice)

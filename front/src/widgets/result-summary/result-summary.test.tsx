@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AttemptView } from '@/entities/attempt';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
@@ -61,6 +62,10 @@ const finishedAttempt: AttemptView = {
 };
 
 describe('widgets/result-summary', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('renders score ring, grade, coins/XP, topic breakdown bars, and retry button', () => {
     render(
       <NextIntlClientProvider locale="uz" messages={uzMessages}>
@@ -111,5 +116,48 @@ describe('widgets/result-summary', () => {
     );
 
     expect(screen.getByText('Baho: Tayyor emas')).toBeInTheDocument();
+  });
+
+  it('omits timerMinutes when retrying course_s2 or course_s3 attempts', async () => {
+    const user = userEvent.setup();
+    const courseAttempt: AttemptView = {
+      ...finishedAttempt,
+      id: '88888888-8888-4888-8888-888888888888',
+      kind: 'course_s3',
+      topicId: 'constitution',
+      timerMinutes: 12,
+      topicBreakdown: [],
+    };
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            ...courseAttempt,
+            id: '99999999-9999-4999-8999-999999999999',
+            status: 'active',
+          }),
+          { status: 201 },
+        ),
+      ),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <ResultSummary attempt={courseAttempt} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.retryButton }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({
+      kind: 'course_s3',
+      topicId: 'constitution',
+      retryOf: courseAttempt.id,
+    });
   });
 });
