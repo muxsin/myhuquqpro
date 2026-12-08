@@ -9,6 +9,7 @@ import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { formatThinSpace } from '@/shared/lib';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Progress } from '@/shared/ui';
+import { CertificateList } from '@/widgets/certificate-list';
 import { ProfileEditForm } from './profile-edit-form';
 
 export function ProfileContent() {
@@ -146,6 +147,8 @@ export function ProfileContent() {
           </Button>
         </CardContent>
       </Card>
+
+      <CertificateList />
 
       <Card>
         <CardHeader>

@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { attemptKeys, type AttemptView } from '@/entities/attempt';
+import { certificateKeys } from '@/entities/certificate';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
@@ -223,5 +224,61 @@ describe('views/result', () => {
     await waitFor(() =>
       expect(toastErrorMock).toHaveBeenCalledWith(uzMessages.practice.errors.proRequired),
     );
+  });
+
+  it('shows certificate block and back-to-course link on course_s3 >= 90', () => {
+    const courseS3Result: AttemptView = {
+      ...finishedAttempt,
+      id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      kind: 'course_s3',
+      mode: 'exam',
+      topicId: 'constitution',
+      timerMinutes: 12,
+      questionCount: 20,
+      correctCount: 18,
+      percent: 90,
+      grade: 'A+',
+      certificateCode: 'MHP-2345-ABCD',
+    };
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(attemptKeys.detail(courseS3Result.id), courseS3Result);
+    client.setQueryData(certificateKeys.mine(), {
+      items: [
+        {
+          id: 'cert-1',
+          publicCode: 'MHP-2345-ABCD',
+          topicId: 'constitution',
+          topicName: { uz: 'Konstitutsiyaviy huquq' },
+          attemptId: courseS3Result.id,
+          holderName: 'Ali Valiyev',
+          percent: 90,
+          grade: 'A+',
+          issuedAt: '2026-12-08T10:00:00.000Z',
+        },
+      ],
+    });
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <ResultView attemptId={courseS3Result.id} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('link', { name: uzMessages.testsViews.result.backToCourse }),
+    ).toHaveAttribute('href', '/kurs/constitution');
+    expect(
+      screen.getByText(uzMessages.testsViews.result.certificateIssuedTitle),
+    ).toBeInTheDocument();
+    expect(screen.getByText('MHP-2345-ABCD')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: uzMessages.testsViews.result.viewCertificate }),
+    ).toHaveAttribute('href', '/sertifikat/MHP-2345-ABCD');
+    expect(
+      screen.getByRole('button', { name: uzMessages.certificate.downloadPng }),
+    ).toBeInTheDocument();
   });
 });

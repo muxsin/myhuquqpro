@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { certificateKeys } from '@/entities/certificate';
 import { sessionKeys, type SessionUser } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
@@ -60,6 +61,9 @@ const adminUser: SessionUser = {
 };
 
 function renderProfileView(client: QueryClient) {
+  if (client.getQueryData(certificateKeys.mine()) === undefined) {
+    client.setQueryData(certificateKeys.mine(), { items: [] });
+  }
   return render(
     <NextIntlClientProvider locale="uz" messages={uzMessages}>
       <QueryClientProvider client={client}>
@@ -290,6 +294,36 @@ describe('ProfileView', () => {
     expect(screen.getByText(uzMessages.practice.gradeNotReady)).toHaveClass(
       'bg-destructive-soft',
       'text-destructive-soft-foreground',
+    );
+  });
+
+  it('renders user certificates from CertificateList in ProfileView', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), adminUser);
+    client.setQueryData(certificateKeys.mine(), {
+      items: [
+        {
+          id: 'cert-1',
+          publicCode: 'MHP-2345-ABCD',
+          topicId: 'constitution',
+          topicName: { uz: 'Konstitutsiyaviy huquq' },
+          attemptId: 'att-1',
+          holderName: 'Nodirbek Jalilov',
+          percent: 95,
+          grade: 'A+',
+          issuedAt: '2026-12-08T10:00:00.000Z',
+        },
+      ],
+    });
+
+    renderProfileView(client);
+
+    expect(screen.getByText(uzMessages.certificate.listTitle)).toBeInTheDocument();
+    expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument();
+    expect(screen.getByText('MHP-2345-ABCD')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: uzMessages.certificate.verifyLink })).toHaveAttribute(
+      'href',
+      '/sertifikat/MHP-2345-ABCD',
     );
   });
 });
