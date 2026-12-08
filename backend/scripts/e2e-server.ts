@@ -26,7 +26,7 @@ import {
 import { createDb } from '../src/core/db/client.js';
 import { PG_ERROR, isPgError } from '../src/core/db/errors.js';
 import { users } from '../src/core/db/schema/accounts.js';
-import { attemptItems } from '../src/core/db/schema/activity.js';
+import { attemptItems, duels } from '../src/core/db/schema/activity.js';
 import { questions, topics, videos } from '../src/core/db/schema/content.js';
 import { proEvents } from '../src/core/db/schema/pro.js';
 import { withTx } from '../src/core/db/tx.js';
@@ -36,6 +36,7 @@ import type { Closer } from '../src/core/http/graceful-shutdown.js';
 import { createLogger } from '../src/core/logger/logger.js';
 import { createMailer, createMemoryMailTransport } from '../src/core/mail/mailer.js';
 import { createRevalidator } from '../src/core/revalidate/revalidate.js';
+import { duelSlugParamsSchema } from '../src/modules/duels/duels.schema.js';
 import { createProService } from '../src/modules/pro/pro.service.js';
 import { seedContent } from '../seed/seed-content.js';
 import { seedDev } from '../seed/seed-dev.js';
@@ -501,6 +502,43 @@ async function start(): Promise<void> {
       await database.db.delete(videos);
       await revalidator.revalidateTags(['videos']);
       res.status(200).json({ ok: true });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  outerApp.post('/__e2e/expire-duel/:slug', async (req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      const parsedSlug = duelSlugParamsSchema.safeParse(req.params);
+      if (!parsedSlug.success) {
+        res.status(422).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid slug' } });
+        return;
+      }
+
+      const pastDate = new Date(Date.now() - 60_000);
+      const [updated] = await database.db
+        .update(duels)
+        .set({ expiresAt: pastDate })
+        .where(eq(duels.slug, parsedSlug.data.slug))
+        .returning({
+          id: duels.id,
+          slug: duels.slug,
+          status: duels.status,
+          expiresAt: duels.expiresAt,
+        });
+
+      if (!updated) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Duel not found' } });
+        return;
+      }
+
+      res.status(200).json({
+        id: updated.id,
+        slug: updated.slug,
+        status: updated.status,
+        expiresAt: updated.expiresAt.toISOString(),
+      });
     } catch (error) {
       next(error);
     }

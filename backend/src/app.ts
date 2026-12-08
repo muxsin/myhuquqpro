@@ -42,6 +42,8 @@ import {
 import { createCourseS2Policy, createCourseS3Policy } from './modules/course/course.policies.js';
 import { createCourseRouter } from './modules/course/course.routes.js';
 import { createExamPolicy } from './modules/exams/exam.policy.js';
+import { createDuelPolicy } from './modules/duels/duels.kind-policy.js';
+import { createDuelsRouter, createMyDuelsRouter } from './modules/duels/duels.routes.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import { createLegalEnglishPolicy } from './modules/legal-english/legal-english.kind-policy.js';
 import { createLegalEnglishRouter } from './modules/legal-english/legal-english.routes.js';
@@ -173,8 +175,10 @@ export function createApp({
     app.use(`${API_PREFIX}/course`, createCourseRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/certificates`, createCertificatesRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/me/certificates`, createMyCertificatesRouter({ db: db.db, guards }));
+    app.use(`${API_PREFIX}/me/duels`, createMyDuelsRouter({ db: db.db, guards, now }));
     app.use(`${API_PREFIX}/me/notebook`, createNotebookRouter({ db: db.db, guards, now }));
     app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
+    app.use(`${API_PREFIX}/duels`, createDuelsRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/pro`, createProRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/shop`, createShopRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/videos`, createVideosRouter({ db: db.db, redis, logger }));
@@ -209,6 +213,7 @@ export function createApp({
       createCourseS2Policy(),
       createCourseS3Policy(),
       createLegalEnglishPolicy(),
+      createDuelPolicy(),
       ...(extraAttemptPolicies ?? []),
     ];
     app.use(
