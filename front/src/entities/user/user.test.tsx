@@ -1,10 +1,24 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import { describe, expect, it } from 'vitest';
-import { CONTACTS } from '@/shared/config';
+import type { ReactNode } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { CONTACTS, ROUTES } from '@/shared/config';
+import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
-import { CoinBalance, isPro, ProLock, RankBadge } from './index';
+import { CoinBalance, isPro, ProBadge, ProLock, ProSubscriptionTile, RankBadge } from './index';
+
+vi.mock('@/shared/i18n', async () => {
+  const actual = await vi.importActual<typeof I18nModule>('@/shared/i18n');
+  return {
+    ...actual,
+    Link: ({ href, children, ...props }: { href: string; children: ReactNode }) => (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    ),
+  };
+});
 
 describe('entities/user', () => {
   it('CoinBalance formats coins with thin-space thousands and tabular-nums', () => {
@@ -55,5 +69,72 @@ describe('entities/user', () => {
     expect(screen.getByText(uzMessages.pro.benefits.exam)).toBeInTheDocument();
     const telegramLink = screen.getByRole('link', { name: /@Nodirbek_Jalilov/ });
     expect(telegramLink).toHaveAttribute('href', CONTACTS.telegramUrl);
+  });
+
+  it('ProLock supports controlled open/onOpenChange and custom offerContent', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <ProLock
+          open={true}
+          onOpenChange={onOpenChange}
+          offerContent={<button type="button">Custom offer</button>}
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Custom offer' })).toBeInTheDocument();
+    expect(screen.queryByText(uzMessages.pro.benefits.exam)).not.toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: uzMessages.common.close })[0]!);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('ProBadge renders PRO when active and Bepul when inactive', () => {
+    const { rerender } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <ProBadge active={true} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('PRO')).toHaveClass('bg-accent-soft', 'text-accent-soft-foreground');
+
+    rerender(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <ProBadge active={false} size="sm" />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('Bepul')).toHaveClass('bg-secondary', 'text-secondary-foreground');
+  });
+
+  it('ProSubscriptionTile renders formatted end date, admin active, or free status linking to /pro', () => {
+    const { rerender } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <ProSubscriptionTile role="user" proUntil="2099-12-31T10:00:00.000Z" />
+      </NextIntlClientProvider>,
+    );
+
+    const link = screen.getByRole('link');
+    expect(link).toHaveAttribute('href', ROUTES.pro);
+    expect(screen.getByText(uzMessages.profile.subscriptionLabel)).toBeInTheDocument();
+    expect(screen.getByText('PRO faol · 31.12.2099 gacha')).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <ProSubscriptionTile role="admin" proUntil={null} />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('PRO faol')).toBeInTheDocument();
+
+    rerender(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <ProSubscriptionTile role="user" proUntil="2020-01-01T00:00:00.000Z" />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('Bepul')).toBeInTheDocument();
   });
 });
