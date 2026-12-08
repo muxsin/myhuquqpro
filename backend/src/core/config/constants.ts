@@ -182,3 +182,18 @@ export const REVALIDATE_MAX_RETRIES = 1;
 export const REVALIDATE_RETRY_DELAY_MS = 200;
 export const REVALIDATE_SECRET_HEADER = 'x-revalidate-secret';
 export const REVALIDATE_SECRET_MIN_LENGTH = 16;
+
+export const CONTENT_CACHE_TTL_SECONDS = 600;
+export const VIDEOS_CACHE_KEY = 'mhp:videos:all';
+export const LECTURES_ALL_CACHE_KEY = 'mhp:lectures:all';
+export const CHEATSHEET_CACHE_KEY = 'mhp:cheatsheet:all';
+export const LAWS_CACHE_KEY = 'mhp:laws:all';
+export const LEGAL_ENGLISH_CACHE_KEY = 'mhp:legal-english:all';
+export const CONSULTING_CACHE_KEY = 'mhp:consulting:all';
+export const CONTENT_LIST_SIZE_MAX = 50;
+
+export const LEGAL_EN_QUESTION_COUNT = 15;
+export const LEGAL_EN_TOPIC_ID = 'xalqaro';
+export const LEGAL_EN_QUESTION_PREFIX = 'le_';
+
+export const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
