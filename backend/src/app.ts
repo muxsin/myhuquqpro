@@ -39,6 +39,7 @@ import { createDemoPolicy } from './modules/practice/policies/demo.js';
 import { createNotebookPolicy } from './modules/practice/policies/notebook.js';
 import { createPracticePolicy } from './modules/practice/policies/practice.js';
 import { createResultsRouter } from './modules/practice/results.routes.js';
+import { createProRouter } from './modules/pro/pro.routes.js';
 import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.js';
 import { createRewardsService } from './modules/progress/rewards.service.js';
 import { createTopicsRouter } from './modules/topics/topics.routes.js';
@@ -148,6 +149,7 @@ export function createApp({
     app.use(`${API_PREFIX}/me/certificates`, createMyCertificatesRouter({ db: db.db, guards }));
     app.use(`${API_PREFIX}/me/notebook`, createNotebookRouter({ db: db.db, guards, now }));
     app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
+    app.use(`${API_PREFIX}/pro`, createProRouter({ db: db.db, redis, logger, guards, now }));
     app.use(
       `${API_PREFIX}/leaderboard`,
       createLeaderboardRouter({ db: db.db, redis, logger, guards }),
