@@ -30,6 +30,11 @@ import type { Revalidator } from './core/revalidate/revalidate.js';
 import { createAdminArticlesRouter } from './modules/articles/articles.admin.routes.js';
 import { createArticlesRouter } from './modules/articles/articles.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { createCheatsheetsRouter } from './modules/cheatsheets/cheatsheets.routes.js';
+import {
+  createConsultingRouter,
+  createLawsRouter,
+} from './modules/consulting/consulting.routes.js';
 import {
   createCertificatesRouter,
   createMyCertificatesRouter,
@@ -38,6 +43,8 @@ import { createCourseS2Policy, createCourseS3Policy } from './modules/course/cou
 import { createCourseRouter } from './modules/course/course.routes.js';
 import { createExamPolicy } from './modules/exams/exam.policy.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
+import { createLegalEnglishRouter } from './modules/legal-english/legal-english.routes.js';
+import { createLecturesRouter, createVideosRouter } from './modules/media/media.routes.js';
 import { createAttemptsRouter } from './modules/practice/attempts.routes.js';
 import { createNotebookRouter } from './modules/practice/notebook.routes.js';
 import { createDemoPolicy } from './modules/practice/policies/demo.js';
@@ -169,6 +176,12 @@ export function createApp({
     app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
     app.use(`${API_PREFIX}/pro`, createProRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/shop`, createShopRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/videos`, createVideosRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/lectures`, createLecturesRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/cheatsheet`, createCheatsheetsRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/laws`, createLawsRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/legal-english`, createLegalEnglishRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/consulting`, createConsultingRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/articles`, createArticlesRouter({ db: db.db, redis, logger }));
     app.use(
       `${API_PREFIX}/admin/articles`,
