@@ -26,6 +26,7 @@ import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createRevalidator } from './core/revalidate/revalidate.js';
 import type { Revalidator } from './core/revalidate/revalidate.js';
+import { createArticlesRouter } from './modules/articles/articles.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import {
   createCertificatesRouter,
@@ -165,6 +166,7 @@ export function createApp({
     app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
     app.use(`${API_PREFIX}/pro`, createProRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/shop`, createShopRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/articles`, createArticlesRouter({ db: db.db, redis, logger }));
     app.use(
       `${API_PREFIX}/leaderboard`,
       createLeaderboardRouter({ db: db.db, redis, logger, guards }),
