@@ -1,10 +1,10 @@
 ---
 id: 009
 title: Build the staged course and verifiable certificates
-status: idea
+status: inprogress
 depends: [007]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # 009 · Course and certificates
