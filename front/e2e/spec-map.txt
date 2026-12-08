@@ -1,5 +1,5 @@
 app/[locale]/ shell.spec.ts
-src/widgets/site-header/ shell.spec.ts auth.spec.ts pro.spec.ts
+src/widgets/site-header/ shell.spec.ts auth.spec.ts pro.spec.ts media.spec.ts
 src/widgets/site-footer/ shell.spec.ts
 src/widgets/mobile-tab-bar/ shell.spec.ts
 src/features/language-switch/ shell.spec.ts
@@ -21,11 +21,15 @@ app/[locale]/profil/ auth.spec.ts course.spec.ts
 src/entities/attempt/ practice.spec.ts exam.spec.ts course.spec.ts
 src/entities/certificate/ course.spec.ts
 src/entities/course-progress/ course.spec.ts
-src/entities/lecture/ course.spec.ts
+src/entities/lecture/ course.spec.ts media.spec.ts
 src/entities/question/ practice.spec.ts
 src/entities/topic/ practice.spec.ts course.spec.ts
 src/entities/user/ practice.spec.ts exam.spec.ts pro.spec.ts
 src/entities/shop-item/ shop.spec.ts
+src/entities/video/ media.spec.ts
+src/entities/cheatsheet/ media.spec.ts
+src/entities/legal-term/ media.spec.ts
+src/entities/law/ media.spec.ts
 src/features/redeem-pro-code/ pro.spec.ts
 src/features/buy-pro-with-coins/ pro.spec.ts
 src/features/order-shop-item/ shop.spec.ts
@@ -38,37 +42,57 @@ src/features/toggle-flag/ practice.spec.ts
 src/features/toggle-saved/ practice.spec.ts
 src/features/finish-attempt/ practice.spec.ts exam.spec.ts course.spec.ts
 src/features/clear-notebook/ practice.spec.ts
+src/features/play-video/ media.spec.ts
+src/features/start-legal-en-test/ media.spec.ts
 src/widgets/question-card/ practice.spec.ts exam.spec.ts
 src/widgets/exam-bar/ practice.spec.ts exam.spec.ts
-src/widgets/result-summary/ practice.spec.ts exam.spec.ts course.spec.ts
+src/widgets/result-summary/ practice.spec.ts exam.spec.ts course.spec.ts media.spec.ts
 src/widgets/attempt-review/ practice.spec.ts exam.spec.ts
 src/widgets/course-stages/ course.spec.ts
 src/widgets/certificate-list/ course.spec.ts
 src/widgets/leaderboard/ practice.spec.ts
 src/widgets/notebook-list/ practice.spec.ts
+src/widgets/video-grid/ media.spec.ts
+src/widgets/audio-player/ media.spec.ts
+src/widgets/legal-flashcards/ media.spec.ts
+src/widgets/legal-glossary/ media.spec.ts
 src/views/topics/ practice.spec.ts
 src/views/topic/ practice.spec.ts
 src/views/course-list/ course.spec.ts
 src/views/course-workspace/ course.spec.ts
 src/views/certificate-verify/ course.spec.ts
-src/views/quiz/ practice.spec.ts exam.spec.ts course.spec.ts
-src/views/result/ practice.spec.ts exam.spec.ts course.spec.ts
+src/views/quiz/ practice.spec.ts exam.spec.ts course.spec.ts media.spec.ts
+src/views/result/ practice.spec.ts exam.spec.ts course.spec.ts media.spec.ts
 src/views/exam-intro/ exam.spec.ts pro.spec.ts
 src/views/pro/ pro.spec.ts
 src/views/shop/ shop.spec.ts
 src/views/notebook/ practice.spec.ts
 src/views/results-history/ practice.spec.ts
+src/views/video/ media.spec.ts
+src/views/audio/ media.spec.ts
+src/views/cheatsheet/ media.spec.ts
+src/views/legal-english/ media.spec.ts
+src/views/consulting/ media.spec.ts
 app/[locale]/testlar/ practice.spec.ts
 app/[locale]/kurs/ course.spec.ts
 app/[locale]/sertifikat/ course.spec.ts
 app/[locale]/imtihon/ exam.spec.ts pro.spec.ts
 app/[locale]/pro/ pro.spec.ts
 app/[locale]/dokon/ shop.spec.ts
-app/[locale]/test/ practice.spec.ts course.spec.ts
-app/[locale]/natija/ practice.spec.ts course.spec.ts
+app/[locale]/test/ practice.spec.ts course.spec.ts media.spec.ts
+app/[locale]/natija/ practice.spec.ts course.spec.ts media.spec.ts
 app/[locale]/profil/xatolar/ practice.spec.ts
 app/[locale]/profil/natijalar/ practice.spec.ts
+app/[locale]/video/ media.spec.ts
+app/[locale]/audio/ media.spec.ts
+app/[locale]/shpargalka/ media.spec.ts
+app/[locale]/legal-english/ media.spec.ts
+app/[locale]/maslahat/ media.spec.ts
 src/shared/config/article-categories.ts articles.spec.ts
+src/shared/config/constants.ts media.spec.ts
+src/shared/config/contacts.ts media.spec.ts
+src/shared/lib/speech.ts media.spec.ts
+src/shared/lib/seo.ts media.spec.ts articles.spec.ts
 src/entities/article/ articles.spec.ts
 src/features/filter-articles/ articles.spec.ts
 src/features/copy-link/ articles.spec.ts
