@@ -1,10 +1,10 @@
 ---
 id: 010
 title: Add server-checked PRO and the shop page
-status: idea
+status: inprogress
 depends: [006]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # 010 · PRO and shop
@@ -16,6 +16,7 @@ PRO is time-limited and server-checked: users redeem admin-made hashed codes or 
 ## 2. Spec and decisions
 
 - ADR 0009: codes made by admins (days, max uses, optional expiry, note), shown once, stored as hash; redeem signed in, 5 tries per 15 min per user and per IP, in a transaction; extends `pro_until` from the later of now or the current end.
+- Locked contract: zero DB migrations needed (`pro_codes`, `pro_events`, `ledger`, `users.pro_until`, `users.coins >= 0`, `shop_items` already exist); errors `PRO_CODE_INVALID` 422 (constant message for unknown/revoked/expired/used-up/empty), `PRO_CODE_ALREADY_USED` 409 (checked before `uses_count >= max_uses` so single-use retry by same user returns 409), `NOT_ENOUGH_COINS` 409 (`buyWithCoins` checks `ledger` replay before `coins < 5000`); `ProLock` stays in `entities/user` with an `offerContent` slot for FSD purity; `GET /api/shop` returns `{ items }`.
 - Q1: admin sets days per code (default 30); coins buy 30 days. Q2: `HUQUQ2026`, `PRO2026`, `SERTIFIKAT` removed everywhere, incl. the "Sinov uchun tayyor PRO kodi" box and toasts. Q3: max uses 1 by default.
 - spec/07: coin purchase is one transaction (check balance, debit, set PRO); XP unchanged. Shop: exactly 15 items `sp1`-`sp15` with today's titles, categories and prices; chips Barchasi, Test bazasi, Kitoblar, Hujjat namunalari (Xizmat and Audio only under Barchasi); no order records, no online payment (spec/11 "add nothing", out of scope).
 - Order modal text (spec/07 L8): write to +998 99 514 71 48, Telegram @Nodirbek_Jalilov or jnbek93@gmail.com, pay to card 8600 3329 8588 3945 (Jalilov N.), send the receipt, the file or code is then delivered.
