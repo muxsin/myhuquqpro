@@ -35,6 +35,7 @@ import { createShutdown } from '../src/core/http/graceful-shutdown.js';
 import type { Closer } from '../src/core/http/graceful-shutdown.js';
 import { createLogger } from '../src/core/logger/logger.js';
 import { createMailer, createMemoryMailTransport } from '../src/core/mail/mailer.js';
+import { createRevalidator } from '../src/core/revalidate/revalidate.js';
 import { createProService } from '../src/modules/pro/pro.service.js';
 import { seedContent } from '../seed/seed-content.js';
 import { seedDev } from '../seed/seed-dev.js';
@@ -198,6 +199,11 @@ async function start(): Promise<void> {
   const mailTransport = createMemoryMailTransport();
   const mailer = createMailer({ env, logger, transport: mailTransport });
   const googleVerifier = createGoogleVerifier({ clientId: env.GOOGLE_CLIENT_ID });
+  const revalidator = createRevalidator({
+    url: env.REVALIDATE_URL,
+    secret: env.REVALIDATE_SECRET,
+    logger,
+  });
   const proService = createProService({ db: database.db });
   const innerApp = createApp({
     env,
@@ -206,6 +212,7 @@ async function start(): Promise<void> {
     db: database,
     mailer,
     googleVerifier,
+    revalidator,
   });
 
   const outerApp = express();
@@ -480,6 +487,7 @@ async function start(): Promise<void> {
           return;
         }
 
+        await revalidator.revalidateTags(['videos']);
         res.status(201).json(inserted);
       } catch (error) {
         next(error);
@@ -491,6 +499,7 @@ async function start(): Promise<void> {
     try {
       res.set('Cache-Control', 'no-store');
       await database.db.delete(videos);
+      await revalidator.revalidateTags(['videos']);
       res.status(200).json({ ok: true });
     } catch (error) {
       next(error);

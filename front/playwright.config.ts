@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3000;
 const BASE_URL = `http://localhost:${PORT}`;
+const E2E_REVALIDATE_SECRET =
+  process.env['REVALIDATE_SECRET'] ?? 'e2e-only-revalidate-secret-value';
 
 export default defineConfig({
   testDir: './e2e',
@@ -42,6 +44,10 @@ export default defineConfig({
       url: 'http://127.0.0.1:4000/__e2e/health',
       reuseExistingServer: !process.env['CI'],
       timeout: 120_000,
+      env: {
+        REVALIDATE_URL: `http://127.0.0.1:${PORT}/api/revalidate`,
+        REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
+      },
     },
     {
       command: `npm run build && npm run start -- --port ${PORT}`,
@@ -51,6 +57,7 @@ export default defineConfig({
       env: {
         NEXT_PUBLIC_API_URL: '/api',
         API_INTERNAL_URL: 'http://127.0.0.1:4000/api',
+        REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
       },
     },
   ],
