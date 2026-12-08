@@ -185,6 +185,58 @@ describe('entities/course-progress', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('isolates course cache by userKey and ignores guest initialData when signed in', async () => {
+    const authedWorkspace: CourseWorkspaceResponse = {
+      ...sampleWorkspace,
+      progress: {
+        ...sampleWorkspace.progress,
+        readAt: '2026-12-08T10:00:00.000Z',
+        s2Best: 85,
+      },
+      stages: {
+        ...sampleWorkspace.stages,
+        s1Read: true,
+        s2Unlocked: true,
+        s3Unlocked: true,
+      },
+    };
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(() =>
+        Promise.resolve(new Response(JSON.stringify(sampleWorkspace), { status: 200 })),
+      )
+      .mockImplementation(() =>
+        Promise.resolve(new Response(JSON.stringify(authedWorkspace), { status: 200 })),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: 60_000, retry: false } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    );
+
+    const { result, rerender } = renderHook(
+      ({ userKey }: { userKey: string }) =>
+        useCourseWorkspace('constitution', {
+          initialData: sampleWorkspace,
+          userKey,
+        }),
+      { wrapper, initialProps: { userKey: 'guest' } },
+    );
+
+    expect(result.current.data?.stages.s1Read).toBe(false);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+
+    rerender({ userKey: 'u-1' });
+    expect(result.current.data).toBeUndefined();
+    await waitFor(() => expect(result.current.data?.stages.s1Read).toBe(true));
+    expect(client.getQueryData(courseKeys.workspace('constitution', 'u-1'))).toEqual(
+      authedWorkspace,
+    );
+  });
+
   it('renders StagePill variants cleanly', () => {
     const { rerender } = render(<StagePill status="certified" label="Sertifikat olingan" />);
     expect(screen.getByText('Sertifikat olingan')).toBeInTheDocument();

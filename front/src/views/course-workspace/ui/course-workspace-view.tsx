@@ -9,6 +9,7 @@ import {
   type CourseWorkspaceResponse,
 } from '@/entities/course-progress';
 import { LectureBody } from '@/entities/lecture';
+import { useSession } from '@/entities/session';
 import { getTopicIcon } from '@/entities/topic';
 import { ApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config';
@@ -35,6 +36,7 @@ export function CourseWorkspaceView({ topicId, initialData }: CourseWorkspaceVie
   const locale = useLocale();
   const t = useTranslations('courseViews.workspace');
   const tCommon = useTranslations('common');
+  const { user } = useSession();
 
   const {
     data: workspace,
@@ -42,7 +44,10 @@ export function CourseWorkspaceView({ topicId, initialData }: CourseWorkspaceVie
     isError,
     error,
     refetch,
-  } = useCourseWorkspace(topicId, { initialData });
+  } = useCourseWorkspace(topicId, {
+    initialData,
+    userKey: user?.id ?? 'guest',
+  });
 
   if (isLoading) {
     return (

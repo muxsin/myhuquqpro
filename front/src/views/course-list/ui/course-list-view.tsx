@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { createElement } from 'react';
 import { StagePill, useCourseList, type CourseListResponse } from '@/entities/course-progress';
+import { useSession } from '@/entities/session';
 import { getTopicIcon } from '@/entities/topic';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
@@ -26,8 +27,12 @@ export function CourseListView({ initialData }: CourseListViewProps) {
   const locale = useLocale();
   const t = useTranslations('courseViews.list');
   const tCommon = useTranslations('common');
+  const { user } = useSession();
 
-  const { topics, isLoading, isError, refetch } = useCourseList({ initialData });
+  const { topics, isLoading, isError, refetch } = useCourseList({
+    initialData,
+    userKey: user?.id ?? 'guest',
+  });
 
   return (
     <div className="space-y-6">

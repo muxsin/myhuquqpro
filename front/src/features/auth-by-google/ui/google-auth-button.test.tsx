@@ -3,6 +3,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { attemptKeys } from '@/entities/attempt';
+import { certificateKeys } from '@/entities/certificate';
+import { courseKeys } from '@/entities/course-progress';
 import { sessionKeys, type SessionUser } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
@@ -114,6 +117,7 @@ describe('GoogleAuthButton', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const client = new QueryClient();
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
     renderGoogleButton(client, 'test-google-client-id');
 
     expect(renderButtonMock).toHaveBeenCalledOnce();
@@ -125,6 +129,9 @@ describe('GoogleAuthButton', () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/profil'));
     expect(client.getQueryData(sessionKeys.me())).toEqual(googleUser);
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: courseKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: certificateKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: attemptKeys.all });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toContain('/auth/google');
     expect(JSON.parse(String(init.body))).toEqual({ credential: 'google-id-token-123' });

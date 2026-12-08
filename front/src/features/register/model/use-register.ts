@@ -3,6 +3,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
+import { attemptKeys } from '@/entities/attempt';
+import { certificateKeys } from '@/entities/certificate';
+import { courseKeys } from '@/entities/course-progress';
 import {
   mapAuthApiError,
   register,
@@ -37,6 +40,9 @@ export function useRegister(options: UseRegisterOptions = {}) {
     mutationFn: register,
     onSuccess: (user) => {
       queryClient.setQueryData(sessionKeys.me(), user);
+      void queryClient.invalidateQueries({ queryKey: courseKeys.all });
+      void queryClient.invalidateQueries({ queryKey: certificateKeys.all });
+      void queryClient.invalidateQueries({ queryKey: attemptKeys.all });
       if (onSuccess) {
         onSuccess(user);
       } else {

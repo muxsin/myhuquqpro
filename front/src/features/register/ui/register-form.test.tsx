@@ -3,6 +3,9 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { attemptKeys } from '@/entities/attempt';
+import { certificateKeys } from '@/entities/certificate';
+import { courseKeys } from '@/entities/course-progress';
 import { sessionKeys, type SessionUser } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
@@ -90,6 +93,7 @@ describe('RegisterForm', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const client = new QueryClient();
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
     renderRegisterForm(client);
 
     await user.type(screen.getByLabelText(uzMessages.auth.nameLabel), 'Dilnoza Karimova');
@@ -99,6 +103,9 @@ describe('RegisterForm', () => {
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/profil'));
     expect(client.getQueryData(sessionKeys.me())).toEqual(registeredUser);
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: courseKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: certificateKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: attemptKeys.all });
   });
 
   it('shows translated conflict error when email is already registered', async () => {

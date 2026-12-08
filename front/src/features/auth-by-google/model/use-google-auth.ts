@@ -3,6 +3,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { attemptKeys } from '@/entities/attempt';
+import { certificateKeys } from '@/entities/certificate';
+import { courseKeys } from '@/entities/course-progress';
 import { googleLogin, mapAuthApiError, sessionKeys, type SessionUser } from '@/entities/session';
 import { ROUTES } from '@/shared/config';
 import { useRouter, type AppLocale } from '@/shared/i18n';
@@ -68,6 +71,9 @@ export function useGoogleAuth(options: UseGoogleAuthOptions = {}) {
     mutationFn: googleLogin,
     onSuccess: (user) => {
       queryClient.setQueryData(sessionKeys.me(), user);
+      void queryClient.invalidateQueries({ queryKey: courseKeys.all });
+      void queryClient.invalidateQueries({ queryKey: certificateKeys.all });
+      void queryClient.invalidateQueries({ queryKey: attemptKeys.all });
       if (onSuccess) {
         onSuccess(user);
       } else {

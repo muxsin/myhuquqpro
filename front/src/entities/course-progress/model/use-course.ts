@@ -7,12 +7,14 @@ import type { CourseListResponse, CourseWorkspaceResponse } from '../model/schem
 
 export type UseCourseListOptions = {
   initialData?: CourseListResponse | undefined;
+  userKey?: string | undefined;
 };
 
 export function useCourseList(options?: UseCourseListOptions) {
-  const initialData = options?.initialData;
+  const userKey = options?.userKey ?? 'guest';
+  const initialData = userKey === 'guest' ? options?.initialData : undefined;
   const query = useQuery<CourseListResponse>({
-    queryKey: courseKeys.list(),
+    queryKey: courseKeys.list(userKey),
     queryFn: ({ signal }) => getCourseList({ signal }),
     ...(initialData !== undefined ? { initialData, initialDataUpdatedAt: 0 } : {}),
   });
@@ -26,12 +28,14 @@ export function useCourseList(options?: UseCourseListOptions) {
 export type UseCourseWorkspaceOptions = {
   initialData?: CourseWorkspaceResponse | undefined;
   enabled?: boolean | undefined;
+  userKey?: string | undefined;
 };
 
 export function useCourseWorkspace(topicId: string, options?: UseCourseWorkspaceOptions) {
-  const initialData = options?.initialData;
+  const userKey = options?.userKey ?? 'guest';
+  const initialData = userKey === 'guest' ? options?.initialData : undefined;
   return useQuery<CourseWorkspaceResponse>({
-    queryKey: courseKeys.workspace(topicId),
+    queryKey: courseKeys.workspace(topicId, userKey),
     queryFn: ({ signal }) => getCourseWorkspace(topicId, { signal }),
     enabled: (options?.enabled ?? true) && Boolean(topicId),
     retry: false,

@@ -30,8 +30,8 @@ export function useMarkLectureRead({ topicId, onMarked }: UseMarkLectureReadOpti
   const mutation = useMutation({
     mutationFn: () => markCourseRead(topicId),
     onSuccess: ({ progress }) => {
-      queryClient.setQueryData<CourseWorkspaceResponse | undefined>(
-        courseKeys.workspace(topicId),
+      queryClient.setQueriesData<CourseWorkspaceResponse>(
+        { queryKey: courseKeys.workspacePrefix(topicId) },
         (prev) => {
           if (!prev) return prev;
           return {
