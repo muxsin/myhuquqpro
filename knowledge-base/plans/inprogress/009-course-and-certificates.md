@@ -23,23 +23,23 @@ For each of the 12 topics: lecture, read step, 15-question stage 2 (pass 80%), 2
 
 ## 3. Approach
 
-`modules/course` exports `courseS2Policy` and `courseS3Policy` for the 007 engine. Gate: s2 needs `read_at`, s3 needs `s2_best >= 80`, else 403 `STAGE_LOCKED`. Pool: topic's `practice` + `cert_y1` questions, unseen-first (engine helper). The `onFinish` hook, inside the finish transaction, sets `s2_best/s3_best = greatest(old, percent)`, first `*_passed_at`, and on s3 >= 90 inserts one certificate per user and topic with `holder_name` copied from `users.name`. Code: 8 chars from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` via `crypto.randomInt`, retried on unique conflict. The certificate is drawn from one SVG template in the front (1200 x 850): PNG via canvas at 2x, PDF via lazy-loaded `jspdf` (A4 landscape).
+`modules/course` exports `courseS2Policy` and `courseS3Policy` for the 007 engine. Gate: s2 needs `read_at`, s3 needs `s2_best >= 80`, else 403 `STAGE_LOCKED`; empty `user.name` blocks s3 with 409 `PROFILE_NAME_REQUIRED`. Pool: topic's `practice` + `cert_y1` questions, unseen-first (engine helper). The `onFinish` hook, inside the finish transaction, sets `s2_best/s3_best = greatest(old, percent)`, first `*_passed_at`, and on s3 >= 90 inserts one certificate per user and topic inside a savepoint (`tx.transaction`) with `holder_name` copied from `users.name`. Code: 8 chars from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` via `crypto.randomInt`, retried up to 5x on `certificates_public_code_unique`; on `certificates_user_topic_key` keeps the first cert and returns its `publicCode` in `AttemptView.certificateCode`. `course_progress_pkey` (`user_id, topic_id`) and `certificates_user_topic_key` already exist in `0000_init.sql` (zero migrations needed). Public `{ topic, lectures }` cached under `mhp:course:lectures:${topicId}` (TTL 3600s). Front renders SVG (1200 x 850, CSS tokens/`rgb` only, embedded Geologica font, `data:image/svg+xml` data URI for CSP), PNG 2400 x 1700 via canvas, and 1-page A4 landscape PDF via lazy `jspdf`; `/sertifikat/[code]` uses dynamic `no-store` SSR forwarding `x-forwarded-for`.
 Alternatives: server PNG/PDF with resvg/pdfkit (native deps and fonts on the VPS for a rare action); client-made codes (not verifiable).
 
 ## 4. Steps
 
-- [ ] migration: unique `certificates (user_id, topic_id)`; index `course_progress (user_id)`
-- [ ] `backend/src/modules/course/course.repository.ts` + `course.service.ts`: progress list, workspace (lecture rows by position, stages, best scores), mark read (idempotent)
-- [ ] `backend/src/modules/course/course.policies.ts`: s2/s3 gate, select 15/20, s3 deadline 12 min; registered in `backend/src/app.ts`
-- [ ] `backend/src/modules/course/certificates.{service,repository}.ts` + `certificate-code.ts`: issue in the finish transaction, read by code, list mine
-- [ ] routes + schema: `GET /course`, `GET /course/:topicId`, `POST /course/:topicId/read`, `GET /certificates/:code` (public, 30/min per IP), `GET /me/certificates`; topic id and code validated by Zod (`^MHP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$`, upper-cased first)
-- [ ] backend tests `course.test.ts`, `certificates.test.ts`
-- [ ] front `entities/lecture` (model, api, `LectureBody` at reading width 720), `entities/course-progress` (model, api, `StagePill`), `entities/certificate` (model, api, `lib/certificate-svg.ts`, `CertificateSheet`)
-- [ ] front features: `mark-lecture-read`, `start-course-stage` (POST `/attempts` with `course_s2` / `course_s3` + `topicId`), `download-certificate` (PNG, PDF)
-- [ ] front widgets: `course-stages` (three stage cards with lock reasons), `certificate-list` (profile)
-- [ ] front views: `views/course-list` (`/kurs`, 12 cards, pill "Sertifikat olingan" or "Oraliq: X% · Yakuniy: Y%"), `views/course-workspace` (`/kurs/[topic]`), `views/certificate-verify` (`/sertifikat/[code]`, SSR, noindex); result view shows stage toasts and the certificate block on s3 >= 90; profile shows `certificate-list`
-- [ ] e2e `front/e2e/course.spec.ts`: read → s2 pass → s3 pass → download PNG → open verify page
-- [ ] docs: api.md, database.md, spec/04 link, codebase map
+- [x] verify schema constraints/indexes in `0000_init.sql` (`certificates_user_topic_key` and `course_progress_pkey` already present; zero migrations needed)
+- [x] `backend/src/modules/course/course.repository.ts` + `course.service.ts`: progress list, workspace (lecture rows by position, stages, best scores), mark read (idempotent)
+- [x] `backend/src/modules/course/course.policies.ts`: s2/s3 gate, select 15/20, s3 deadline 12 min; registered in `backend/src/app.ts`
+- [x] `backend/src/modules/course/certificates.{service,repository}.ts` + `certificate-code.ts`: issue in the finish transaction, read by code, list mine
+- [x] routes + schema: `GET /course`, `GET /course/:topicId`, `POST /course/:topicId/read`, `GET /certificates/:code` (public, 30/min per IP), `GET /me/certificates`; topic id and code validated by Zod (`^MHP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$`, upper-cased first)
+- [x] backend tests `course.test.ts`, `certificates.test.ts`
+- [x] front `entities/lecture` (model, api, `LectureBody` at reading width 720), `entities/course-progress` (model, api, `StagePill`), `entities/certificate` (model, api, `lib/certificate-svg.ts`, `CertificateSheet`)
+- [x] front features: `mark-lecture-read`, `start-course-stage` (POST `/attempts` with `course_s2` / `course_s3` + `topicId`), `download-certificate` (PNG, PDF)
+- [x] front widgets: `course-stages` (three stage cards with lock reasons), `certificate-list` (profile)
+- [x] front views: `views/course-list` (`/kurs`, 12 cards, pill "Sertifikat olingan" or "Oraliq: X% · Yakuniy: Y%"), `views/course-workspace` (`/kurs/[topic]`), `views/certificate-verify` (`/sertifikat/[code]`, SSR, noindex); result view shows stage toasts and the certificate block on s3 >= 90; profile shows `certificate-list`
+- [x] e2e `front/e2e/course.spec.ts`: read → s2 pass → s3 pass → download PNG → open verify page
+- [x] docs: api.md, database.md, spec/04 link, codebase map
 
 ## 5. Files
 
@@ -57,21 +57,21 @@ Alternatives: server PNG/PDF with resvg/pdfkit (native deps and fonts on the VPS
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: success, 401/403/404/422, abuse cases
-- [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
-- [ ] `GET /course/:topicId` returns each lecture paragraph as heading + body (6 per topic from seed); unknown topic → 404
-- [ ] Stage 2 before read → 403 `STAGE_LOCKED`; stage 3 with `s2_best = 79` → 403; guest → 401
-- [ ] Stage 2: 15 items, per-answer feedback, no deadline; 12/15 (80%) passes, 11/15 (73%) does not
-- [ ] Stage 3: 20 items, no feedback until finish, `deadline_at = started_at + 12 min`, late answer → 409; 18/20 (90%) issues a certificate, 17/20 (85%) does not
-- [ ] A lower later score never lowers `s2_best` or `s3_best`; retry from the result keeps the course kind and topic
-- [ ] Passing stage 3 twice keeps one certificate per user and topic; the code matches `MHP-XXXX-XXXX` over the 32-character alphabet
-- [ ] `GET /certificates/:code` returns holder name, topic, percent, grade, issue date only (no email, no user id); unknown → 404; 31st request in a minute from one IP → 429
-- [ ] Holder name equals the profile name at issue time; empty name blocks stage 3 start with a prompt to fill the profile
-- [ ] PNG is 2400 x 1700; PDF is one A4 landscape page; both show the code and `myhuquqpro.uz/sertifikat/<code>`
-- [ ] `/profil` lists my certificates with PNG and PDF download
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests: success, 401/403/404/422, abuse cases
+- [x] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] knowledge-base and codebase map updated
+- [x] `GET /course/:topicId` returns each lecture paragraph as heading + body (6 per topic from seed); unknown topic → 404
+- [x] Stage 2 before read → 403 `STAGE_LOCKED`; stage 3 with `s2_best = 79` → 403; guest → 401
+- [x] Stage 2: 15 items, per-answer feedback, no deadline; 12/15 (80%) passes, 11/15 (73%) does not
+- [x] Stage 3: 20 items, no feedback until finish, `deadline_at = started_at + 12 min`, late answer → 409; 18/20 (90%) issues a certificate, 17/20 (85%) does not
+- [x] A lower later score never lowers `s2_best` or `s3_best`; retry from the result keeps the course kind and topic
+- [x] Passing stage 3 twice keeps one certificate per user and topic; the code matches `MHP-XXXX-XXXX` over the 32-character alphabet
+- [x] `GET /certificates/:code` returns holder name, topic, percent, grade, issue date only (no email, no user id); unknown → 404; 31st request in a minute from one IP → 429
+- [x] Holder name equals the profile name at issue time; empty name blocks stage 3 start with a prompt to fill the profile
+- [x] PNG is 2400 x 1700; PDF is one A4 landscape page; both show the code and `myhuquqpro.uz/sertifikat/<code>`
+- [x] `/profil` lists my certificates with PNG and PDF download
 
 ## 7. Risks and notes
 

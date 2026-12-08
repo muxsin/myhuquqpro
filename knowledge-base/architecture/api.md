@@ -29,12 +29,19 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 | GET `/attempts/:id` | owner of attempt | `AttemptView` (unfinished items omit keys/explanation; finished includes `topicBreakdown` + review keys) |
 | POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: `{ position, answeredAt, isCorrect, correctIndex, displayAnswer, explanation }`; exam: `{ saved: true, position, answeredAt }` (`answer: null` clears) |
 | POST `/attempts/:id/flag` | owner | `{ position }` → `{ position, flagged }` |
-| POST `/attempts/:id/finish` | owner | `AttemptView` (score, grade, rewards, `topicBreakdown`, review) |
+| POST `/attempts/:id/finish` | owner | `AttemptView` (score, grade, rewards, `topicBreakdown`, review, `certificateCode?` on `course_s3` ≥ 90%) |
 | GET `/leaderboard` | any | `{ items, myPlace }` (top 10 by XP, cached 30 s, + signed-in row) |
 
 ## Course
 
-GET `/course` (progress per topic) · GET `/course/:topicId` (lecture paragraphs as heading + body, stage state, `certificateCode`) · POST `/course/:topicId/read` · stage attempts via POST `/attempts` with `course_s2` / `course_s3` (403 `STAGE_LOCKED` out of order) · GET `/certificates/:code` (public verify, 30/min per IP) · GET `/me/certificates`.
+| Method + path | Who | Does |
+| ------------- | --- | ---- |
+| GET `/course` | any (`optionalAuth`) | `{ topics }` (with `progress` and `certificateCode` when signed in) |
+| GET `/course/:topicId` | any (`optionalAuth`) | `{ topic, lectures (heading + body), progress, stages, certificateCode }` (`{ topic, lectures }` cached 1 h `mhp:course:lectures:${topicId}`) |
+| POST `/course/:topicId/read` | user | `{ progress }` (idempotent read mark) |
+| POST `/attempts` (`course_s2` \| `course_s3`) | user | `course_s2`: 15 items, practice mode, no timer, needs `readAt` (403 `STAGE_LOCKED`); `course_s3`: 20 items, exam mode, 12 min, needs `s2Best` >= 80 (403 `STAGE_LOCKED`) and non-empty `user.name` (409 `PROFILE_NAME_REQUIRED`); >= 90% on finish issues `MHP-XXXX-XXXX` cert (1/user/topic) |
+| GET `/certificates/:code` | any | `{ publicCode, holderName, topicId, topicName, percent, grade, issuedAt }` (normalized uppercase `MHP-XXXX-XXXX`, 30/min per IP, 404/422) |
+| GET `/me/certificates` | user | `{ items }` newest first (`id`, `publicCode`, `topicId`, `topicName`, `attemptId`, `holderName`, `percent`, `grade`, `issuedAt`) |
 
 ## Duel
 
@@ -48,7 +55,7 @@ POST `/duels` `{ mode }` (live without Redis: 503 `LIVE_UNAVAILABLE`) · GET `/d
 | POST `/pro/buy-with-coins` | user | `{ requestId }` (uuid, ledger `ref_id`) → 5 000 coins for PRO; 409 `NOT_ENOUGH_COINS` |
 | GET `/shop` | any | 15 items |
 | GET `/articles` · `/articles/:slug` | any | published only |
-| GET `/videos` · `/lectures` · `/cheatsheet` · `/laws` · `/legal-english` · `/consulting` · `/landing/:slug` · `/ticker` | any | cached reads; `/lectures` is owned by `media`, `course` reuses its service |
+| GET `/videos` · `/lectures` · `/cheatsheet` · `/laws` · `/legal-english` · `/consulting` · `/landing/:slug` · `/ticker` | any | cached reads; `/lectures` is owned by `media` |
 | GET `/search?q=` | any | questions, articles, cheatsheet, laws, terms |
 
 ## Admin (`/admin/*`, role admin, `Origin` checked on writes, audited)
