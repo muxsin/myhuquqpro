@@ -10,7 +10,10 @@ import type {
 import { computeGrade, computePercent } from '../../core/attempts/policy.js';
 import type { AuthUser } from '../../core/auth/active-user.js';
 import { generateOpaqueToken, hashToken } from '../../core/auth/tokens.js';
-import { ATTEMPT_DEADLINE_GRACE_SECONDS } from '../../core/config/constants.js';
+import {
+  ATTEMPT_DEADLINE_GRACE_SECONDS,
+  COURSE_S3_PASS_PERCENT,
+} from '../../core/config/constants.js';
 import type { Attempt } from '../../core/db/schema/activity.js';
 import type { Question } from '../../core/db/schema/content.js';
 import { withTx } from '../../core/db/tx.js';
@@ -28,6 +31,7 @@ import {
   findAttemptByIdForUpdate,
   findAttemptItemWithQuestion,
   findAttemptItemsWithQuestions,
+  findCertificatePublicCodeByUserTopic,
   findLatestActiveAttemptByOwner,
   insertAttemptWithItems,
   markAttemptFinished,
@@ -309,6 +313,7 @@ export function createAttemptsService({
     attempt: Attempt,
     rows: readonly AttemptItemJoinedRow[],
     serverNow: Date,
+    certificateCode?: string | null,
   ): AttemptView {
     const mode = getMode(attempt.kind);
     const items = rows.map((row) => toAttemptItemView(row, attempt, mode));
@@ -338,6 +343,7 @@ export function createAttemptsService({
       return {
         ...base,
         topicBreakdown: buildTopicBreakdown(rows),
+        ...(certificateCode !== undefined ? { certificateCode } : {}),
       };
     }
 
@@ -356,7 +362,10 @@ export function createAttemptsService({
     tx: Tx,
     attempt: Attempt,
     now: Date,
-  ): Promise<{ afterCommit?: (() => Promise<void>) | undefined }> {
+  ): Promise<{
+    afterCommit?: (() => Promise<void>) | undefined;
+    certificateCode?: string | null | undefined;
+  }> {
     const rows = await findAttemptItemsWithQuestions(tx, attempt.id);
     const setTruePositions: number[] = [];
     const setFalsePositions: number[] = [];
@@ -399,6 +408,7 @@ export function createAttemptsService({
 
     let coinsAwarded = 0;
     let xpAwarded = 0;
+    let certificateCode: string | null | undefined;
     const afterCommitCallbacks: ((() => Promise<void>) | undefined)[] = [];
 
     const policy = policyMap.get(attempt.kind);
@@ -440,6 +450,9 @@ export function createAttemptsService({
         startedAt: attempt.startedAt,
         finishedAt: now,
       });
+      if (effects?.certificateCode !== undefined) {
+        certificateCode = effects.certificateCode;
+      }
       if (effects?.afterCommit) {
         afterCommitCallbacks.push(effects.afterCommit);
       }
@@ -457,9 +470,12 @@ export function createAttemptsService({
     const activeCallbacks = afterCommitCallbacks.filter(
       (cb): cb is () => Promise<void> => cb !== undefined,
     );
-    return activeCallbacks.length > 0
-      ? { afterCommit: () => runAfterCommits(activeCallbacks) }
-      : {};
+    return {
+      ...(activeCallbacks.length > 0
+        ? { afterCommit: () => runAfterCommits(activeCallbacks) }
+        : {}),
+      ...(certificateCode !== undefined ? { certificateCode } : {}),
+    };
   }
 
   async function lazyFinalizeIfExpired(attempt: Attempt, now: Date): Promise<boolean> {
@@ -478,13 +494,37 @@ export function createAttemptsService({
     return true;
   }
 
-  async function loadAttemptViewById(attemptId: string, now: Date): Promise<AttemptView> {
+  async function loadAttemptViewById(
+    attemptId: string,
+    now: Date,
+    certificateCode?: string | null,
+  ): Promise<AttemptView> {
     const attempt = await findAttemptById(db, attemptId);
     if (!attempt) {
       throw new AppError('NOT_FOUND', 'Attempt not found');
     }
     const items = await findAttemptItemsWithQuestions(db, attempt.id, attempt.userId);
-    return buildAttemptView(attempt, items, now);
+    let resolvedCertificateCode = certificateCode;
+    if (
+      resolvedCertificateCode === undefined &&
+      attempt.status === 'finished' &&
+      attempt.kind === 'course_s3'
+    ) {
+      if (
+        (attempt.percent ?? 0) >= COURSE_S3_PASS_PERCENT &&
+        attempt.userId !== null &&
+        attempt.topicId !== null
+      ) {
+        resolvedCertificateCode = await findCertificatePublicCodeByUserTopic(
+          db,
+          attempt.userId,
+          attempt.topicId,
+        );
+      } else {
+        resolvedCertificateCode = null;
+      }
+    }
+    return buildAttemptView(attempt, items, now, resolvedCertificateCode);
   }
 
   return {
@@ -578,7 +618,7 @@ export function createAttemptsService({
             userId: owner.userId ?? null,
             guestTokenHash: owner.guestTokenHash ?? null,
             kind: effectiveInput.kind,
-            source: ignoreTopicAndSource ? null : (effectiveInput.source ?? null),
+            source: effectiveInput.kind === 'notebook' ? (effectiveInput.source ?? null) : null,
             retryOf: effectiveInput.retryOf ?? null,
             timerMinutes,
             topicId: ignoreTopicAndSource ? null : (effectiveInput.topicId ?? null),
@@ -773,7 +813,7 @@ export function createAttemptsService({
 
     async finishAttempt(actor, attemptId) {
       const now = getNow();
-      const afterCommit = await withTx(db, async (tx) => {
+      const outcome = await withTx(db, async (tx) => {
         const attempt = await findAttemptByIdForUpdate(tx, attemptId);
         if (!attempt) {
           throw new AppError('NOT_FOUND', 'Attempt not found');
@@ -781,18 +821,17 @@ export function createAttemptsService({
         assertAttemptOwnership(attempt, actor);
 
         if (attempt.status === 'finished') {
-          return undefined;
+          return { afterCommit: undefined, certificateCode: undefined };
         }
         if (attempt.status === 'expired') {
           throw new AppError('CONFLICT', 'Expired attempt cannot be finished');
         }
 
-        const finalized = await finalizeAttemptInTx(tx, attempt, now);
-        return finalized.afterCommit;
+        return finalizeAttemptInTx(tx, attempt, now);
       });
 
-      await afterCommit?.();
-      return loadAttemptViewById(attemptId, now);
+      await outcome.afterCommit?.();
+      return loadAttemptViewById(attemptId, now, outcome.certificateCode);
     },
   };
 }

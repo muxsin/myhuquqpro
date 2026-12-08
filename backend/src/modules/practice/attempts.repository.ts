@@ -1,6 +1,11 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { AttemptGrade, SelectedAttemptItem } from '../../core/attempts/policy.js';
-import { attempts, attemptItems, userQuestionState } from '../../core/db/schema/activity.js';
+import {
+  attempts,
+  attemptItems,
+  certificates,
+  userQuestionState,
+} from '../../core/db/schema/activity.js';
 import type { Attempt, AttemptItem, NewAttempt } from '../../core/db/schema/activity.js';
 import { questions, topics } from '../../core/db/schema/content.js';
 import type { Question, Topic } from '../../core/db/schema/content.js';
@@ -358,4 +363,16 @@ export async function markAttemptFinished(
       xpAwarded: summary.xpAwarded,
     })
     .where(eq(attempts.id, attemptId));
+}
+
+export async function findCertificatePublicCodeByUserTopic(
+  executor: Executor,
+  userId: string,
+  topicId: string,
+): Promise<string | null> {
+  const [row] = await executor
+    .select({ publicCode: certificates.publicCode })
+    .from(certificates)
+    .where(and(eq(certificates.userId, userId), eq(certificates.topicId, topicId)));
+  return row?.publicCode ?? null;
 }
