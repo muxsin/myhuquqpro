@@ -68,6 +68,8 @@ describe('parseEnv', () => {
       SMTP_PASSWORD: 'smtp-secret-value',
       MAIL_FROM: 'MyHuquqPro <no-reply@myhuquqpro.uz>',
       APP_URL: 'https://myhuquqpro.uz/',
+      REVALIDATE_URL: 'http://127.0.0.1:3000/api/revalidate',
+      REVALIDATE_SECRET: '  revalidate-secret-16  ',
       OWNER_EMAIL: 'owner@myhuquqpro.uz',
       OWNER_PASSWORD: 'strong-password-123',
     });
@@ -87,6 +89,8 @@ describe('parseEnv', () => {
     expect(env.SMTP_PASSWORD).toBe('smtp-secret-value');
     expect(env.MAIL_FROM).toBe('MyHuquqPro <no-reply@myhuquqpro.uz>');
     expect(env.APP_URL).toBe('https://myhuquqpro.uz');
+    expect(env.REVALIDATE_URL).toBe('http://127.0.0.1:3000/api/revalidate');
+    expect(env.REVALIDATE_SECRET).toBe('revalidate-secret-16');
     expect(env.OWNER_EMAIL).toBe('owner@myhuquqpro.uz');
     expect(env.OWNER_PASSWORD).toBe('strong-password-123');
   });
@@ -106,6 +110,8 @@ describe('parseEnv', () => {
       SMTP_PASSWORD: '',
       MAIL_FROM: '',
       APP_URL: '',
+      REVALIDATE_URL: '',
+      REVALIDATE_SECRET: '',
       OWNER_EMAIL: '',
       OWNER_PASSWORD: '',
     });
@@ -116,6 +122,8 @@ describe('parseEnv', () => {
     expect(env.COOKIE_SECURE).toBe(false);
     expect(env.SMTP_PORT).toBe(587);
     expect(env.APP_URL).toBe('http://localhost:3000');
+    expect(env.REVALIDATE_URL).toBeUndefined();
+    expect(env.REVALIDATE_SECRET).toBeUndefined();
   });
 
   it('requires DATABASE_URL', () => {
@@ -225,5 +233,28 @@ describe('parseEnv', () => {
     expect(errorOf({ REFRESH_TOKEN_TTL_DAYS: '0' }).variables).toEqual(['REFRESH_TOKEN_TTL_DAYS']);
     expect(errorOf({ OWNER_EMAIL: 'bad-email' }).variables).toEqual(['OWNER_EMAIL']);
     expect(errorOf({ OWNER_PASSWORD: '1234567' }).variables).toEqual(['OWNER_PASSWORD']);
+  });
+
+  it('validates REVALIDATE_URL and REVALIDATE_SECRET pairing, format, and secret redaction', () => {
+    expect(parseEnv(PROD_BASE).REVALIDATE_URL).toBeUndefined();
+    expect(parseEnv(PROD_BASE).REVALIDATE_SECRET).toBeUndefined();
+
+    expect(errorOf({ REVALIDATE_URL: 'https://myhuquqpro.uz/api/revalidate' }).variables).toEqual([
+      'REVALIDATE_SECRET',
+    ]);
+    expect(errorOf({ REVALIDATE_SECRET: 'a'.repeat(16) }).variables).toEqual(['REVALIDATE_URL']);
+    expect(
+      errorOf({
+        REVALIDATE_URL: 'ftp://myhuquqpro.uz/api/revalidate',
+        REVALIDATE_SECRET: 'a'.repeat(16),
+      }).variables,
+    ).toEqual(['REVALIDATE_URL']);
+
+    const shortSecretError = errorOf({
+      REVALIDATE_URL: 'https://myhuquqpro.uz/api/revalidate',
+      REVALIDATE_SECRET: '   short-secret   ',
+    });
+    expect(shortSecretError.variables).toEqual(['REVALIDATE_SECRET']);
+    expect(shortSecretError.message).not.toContain('short-secret');
   });
 });

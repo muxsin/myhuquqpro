@@ -177,6 +177,8 @@ async function start(): Promise<void> {
     COOKIE_SECURE: false,
     GOOGLE_CLIENT_ID: nonEmpty(process.env['GOOGLE_CLIENT_ID']),
     APP_URL: (nonEmpty(process.env['APP_URL']) ?? DEFAULT_APP_URL).replace(/\/+$/, ''),
+    REVALIDATE_URL: nonEmpty(process.env['REVALIDATE_URL']),
+    REVALIDATE_SECRET: nonEmpty(process.env['REVALIDATE_SECRET']),
     SMTP_HOST: undefined,
     SMTP_PORT: SMTP_DEFAULT_PORT,
     SMTP_USER: undefined,

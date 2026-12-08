@@ -7,6 +7,7 @@ import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   REFRESH_TOKEN_TTL_DAYS_DEFAULT,
+  REVALIDATE_SECRET_MIN_LENGTH,
   SMTP_DEFAULT_PORT,
 } from './constants.js';
 
@@ -63,6 +64,8 @@ const envShape = z.object({
       .optional(),
   ),
   APP_URL: optionalUrl(/^https?$/),
+  REVALIDATE_URL: optionalUrl(/^https?$/),
+  REVALIDATE_SECRET: optionalTrimmedString(REVALIDATE_SECRET_MIN_LENGTH),
   OWNER_EMAIL: z.preprocess(emptyToUndefined, z.email().optional()),
   OWNER_PASSWORD: z.preprocess(
     emptyToUndefined,
@@ -110,6 +113,20 @@ const envSchema = envShape
           code: 'custom',
           path: ['SMTP_USER'],
           message: 'Required with SMTP_PASSWORD',
+        });
+      }
+      if (env.REVALIDATE_URL !== undefined && env.REVALIDATE_SECRET === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['REVALIDATE_SECRET'],
+          message: 'Required with REVALIDATE_URL',
+        });
+      }
+      if (env.REVALIDATE_SECRET !== undefined && env.REVALIDATE_URL === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['REVALIDATE_URL'],
+          message: 'Required with REVALIDATE_SECRET',
         });
       }
     },

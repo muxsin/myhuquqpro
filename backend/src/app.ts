@@ -24,6 +24,8 @@ import { serializeError, serializeRequest } from './core/logger/logger.js';
 import type { Logger } from './core/logger/logger.js';
 import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
+import { createRevalidator } from './core/revalidate/revalidate.js';
+import type { Revalidator } from './core/revalidate/revalidate.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import {
   createCertificatesRouter,
@@ -57,6 +59,8 @@ export type AppEnv = Pick<
   | 'COOKIE_SECURE'
   | 'GOOGLE_CLIENT_ID'
   | 'APP_URL'
+  | 'REVALIDATE_URL'
+  | 'REVALIDATE_SECRET'
   | 'SMTP_HOST'
   | 'SMTP_PORT'
   | 'SMTP_USER'
@@ -71,6 +75,7 @@ export type AppDeps = {
   db: Pick<DbHandle, 'ping'> & Partial<Pick<DbHandle, 'db'>>;
   googleVerifier?: GoogleVerifier | undefined;
   mailer?: Mailer | undefined;
+  revalidator?: Revalidator | undefined;
   now?: (() => Date) | undefined;
   extraAttemptPolicies?: readonly AttemptPolicy[] | undefined;
 };
@@ -82,6 +87,7 @@ export function createApp({
   db,
   googleVerifier,
   mailer,
+  revalidator,
   now,
   extraAttemptPolicies,
 }: AppDeps): Express {
@@ -130,6 +136,13 @@ export function createApp({
     const resolvedGoogle =
       googleVerifier ?? createGoogleVerifier({ clientId: env.GOOGLE_CLIENT_ID });
     const resolvedMailer = mailer ?? createMailer({ env, logger });
+    if (!revalidator) {
+      createRevalidator({
+        url: env.REVALIDATE_URL,
+        secret: env.REVALIDATE_SECRET,
+        logger,
+      });
+    }
     app.use(
       `${API_PREFIX}/auth`,
       createAuthRouter({

@@ -11,6 +11,7 @@ import {
   SMTP_DEFAULT_PORT,
 } from '../../src/core/config/constants.js';
 import type { Mailer } from '../../src/core/mail/mailer.js';
+import type { Revalidator } from '../../src/core/revalidate/revalidate.js';
 import { captureLogger } from './capture-logger.js';
 import type { CapturedLogger } from './capture-logger.js';
 
@@ -23,6 +24,7 @@ export function buildTestApp(
     env?: Partial<AppDeps['env']>;
     googleVerifier?: GoogleVerifier;
     mailer?: Mailer;
+    revalidator?: Revalidator;
     now?: () => Date;
     extraAttemptPolicies?: AppDeps['extraAttemptPolicies'];
   } = {},
@@ -39,6 +41,8 @@ export function buildTestApp(
       COOKIE_SECURE: false,
       GOOGLE_CLIENT_ID: undefined,
       APP_URL: DEFAULT_APP_URL,
+      REVALIDATE_URL: undefined,
+      REVALIDATE_SECRET: undefined,
       SMTP_HOST: undefined,
       SMTP_PORT: SMTP_DEFAULT_PORT,
       SMTP_USER: undefined,
@@ -51,6 +55,7 @@ export function buildTestApp(
     db: options.db ?? { ping: () => Promise.resolve(true) },
     googleVerifier: options.googleVerifier,
     mailer: options.mailer,
+    revalidator: options.revalidator,
     now: options.now,
     extraAttemptPolicies: options.extraAttemptPolicies,
   });
