@@ -326,4 +326,16 @@ describe('ProfileView', () => {
       '/sertifikat/MHP-2345-ABCD',
     );
   });
+
+  it('renders fallback heading safely when user name is empty', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), {
+      ...adminUser,
+      name: '',
+    });
+
+    renderProfileView(client);
+
+    expect(screen.getByRole('heading', { level: 1, name: adminUser.email ?? '' })).toBeVisible();
+  });
 });

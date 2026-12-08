@@ -16,7 +16,7 @@ export const sessionRankSchema = z.object({
 export const sessionUserSchema = z.object({
   id: z.string().min(1),
   email: z.email().nullable(),
-  name: z.string().min(1),
+  name: z.string(),
   role: z.enum(['user', 'admin']),
   isOwner: z.boolean(),
   locale: z.enum(APP_LOCALES),

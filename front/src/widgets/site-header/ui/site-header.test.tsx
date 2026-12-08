@@ -172,4 +172,20 @@ describe('SiteHeader', () => {
     expect(authDialog).toHaveTextContent(uzMessages.nav.results);
     expect(authDialog).toHaveTextContent(uzMessages.auth.signOut);
   });
+
+  it('falls back to email or profile label when user name is empty or whitespace', async () => {
+    const user = userEvent.setup();
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), {
+      ...sampleUser,
+      name: '   ',
+    });
+
+    renderHeader(client);
+
+    const accountTrigger = screen.getByRole('button', { name: 'ali@example.uz' });
+    await user.click(accountTrigger);
+    expect(await screen.findByRole('menuitem', { name: uzMessages.nav.profile })).toBeVisible();
+    expect(screen.getAllByText('ali@example.uz')).toHaveLength(2);
+  });
 });

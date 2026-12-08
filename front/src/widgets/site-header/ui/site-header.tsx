@@ -76,7 +76,13 @@ export function SiteHeader() {
   const { signOut, isPending: isLogoutPending } = useLogout();
 
   const isMoreActive = MORE_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
-  const firstName = user ? (user.name.trim().split(/\s+/)[0] ?? user.name) : null;
+  const trimmedName = user ? user.name.trim() : '';
+  const displayName = user ? trimmedName || user.email || t('profile') : '';
+  const firstName = user
+    ? trimmedName
+      ? (trimmedName.split(/\s+/)[0] ?? displayName)
+      : displayName
+    : null;
 
   return (
     <header className="mx-auto w-full max-w-content px-4 pt-3 md:px-6 md:pt-4 lg:px-8">
@@ -150,7 +156,7 @@ export function SiteHeader() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel className="max-w-52 space-y-1.5">
-                  <p className="truncate text-foreground">{user.name}</p>
+                  <p className="truncate text-foreground">{displayName}</p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <CoinBalance coins={user.coins} size="sm" variant="soft" />
                     <RankBadge
@@ -241,7 +247,7 @@ export function SiteHeader() {
                   <Skeleton className="h-10 w-full rounded-control" />
                 ) : user ? (
                   <div className="flex flex-col gap-2">
-                    <p className="truncate px-1 text-body2-m text-foreground">{user.name}</p>
+                    <p className="truncate px-1 text-body2-m text-foreground">{displayName}</p>
                     <div className="flex flex-wrap items-center gap-1.5 px-1">
                       <CoinBalance coins={user.coins} size="sm" variant="soft" />
                       <RankBadge

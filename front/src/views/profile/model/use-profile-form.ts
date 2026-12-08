@@ -24,12 +24,12 @@ export function useProfileForm(user: SessionUser) {
   const tAuth = useTranslations('auth');
   const tProfile = useTranslations('profile');
 
-  const [name, setName] = useState(user.name);
+  const [name, setName] = useState(user.name.trim());
   const [locale, setLocale] = useState<AppLocale>(user.locale);
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const isDirty = name.trim() !== user.name || locale !== user.locale;
+  const isDirty = name.trim() !== user.name.trim() || locale !== user.locale;
 
   const mutation = useMutation({
     mutationFn: updateProfile,

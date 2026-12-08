@@ -472,10 +472,12 @@ describe('course module (postgres)', () => {
       expect(item).not.toHaveProperty('correctIndex');
     }
 
+    const initialPos0Answer =
+      s3FailAttempt.items[0]!.type === 'mcq' ? { selectedIndex: 0 } : { text: 'draft' };
     const examAns = await request(app)
       .post(`/api/attempts/${s3FailAttempt.id}/answers`)
       .set('Cookie', cookie)
-      .send({ position: 0, answer: { selectedIndex: 0 } });
+      .send({ position: 0, answer: initialPos0Answer });
     expect(examAns.status).toBe(200);
     expect(examAnswerResponseSchema.parse(examAns.body)).toMatchObject({
       saved: true,

@@ -11,7 +11,7 @@ export type SessionRank = z.infer<typeof SessionRankSchema>;
 export const SessionUserSchema = z.object({
   id: z.string().min(1),
   email: z.string().email().nullable(),
-  name: z.string().min(1),
+  name: z.string(),
   role: UserRoleSchema,
   isOwner: z.boolean(),
   locale: z.enum(LOCALES),

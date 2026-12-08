@@ -14,6 +14,7 @@ import { ProfileEditForm } from './profile-edit-form';
 
 export function ProfileContent() {
   const t = useTranslations('profile');
+  const tNav = useTranslations('nav');
   const tPractice = useTranslations('practice');
   const { user } = useSession();
   const [renderedAt] = useState(() => Date.now());
@@ -58,7 +59,7 @@ export function ProfileContent() {
           <div className="min-w-0 space-y-1.5">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <h1 className="min-w-0 max-w-full [overflow-wrap:anywhere] text-h2 text-foreground">
-                {user.name}
+                {user.name.trim() || user.email || tNav('profile')}
               </h1>
               {user.role === 'admin' ? <Badge variant="info">{t('adminBadge')}</Badge> : null}
               <Badge variant={isPro ? 'accent' : 'neutral'}>

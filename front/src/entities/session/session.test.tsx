@@ -18,12 +18,14 @@ import {
   logout,
   mapAuthApiError,
   register,
+  RegisterInputSchema,
   RequireAdmin,
   RequireAuth,
   resetPassword,
   sessionKeys,
   SessionUserSchema,
   updateProfile,
+  UpdateProfileInputSchema,
   useSession,
   type AuthTranslator,
   type SessionUser,
@@ -99,6 +101,23 @@ describe('entities/session', () => {
         bestGrade: null,
       }),
     ).toBeDefined();
+
+    expect(
+      SessionUserSchema.parse({
+        ...sampleUser,
+        name: '',
+      }),
+    ).toMatchObject({ name: '' });
+
+    expect(() =>
+      RegisterInputSchema.parse({
+        name: 'A',
+        email: 'a@b.uz',
+        password: 'secret123',
+        locale: 'uz',
+      }),
+    ).toThrow();
+    expect(() => UpdateProfileInputSchema.parse({ name: ' ' })).toThrow();
 
     expect(() =>
       SessionUserSchema.parse({

@@ -90,6 +90,22 @@ describe('toSessionUser', () => {
       nextMinXp: 200,
       nextLabel: 'Stajyor',
     });
+
+    const emptyNameDto = toSessionUser({
+      id: 'u-3',
+      email: null,
+      name: '',
+      role: 'user',
+      isOwner: false,
+      locale: 'uz',
+      proUntil: null,
+      coins: 0,
+      xp: 0,
+      attemptsCount: 0,
+      bestPercent: null,
+      bestGrade: null,
+    });
+    expect(sessionUserSchema.parse(emptyNameDto).name).toBe('');
   });
 });
 
