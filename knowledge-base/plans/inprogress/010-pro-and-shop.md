@@ -30,21 +30,21 @@ Alternatives: plain-text codes (ADR 0009); refusing coin purchase while PRO (leg
 
 ## 4. Steps
 
-- [ ] constants `backend/src/core/config/constants.ts`: `PRO_COIN_PRICE 5000`, `PRO_COIN_DAYS 30`, `PRO_CODE_DEFAULT_DAYS 30`, `PRO_REDEEM_LIMIT 5 / 15 min`
-- [ ] `backend/src/modules/pro/pro-code.ts` (generate, normalise, hash, hint) + unit tests
-- [ ] `backend/src/modules/pro/pro.{repository,service}.ts`: `createCode`, `redeem`, `buyWithCoins`, `isActive`
-- [ ] `backend/src/modules/pro/pro.{routes,controller,schema}.ts`: `POST /pro/redeem` `{ code }`, `POST /pro/buy-with-coins` `{ requestId }`; Redis rate limit keys per user and per IP
-- [ ] backend tests `pro.test.ts`: brute force, revoked, expired, used up, same user twice, concurrent buys, replayed `requestId`, rollback
-- [ ] `backend/src/modules/shop/shop.{routes,controller,service,repository,schema}.ts`: `GET /shop` active items by position, Redis `mhp:shop:list` (1 h, cleared on admin write), test
-- [ ] front `entities/user`: `isPro(session)`, `ProBadge` ("PRO" / "Bepul" in `widgets/site-header`), `ProLock` (lock badge + reason, opens `ProOffer`), subscription tile "PRO faol · DD.MM.YYYY gacha" / "Bepul"
-- [ ] front `features/redeem-pro-code` (`ProOffer`: benefits list, code field, accent "Faollashtirish", Telegram contact line), `features/buy-pro-with-coins` (`ConfirmDialog` "5 000 coin evaziga 30 kun PRO", disabled with reason under 5 000)
-- [ ] front `views/pro` (`/pro`): status, until date, `ProOffer`, coin purchase; invalidates session on success
-- [ ] front `entities/shop-item` (Zod model, api, `ShopItemCard`: category badge, price "49 000 so'm", title, description, "Buyurtma berish")
-- [ ] front `features/order-shop-item` (`OrderDialog` with the spec/07 text, contacts from `front/src/shared/config/contacts.ts`, confirm opens Telegram and copies)
-- [ ] front `views/shop` (`/dokon`, ISR, tag `shop`): chips via `?category=`, grid 3/2/1 columns
-- [ ] remove demo codes: grep front messages and seed for the three legacy codes; add a lint test that fails if they appear
-- [ ] e2e `front/e2e/pro.spec.ts` (redeem test code, badge flips, exam lock opens) and `shop.spec.ts` (filter, order dialog)
-- [ ] docs: api.md, database.md, spec/07 link, codebase map
+- [x] constants `backend/src/core/config/constants.ts`: `PRO_COIN_PRICE 5000`, `PRO_COIN_DAYS 30`, `PRO_CODE_DEFAULT_DAYS 30`, `PRO_REDEEM_LIMIT 5 / 15 min`
+- [x] `backend/src/modules/pro/pro-code.ts` (generate, normalise, hash, hint) + unit tests
+- [x] `backend/src/modules/pro/pro.{repository,service}.ts`: `createCode`, `redeem`, `buyWithCoins`, `isActive`
+- [x] `backend/src/modules/pro/pro.{routes,controller,schema}.ts`: `POST /pro/redeem` `{ code }`, `POST /pro/buy-with-coins` `{ requestId }`; Redis rate limit keys per user and per IP
+- [x] backend tests `pro.test.ts`: brute force, revoked, expired, used up, same user twice, concurrent buys, replayed `requestId`, rollback
+- [x] `backend/src/modules/shop/shop.{routes,controller,service,repository,schema}.ts`: `GET /shop` active items by position, Redis `mhp:shop:list` (1 h, cleared on admin write), test
+- [x] front `entities/user`: `isPro(session)`, `ProBadge` ("PRO" / "Bepul" in `widgets/site-header`), `ProLock` (lock badge + reason, opens `ProOffer`), subscription tile "PRO faol · DD.MM.YYYY gacha" / "Bepul"
+- [x] front `features/redeem-pro-code` (`ProOffer`: benefits list, code field, accent "Faollashtirish", Telegram contact line), `features/buy-pro-with-coins` (`ConfirmDialog` "5 000 coin evaziga 30 kun PRO", disabled with reason under 5 000)
+- [x] front `views/pro` (`/pro`): status, until date, `ProOffer`, coin purchase; invalidates session on success
+- [x] front `entities/shop-item` (Zod model, api, `ShopItemCard`: category badge, price "49 000 so'm", title, description, "Buyurtma berish")
+- [x] front `features/order-shop-item` (`OrderDialog` with the spec/07 text, contacts from `front/src/shared/config/contacts.ts`, confirm opens Telegram and copies)
+- [x] front `views/shop` (`/dokon`, ISR, tag `shop`): chips via `?category=`, grid 3/2/1 columns
+- [x] remove demo codes: grep front messages and seed for the three legacy codes; add a lint test that fails if they appear
+- [x] e2e `front/e2e/pro.spec.ts` (redeem test code, badge flips, exam lock opens) and `shop.spec.ts` (filter, order dialog)
+- [x] docs: api.md, database.md, spec/07 link, codebase map
 
 ## 5. Files
 
@@ -67,17 +67,17 @@ Alternatives: plain-text codes (ADR 0009); refusing coin purchase while PRO (leg
 - [ ] Backend tests: success, 401/403/404/422, abuse cases
 - [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
 - [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
-- [ ] Valid 30-day code, user not PRO → `pro_until = now + 30 d`; user PRO until D → `D + 30 d`; one `pro_events` row; `uses_count + 1`
-- [ ] Unknown, revoked, expired and used-up codes all → 422 with the same message; same user, same code → 409
-- [ ] 6th redeem try within 15 min from one user or one IP → 429
-- [ ] Database and logs hold only the hash and last 4 characters; `code` is redacted in request logs
-- [ ] 4 999 coins → 409 `NOT_ENOUGH_COINS`; 5 000 coins → coins 0, XP unchanged, `pro_until` + 30 d, ledger `-5000`
-- [ ] Two parallel buys with 5 000 coins → one succeeds; replayed `requestId` → no second debit
-- [ ] `GET /shop` returns exactly 15 items `sp1`-`sp15` in order with integer `price_uzs` equal to spec/07 (sp1 49 000, sp9 19 000, sp14 149 000) and today's categories
-- [ ] Shop shows 4 chips; Xizmat (sp14) and Audio (sp15) only under Barchasi
-- [ ] `HUQUQ2026`, `PRO2026`, `SERTIFIKAT` (as codes) appear nowhere in front, backend or seed; redeeming them → 422
-- [ ] No "PRO off" button; header badge and profile tile change within one session refetch after redeem
+- [x] knowledge-base and codebase map updated
+- [x] Valid 30-day code, user not PRO → `pro_until = now + 30 d`; user PRO until D → `D + 30 d`; one `pro_events` row; `uses_count + 1`
+- [x] Unknown, revoked, expired and used-up codes all → 422 with the same message; same user, same code → 409
+- [x] 6th redeem try within 15 min from one user or one IP → 429
+- [x] Database and logs hold only the hash and last 4 characters; `code` is redacted in request logs
+- [x] 4 999 coins → 409 `NOT_ENOUGH_COINS`; 5 000 coins → coins 0, XP unchanged, `pro_until` + 30 d, ledger `-5000`
+- [x] Two parallel buys with 5 000 coins → one succeeds; replayed `requestId` → no second debit
+- [x] `GET /shop` returns exactly 15 items `sp1`-`sp15` in order with integer `price_uzs` equal to spec/07 (sp1 49 000, sp9 19 000, sp14 149 000) and today's categories
+- [x] Shop shows 4 chips; Xizmat (sp14) and Audio (sp15) only under Barchasi
+- [x] `HUQUQ2026`, `PRO2026`, `SERTIFIKAT` (as codes) appear nowhere in front, backend or seed; redeeming them → 422
+- [x] No "PRO off" button; header badge and profile tile change within one session refetch after redeem
 
 ## 7. Risks and notes
 

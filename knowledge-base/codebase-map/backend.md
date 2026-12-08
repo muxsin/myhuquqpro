@@ -19,7 +19,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`practice`/`progress` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`), 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer })`: helmet, pino-http (`x-request-id`), rate limit, json, cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`practice`/`progress`/`pro`/`shop` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`), 404, error handler |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -27,10 +27,10 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | Path | Purpose |
 | ---- | ------- |
 | `src/core/config/env.ts` | Zod env schema, `parseEnv()`, `EnvError` lists variable names only |
-| `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/course/certificate/cache constants, log redact paths |
+| `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/course/certificate/PRO/shop/cache constants, log redact paths (incl. `code`) |
 | `src/core/config/ranks.ts` | `RANKS`, `RANK_KEYS`, `getRankForXp()` (12 Uzbek ranks from 0 to 8000 XP) |
 | `src/core/logger/logger.ts` | pino with explicit redact paths, `serializeRequest` (path without query); pino-pretty in development |
-| `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map (incl. `STAGE_LOCKED` 403, `PROFILE_NAME_REQUIRED` 409), `AppError`, `toErrorBody()` |
+| `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map (incl. `STAGE_LOCKED` 403, `PROFILE_NAME_REQUIRED` 409, `PRO_CODE_ALREADY_USED` 409, `NOT_ENOUGH_COINS` 409, `PRO_CODE_INVALID` 422), `AppError`, `toErrorBody()` |
 | `src/core/http/error-handler.ts` | Maps body-parser errors (413, 400, 415) and AppError; anything else logged 500 with generic message |
 | `src/core/http/validate.ts` | `validate({ params, query, body })`: Zod parse, 422 `VALIDATION_ERROR` with issues, replaces parsed parts |
 | `src/core/http/not-found.ts` | 404 `NOT_FOUND` |
@@ -64,19 +64,21 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/practice/` | `/api/attempts*` (`attempts.*`, `policies/{demo,practice,notebook}.ts`, `lib/{normalize-answer,grade}.ts`, re-exports of `shuffle`/`select-questions`), `/api/me/notebook*` (`notebook.*`), `/api/me/results` (`results.*`); unit + DB tests |
 | `src/modules/progress/` | `rewards.service.ts` (idempotent `ledger`, coins/XP, `best_percent`/`best_grade`), `GET /api/leaderboard` (`leaderboard.*`, Redis `mhp:progress:leaderboard:top10` 30 s); unit + DB tests |
 | `src/modules/course/` | `/api/course*`, `/api/certificates/:code` (30/min per IP), `/api/me/certificates`, `course.policies.ts` (`course_s2`/`course_s3`), `certificate-code.ts`, Redis `mhp:course:lectures:*` 1 h; routes, controller, services, repositories, schema, unit + DB tests |
+| `src/modules/pro/` | `POST /api/pro/redeem` (5 / 15 min per user + per IP), `POST /api/pro/buy-with-coins` (10/min per user, idempotent `requestId`), `pro-code.ts` (`XXXX-XXXX-XXXX`, SHA-256 + hint), `createCode`, `isActive`; routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/shop/` | `GET /api/shop` (`{ items }`, Redis `mhp:shop:list` 1 h, `invalidateShopCache`); routes, controller, service, repository, schema, unit + DB tests |
 
 ## Seed and scripts
 
 | Path | Purpose |
 | ---- | ------- |
 | `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
-| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier, memory mail transport (`/__e2e/{health,last-mail,grant-pro,set-name,attempt-answers/:attemptId}`) |
+| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier, memory mail transport (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId}`) |
 | `seed/schemas.ts` | Zod schemas for all 13 seed files (rejects HTML tags and `<script`) |
 | `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) |
 | `seed/seed-owner.ts` | `npm run seed:owner`: upserts `is_owner` admin from `OWNER_EMAIL`/`OWNER_PASSWORD` and promotes `jnbek93@gmail.com` when present |
 | `seed/seed-dev.ts` | `npm run seed:dev`: non-prod only; seeds `user@example.uz`, `pro@example.uz`, and owner if configured |
 | `seed/content/*.json` | 13 extracted legacy content files (1101 seeded rows total; denied to agent reads) |
-| `seed/seed-content.test.ts` | Unit tests for seed schemas, counts, question keys, and no-HTML checks |
+| `seed/seed-content.test.ts` | Unit tests for seed schemas, counts, question keys, no-HTML and legacy PRO code checks |
 | `seed/seed-content.db.test.ts` | DB tests verifying 1101 seeded rows and 0 changes on second run |
 
 ## Tests

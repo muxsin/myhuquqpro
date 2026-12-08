@@ -39,6 +39,8 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `app/[locale]/kurs/page.tsx` | Course list route rendering `CourseListView` |
 | `app/[locale]/kurs/[topic]/page.tsx` | Course workspace route rendering `CourseWorkspaceView` |
 | `app/[locale]/sertifikat/[code]/page.tsx` | `force-dynamic` SSR certificate verify route (`noindex`, forwards client IP) rendering `CertificateVerifyView` |
+| `app/[locale]/pro/page.tsx` | PRO status, code redeem, and coin purchase route rendering `ProView` |
+| `app/[locale]/dokon/page.tsx` | Shop route (ISR `SHOP_REVALIDATE_SECONDS`, `?category` filter) rendering `ShopView` |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
 
 ## App (`src/app/`)
@@ -58,10 +60,10 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/login/` | `LoginView`: `GuestOnly` + `LoginForm` + `GoogleAuthButton` |
 | `src/views/register/` | `RegisterView`: `GuestOnly` + `RegisterForm` + `GoogleAuthButton` |
 | `src/views/password-reset/` | `PasswordResetView`: `ForgotPasswordForm` or `ResetPasswordForm` (`?token`) |
-| `src/views/profile/` | `ProfileView`: `RequireAuth`, `ProfileContent`, `ProfileEditForm`, stats, `CertificateList`, `LogoutButton` |
+| `src/views/profile/` | `ProfileView`: `RequireAuth`, `ProfileContent` (`ProSubscriptionTile`), `ProfileEditForm`, stats, `CertificateList`, `LogoutButton` |
 | `src/views/topics/` | `TopicsView`: active attempt resume, demo start, national exam link, topic grid, `LeaderboardList` |
 | `src/views/topic/` | `TopicDetailView`: topic info, `StartAttemptForm` |
-| `src/views/exam-intro/` | `ExamIntroView`: national exam format, grading scale, `ProLock` / guest prompt, active exam resume, start action |
+| `src/views/exam-intro/` | `ExamIntroView`: national exam format, grading scale, `ProLock` (with `ProOffer`) / guest prompt, active exam resume, start action |
 | `src/views/quiz/` | `QuizView`: active attempt runner (`ExamBar`, `QuestionCard`, keyboard shortcuts, finish) |
 | `src/views/result/` | `ResultView`: `ResultSummary`, retry/notebook actions, certificate banner (`DownloadCertificateButtons` on `course_s3` >= 90%), `AttemptReview` |
 | `src/views/notebook/` | `NotebookView`: `RequireAuth`, `NotebookList` (wrong/saved tabs, practice start) |
@@ -69,12 +71,14 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/course-list/` | `CourseListView`: banner, 12 topic cards with progress/certificate pills |
 | `src/views/course-workspace/` | `CourseWorkspaceView`: `LectureBody`, `MarkLectureReadButton`, `CourseStages` |
 | `src/views/certificate-verify/` | `CertificateVerifyView`: public verification states + `CertificateSheet` |
+| `src/views/pro/` | `ProView`: PRO status card, `ProOffer`, `BuyProWithCoinsCard` |
+| `src/views/shop/` | `ShopView`: `?category=` filter chips, 3/2/1-col `ShopItemCard` grid, `OrderDialog` |
 
 ## Widgets (`src/widgets/`)
 
 | Path | Purpose |
 | --- | --- |
-| `src/widgets/site-header/` | `SiteHeader`: `Logo`, nav links, `LanguageSwitch`, auth user menu (`CoinBalance`, `RankBadge`, `Profile`, `Results`, `Language`, `Sign out`) or sign-in, mobile `Sheet` |
+| `src/widgets/site-header/` | `SiteHeader`: `Logo`, nav links, `LanguageSwitch`, `ProBadge` + auth user menu (`CoinBalance`, `RankBadge`, `Profile`, `Results`, `PRO`, `Language`, `Sign out`) or sign-in, mobile `Sheet` |
 | `src/widgets/site-footer/` | `SiteFooter`: brand, section links, support contacts, `/dev` link |
 | `src/widgets/mobile-tab-bar/` | `MobileTabBar`: 4 bottom tabs `< md` (home, tests, articles, profile) |
 | `src/widgets/question-card/` | `QuestionCard`: topic badge, counter, scenario, MCQ/open input, explanation, flag/save |
@@ -105,6 +109,9 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/features/mark-lecture-read/` | `useMarkLectureRead`, `MarkLectureReadButton` |
 | `src/features/start-course-stage/` | `useStartCourseStage`, `StartCourseStageButton` (`course_s2`/`course_s3`, `PROFILE_NAME_REQUIRED` prompt) |
 | `src/features/download-certificate/` | `useDownloadCertificate`, `DownloadCertificateButtons`, `certificate-export.ts` (PNG 2400x1700, lazy `jspdf` A4 landscape PDF) |
+| `src/features/redeem-pro-code/` | `redeemProCode`, `useRedeemProCode`, `ProOffer` (code input, benefits, Telegram link, invalidates session) |
+| `src/features/buy-pro-with-coins/` | `buyProWithCoins`, `useBuyProWithCoins`, `BuyProWithCoinsCard` (`ConfirmDialog`, idempotent `requestId`) |
+| `src/features/order-shop-item/` | `OrderDialog` (contacts + card details, copies order text + opens Telegram), `order-link.ts` |
 
 ## Entities (`src/entities/`)
 
@@ -114,7 +121,8 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/entities/attempt/` | `attempt-api.ts`, `schemas.ts` (`AttemptView`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `clock.ts` (`computeServerClockOffset`, `computeRemainingSeconds`), `exam-section.ts`, `use-attempt-position-store.ts` (Zustand `sessionStorage` `mhp:attempt-positions`) |
 | `src/entities/question/` | `AnswerOption` (idle, selected, correct, wrong, disabled) |
 | `src/entities/topic/` | `topic-api.ts`, `schemas.ts`, `use-topics.ts`, `topic-icons.ts`, `TopicCard` |
-| `src/entities/user/` | `isPro` (`model/is-pro.ts`), `ProLock` (`ui/pro-lock.tsx`), `CoinBalance`, `RankBadge` |
+| `src/entities/user/` | `isPro` (`model/is-pro.ts`), `ProBadge`, `ProSubscriptionTile`, `ProLock` (`offerContent` slot), `CoinBalance`, `RankBadge` |
+| `src/entities/shop-item/` | `shop-api.ts` (client + server `shop` tag), `schemas.ts`, `categories.ts` (`SHOP_FILTER_CHIPS`), `query-keys.ts`, `use-shop-items.ts`, `ShopItemCard` |
 | `src/entities/lecture/` | `schemas.ts` (`LectureItemSchema`), `LectureBody` (reading width) |
 | `src/entities/course-progress/` | `course-api.ts`, `schemas.ts`, `query-keys.ts` (user-scoped `courseKeys`), `use-course.ts`, `StagePill` |
 | `src/entities/certificate/` | `certificate-api.ts`, `schemas.ts`, `query-keys.ts`, `use-certificates.ts`, `certificate-svg.ts` (1200x850 + Geologica), `geologica-fonts.ts`, `CertificateSheet` |
@@ -125,8 +133,8 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | --- | --- |
 | `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod) |
 | `src/shared/config/` | `constants.ts`, `contacts.ts`, `routes.ts`, `ranks.ts` (`RANK_ICON_MAP`, `RankInfoSchema`, `getRankIcon`), `csp.ts` (`buildCspHeader`, `generateNonce`), `test-setup.ts` |
-| `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity vs `uz`), `messages/{uz,ru,en}.json` |
-| `src/shared/lib/` | `cn.ts` (`clsx` + `tailwind-merge` aware of `text-h1`..`text-reading`), `date.ts` (`formatShortDate`), `route-segment.ts` (`isSafeRouteSegment`) |
+| `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity + legacy PRO code check in `messages.test.ts`), `messages/{uz,ru,en}.json` |
+| `src/shared/lib/` | `cn.ts` (`clsx` + `tailwind-merge` aware of `text-h1`..`text-reading`), `date.ts` (`formatShortDate`), `i18n-text.ts` (`pickI18nText`, `formatThinSpace`), `route-segment.ts` (`isSafeRouteSegment`) |
 | `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
 
 ## Public and E2E
@@ -134,4 +142,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts` (shell, locale, nav), `auth.spec.ts` (register, sign out/in, reset, XSS), `practice.spec.ts` (guest demo, topic practice, refresh resume, notebook), `exam.spec.ts` (PRO gate via `ProLock`/`/__e2e/grant-pro`, 45-question exam, refresh resume, finish, retry), `course.spec.ts` (read, s2/s3 stages, PNG export, verify page); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
+| `e2e/` | `shell.spec.ts` (shell, locale, nav), `auth.spec.ts` (register, sign out/in, reset, XSS), `practice.spec.ts` (guest demo, topic practice, refresh resume, notebook), `exam.spec.ts` (PRO gate via `ProLock`/`/__e2e/grant-pro`, 45-question exam, refresh resume, finish, retry), `course.spec.ts` (read, s2/s3 stages, PNG export, verify page), `pro.spec.ts` (redeem code, badge/tile flip, exam lock, coin buy), `shop.spec.ts` (catalog, filters, order dialog); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |

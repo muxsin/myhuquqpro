@@ -51,9 +51,9 @@ POST `/duels` `{ mode }` (live without Redis: 503 `LIVE_UNAVAILABLE`) · GET `/d
 
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
-| POST `/pro/redeem` | user | `{ code }` → pro_until; 422 `PRO_CODE_INVALID`, 409 `PRO_CODE_ALREADY_USED` |
-| POST `/pro/buy-with-coins` | user | `{ requestId }` (uuid, ledger `ref_id`) → 5 000 coins for PRO; 409 `NOT_ENOUGH_COINS` |
-| GET `/shop` | any | 15 items |
+| POST `/pro/redeem` | user | `{ code }` (`no-store`, 5 / 15 min per user + IP) → `{ proUntil, days }`; 401 `UNAUTHORIZED`, 409 `PRO_CODE_ALREADY_USED`, 422 `PRO_CODE_INVALID`, 429 `RATE_LIMITED` |
+| POST `/pro/buy-with-coins` | user | `{ requestId }` (uuid, `no-store`, 10/min per user, idempotent `ledger` `pro_purchase`) → `{ proUntil, coins, days }` (-5 000 coins, +30 d); 401 `UNAUTHORIZED`, 409 `NOT_ENOUGH_COINS`, 422 `VALIDATION_ERROR`, 429 `RATE_LIMITED` |
+| GET `/shop` | any | `{ items }` (`id`, `category`, `title`, `description`, `priceUzs`, `position`; active by `position`, Redis `mhp:shop:list` 1 h) |
 | GET `/articles` · `/articles/:slug` | any | published only |
 | GET `/videos` · `/lectures` · `/cheatsheet` · `/laws` · `/legal-english` · `/consulting` · `/landing/:slug` · `/ticker` | any | cached reads; `/lectures` is owned by `media` |
 | GET `/search?q=` | any | questions, articles, cheatsheet, laws, terms |

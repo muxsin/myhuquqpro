@@ -31,8 +31,13 @@ Not ported (no use here): money, quantity, colour, FIFO, import, source and prin
 | `ResultSummary`      | `widgets/result-summary`       | Score ring, correct/total, grade, XP/coins earned, review and retry |
 | `LeaderboardList`    | `widgets/leaderboard`          | Rank, avatar initials, name, score; current user row highlighted |
 | `ArticleCard`        | `entities/article`             | Cover or icon tile, category, reading time, title, excerpt |
+| `ProBadge`           | `entities/user`                | Accent "PRO" or neutral "Bepul" pill in header and PRO page |
+| `ProSubscriptionTile`| `entities/user`                | Profile subscription card ("PRO faol · DD.MM.YYYY gacha" / "Bepul") linking to `/pro` |
 | `ProOffer`           | `features/redeem-pro-code`     | Benefits list, code field, activate (accent), Telegram contact line |
-| `ProLock`            | `entities/user`                | Lock badge + short reason; opens `ProOffer` |
+| `BuyProWithCoinsCard`| `features/buy-pro-with-coins`  | Coin balance, 5 000 coin / 30-day PRO `ConfirmDialog` or disabled reason |
+| `ProLock`            | `entities/user`                | Lock badge + short reason; opens `ProOffer` via `offerContent` slot |
+| `ShopItemCard`       | `entities/shop-item`           | Category badge, price in so'm (`tabular-nums`), title, 3-line description, order button |
+| `OrderDialog`        | `features/order-shop-item`     | Contacts + card details modal; confirm opens Telegram and copies order text |
 | `CoinBalance`        | `entities/user`                | Number with coin icon, tabular digits |
 | `DuelInvite`         | `features/create-duel`         | Mode choice (link or live), copy link, share to Telegram |
 | `DuelScoreboard`     | `widgets/duel-live`            | Both players, progress, live score |
