@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ARTICLE_CATEGORY_KEYS, ARTICLE_SLUG_MAX } from '../src/core/config/articles.js';
 import { I18N_OPTIONS_COUNT } from '../src/core/db/types.js';
 
 const FORBIDDEN_HTML_RE = /<[a-zA-Z!/]|<script/i;
@@ -142,8 +143,8 @@ export const lecturesSeedFileSchema = z.array(lectureSeedSchema).length(72);
 
 export const articleSeedSchema = z.object({
   legacyId: safeStringSchema,
-  slug: slugSchema,
-  category: safeStringSchema,
+  slug: slugSchema.max(ARTICLE_SLUG_MAX),
+  category: z.enum(ARTICLE_CATEGORY_KEYS),
   relatedTopicId: topicIdSchema,
   title: seedI18nTextSchema,
   summary: seedI18nTextSchema,

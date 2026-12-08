@@ -3,6 +3,12 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
+import {
+  ARTICLE_CATEGORY_KEYS,
+  ARTICLE_DEFAULT_AUTHOR,
+  ARTICLE_SLUG_MAX,
+} from '../src/core/config/articles.js';
+import { computeReadingMinutes } from '../src/modules/articles/articles.markdown.js';
 import { loadAndValidateSeedContent } from './seed-content.js';
 
 const REAL_CONTENT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'content');
@@ -144,6 +150,25 @@ describe('loadAndValidateSeedContent', () => {
 
     const offending = allStrings.filter(({ text }) => LEGACY_PRO_CODE_RE.test(text));
     expect(offending).toEqual([]);
+  });
+
+  it('validates normalized article seed invariants', () => {
+    const bundle = loadAndValidateSeedContent();
+    const categorySet = new Set<string>(ARTICLE_CATEGORY_KEYS);
+
+    for (const article of bundle.articles) {
+      expect(categorySet.has(article.category)).toBe(true);
+      expect(article.slug.length).toBeLessThanOrEqual(ARTICLE_SLUG_MAX);
+      expect(article.status).toBe('published');
+      expect(article.authorName).toBe(ARTICLE_DEFAULT_AUTHOR);
+      expect(article.readingMinutes).toBe(computeReadingMinutes(article.body.uz));
+    }
+
+    const art1 = bundle.articles.find((article) => article.legacyId === 'art1');
+    expect(art1).toBeDefined();
+    const art1Text = [art1!.title.uz, art1!.summary.uz, art1!.body.uz].join('\n');
+    expect(art1Text).toContain('40 ta');
+    expect(art1Text).not.toContain('35 ta');
   });
 
   it('rejects seed data containing an HTML tag or <script in text', () => {
