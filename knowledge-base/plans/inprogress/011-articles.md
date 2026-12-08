@@ -1,10 +1,10 @@
 ---
 id: 011
 title: Build articles list, reader and admin endpoints
-status: idea
+status: inprogress
 depends: [004, 005, 006]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # 011 · Articles
