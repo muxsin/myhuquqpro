@@ -226,7 +226,15 @@ test.describe('Staged course and certificates', () => {
     });
 
     const markReadButton = page.getByRole('button', { name: 'Oʻqib chiqdim' });
-    await markReadButton.dblclick();
+    await Promise.all([
+      page.waitForResponse(
+        (res) =>
+          res.url().endsWith(`/api/course/${COURSE_TOPIC_ID}`) &&
+          res.request().method() === 'GET' &&
+          res.status() === 200,
+      ),
+      markReadButton.dblclick(),
+    ]);
     await expect(page.getByText('Maʼruza oʻqildi. 2-bosqich ochildi.')).toBeVisible();
     expect(readRequests).toBe(1);
     await page.unroute(`**/api/course/${COURSE_TOPIC_ID}/read`);
