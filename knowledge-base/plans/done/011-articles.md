@@ -1,7 +1,7 @@
 ---
 id: 011
 title: Build articles list, reader and admin endpoints
-status: inprogress
+status: done
 depends: [004, 005, 006]
 created: 2026-12-02
 updated: 2026-12-08
@@ -74,4 +74,5 @@ Rejected: a rich-text editor storing HTML (larger attack surface). Parsing Markd
 - spec/08-admin.md:84 says `/maqola/<slug>`. seo.md and this plan use `/maqolalar/[slug]`.
 - The `#maqola=art1..3` → slug client redirect is plan 017. This plan provides the slugs.
 - Cover images (`cover_path`, uploads in security.md:30) are out of scope. Cards show a category tile. Owner to confirm.
-- Owner to confirm the 3 slugs from the uz titles before seeding.
+- Seeded slugs (`art1`–`art3`): `huquqshunoslik-milliy-sertifikatiga-tayyorlanish-boyicha-amaliy-reja`, `2023-yilgi-konstitutsiyada-abituriyent-bilishi-shart-bolgan-5-ta-asosiy-yangilik`, `yangi-mehnat-kodeksi-tatil-muddati-ish-vaqti-va-ishga-qabul-qilish-yoshi`.
+- Closed in `5edf548..022dc01`.
