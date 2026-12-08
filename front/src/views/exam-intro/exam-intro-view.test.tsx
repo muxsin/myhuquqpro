@@ -128,7 +128,7 @@ describe('views/exam-intro', () => {
     ).toHaveAttribute('href', '/kirish');
   });
 
-  it('shows ProLock for signed-in non-PRO user and opens benefits dialog', async () => {
+  it('shows ProLock for signed-in non-PRO user and opens benefits + code redeem dialog', async () => {
     const user = userEvent.setup();
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(sessionKeys.me(), freeUser);
@@ -137,7 +137,11 @@ describe('views/exam-intro', () => {
 
     expect(screen.getByText(uzMessages.testsViews.examIntro.proLockReason)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: uzMessages.pro.unlockButton }));
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: uzMessages.pro.dialogTitle })).toBeInTheDocument();
+    expect(screen.getByLabelText(uzMessages.pro.codeLabel)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: uzMessages.pro.activateButton })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /@Nodirbek_Jalilov/ })).toBeInTheDocument();
   });
 

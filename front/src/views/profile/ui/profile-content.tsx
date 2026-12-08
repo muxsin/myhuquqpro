@@ -1,9 +1,8 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { useSession } from '@/entities/session';
-import { CoinBalance, RankBadge } from '@/entities/user';
+import { CoinBalance, isPro, ProSubscriptionTile, RankBadge } from '@/entities/user';
 import { LogoutButton } from '@/features/logout';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
@@ -17,15 +16,12 @@ export function ProfileContent() {
   const tNav = useTranslations('nav');
   const tPractice = useTranslations('practice');
   const { user } = useSession();
-  const [renderedAt] = useState(() => Date.now());
 
   if (!user) {
     return null;
   }
 
-  const isPro =
-    user.role === 'admin' ||
-    Boolean(user.proUntil && new Date(user.proUntil).getTime() > renderedAt);
+  const hasPro = isPro(user);
 
   const nextMinXp = user.rank.nextMinXp;
   const rankProgressPercent =
@@ -62,8 +58,8 @@ export function ProfileContent() {
                 {user.name.trim() || user.email || tNav('profile')}
               </h1>
               {user.role === 'admin' ? <Badge variant="info">{t('adminBadge')}</Badge> : null}
-              <Badge variant={isPro ? 'accent' : 'neutral'}>
-                {isPro ? t('proActive') : t('freePlan')}
+              <Badge variant={hasPro ? 'accent' : 'neutral'}>
+                {hasPro ? t('proActive') : t('freePlan')}
               </Badge>
             </div>
             {user.email ? (
@@ -134,6 +130,8 @@ export function ProfileContent() {
           </CardContent>
         </Card>
       </div>
+
+      <ProSubscriptionTile role={user.role} proUntil={user.proUntil} />
 
       <Card>
         <CardHeader>

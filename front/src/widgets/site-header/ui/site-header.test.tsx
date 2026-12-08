@@ -85,6 +85,8 @@ describe('SiteHeader', () => {
     expect(screen.getByRole('link', { name: 'MyHuquqPro' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Testlar' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Kirish' })).toHaveAttribute('href', '/kirish');
+    expect(screen.queryByRole('link', { name: 'Bepul' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'PRO' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Koʻproq' }));
     expect(await screen.findByRole('menuitem', { name: 'Cheatsheet' })).toBeVisible();
@@ -124,6 +126,7 @@ describe('SiteHeader', () => {
     renderHeader(client);
 
     const accountTrigger = screen.getByRole('button', { name: 'Ali' });
+    expect(screen.getByRole('link', { name: 'Bepul' })).toHaveAttribute('href', '/pro');
     await user.click(accountTrigger);
 
     expect(await screen.findByText('120')).toBeInTheDocument();
@@ -135,6 +138,10 @@ describe('SiteHeader', () => {
     expect(screen.getByRole('menuitem', { name: uzMessages.nav.results })).toHaveAttribute(
       'href',
       '/profil/natijalar',
+    );
+    expect(screen.getByRole('menuitem', { name: uzMessages.nav.pro })).toHaveAttribute(
+      'href',
+      '/pro',
     );
     expect(screen.getByRole('menuitem', { name: uzMessages.nav.locales.ru })).toBeVisible();
 
@@ -170,7 +177,20 @@ describe('SiteHeader', () => {
     expect(authDialog).toHaveTextContent('Stajyor');
     expect(authDialog).toHaveTextContent(uzMessages.nav.profile);
     expect(authDialog).toHaveTextContent(uzMessages.nav.results);
+    expect(authDialog).toHaveTextContent(uzMessages.nav.pro);
     expect(authDialog).toHaveTextContent(uzMessages.auth.signOut);
+  });
+
+  it('shows active PRO badge in header for PRO users', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), {
+      ...sampleUser,
+      proUntil: '2099-01-01T00:00:00.000Z',
+    });
+
+    renderHeader(client);
+
+    expect(screen.getByRole('link', { name: 'PRO' })).toHaveAttribute('href', '/pro');
   });
 
   it('falls back to email or profile label when user name is empty or whitespace', async () => {

@@ -3,9 +3,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, Clock, FileText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { attemptKeys, getActiveAttempt, type ActiveAttemptResponse } from '@/entities/attempt';
 import { useSession } from '@/entities/session';
 import { isPro, ProLock } from '@/entities/user';
+import { ProOffer } from '@/features/redeem-pro-code';
 import { useStartAttempt } from '@/features/start-attempt';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
@@ -32,6 +34,7 @@ export function ExamIntroView() {
     isError: isSessionError,
     refetch: refetchSession,
   } = useSession();
+  const [proDialogOpen, setProDialogOpen] = useState(false);
   const hasPro = isPro(user);
 
   const activeQuery = useQuery<ActiveAttemptResponse>({
@@ -109,7 +112,20 @@ export function ExamIntroView() {
     }
 
     if (!hasPro) {
-      return <ProLock reason={t('proLockReason')} />;
+      return (
+        <ProLock
+          reason={t('proLockReason')}
+          open={proDialogOpen}
+          onOpenChange={setProDialogOpen}
+          offerContent={
+            <ProOffer
+              onRedeemed={() => {
+                setProDialogOpen(false);
+              }}
+            />
+          }
+        />
+      );
     }
 
     if (activeQuery.isLoading) {

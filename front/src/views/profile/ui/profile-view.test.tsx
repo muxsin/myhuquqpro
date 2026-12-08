@@ -108,7 +108,9 @@ describe('ProfileView', () => {
     expect(container.querySelector('img')).toBeNull();
     expect(screen.getByText('owner@myhuquqpro.uz')).toBeInTheDocument();
     expect(screen.getByText(uzMessages.profile.adminBadge)).toBeInTheDocument();
-    expect(screen.getByText(uzMessages.profile.proActive)).toBeInTheDocument();
+    expect(screen.getAllByText(uzMessages.profile.proActive).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(uzMessages.profile.subscriptionLabel)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Obuna/ })).toHaveAttribute('href', '/pro');
     expect(screen.getByText('12')).toBeInTheDocument();
     expect(screen.getByText('1 250')).toBeInTheDocument();
     expect(screen.getByText('Prokuror')).toBeInTheDocument();
@@ -242,6 +244,7 @@ describe('ProfileView', () => {
 
     expect(screen.queryByText(uzMessages.profile.adminBadge)).not.toBeInTheDocument();
     expect(screen.getByText(uzMessages.profile.freePlan)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.pro.free)).toBeInTheDocument();
 
     const saveButton = screen.getByRole('button', { name: uzMessages.profile.saveButton });
     expect(saveButton).toHaveAttribute('aria-disabled', 'true');

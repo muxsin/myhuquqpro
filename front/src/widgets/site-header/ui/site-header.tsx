@@ -4,7 +4,7 @@ import { ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSession } from '@/entities/session';
-import { CoinBalance, RankBadge } from '@/entities/user';
+import { CoinBalance, isPro, ProBadge, RankBadge } from '@/entities/user';
 import { LanguageSwitch } from '@/features/language-switch';
 import { LogoutButton, useLogout } from '@/features/logout';
 import { ROUTES } from '@/shared/config';
@@ -73,6 +73,7 @@ export function SiteHeader() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, isLoading } = useSession();
+  const hasPro = isPro(user);
   const { signOut, isPending: isLogoutPending } = useLogout();
 
   const isMoreActive = MORE_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
@@ -146,54 +147,65 @@ export function SiteHeader() {
               <Skeleton className="h-8 w-20 rounded-control" />
             </div>
           ) : user ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="hidden max-w-44 sm:inline-flex">
-                  <User className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{firstName}</span>
-                  <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel className="max-w-52 space-y-1.5">
-                  <p className="truncate text-foreground">{displayName}</p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <CoinBalance coins={user.coins} size="sm" variant="soft" />
-                    <RankBadge
-                      icon={user.rank.icon}
-                      label={user.rank.label}
-                      size="sm"
-                      variant="neutral"
-                    />
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href={ROUTES.profile}>{t('profile')}</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href={ROUTES.profileResults}>{t('results')}</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>{t('selectLanguage')}</DropdownMenuLabel>
-                {LOCALES.map((item) => (
-                  <DropdownMenuItem
-                    key={item}
-                    onSelect={() => router.replace(pathname, { locale: item })}
-                    className={cn(
-                      item === locale && 'bg-primary-soft text-primary-soft-foreground',
-                    )}
-                  >
-                    {t(`locales.${item}`)}
+            <>
+              <Link
+                href={ROUTES.pro}
+                className="hidden rounded-pill focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:inline-flex"
+              >
+                <ProBadge active={hasPro} size="sm" />
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="hidden max-w-44 sm:inline-flex">
+                    <User className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{firstName}</span>
+                    <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel className="max-w-52 space-y-1.5">
+                    <p className="truncate text-foreground">{displayName}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <CoinBalance coins={user.coins} size="sm" variant="soft" />
+                      <RankBadge
+                        icon={user.rank.icon}
+                        label={user.rank.label}
+                        size="sm"
+                        variant="neutral"
+                      />
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href={ROUTES.profile}>{t('profile')}</Link>
                   </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem disabled={isLogoutPending} onSelect={() => signOut()}>
-                  <LogOut className="size-4" aria-hidden="true" />
-                  <span>{tAuth('signOut')}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  <DropdownMenuItem asChild>
+                    <Link href={ROUTES.profileResults}>{t('results')}</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href={ROUTES.pro}>{t('pro')}</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel>{t('selectLanguage')}</DropdownMenuLabel>
+                  {LOCALES.map((item) => (
+                    <DropdownMenuItem
+                      key={item}
+                      onSelect={() => router.replace(pathname, { locale: item })}
+                      className={cn(
+                        item === locale && 'bg-primary-soft text-primary-soft-foreground',
+                      )}
+                    >
+                      {t(`locales.${item}`)}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem disabled={isLogoutPending} onSelect={() => signOut()}>
+                    <LogOut className="size-4" aria-hidden="true" />
+                    <span>{tAuth('signOut')}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
           ) : (
             <Button asChild size="sm" className="hidden sm:inline-flex">
               <Link href={ROUTES.login}>{t('signIn')}</Link>
@@ -256,6 +268,13 @@ export function SiteHeader() {
                         size="sm"
                         variant="neutral"
                       />
+                      <Link
+                        href={ROUTES.pro}
+                        onClick={() => setMenuOpen(false)}
+                        className="rounded-pill focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                      >
+                        <ProBadge active={hasPro} size="sm" />
+                      </Link>
                     </div>
                     <Link
                       href={ROUTES.profile}
@@ -270,6 +289,13 @@ export function SiteHeader() {
                       className="rounded-control px-3 py-2 text-body2-m text-foreground transition-colors duration-300 ease-out hover:bg-secondary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                     >
                       {t('results')}
+                    </Link>
+                    <Link
+                      href={ROUTES.pro}
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-control px-3 py-2 text-body2-m text-foreground transition-colors duration-300 ease-out hover:bg-secondary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                    >
+                      {t('pro')}
                     </Link>
                     <LogoutButton className="w-full" onLoggedOut={() => setMenuOpen(false)} />
                   </div>
