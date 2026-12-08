@@ -16,6 +16,8 @@ import {
   DEFAULT_MAIL_FROM,
   DEV_JWT_ACCESS_SECRET,
   JSON_BODY_LIMIT,
+  PRO_CODE_MAX_DAYS,
+  PRO_CODE_MAX_USES,
   REFRESH_TOKEN_TTL_DAYS_DEFAULT,
   SHUTDOWN_TIMEOUT_MS,
   SMTP_DEFAULT_PORT,
@@ -31,6 +33,7 @@ import { createShutdown } from '../src/core/http/graceful-shutdown.js';
 import type { Closer } from '../src/core/http/graceful-shutdown.js';
 import { createLogger } from '../src/core/logger/logger.js';
 import { createMailer, createMemoryMailTransport } from '../src/core/mail/mailer.js';
+import { createProService } from '../src/modules/pro/pro.service.js';
 import { seedContent } from '../seed/seed-content.js';
 import { seedDev } from '../seed/seed-dev.js';
 import {
@@ -56,6 +59,17 @@ const E2E_MS_PER_DAY = 24 * 60 * 60 * 1000;
 const grantProBodySchema = z.object({
   email: z.email().trim().toLowerCase(),
   days: z.number().int().min(-3650).max(3650),
+});
+
+const createProCodeBodySchema = z.object({
+  durationDays: z.number().int().min(1).max(PRO_CODE_MAX_DAYS).optional(),
+  maxUses: z.number().int().min(1).max(PRO_CODE_MAX_USES).optional(),
+  note: z.string().trim().max(500).nullable().optional(),
+});
+
+const grantCoinsBodySchema = z.object({
+  email: z.email().trim().toLowerCase(),
+  coins: z.number().int().min(0).max(1_000_000),
 });
 
 const setNameBodySchema = z.object({
@@ -173,6 +187,7 @@ async function start(): Promise<void> {
   const mailTransport = createMemoryMailTransport();
   const mailer = createMailer({ env, logger, transport: mailTransport });
   const googleVerifier = createGoogleVerifier({ clientId: env.GOOGLE_CLIENT_ID });
+  const proService = createProService({ db: database.db });
   const innerApp = createApp({
     env,
     logger,
@@ -260,6 +275,66 @@ async function start(): Promise<void> {
           email: updated.email,
           proUntil: updated.proUntil ? updated.proUntil.toISOString() : null,
         });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  outerApp.post(
+    '/__e2e/create-pro-code',
+    express.json({ limit: JSON_BODY_LIMIT }),
+    async (req, res, next) => {
+      try {
+        res.set('Cache-Control', 'no-store');
+        const parsed = createProCodeBodySchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+          res.status(422).json({
+            error: { code: 'VALIDATION_ERROR', message: 'Invalid create-pro-code payload' },
+          });
+          return;
+        }
+
+        const created = await proService.createCode(parsed.data);
+        res.status(200).json({
+          code: created.code,
+          id: created.id,
+          codeHint: created.codeHint,
+          durationDays: created.durationDays,
+          maxUses: created.maxUses,
+        });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  outerApp.post(
+    '/__e2e/grant-coins',
+    express.json({ limit: JSON_BODY_LIMIT }),
+    async (req, res, next) => {
+      try {
+        res.set('Cache-Control', 'no-store');
+        const parsed = grantCoinsBodySchema.safeParse(req.body);
+        if (!parsed.success) {
+          res.status(422).json({
+            error: { code: 'VALIDATION_ERROR', message: 'Invalid grant-coins payload' },
+          });
+          return;
+        }
+
+        const [updated] = await database.db
+          .update(users)
+          .set({ coins: parsed.data.coins })
+          .where(and(eq(users.email, parsed.data.email), isNull(users.deletedAt)))
+          .returning({ id: users.id, email: users.email, coins: users.coins });
+
+        if (!updated) {
+          res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User not found' } });
+          return;
+        }
+
+        res.status(200).json(updated);
       } catch (error) {
         next(error);
       }
