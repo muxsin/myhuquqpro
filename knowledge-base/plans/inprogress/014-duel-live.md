@@ -1,10 +1,10 @@
 ---
 id: 014
 title: Build live duels over Socket.IO in timed rounds
-status: idea
+status: inprogress
 depends: [013]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # 014 · Duel: live mode
