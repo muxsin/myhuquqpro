@@ -6,6 +6,7 @@ import { getCourseWorkspaceServer, type CourseWorkspaceResponse } from '@/entiti
 import { ApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { isSafeRouteSegment } from '@/shared/lib';
 import { CourseWorkspaceView } from '@/views/course-workspace';
 
 type CourseWorkspacePageProps = Readonly<{
@@ -14,12 +15,12 @@ type CourseWorkspacePageProps = Readonly<{
 
 export async function generateMetadata({ params }: CourseWorkspacePageProps): Promise<Metadata> {
   const { locale, topic } = await params;
-  if (!hasLocale(routing.locales, locale)) {
+  if (!hasLocale(routing.locales, locale) || !isSafeRouteSegment(topic)) {
     return {};
   }
 
   const t = await getTranslations({ locale, namespace: 'courseViews.workspace' });
-  const path = ROUTES.courseTopic(topic);
+  const path = ROUTES.courseTopic(topic.trim());
   return {
     title: t('metaTitle'),
     description: t('metaDescription'),
@@ -42,7 +43,11 @@ export default async function CourseWorkspacePage({ params }: CourseWorkspacePag
 
   setRequestLocale(locale);
 
-  const topicId = decodeURIComponent(topic);
+  const topicId = topic.trim();
+  if (!isSafeRouteSegment(topicId)) {
+    notFound();
+  }
+
   let initialData: CourseWorkspaceResponse | undefined;
   try {
     initialData = await getCourseWorkspaceServer(topicId, { locale });

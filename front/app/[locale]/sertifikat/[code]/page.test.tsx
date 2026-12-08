@@ -98,4 +98,32 @@ describe('app/[locale]/sertifikat/[code]/page', () => {
       'rate_limited',
     );
   });
+
+  it('does not double-decode %25 and rejects dot/slash traversal before serverFetch', async () => {
+    headersMock.mockResolvedValue(new Headers());
+    verifyCertificateServerMock.mockRejectedValueOnce(
+      new ApiError({ status: 422, code: 'VALIDATION_ERROR', message: 'Invalid' }),
+    );
+
+    const percentEl = await CertificateVerifyPage({
+      params: Promise.resolve({ locale: 'uz', code: '%25' }),
+    });
+    expect(verifyCertificateServerMock).toHaveBeenCalledWith('%25', {
+      locale: 'uz',
+      clientIp: undefined,
+    });
+    expect((percentEl as { props: { result: { status: string } } }).props.result.status).toBe(
+      'invalid_code',
+    );
+
+    verifyCertificateServerMock.mockReset();
+
+    for (const unsafeCode of ['.', '..', 'foo/bar', 'foo\\bar']) {
+      const unsafeEl = await CertificateVerifyPage({
+        params: Promise.resolve({ locale: 'uz', code: unsafeCode }),
+      });
+      expect(unsafeEl.props.result.status).toBe('invalid_code');
+    }
+    expect(verifyCertificateServerMock).not.toHaveBeenCalled();
+  });
 });

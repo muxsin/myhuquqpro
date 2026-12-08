@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { verifyCertificateServer } from '@/entities/certificate';
 import { ApiError } from '@/shared/api';
 import { routing } from '@/shared/i18n';
+import { isSafeRouteSegment } from '@/shared/lib';
 import { CertificateVerifyView, type CertificateVerifyResult } from '@/views/certificate-verify';
 
 export const dynamic = 'force-dynamic';
@@ -36,14 +37,18 @@ export default async function CertificateVerifyPage({ params }: CertificateVerif
 
   setRequestLocale(locale);
 
-  const decodedCode = decodeURIComponent(code).trim().toUpperCase();
+  const normalizedCode = code.trim().toUpperCase();
+  if (!isSafeRouteSegment(normalizedCode)) {
+    return <CertificateVerifyView result={{ status: 'invalid_code', code: normalizedCode }} />;
+  }
+
   const requestHeaders = await headers();
   const forwardedFor =
     requestHeaders.get('x-forwarded-for') ?? requestHeaders.get('x-real-ip') ?? undefined;
 
   let result: CertificateVerifyResult;
   try {
-    const certificate = await verifyCertificateServer(decodedCode, {
+    const certificate = await verifyCertificateServer(normalizedCode, {
       locale,
       clientIp: forwardedFor,
     });
@@ -51,16 +56,16 @@ export default async function CertificateVerifyPage({ params }: CertificateVerif
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 404) {
-        result = { status: 'not_found', code: decodedCode };
+        result = { status: 'not_found', code: normalizedCode };
       } else if (error.status === 422) {
-        result = { status: 'invalid_code', code: decodedCode };
+        result = { status: 'invalid_code', code: normalizedCode };
       } else if (error.status === 429) {
-        result = { status: 'rate_limited', code: decodedCode };
+        result = { status: 'rate_limited', code: normalizedCode };
       } else {
-        result = { status: 'error', code: decodedCode };
+        result = { status: 'error', code: normalizedCode };
       }
     } else {
-      result = { status: 'error', code: decodedCode };
+      result = { status: 'error', code: normalizedCode };
     }
   }
 
