@@ -1,7 +1,7 @@
 ---
 id: 013
 title: Build link-mode duels with server-owned results
-status: inprogress
+status: done
 depends: [007]
 created: 2026-12-02
 updated: 2026-12-08
@@ -76,3 +76,4 @@ Rejected: a client call to "settle" the duel after finishing (a client could ski
 - Self-duels with two accounts only earn first-time-correct rewards per account, so no farming is possible.
 - Open-answer questions are excluded (MCQ only), unlike legacy. Owner to confirm.
 - If the creator never finishes, the duel expires after 7 days. The creator's own attempt still counts as normal.
+- Commits: `30840c8..7045680` (closed on `main`).
