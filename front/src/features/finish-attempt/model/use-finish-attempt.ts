@@ -12,9 +12,11 @@ import {
   useAttemptPositionStore,
   type AttemptView,
 } from '@/entities/attempt';
+import { certificateKeys } from '@/entities/certificate';
+import { courseKeys } from '@/entities/course-progress';
 import { sessionKeys } from '@/entities/session';
 import { ApiError } from '@/shared/api';
-import { ROUTES } from '@/shared/config';
+import { COURSE_S2_PASS_PERCENT, COURSE_S3_PASS_PERCENT, ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
 
 export type UseFinishAttemptOptions = {
@@ -38,6 +40,25 @@ export function useFinishAttempt({ attemptId, onFinished }: UseFinishAttemptOpti
       void queryClient.invalidateQueries({ queryKey: leaderboardKeys.all });
       void queryClient.invalidateQueries({ queryKey: resultsKeys.all });
       void queryClient.invalidateQueries({ queryKey: notebookKeys.all });
+      void queryClient.invalidateQueries({ queryKey: courseKeys.all });
+      void queryClient.invalidateQueries({ queryKey: certificateKeys.all });
+
+      if (finishedAttempt.kind === 'course_s2') {
+        if ((finishedAttempt.percent ?? 0) >= COURSE_S2_PASS_PERCENT) {
+          toast.success(t('courseStage2Passed'));
+        } else {
+          toast.info(t('courseStage2NotPassed'));
+        }
+      } else if (finishedAttempt.kind === 'course_s3') {
+        if (
+          finishedAttempt.certificateCode ||
+          (finishedAttempt.percent ?? 0) >= COURSE_S3_PASS_PERCENT
+        ) {
+          toast.success(t('courseStage3Passed'));
+        } else {
+          toast.info(t('courseStage3NotPassed'));
+        }
+      }
 
       if (onFinished) {
         onFinished(finishedAttempt);

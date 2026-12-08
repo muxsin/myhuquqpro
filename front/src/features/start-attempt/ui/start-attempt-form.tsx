@@ -20,6 +20,7 @@ export type StartAttemptFormProps = Readonly<{
   defaultTimerMinutes?: TimerChoice | undefined;
   fixedTimerMinutes?: TimerChoice | undefined;
   showTimerSelect?: boolean | undefined;
+  includeTimer?: boolean | undefined;
   buttonLabel?: string | undefined;
   variant?: ButtonProps['variant'];
   size?: ButtonProps['size'];
@@ -35,6 +36,7 @@ export function StartAttemptForm({
   defaultTimerMinutes = 30,
   fixedTimerMinutes,
   showTimerSelect = true,
+  includeTimer,
   buttonLabel,
   variant = 'default',
   size = 'default',
@@ -42,6 +44,7 @@ export function StartAttemptForm({
   className,
 }: StartAttemptFormProps) {
   const t = useTranslations('practice');
+  const resolvedIncludeTimer = includeTimer ?? showTimerSelect;
   const { timerMinutes, setTimerMinutes, start, isPending } = useStartAttempt({
     kind,
     topicId,
@@ -49,7 +52,7 @@ export function StartAttemptForm({
     retryOf,
     defaultTimerMinutes,
     fixedTimerMinutes,
-    includeTimer: showTimerSelect,
+    includeTimer: resolvedIncludeTimer,
     onStarted,
   });
 

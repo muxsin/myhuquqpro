@@ -11,6 +11,8 @@ import {
   useAttemptPositionStore,
   type AttemptView,
 } from '@/entities/attempt';
+import { certificateKeys } from '@/entities/certificate';
+import { courseKeys } from '@/entities/course-progress';
 import { sessionKeys } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
@@ -100,5 +102,84 @@ describe('features/finish-attempt', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: leaderboardKeys.all });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: resultsKeys.all });
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: notebookKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: courseKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: certificateKeys.all });
+  });
+
+  it('shows stage toasts when finishing course_s2 and course_s3 attempts', async () => {
+    const user = userEvent.setup();
+    const { toast } = await import('sonner');
+    const successSpy = vi.spyOn(toast, 'success');
+    const infoSpy = vi.spyOn(toast, 'info');
+
+    const courseS3Passed: AttemptView = {
+      ...finishedAttempt,
+      id: '66666666-6666-4666-8666-666666666666',
+      kind: 'course_s3',
+      topicId: 'constitution',
+      percent: 90,
+      grade: 'A+',
+      certificateCode: 'MHP-2345-ABCD',
+    };
+
+    const courseS2Failed: AttemptView = {
+      ...finishedAttempt,
+      id: '77777777-7777-4777-8777-777777777777',
+      kind: 'course_s2',
+      mode: 'practice',
+      topicId: 'constitution',
+      percent: 73,
+      grade: 'B',
+    };
+
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation((url: string) =>
+          Promise.resolve(
+            new Response(
+              JSON.stringify(url.includes(courseS3Passed.id) ? courseS3Passed : courseS2Failed),
+              { status: 200 },
+            ),
+          ),
+        ),
+    );
+
+    const client = new QueryClient();
+    const { rerender } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <FinishAttemptButton attemptId={courseS3Passed.id} unansweredCount={0} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.finishButton }));
+    await user.click(
+      await screen.findByRole('button', { name: uzMessages.practice.finishConfirm }),
+    );
+    await waitFor(() =>
+      expect(successSpy).toHaveBeenCalledWith(uzMessages.practice.courseStage3Passed),
+    );
+
+    rerender(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <FinishAttemptButton attemptId={courseS2Failed.id} unansweredCount={0} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.finishButton }));
+    await user.click(
+      await screen.findByRole('button', { name: uzMessages.practice.finishConfirm }),
+    );
+    await waitFor(() =>
+      expect(infoSpy).toHaveBeenCalledWith(uzMessages.practice.courseStage2NotPassed),
+    );
+
+    successSpy.mockRestore();
+    infoSpy.mockRestore();
   });
 });
