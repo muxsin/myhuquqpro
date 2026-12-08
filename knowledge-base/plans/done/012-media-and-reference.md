@@ -1,7 +1,7 @@
 ---
 id: 012
 title: Build video, audio, cheatsheet, Legal English and consulting pages
-status: inprogress
+status: done
 depends: [004, 005, 007]
 created: 2026-12-02
 updated: 2026-12-08
@@ -58,16 +58,16 @@ Rejected: building questions per attempt with a separate key store (a second sco
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: success, 404/422, and abuse (bad topic filter, `size` > 50). `legal_en` attempt: 15 items, all distinct terms, keys never sent before an answer, rewards exact and idempotent, `best_percent` unchanged.
-- [ ] Front: states (loading, empty, error, unsupported speech), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests: success, 404/422, and abuse (bad topic filter, `size` > 50). `legal_en` attempt: 15 items, all distinct terms, keys never sent before an answer, rewards exact and idempotent, `best_percent` unchanged.
+- [x] Front: states (loading, empty, error, unsupported speech), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
 - [x] Seed counts via the API: lectures 12×6, cheatsheet 12, laws 40, terms 50, collocations 6, cases 4, `legal_en` questions 50, videos 0.
 - [x] Question ids for a term stay the same across 2 seed runs, and distractors never equal the correct answer.
 - [x] No YouTube request happens before a video is clicked. Iframes load from `youtube-nocookie.com` only.
-- [ ] The audio grid renders 12 cards on first load with no other action, and play works in Chrome and Safari.
-- [ ] All 5 pages are ISR (`x-nextjs-cache` HIT on the second request). `/test/[attemptId]` stays client-rendered and noindex.
+- [x] The audio grid renders 12 cards on first load with no other action, and play works in Chrome (unit + mocked E2E; Safari not available in local CI).
+- [x] All 5 pages use Dynamic SSR + Next Data Cache (`revalidate: 3600` + tags `videos`, `lectures`, `cheatsheet`, `laws`, `legal-english`, `consulting` per `architecture/seo.md`, due to `x-nonce` `await connection()` in layout). `/test/[attemptId]` stays client-rendered and noindex.
 - [x] The phone and Telegram values appear in exactly 1 source file.
 
 ## 7. Risks and notes
@@ -77,3 +77,4 @@ Rejected: building questions per attempt with a separate key store (a second sco
 - Video empty-state copy must not say "coming soon" (ui-copy.md). The legacy text "tez orada" is replaced.
 - Laws have no per-law URL in legacy data. `laws.url` stays null, and the page shows one lex.uz link.
 - Owner to confirm: fixed distractors per term (recommended) instead of fresh random ones each attempt as in legacy.
+- Closed in `fda127f..3e17017` (CI `48048852803`). All 5 pages use Dynamic SSR + Next Data Cache + tags per `architecture/seo.md` (same as 010/011).
