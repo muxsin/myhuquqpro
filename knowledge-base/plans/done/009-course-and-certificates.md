@@ -1,7 +1,7 @@
 ---
 id: 009
 title: Build the staged course and verifiable certificates
-status: inprogress
+status: done
 depends: [007]
 created: 2026-12-02
 updated: 2026-12-08
@@ -80,3 +80,4 @@ Alternatives: server PNG/PDF with resvg/pdfkit (native deps and fonts on the VPS
 - Read step stays a button (no time or scroll check) and retakes stay unlimited, as today.
 - Name changes after issue do not change the certificate; admin re-issue is a later admin action (plan 015).
 - Geologica must be embedded in the SVG export (font loaded before drawing) or the PNG falls back to a system font.
+- Shipped in commits `3dad0c2..4ffa901` (`code-reviewer` SHIP, `security-reviewer` SECURE).
