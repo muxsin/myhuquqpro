@@ -134,7 +134,7 @@ describe('entities/course-progress', () => {
     expect(serverWsInit.cache).toBe('no-store');
   });
 
-  it('marks initialData stale immediately (initialDataUpdatedAt: 0) so authenticated progress refetches', async () => {
+  it('keeps fresh guest initialData without redundant refetch and fetches when enabled or missing', async () => {
     const serverInitial: CourseWorkspaceResponse = sampleWorkspace;
     const clientUpdated: CourseWorkspaceResponse = {
       ...sampleWorkspace,
@@ -172,14 +172,27 @@ describe('entities/course-progress', () => {
       () => useCourseList({ initialData: { topics: [] } }),
       { wrapper },
     );
-    await waitFor(() => expect(listResult.current.topics).toEqual(sampleListResponse.topics));
+    expect(listResult.current.topics).toEqual([]);
 
     const { result: wsResult } = renderHook(
       () => useCourseWorkspace('constitution', { initialData: serverInitial }),
       { wrapper },
     );
     expect(wsResult.current.data).toEqual(serverInitial);
-    await waitFor(() => expect(wsResult.current.data?.stages.s1Read).toBe(true));
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const { result: disabledListResult, rerender: rerenderList } = renderHook(
+      ({ enabled }: { enabled: boolean }) => useCourseList({ enabled, userKey: 'u-1' }),
+      { wrapper, initialProps: { enabled: false } },
+    );
+    expect(disabledListResult.current.isPending).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    rerenderList({ enabled: true });
+    await waitFor(() =>
+      expect(disabledListResult.current.topics).toEqual(sampleListResponse.topics),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(
       client.getQueryState(courseKeys.workspace('constitution'))?.dataUpdatedAt,
     ).toBeGreaterThan(0);
@@ -202,9 +215,6 @@ describe('entities/course-progress', () => {
     };
     const fetchMock = vi
       .fn()
-      .mockImplementationOnce(() =>
-        Promise.resolve(new Response(JSON.stringify(sampleWorkspace), { status: 200 })),
-      )
       .mockImplementation(() =>
         Promise.resolve(new Response(JSON.stringify(authedWorkspace), { status: 200 })),
       );
@@ -218,20 +228,22 @@ describe('entities/course-progress', () => {
     );
 
     const { result, rerender } = renderHook(
-      ({ userKey }: { userKey: string }) =>
+      ({ userKey, enabled }: { userKey: string; enabled: boolean }) =>
         useCourseWorkspace('constitution', {
           initialData: sampleWorkspace,
           userKey,
+          enabled,
         }),
-      { wrapper, initialProps: { userKey: 'guest' } },
+      { wrapper, initialProps: { userKey: 'guest', enabled: false } },
     );
 
     expect(result.current.data?.stages.s1Read).toBe(false);
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock).not.toHaveBeenCalled();
 
-    rerender({ userKey: 'u-1' });
+    rerender({ userKey: 'u-1', enabled: true });
     expect(result.current.data).toBeUndefined();
     await waitFor(() => expect(result.current.data?.stages.s1Read).toBe(true));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(client.getQueryData(courseKeys.workspace('constitution', 'u-1'))).toEqual(
       authedWorkspace,
     );

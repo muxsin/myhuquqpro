@@ -27,10 +27,11 @@ export function CourseListView({ initialData }: CourseListViewProps) {
   const locale = useLocale();
   const t = useTranslations('courseViews.list');
   const tCommon = useTranslations('common');
-  const { user } = useSession();
+  const { user, isLoading: isSessionLoading } = useSession();
 
-  const { topics, isLoading, isError, refetch } = useCourseList({
+  const { topics, isPending, isError, refetch } = useCourseList({
     initialData,
+    enabled: !isSessionLoading,
     userKey: user?.id ?? 'guest',
   });
 
@@ -41,7 +42,7 @@ export function CourseListView({ initialData }: CourseListViewProps) {
         <p className="text-body-s text-muted-foreground">{t('subtitle')}</p>
       </div>
 
-      {isLoading ? (
+      {isPending ? (
         <div
           role="status"
           aria-busy="true"

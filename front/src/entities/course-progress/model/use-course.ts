@@ -7,6 +7,7 @@ import type { CourseListResponse, CourseWorkspaceResponse } from '../model/schem
 
 export type UseCourseListOptions = {
   initialData?: CourseListResponse | undefined;
+  enabled?: boolean | undefined;
   userKey?: string | undefined;
 };
 
@@ -16,7 +17,8 @@ export function useCourseList(options?: UseCourseListOptions) {
   const query = useQuery<CourseListResponse>({
     queryKey: courseKeys.list(userKey),
     queryFn: ({ signal }) => getCourseList({ signal }),
-    ...(initialData !== undefined ? { initialData, initialDataUpdatedAt: 0 } : {}),
+    enabled: options?.enabled ?? true,
+    ...(initialData !== undefined ? { initialData } : {}),
   });
 
   return {
@@ -39,6 +41,6 @@ export function useCourseWorkspace(topicId: string, options?: UseCourseWorkspace
     queryFn: ({ signal }) => getCourseWorkspace(topicId, { signal }),
     enabled: (options?.enabled ?? true) && Boolean(topicId),
     retry: false,
-    ...(initialData !== undefined ? { initialData, initialDataUpdatedAt: 0 } : {}),
+    ...(initialData !== undefined ? { initialData } : {}),
   });
 }

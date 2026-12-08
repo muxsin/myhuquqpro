@@ -5,6 +5,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { courseKeys, type CourseListResponse } from '@/entities/course-progress';
+import type { SessionUser } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
@@ -135,5 +136,111 @@ describe('views/course-list', () => {
       'href',
       '/kurs/constitution',
     );
+  });
+
+  it('waits for session before fetching authenticated list and avoids redundant guest refetch', async () => {
+    const sessionUser: SessionUser = {
+      id: 'u-1',
+      email: 'student@example.com',
+      name: 'Course Holder',
+      role: 'user',
+      isOwner: false,
+      locale: 'uz',
+      proUntil: null,
+      coins: 0,
+      xp: 0,
+      rank: {
+        key: 'talaba',
+        label: 'Talaba',
+        icon: 'book-open',
+        minXp: 0,
+        nextMinXp: 200,
+        nextLabel: 'Stajyor',
+      },
+      attemptsCount: 0,
+      bestPercent: null,
+      bestGrade: null,
+    };
+    const guestList: CourseListResponse = {
+      topics: sampleList.topics.map((topic) => ({
+        ...topic,
+        progress: { readAt: null, s2Best: null, s2PassedAt: null, s3Best: null, s3PassedAt: null },
+        certificateCode: null,
+      })),
+    };
+
+    let listFetches = 0;
+    let abortedListFetches = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+        if (url.endsWith('/auth/me')) {
+          return Promise.resolve(new Response(JSON.stringify(sessionUser), { status: 200 }));
+        }
+        if (url.endsWith('/course')) {
+          listFetches += 1;
+          init?.signal?.addEventListener('abort', () => {
+            abortedListFetches += 1;
+          });
+          return new Promise<Response>((resolve) => {
+            setTimeout(() => {
+              resolve(new Response(JSON.stringify(sampleList), { status: 200 }));
+            }, 20);
+          });
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 404 }));
+      }),
+    );
+
+    const authClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: 60_000, retry: false } },
+    });
+    const { unmount } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={authClient}>
+          <CourseListView initialData={guestList} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(await screen.findByText(uzMessages.courseViews.list.certifiedPill)).toBeInTheDocument();
+    expect(listFetches).toBe(1);
+    expect(abortedListFetches).toBe(0);
+    unmount();
+
+    listFetches = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        if (url.endsWith('/auth/me') || url.endsWith('/auth/refresh')) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ error: { code: 'UNAUTHORIZED', message: 'No' } }), {
+              status: 401,
+            }),
+          );
+        }
+        if (url.endsWith('/course')) {
+          listFetches += 1;
+          return Promise.resolve(new Response(JSON.stringify(guestList), { status: 200 }));
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 404 }));
+      }),
+    );
+
+    const guestClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: 60_000, retry: false } },
+    });
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={guestClient}>
+          <CourseListView initialData={guestList} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByText('Oraliq: — · Yakuniy: —')).toHaveLength(2);
+    });
+    expect(listFetches).toBe(0);
   });
 });

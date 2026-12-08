@@ -36,20 +36,21 @@ export function CourseWorkspaceView({ topicId, initialData }: CourseWorkspaceVie
   const locale = useLocale();
   const t = useTranslations('courseViews.workspace');
   const tCommon = useTranslations('common');
-  const { user } = useSession();
+  const { user, isLoading: isSessionLoading } = useSession();
 
   const {
     data: workspace,
-    isLoading,
+    isPending,
     isError,
     error,
     refetch,
   } = useCourseWorkspace(topicId, {
     initialData,
+    enabled: !isSessionLoading,
     userKey: user?.id ?? 'guest',
   });
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div
         role="status"
