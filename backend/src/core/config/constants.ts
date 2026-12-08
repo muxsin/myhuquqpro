@@ -176,3 +176,8 @@ export const PRO_BUY_RATE_LIMIT = 10;
 
 export const SHOP_CACHE_KEY = 'mhp:shop:list';
 export const SHOP_CACHE_TTL_SECONDS = 3_600;
+
+export const REVALIDATE_TIMEOUT_MS = 2_000;
+export const REVALIDATE_MAX_RETRIES = 1;
+export const REVALIDATE_RETRY_DELAY_MS = 200;
+export const REVALIDATE_SECRET_HEADER = 'x-revalidate-secret';

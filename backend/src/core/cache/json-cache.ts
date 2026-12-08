@@ -28,6 +28,22 @@ export type CacheInvalidateOptions = {
   timeoutMs?: number;
 };
 
+export type CacheInvalidateByPrefixOptions = {
+  redis: RedisHandle | null;
+  logger: Logger;
+  prefix: string;
+  timeoutMs?: number;
+  scanCount?: number;
+  maxIterations?: number;
+};
+
+const DEFAULT_SCAN_COUNT = 100;
+const DEFAULT_MAX_SCAN_ITERATIONS = 100;
+
+function escapeScanPrefix(prefix: string): string {
+  return prefix.replace(/[*?[\]\\]/g, '\\$&');
+}
+
 function activeRedis(redis: RedisHandle | null): RedisHandle | null {
   return redis?.isReady() ? redis : null;
 }
@@ -89,5 +105,40 @@ export async function invalidateCache({
     await withTimeout(active.client.del(key), timeoutMs);
   } catch (error) {
     logger.warn({ err: error, key }, 'cache invalidation failed');
+  }
+}
+
+export async function invalidateCacheByPrefix({
+  redis,
+  logger,
+  prefix,
+  timeoutMs = CACHE_OP_TIMEOUT_MS,
+  scanCount = DEFAULT_SCAN_COUNT,
+  maxIterations = DEFAULT_MAX_SCAN_ITERATIONS,
+}: CacheInvalidateByPrefixOptions): Promise<void> {
+  const active = activeRedis(redis);
+  if (!active) return;
+
+  const pattern = `${escapeScanPrefix(prefix)}*`;
+  const count = Math.max(1, scanCount);
+  const limit = Math.max(1, maxIterations);
+  try {
+    let cursor = '0';
+    for (let iteration = 0; iteration < limit; iteration += 1) {
+      const [nextCursor, keys] = await withTimeout(
+        active.client.scan(cursor, 'MATCH', pattern, 'COUNT', count),
+        timeoutMs,
+      );
+      if (keys.length > 0) {
+        await withTimeout(active.client.del(...keys), timeoutMs);
+      }
+      if (nextCursor === '0') {
+        return;
+      }
+      cursor = nextCursor;
+    }
+    logger.warn({ prefix, maxIterations: limit }, 'cache prefix invalidation hit scan limit');
+  } catch (error) {
+    logger.warn({ err: error, prefix }, 'cache prefix invalidation failed');
   }
 }

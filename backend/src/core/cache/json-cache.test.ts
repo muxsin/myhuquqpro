@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { captureLogger, LEVEL } from '../../../tests/helpers/capture-logger.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
-import { invalidateCache, readJsonCache, writeJsonCache } from './json-cache.js';
+import {
+  invalidateCache,
+  invalidateCacheByPrefix,
+  readJsonCache,
+  writeJsonCache,
+} from './json-cache.js';
 
 const sampleSchema = z.object({ count: z.number().int() });
 
@@ -119,5 +124,91 @@ describe('json-cache', () => {
     await invalidateCache({ redis, logger, key: 'k', timeoutMs: 15 });
 
     expect(lines.filter((l) => l.level === LEVEL.warn)).toHaveLength(6);
+  });
+
+  describe('invalidateCacheByPrefix', () => {
+    it('deletes matching keys across multiple scan cursors and leaves others intact', async () => {
+      const { client, redis, logger } = setup();
+      for (const key of [
+        'mhp:articles:list:all:1:20',
+        'mhp:articles:list:konstitutsiya:1:20',
+        'mhp:articles:list:oila:1:20',
+        'mhp:articles:list:mehnat:1:20',
+        'mhp:articles:list:jinoyat:1:20',
+        'mhp:articles:slug:konstitutsiya',
+        'mhp:topics:list',
+      ]) {
+        client.values.set(key, '{}');
+      }
+
+      await invalidateCacheByPrefix({
+        redis,
+        logger,
+        prefix: 'mhp:articles:list:',
+        scanCount: 2,
+      });
+
+      expect([...client.values.keys()].sort()).toEqual([
+        'mhp:articles:slug:konstitutsiya',
+        'mhp:topics:list',
+      ]);
+      expect(client.calls.filter((c) => c.startsWith('scan:'))).toHaveLength(3);
+    });
+
+    it('stops at maxIterations and logs a warning without throwing', async () => {
+      const { client, redis, logger, lines } = setup();
+      for (let i = 1; i <= 5; i += 1) {
+        client.values.set(`mhp:articles:list:${i}`, '{}');
+      }
+
+      await invalidateCacheByPrefix({
+        redis,
+        logger,
+        prefix: 'mhp:articles:list:',
+        scanCount: 1,
+        maxIterations: 2,
+      });
+
+      expect(client.values.size).toBe(3);
+      expect(lines.filter((l) => l.level === LEVEL.warn)).toHaveLength(1);
+    });
+
+    it('is a no-op when redis is null or not ready', async () => {
+      const missing = setup({ redis: false });
+      await invalidateCacheByPrefix({
+        redis: missing.redis,
+        logger: missing.logger,
+        prefix: 'mhp:articles:list:',
+      });
+
+      const unready = setup({ ready: false });
+      await invalidateCacheByPrefix({
+        redis: unready.redis,
+        logger: unready.logger,
+        prefix: 'mhp:articles:list:',
+      });
+      expect(unready.client.calls).toEqual([]);
+    });
+
+    it('warns and never throws on redis failures or timeouts', async () => {
+      const { client, redis, logger, lines } = setup();
+      client.mode = 'fail';
+      await invalidateCacheByPrefix({
+        redis,
+        logger,
+        prefix: 'mhp:articles:list:',
+        timeoutMs: 20,
+      });
+
+      client.mode = 'hang';
+      await invalidateCacheByPrefix({
+        redis,
+        logger,
+        prefix: 'mhp:articles:list:',
+        timeoutMs: 15,
+      });
+
+      expect(lines.filter((l) => l.level === LEVEL.warn)).toHaveLength(2);
+    });
   });
 });

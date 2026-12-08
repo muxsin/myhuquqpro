@@ -16,6 +16,13 @@ export type RedisClient = {
   get: (key: string) => Promise<string | null>;
   set: (key: string, value: string, secondsToken: 'EX', seconds: number) => Promise<'OK' | null>;
   del: (...keys: string[]) => Promise<number>;
+  scan: (
+    cursor: number | string,
+    patternToken: 'MATCH',
+    pattern: string,
+    countToken: 'COUNT',
+    count: number | string,
+  ) => Promise<[cursor: string, elements: string[]]>;
   eval: (script: string, numkeys: number, ...args: (string | number)[]) => Promise<unknown>;
   quit: () => Promise<unknown>;
   disconnect: () => void;

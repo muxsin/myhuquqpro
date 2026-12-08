@@ -3,6 +3,26 @@ import type { RedisClient, RedisHandle } from '../../src/core/cache/redis.js';
 
 type Mode = 'ok' | 'fail' | 'hang';
 
+function globToRegex(pattern: string): RegExp {
+  let regex = '^';
+  for (let i = 0; i < pattern.length; i += 1) {
+    const ch = pattern[i]!;
+    if (ch === '\\' && i + 1 < pattern.length) {
+      const next = pattern[i + 1]!;
+      regex += next.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      i += 1;
+    } else if (ch === '*') {
+      regex += '.*';
+    } else if (ch === '?') {
+      regex += '.';
+    } else {
+      regex += ch.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+    }
+  }
+  regex += '$';
+  return new RegExp(regex);
+}
+
 export class FakeRedisClient extends EventEmitter implements RedisClient {
   status = 'connecting';
   mode: Mode = 'ok';
@@ -11,6 +31,8 @@ export class FakeRedisClient extends EventEmitter implements RedisClient {
   readonly values = new Map<string, string>();
   readonly ttlExArgs = new Map<string, number>();
   readonly calls: string[] = [];
+  private readonly scanCursors = new Map<string, string[]>();
+  private scanSeq = 0;
 
   connect(): void {
     this.status = 'ready';
@@ -51,6 +73,38 @@ export class FakeRedisClient extends EventEmitter implements RedisClient {
       this.ttlExArgs.delete(key);
     }
     return this.reply(removed);
+  }
+
+  scan(
+    cursor: number | string,
+    _patternToken: 'MATCH',
+    pattern: string,
+    _countToken: 'COUNT',
+    count: number | string,
+  ): Promise<[cursor: string, elements: string[]]> {
+    const cursorStr = String(cursor);
+    this.calls.push(`scan:${cursorStr}:${pattern}:${count}`);
+    if (this.mode !== 'ok') return this.reply(['0', []]);
+
+    const batchSize = Math.max(1, Number(count) || 100);
+    let pool: string[];
+    if (cursorStr === '0') {
+      const regex = globToRegex(pattern);
+      pool = [...this.values.keys()].filter((key) => regex.test(key)).sort();
+    } else {
+      pool = this.scanCursors.get(cursorStr) ?? [];
+      this.scanCursors.delete(cursorStr);
+    }
+
+    const slice = pool.slice(0, batchSize);
+    const rest = pool.slice(batchSize);
+    if (rest.length === 0) {
+      return this.reply(['0', slice]);
+    }
+    this.scanSeq += 1;
+    const nextCursor = String(this.scanSeq);
+    this.scanCursors.set(nextCursor, rest);
+    return this.reply([nextCursor, slice]);
   }
 
   eval(script: string, _numkeys: number, ...args: (string | number)[]): Promise<unknown> {
