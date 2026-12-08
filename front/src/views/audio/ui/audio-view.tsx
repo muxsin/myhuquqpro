@@ -2,20 +2,17 @@
 
 import { ExternalLink, FileText, Volume2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { useLectures, type AudioLecture, type LecturesResponse } from '@/entities/lecture';
 import type { ShopItem } from '@/entities/shop-item';
 import { buildOrderText, buildTelegramOrderUrl } from '@/features/order-shop-item';
 import { CONTACTS, ROUTES, type AudioSpeechRate } from '@/shared/config';
-import { Link, usePathname } from '@/shared/i18n';
+import { Link } from '@/shared/i18n';
 import {
   cn,
-  createSpeechController,
   formatThinSpace,
-  hasVoiceForLang,
-  isSpeechSupported,
   pickI18nText,
-  type SpeechController,
+  useSpeechController,
   type SpeechStatus,
 } from '@/shared/lib';
 import {
@@ -36,38 +33,6 @@ export type AudioViewProps = Readonly<{
   audioChannelItem?: ShopItem | undefined;
 }>;
 
-function subscribeVoices(onStoreChange: () => void): () => void {
-  if (!isSpeechSupported()) {
-    return () => undefined;
-  }
-  const synth = window.speechSynthesis;
-  if (typeof synth.addEventListener !== 'function') {
-    return () => undefined;
-  }
-  synth.addEventListener('voiceschanged', onStoreChange);
-  return () => {
-    if (typeof synth.removeEventListener === 'function') {
-      synth.removeEventListener('voiceschanged', onStoreChange);
-    }
-  };
-}
-
-function subscribeNoop(): () => void {
-  return () => undefined;
-}
-
-function getSpeechSupportedSnapshot(): boolean {
-  return isSpeechSupported();
-}
-
-function getHasUzVoiceSnapshot(): boolean {
-  return hasVoiceForLang('uz');
-}
-
-function getServerTrueSnapshot(): boolean {
-  return true;
-}
-
 function AudioGridSkeleton({ loadingLabel }: { loadingLabel: string }) {
   return (
     <div role="status" aria-busy="true" aria-label={loadingLabel} className="space-y-6">
@@ -86,18 +51,6 @@ export function AudioView({ initialData, audioChannelItem }: AudioViewProps) {
   const t = useTranslations('audio');
   const tShop = useTranslations('shop');
   const tCommon = useTranslations('common');
-  const pathname = usePathname();
-
-  const speechSupported = useSyncExternalStore(
-    subscribeNoop,
-    getSpeechSupportedSnapshot,
-    getServerTrueSnapshot,
-  );
-  const hasUzVoice = useSyncExternalStore(
-    subscribeVoices,
-    getHasUzVoiceSnapshot,
-    getServerTrueSnapshot,
-  );
 
   const { items, isPending, isError, refetch } = useLectures({ initialData });
   const lectures = [...items].sort((a, b) => a.sort - b.sort);
@@ -106,27 +59,17 @@ export function AudioView({ initialData, audioChannelItem }: AudioViewProps) {
   const [status, setStatus] = useState<SpeechStatus>('idle');
   const [rate, setRate] = useState<AudioSpeechRate>(1.0);
 
-  const controllerRef = useRef<SpeechController | null>(null);
-  const prevPathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    const controller = createSpeechController({
-      onStatusChange: (nextStatus) => setStatus(nextStatus),
-    });
-    controllerRef.current = controller;
-
-    return () => {
-      controller.stop();
-      controllerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (prevPathnameRef.current !== pathname) {
-      prevPathnameRef.current = pathname;
-      controllerRef.current?.stop();
-    }
-  }, [pathname]);
+  const {
+    speakParagraphs,
+    setRate: setControllerRate,
+    pause,
+    resume,
+    stop,
+    speechSupported,
+    hasUzVoice,
+  } = useSpeechController({
+    onStatusChange: (nextStatus) => setStatus(nextStatus),
+  });
 
   const activeLecture = lectures.find((item) => item.topicId === activeTopicId) ?? null;
   const activeTitle = activeLecture ? pickI18nText(activeLecture.topicName, locale) : null;
@@ -142,7 +85,7 @@ export function AudioView({ initialData, audioChannelItem }: AudioViewProps) {
       ]),
     ];
 
-    controllerRef.current?.speakParagraphs(speechParagraphs, {
+    speakParagraphs(speechParagraphs, {
       lang: 'uz-UZ',
       rate,
     });
@@ -150,7 +93,7 @@ export function AudioView({ initialData, audioChannelItem }: AudioViewProps) {
 
   const handleRateChange = (nextRate: AudioSpeechRate) => {
     setRate(nextRate);
-    controllerRef.current?.setRate(nextRate);
+    setControllerRate(nextRate);
   };
 
   const channelHref = audioChannelItem
@@ -201,9 +144,9 @@ export function AudioView({ initialData, audioChannelItem }: AudioViewProps) {
             speechSupported={speechSupported}
             hasUzVoice={hasUzVoice}
             onRateChange={handleRateChange}
-            onPause={() => controllerRef.current?.pause()}
-            onResume={() => controllerRef.current?.resume()}
-            onStop={() => controllerRef.current?.stop()}
+            onPause={pause}
+            onResume={resume}
+            onStop={stop}
           />
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

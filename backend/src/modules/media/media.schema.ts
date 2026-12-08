@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CONTENT_LIST_SIZE_MAX } from '../../core/config/constants.js';
+import { CONTENT_LIST_SIZE_MAX, YOUTUBE_ID_RE } from '../../core/config/constants.js';
 import { i18nTextSchema } from '../../core/db/types.js';
 
 export const listVideosQuerySchema = z
@@ -25,7 +25,7 @@ export const videoItemSchema = z.object({
   title: i18nTextSchema,
   topicId: z.string().min(1).nullable(),
   topicName: i18nTextSchema.nullable(),
-  youtubeId: z.string().min(1),
+  youtubeId: z.string().regex(YOUTUBE_ID_RE),
   position: z.number().int().nonnegative(),
   createdAt: z.string(),
 });

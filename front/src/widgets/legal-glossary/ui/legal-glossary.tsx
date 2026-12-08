@@ -2,17 +2,10 @@
 
 import { Volume2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import type { LegalTerm } from '@/entities/legal-term';
 import { LEGAL_EN_SPEECH_RATE } from '@/shared/config';
-import { usePathname } from '@/shared/i18n';
-import {
-  cn,
-  createSpeechController,
-  isSpeechSupported,
-  pickI18nText,
-  type SpeechController,
-} from '@/shared/lib';
+import { cn, pickI18nText, useSpeechController } from '@/shared/lib';
 import { Badge, Button, Card, CardContent, EmptyState, SearchInput } from '@/shared/ui';
 
 export type LegalGlossaryProps = Readonly<{
@@ -20,50 +13,14 @@ export type LegalGlossaryProps = Readonly<{
   className?: string | undefined;
 }>;
 
-function subscribeNoop(): () => void {
-  return () => undefined;
-}
-
-function getSpeechSupportedSnapshot(): boolean {
-  return isSpeechSupported();
-}
-
-function getServerTrueSnapshot(): boolean {
-  return true;
-}
-
 export function LegalGlossary({ terms, className }: LegalGlossaryProps) {
   const locale = useLocale();
   const t = useTranslations('legalEnglish');
   const tCommon = useTranslations('common');
-  const pathname = usePathname();
 
-  const speechSupported = useSyncExternalStore(
-    subscribeNoop,
-    getSpeechSupportedSnapshot,
-    getServerTrueSnapshot,
-  );
+  const { speakText, speechSupported } = useSpeechController();
 
   const [query, setQuery] = useState('');
-  const controllerRef = useRef<SpeechController | null>(null);
-  const prevPathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    const controller = createSpeechController();
-    controllerRef.current = controller;
-
-    return () => {
-      controller.stop();
-      controllerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (prevPathnameRef.current !== pathname) {
-      prevPathnameRef.current = pathname;
-      controllerRef.current?.stop();
-    }
-  }, [pathname]);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredTerms = normalizedQuery
@@ -120,7 +77,7 @@ export function LegalGlossary({ terms, className }: LegalGlossaryProps) {
                   disabled={!speechSupported}
                   aria-label={`${t('pronounce')}: ${term.en}`}
                   onClick={() =>
-                    controllerRef.current?.speakText(term.en, {
+                    speakText(term.en, {
                       lang: 'en-US',
                       rate: LEGAL_EN_SPEECH_RATE,
                     })

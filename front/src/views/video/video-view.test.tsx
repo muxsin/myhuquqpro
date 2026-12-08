@@ -53,13 +53,15 @@ describe('views/video', () => {
     vi.unstubAllGlobals();
   });
 
-  it('renders video grid from initial SSR data', () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve(new Response(JSON.stringify(sampleTopics), { status: 200 }))),
+  it('renders video grid from initial SSR data without redundant client fetches', () => {
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(new Response(JSON.stringify(sampleTopics), { status: 200 })),
     );
+    vi.stubGlobal('fetch', fetchMock);
 
-    const client = new QueryClient();
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: 60_000 } },
+    });
     render(
       <NextIntlClientProvider locale="uz" messages={uzMessages}>
         <QueryClientProvider client={client}>
@@ -70,6 +72,7 @@ describe('views/video', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: uzMessages.video.title })).toBeVisible();
     expect(screen.getByText('Konstitutsiya darsi')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('renders loading skeleton and error state with retry when fetch fails', async () => {

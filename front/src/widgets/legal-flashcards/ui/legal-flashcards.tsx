@@ -2,17 +2,10 @@
 
 import { ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import type { LegalTerm } from '@/entities/legal-term';
 import { LEGAL_EN_SPEECH_RATE } from '@/shared/config';
-import { usePathname } from '@/shared/i18n';
-import {
-  cn,
-  createSpeechController,
-  isSpeechSupported,
-  pickI18nText,
-  type SpeechController,
-} from '@/shared/lib';
+import { cn, pickI18nText, useSpeechController } from '@/shared/lib';
 import { Badge, Button } from '@/shared/ui';
 
 export type LegalFlashcardsProps = Readonly<{
@@ -20,51 +13,14 @@ export type LegalFlashcardsProps = Readonly<{
   className?: string | undefined;
 }>;
 
-function subscribeNoop(): () => void {
-  return () => undefined;
-}
-
-function getSpeechSupportedSnapshot(): boolean {
-  return isSpeechSupported();
-}
-
-function getServerTrueSnapshot(): boolean {
-  return true;
-}
-
 export function LegalFlashcards({ terms, className }: LegalFlashcardsProps) {
   const locale = useLocale();
   const t = useTranslations('legalEnglish');
-  const pathname = usePathname();
 
-  const speechSupported = useSyncExternalStore(
-    subscribeNoop,
-    getSpeechSupportedSnapshot,
-    getServerTrueSnapshot,
-  );
+  const { speakText, stop, speechSupported } = useSpeechController();
 
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
-
-  const controllerRef = useRef<SpeechController | null>(null);
-  const prevPathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    const controller = createSpeechController();
-    controllerRef.current = controller;
-
-    return () => {
-      controller.stop();
-      controllerRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (prevPathnameRef.current !== pathname) {
-      prevPathnameRef.current = pathname;
-      controllerRef.current?.stop();
-    }
-  }, [pathname]);
 
   if (terms.length === 0) {
     return null;
@@ -75,19 +31,19 @@ export function LegalFlashcards({ terms, className }: LegalFlashcardsProps) {
   const translation = pickI18nText(term.translation, locale);
 
   const handlePrev = () => {
-    controllerRef.current?.stop();
+    stop();
     setIndex((prev) => (prev - 1 + terms.length) % terms.length);
     setFlipped(false);
   };
 
   const handleNext = () => {
-    controllerRef.current?.stop();
+    stop();
     setIndex((prev) => (prev + 1) % terms.length);
     setFlipped(false);
   };
 
   const handlePronounce = () => {
-    controllerRef.current?.speakText(term.en, {
+    speakText(term.en, {
       lang: 'en-US',
       rate: LEGAL_EN_SPEECH_RATE,
     });

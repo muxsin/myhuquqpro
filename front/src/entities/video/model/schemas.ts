@@ -6,7 +6,7 @@ export const VideoItemSchema = z.object({
   title: I18nTextSchema,
   topicId: z.string().min(1).nullable(),
   topicName: I18nTextSchema.nullable(),
-  youtubeId: z.string().min(1),
+  youtubeId: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
   position: z.number().int().nonnegative(),
   createdAt: z.string(),
 });

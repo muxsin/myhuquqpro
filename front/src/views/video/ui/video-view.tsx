@@ -33,8 +33,7 @@ export function VideoView({ initialVideos, initialTopics }: VideoViewProps) {
   const tCommon = useTranslations('common');
 
   const { items, isPending, isError, refetch } = useVideos({ initialData: initialVideos });
-  const { topics: fetchedTopics } = useTopics();
-  const topics = fetchedTopics.length > 0 ? fetchedTopics : (initialTopics?.topics ?? []);
+  const { topics } = useTopics({ initialData: initialTopics });
 
   return (
     <div className="space-y-6">

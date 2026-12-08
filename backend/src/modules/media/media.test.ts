@@ -177,6 +177,25 @@ describe('media service (unit)', () => {
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
   });
 
+  it('rejects cached video payloads with invalid youtubeId and falls back to Postgres', async () => {
+    const invalidCached = { items: [{ ...sampleVideoDto, youtubeId: 'invalid!id' }] };
+    expect(videosResponseSchema.safeParse(invalidCached).success).toBe(false);
+
+    const db = makeMediaDb({ videoRows: [sampleVideoRow] });
+    const client = new FakeRedisClient();
+    client.values.set(VIDEOS_CACHE_KEY, JSON.stringify(invalidCached));
+    const { logger, lines } = captureLogger();
+    const service = createMediaService({
+      db,
+      redis: fakeRedisHandle(client, true),
+      logger,
+    });
+
+    expect(await service.listVideos({})).toEqual({ items: [sampleVideoDto] });
+    expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).toHaveBeenCalledTimes(1);
+    expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
+  });
+
   it('returns cached lectures on hit, populates on miss with 600s TTL, and falls back on Redis errors', async () => {
     const client = new FakeRedisClient();
     const db = makeMediaDb({ lectureRows: sampleLectureJoinRows });

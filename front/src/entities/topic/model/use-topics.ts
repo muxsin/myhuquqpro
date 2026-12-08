@@ -9,10 +9,15 @@ export const topicKeys = {
   list: () => [...topicKeys.all, 'list'] as const,
 };
 
-export function useTopics() {
+export type UseTopicsOptions = {
+  initialData?: TopicsResponse | undefined;
+};
+
+export function useTopics(options?: UseTopicsOptions) {
   const query = useQuery<TopicsResponse>({
     queryKey: topicKeys.list(),
     queryFn: ({ signal }) => getTopics({ signal }),
+    ...(options?.initialData !== undefined ? { initialData: options.initialData } : {}),
   });
 
   return {

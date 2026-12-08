@@ -39,8 +39,13 @@ describe('entities/video', () => {
     );
   });
 
-  it('validates VideosResponseSchema and query keys', () => {
+  it('validates VideosResponseSchema, rejects malformed youtubeId, and builds query keys', () => {
     expect(VideosResponseSchema.parse(sampleVideos)).toEqual(sampleVideos);
+    expect(() =>
+      VideosResponseSchema.parse({
+        items: [{ ...sampleVideos.items[0]!, youtubeId: '../bad' }],
+      }),
+    ).toThrow();
     expect(videoKeys.list()).toEqual(['videos', 'list', 'all']);
     expect(videoKeys.list('konstitutsiya')).toEqual(['videos', 'list', 'konstitutsiya']);
   });

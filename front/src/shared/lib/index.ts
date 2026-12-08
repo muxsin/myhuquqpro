@@ -20,3 +20,4 @@ export {
   type SpeechControllerOptions,
   type SpeechStatus,
 } from './speech';
+export { useSpeechController, type UseSpeechControllerResult } from './use-speech-controller';
