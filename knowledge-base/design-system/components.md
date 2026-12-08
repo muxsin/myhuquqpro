@@ -49,5 +49,10 @@ Not ported (no use here): money, quantity, colour, FIFO, import, source and prin
 | `DuelScoreboard`     | `widgets/duel-live`            | Both players, progress, live score |
 | `LanguageSwitch`     | `features/language-switch`     | Segmented UZ RU EN |
 | `DevFrame`           | `views/dev`                    | Full-screen iframe of `https://www.muxsinjon.uz/dev` with fallback link |
+| `VideoCard`          | `features/play-video`          | 4:3 `i.ytimg.com` thumbnail via `next/image` → `youtube-nocookie.com` iframe on click, topic badge, close button |
+| `VideoGrid`          | `widgets/video-grid`           | "Barchasi" + 12 topic filter chips, single active `VideoCard`, empty link to `/testlar` |
+| `AudioPlayer`        | `widgets/audio-player`         | Status badge (`idle`/`playing`/`paused`/`ended`/`stopped`), `0.9x`–`1.4x` `SegmentedControl`, pause/resume/stop, uz-voice note |
+| `LegalFlashcards`    | `widgets/legal-flashcards`     | Flip card (click/Enter/Space), wrapping prev/next, `n / total` counter, `en-US` `0.92x` pronunciation button |
+| `LegalGlossary`      | `widgets/legal-glossary`       | Debounced search (`en`, `uz`, `category`), `#<term-id>` anchors, per-term `en-US` speaker button |
 
 Add shadcn primitives with `npx shadcn@latest add <name>` in `front/`, then restyle them (the `new-component` skill).

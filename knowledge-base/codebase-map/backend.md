@@ -19,7 +19,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer, revalidator })`: helmet, pino-http (`x-request-id`), rate limit, json (100 KB; 256 KB on `/api/admin/articles`), cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`practice`/`progress`/`pro`/`shop`/`articles`/`admin/articles` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`), 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer, revalidator })`: helmet, pino-http (`x-request-id`), rate limit, json (100 KB; 256 KB on `/api/admin/articles`), cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`practice`/`progress`/`pro`/`shop`/`videos`/`lectures`/`cheatsheet`/`laws`/`legal-english`/`consulting`/`articles`/`admin/articles` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`, `legal_en`), 404, error handler |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -27,7 +27,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | Path | Purpose |
 | ---- | ------- |
 | `src/core/config/env.ts` | Zod env schema, `parseEnv()`, `EnvError` lists variable names only |
-| `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/course/certificate/PRO/shop/cache constants, log redact paths (incl. `code`) |
+| `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/course/certificate/PRO/shop/content-cache/`legal_en`/YouTube constants, log redact paths (incl. `code`) |
 | `src/core/config/ranks.ts` | `RANKS`, `RANK_KEYS`, `getRankForXp()` (12 Uzbek ranks from 0 to 8000 XP) |
 | `src/core/config/articles.ts` | `ARTICLE_CATEGORY_KEYS` (11), `ARTICLE_CATEGORIES` (default topic + uz/ru/en labels), `ARTICLE_LEGACY_CATEGORY_MAP`, reading speed (120 wpm), field limits, cache/rate/body constants |
 | `src/core/logger/logger.ts` | pino with explicit redact paths, `serializeRequest` (path without query); pino-pretty in development |
@@ -70,20 +70,24 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/pro/` | `POST /api/pro/redeem` (5 / 15 min per user + per IP), `POST /api/pro/buy-with-coins` (10/min per user, idempotent `requestId`), `pro-code.ts` (`XXXX-XXXX-XXXX`, SHA-256 + hint), `createCode`, `isActive`; routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/shop/` | `GET /api/shop` (`{ items }`, Redis `mhp:shop:list` 1 h, `invalidateShopCache`); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/articles/` | `GET /api/articles{,/:slug}` (Redis `mhp:articles:{list,slug}:*` 600 s), `/api/admin/articles*` (`requireAdmin`, `Origin`, 60/min, audit + revalidate), `articles.markdown.ts` (`markdown-it` `html: false` + `sanitize-html` allowlist + TOC + reading time); routes, admin routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/media/` | `GET /api/videos?topic&size` and `GET /api/lectures?size` (Redis `mhp:{videos,lectures}:all` 600 s), `youtube.ts` (`parseYoutubeId`); routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/cheatsheets/` | `GET /api/cheatsheet?size` (Redis `mhp:cheatsheet:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/consulting/` | `GET /api/consulting?size` and `GET /api/laws?size` (Redis `mhp:{consulting,laws}:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/legal-english/` | `GET /api/legal-english?size` (terms + collocations, Redis `mhp:legal-english:all` 600 s), `legal-english.questions.ts` (`syncLegalEnglishQuestions()`, 50 `le_<id>` MCQs), `legal-english.kind-policy.ts` (`legal_en`: 15 items, guest-open, no best score update); routes, controller, service, repository, schema, unit + DB tests |
 
 ## Seed and scripts
 
 | Path | Purpose |
 | ---- | ------- |
 | `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
-| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier, memory mail transport (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId}`) |
+| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier, memory mail transport, revalidator (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId,seed-video,videos}`) |
 | `seed/schemas.ts` | Zod schemas for all 13 seed files (rejects HTML tags and `<script`) |
-| `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) |
+| `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) + `syncLegalEnglishQuestions()` |
 | `seed/seed-owner.ts` | `npm run seed:owner`: upserts `is_owner` admin from `OWNER_EMAIL`/`OWNER_PASSWORD` and promotes `jnbek93@gmail.com` when present |
 | `seed/seed-dev.ts` | `npm run seed:dev`: non-prod only; seeds `user@example.uz`, `pro@example.uz`, and owner if configured |
-| `seed/content/*.json` | 13 extracted legacy content files (1101 seeded rows total; denied to agent reads) |
+| `seed/content/*.json` | 13 extracted legacy content files (1101 extracted + 50 synced `legal_en` questions = 1151 seeded rows; denied to agent reads) |
 | `seed/seed-content.test.ts` | Unit tests for seed schemas, counts, question keys, no-HTML and legacy PRO code checks |
-| `seed/seed-content.db.test.ts` | DB tests verifying 1101 seeded rows and 0 changes on second run |
+| `seed/seed-content.db.test.ts` | DB tests verifying 1151 seeded rows and 0 changes on second run |
 
 ## Tests
 

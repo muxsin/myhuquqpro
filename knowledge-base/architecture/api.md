@@ -24,7 +24,7 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
 | GET `/topics` | any | `{ topics }` with `practiceCount` (Redis cached 1 h) |
-| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → `AttemptView` (`serverNow`, `deadlineAt`, items with `isSaved` & `section`, no keys; exam: 401/403 `PRO_REQUIRED`, fixed 90 min, 45 items from `mhp:exams:pool:{y1,y2,open}`) |
+| POST `/attempts` | any (exam: PRO) | `{ kind, topicId?, timerMinutes?, source?, retryOf? }` → `AttemptView` (`serverNow`, `deadlineAt`, items with `isSaved` & `section`, no keys; exam: 401/403 `PRO_REQUIRED`, fixed 90 min, 45 items from `mhp:exams:pool:{y1,y2,open}`; `legal_en`: guest-open, `practice` mode, no timer, 15 items from bank `legal_en`, skips `bestPercent`/`bestGrade`) |
 | GET `/attempts/active` | any | `{ attempt: AttemptView \| null }` (guests by `mhp_guest` cookie) |
 | GET `/attempts/:id` | owner of attempt | `AttemptView` (unfinished items omit keys/explanation; finished includes `topicBreakdown` + review keys) |
 | POST `/attempts/:id/answers` | owner | `{ position, answer }` → practice: `{ position, answeredAt, isCorrect, correctIndex, displayAnswer, explanation }`; exam: `{ saved: true, position, answeredAt }` (`answer: null` clears) |
@@ -56,7 +56,13 @@ POST `/duels` `{ mode }` (live without Redis: 503 `LIVE_UNAVAILABLE`) · GET `/d
 | GET `/shop` | any | `{ items }` (`id`, `category`, `title`, `description`, `priceUzs`, `position`; active by `position`, Redis `mhp:shop:list` 1 h) |
 | GET `/articles?category&page&size&locale` | any | published non-deleted cards (`publishedAt desc`, `size` ≤ 50, `Accept-Language`/`?locale` fallback `uz`, Redis `mhp:articles:list:*` 600 s) → `{ items, page, size, total }` |
 | GET `/articles/:slug?locale` | any | published `{ article (sanitized html, toc, readingMinutes), related (≤ 3 same-category) }` (Redis `mhp:articles:slug:*` 600 s; 404 on draft/deleted) |
-| GET `/videos` · `/lectures` · `/cheatsheet` · `/laws` · `/legal-english` · `/consulting` · `/landing/:slug` · `/ticker` | any | cached reads; `/lectures` is owned by `media` |
+| GET `/videos?topic&size` | any | `{ items }` (active by `position`, `size` ≤ 50; optional `topic` filter 404 if missing, 422 on bad `topic`/`size`; Redis `mhp:videos:all` 600 s) |
+| GET `/lectures?size` | any | `{ items }` (`topicId`, `topicName`, `sort`, `paragraphs: [{ position, heading, body }]`; owned by `media`, Redis `mhp:lectures:all` 600 s) |
+| GET `/cheatsheet?size` | any | `{ items }` (`id`, `position`, `topic`, `metric`, `rule`; Redis `mhp:cheatsheet:all` 600 s) |
+| GET `/laws?size` | any | `{ items }` (`id`, `position`, `number`, `title`, `url`; Redis `mhp:laws:all` 600 s) |
+| GET `/legal-english?size` | any | `{ terms, collocations }` (`size` ≤ 50 slices `terms`; Redis `mhp:legal-english:all` 600 s) |
+| GET `/consulting?size` | any | `{ cases }` (`id`, `position`, `badge`, `title`, `solution`; Redis `mhp:consulting:all` 600 s) |
+| GET `/landing/:slug` · `/ticker` | any | cached reads |
 | GET `/search?q=` | any | questions, articles, cheatsheet, laws, terms |
 
 ## Admin (`/admin/*`, role admin, `Origin` === `APP_URL` on writes → 403, `no-store`, audited)
