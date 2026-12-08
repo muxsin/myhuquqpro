@@ -8,6 +8,7 @@ import { loadAndValidateSeedContent } from './seed-content.js';
 const REAL_CONTENT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'content');
 const HTML_TAG_RE = /<[a-zA-Z!/]/;
 const SCRIPT_TAG_RE = /<script/i;
+const LEGACY_PRO_CODE_RE = /\b(?:HUQUQ2026|PRO2026|SERTIFIKAT)\b/;
 
 const tempDirs: string[] = [];
 
@@ -133,6 +134,15 @@ describe('loadAndValidateSeedContent', () => {
     const offending = allStrings.filter(
       ({ text }) => HTML_TAG_RE.test(text) || SCRIPT_TAG_RE.test(text),
     );
+    expect(offending).toEqual([]);
+  });
+
+  it('contains no legacy demo PRO codes in any string across all 13 datasets', () => {
+    const bundle = loadAndValidateSeedContent();
+    const allStrings: { path: string; text: string }[] = [];
+    collectAllStrings(bundle, 'bundle', allStrings);
+
+    const offending = allStrings.filter(({ text }) => LEGACY_PRO_CODE_RE.test(text));
     expect(offending).toEqual([]);
   });
 
