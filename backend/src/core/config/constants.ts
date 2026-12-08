@@ -157,3 +157,22 @@ export const CERTIFICATE_CODE_RE = /^MHP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 export const CERTIFICATE_VERIFY_RATE_LIMIT = 30;
 export const LECTURES_CACHE_PREFIX = 'mhp:course:lectures:';
 export const LECTURES_CACHE_TTL_SECONDS = 3_600;
+
+export const MS_PER_DAY = 86_400_000;
+
+export const PRO_COIN_PRICE = 5_000;
+export const PRO_COIN_DAYS = 30;
+export const PRO_CODE_DEFAULT_DAYS = 30;
+export const PRO_CODE_DEFAULT_MAX_USES = 1;
+export const PRO_CODE_MAX_DAYS = 3_650;
+export const PRO_CODE_MAX_USES = 10_000;
+export const PRO_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const PRO_CODE_GROUP_LENGTH = 4;
+export const PRO_CODE_GROUPS = 3;
+export const PRO_CODE_HINT_LENGTH = 4;
+export const PRO_REDEEM_RATE_LIMIT = 5;
+export const PRO_REDEEM_RATE_WINDOW_MS = 15 * 60_000;
+export const PRO_BUY_RATE_LIMIT = 10;
+
+export const SHOP_CACHE_KEY = 'mhp:shop:list';
+export const SHOP_CACHE_TTL_SECONDS = 3_600;
