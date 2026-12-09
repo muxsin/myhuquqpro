@@ -67,6 +67,13 @@ const E2E_DB_NAME = 'mhp_e2e';
 const E2E_API_HOST = '127.0.0.1';
 const E2E_API_PORT = 4000;
 const E2E_RATE_LIMIT_PER_MINUTE = 1000;
+const E2E_TRUST_PROXY = z.coerce
+  .number()
+  .int()
+  .min(0)
+  .max(1)
+  .catch(0)
+  .parse(process.env['E2E_TRUST_PROXY'] ?? 0);
 const DROP_DB_ATTEMPTS = 10;
 const DROP_DB_RETRY_MS = 100;
 const E2E_MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -197,7 +204,7 @@ async function start(): Promise<void> {
 
   const env: AppEnv = {
     NODE_ENV: 'test',
-    TRUST_PROXY: 0,
+    TRUST_PROXY: E2E_TRUST_PROXY,
     RATE_LIMIT_PER_MINUTE: E2E_RATE_LIMIT_PER_MINUTE,
     JWT_ACCESS_SECRET: nonEmpty(process.env['JWT_ACCESS_SECRET']) ?? DEV_JWT_ACCESS_SECRET,
     ACCESS_TOKEN_TTL_MINUTES: ACCESS_TOKEN_TTL_MINUTES_DEFAULT,
@@ -641,6 +648,7 @@ async function start(): Promise<void> {
     liveStateStore,
     timers: liveTimers,
     logger,
+    loadActiveUser: socketServer.loadActiveUser,
   });
   liveGatewayRef.current = liveGateway;
   await liveGateway.recoverOnBoot();
