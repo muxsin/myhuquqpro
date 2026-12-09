@@ -1,7 +1,7 @@
 app/[locale]/ shell.spec.ts
 app/[locale]/page.tsx home.spec.ts shell.spec.ts
 src/widgets/site-header/ shell.spec.ts auth.spec.ts pro.spec.ts media.spec.ts
-src/widgets/site-footer/ shell.spec.ts home.spec.ts
+src/widgets/site-footer/ shell.spec.ts home.spec.ts dev.spec.ts
 src/widgets/mobile-tab-bar/ shell.spec.ts home.spec.ts
 src/features/language-switch/ shell.spec.ts
 src/views/home/ home.spec.ts shell.spec.ts
@@ -125,13 +125,17 @@ src/views/duel/ duel.spec.ts
 src/views/duel-room/ duel.spec.ts
 app/[locale]/duel/ duel.spec.ts
 app/robots.ts duel.spec.ts seo.spec.ts
-app/sitemap.ts seo.spec.ts
+app/sitemap.ts seo.spec.ts dev.spec.ts
 app/manifest.ts seo.spec.ts
 app/[locale]/landing/ seo.spec.ts
 src/views/landing/ seo.spec.ts
 src/features/legacy-hash-redirect/ seo.spec.ts
 src/shared/config/legacy seo.spec.ts
-src/shared/config/site.ts seo.spec.ts
+src/shared/config/site.ts seo.spec.ts dev.spec.ts
+src/shared/config/csp.ts dev.spec.ts
+src/app/providers/ shell.spec.ts dev.spec.ts
+src/views/dev/ dev.spec.ts
+app/[locale]/dev/ dev.spec.ts
 proxy.ts seo.spec.ts
 next.config.ts seo.spec.ts
 src/widgets/admin-shell/ admin.spec.ts admin-sections.spec.ts
