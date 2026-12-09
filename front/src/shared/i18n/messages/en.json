@@ -101,6 +101,30 @@
     "startTest": "Start test",
     "openCourse": "Study course"
   },
+  "homeTestEntry": {
+    "demoButton": "Free demo test (25 questions)",
+    "examButton": "National exam (45 questions • 90 min)",
+    "examProReason": "The national certificate exam is available for PRO members only."
+  },
+  "quickStats": {
+    "regionLabel": "Quick stats",
+    "topicsLabel": "Topics",
+    "topicsValue": "{count} topics",
+    "attemptsLabel": "Attempts",
+    "bestResultLabel": "Best score",
+    "planLabel": "Plan",
+    "guestPrompt": "Sign in to save your attempts and track your progress.",
+    "signInAction": "Sign in",
+    "startAction": "Start test"
+  },
+  "topicGrid": {
+    "title": "Law topics",
+    "practiceButton": "Practice",
+    "detailsButton": "Details",
+    "emptyTitle": "No topics available yet",
+    "emptyDescription": "Topic tests will appear here soon.",
+    "loadError": "Could not load topics. Try again."
+  },
   "notFoundPage": {
     "title": "Page not found",
     "description": "The requested page does not exist or has been moved.",

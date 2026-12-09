@@ -101,6 +101,30 @@
     "startTest": "Testni boshlash",
     "openCourse": "Oʻquv kursi"
   },
+  "homeTestEntry": {
+    "demoButton": "Bepul demo test (25 savol)",
+    "examButton": "Milliy sertifikat imtihoni (45 savol • 90 daq)",
+    "examProReason": "Milliy sertifikat imtihoni faqat PRO foydalanuvchilar uchun ochiq."
+  },
+  "quickStats": {
+    "regionLabel": "Tezkor koʻrsatkichlar",
+    "topicsLabel": "Mavzular",
+    "topicsValue": "{count} ta mavzu",
+    "attemptsLabel": "Urinishlar",
+    "bestResultLabel": "Eng yaxshi natija",
+    "planLabel": "Obuna",
+    "guestPrompt": "Natijalaringiz va reytingni saqlash uchun tizimga kiring.",
+    "signInAction": "Kirish",
+    "startAction": "Testni boshlash"
+  },
+  "topicGrid": {
+    "title": "Huquq mavzulari",
+    "practiceButton": "Mashq",
+    "detailsButton": "Batafsil",
+    "emptyTitle": "Hozircha mavzular mavjud emas",
+    "emptyDescription": "Tez orada mavzu testlari qoʻshiladi.",
+    "loadError": "Mavzularni yuklab boʻlmadi. Qayta urinib koʻring."
+  },
   "notFoundPage": {
     "title": "Sahifa topilmadi",
     "description": "Soʻralgan sahifa mavjud emas yoki koʻchirilgan.",

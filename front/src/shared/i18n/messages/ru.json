@@ -101,6 +101,30 @@
     "startTest": "Начать тест",
     "openCourse": "Учебный курс"
   },
+  "homeTestEntry": {
+    "demoButton": "Бесплатный демо-тест (25 вопросов)",
+    "examButton": "Национальный сертификат (45 вопросов • 90 мин)",
+    "examProReason": "Экзамен национального сертификата доступен только с подпиской PRO."
+  },
+  "quickStats": {
+    "regionLabel": "Быстрая статистика",
+    "topicsLabel": "Темы",
+    "topicsValue": "{count} тем",
+    "attemptsLabel": "Попытки",
+    "bestResultLabel": "Лучший результат",
+    "planLabel": "Тариф",
+    "guestPrompt": "Войдите, чтобы сохранять результаты и следить за прогрессом.",
+    "signInAction": "Войти",
+    "startAction": "Начать тест"
+  },
+  "topicGrid": {
+    "title": "Темы права",
+    "practiceButton": "Практика",
+    "detailsButton": "Подробнее",
+    "emptyTitle": "Темы пока отсутствуют",
+    "emptyDescription": "Тесты по темам скоро появятся.",
+    "loadError": "Не удалось загрузить темы. Попробуйте ещё раз."
+  },
   "notFoundPage": {
     "title": "Страница не найдена",
     "description": "Запрошенная страница не существует или была перемещена.",
