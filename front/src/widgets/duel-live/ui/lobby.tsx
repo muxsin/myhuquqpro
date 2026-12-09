@@ -141,6 +141,7 @@ export function Lobby({
           ) : (
             <Button
               type="button"
+              variant={bothSeated ? 'default' : 'secondary'}
               size="lg"
               loading={readyPending}
               disabled={!mySeatState || readyPending}

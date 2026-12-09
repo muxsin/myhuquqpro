@@ -57,24 +57,13 @@ export function DuelInvite({ className, onCreated }: DuelInviteProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Swords className="size-5 text-primary" aria-hidden="true" />
-            <CardTitle>{isLive ? t('modeLiveTitle') : t('modeLinkTitle')}</CardTitle>
+            <CardTitle>{t('createCardTitle')}</CardTitle>
           </div>
           <Badge variant="info" size="sm">
             {t('modeLabel')}
           </Badge>
         </div>
-        <CardDescription>
-          {isLive
-            ? t('modeLiveDescription', {
-                count: DUEL_QUESTION_COUNT,
-                seconds: DUEL_LIVE_SECONDS_PER_QUESTION,
-                minutes: DUEL_LIVE_WAITING_TTL_MINUTES,
-              })
-            : t('modeLinkDescription', {
-                count: DUEL_QUESTION_COUNT,
-                days: DUEL_LINK_TTL_DAYS,
-              })}
-        </CardDescription>
+        <CardDescription>{t('createCardDescription')}</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">

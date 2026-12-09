@@ -6,25 +6,26 @@ import { computeRemainingSeconds } from '@/entities/attempt';
 const COUNTDOWN_TICK_MS = 250;
 
 export function useCountdown(targetAt: string | null | undefined, clockOffsetMs: number): number {
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
+    targetAt ? computeRemainingSeconds(targetAt, clockOffsetMs) : 0,
+  );
 
   useEffect(() => {
     if (!targetAt) {
       return;
     }
 
-    const timer = window.setInterval(() => {
-      setNowMs(Date.now());
-    }, COUNTDOWN_TICK_MS);
+    const sync = () => {
+      setRemainingSeconds(computeRemainingSeconds(targetAt, clockOffsetMs));
+    };
+
+    sync();
+    const timer = window.setInterval(sync, COUNTDOWN_TICK_MS);
 
     return () => {
       window.clearInterval(timer);
     };
-  }, [targetAt]);
+  }, [targetAt, clockOffsetMs]);
 
-  if (!targetAt) {
-    return 0;
-  }
-
-  return computeRemainingSeconds(targetAt, clockOffsetMs, nowMs);
+  return targetAt ? remainingSeconds : 0;
 }

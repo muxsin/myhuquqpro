@@ -693,6 +693,8 @@
     "title": "Дуэль 1v1",
     "subtitle": "25 смешанных вопросов. Поделитесь ссылкой и сравните результаты.",
     "modeLabel": "Режим",
+    "createCardTitle": "Начать дуэль",
+    "createCardDescription": "Выберите режим и пригласите соперника.",
     "modeLinkTitle": "Дуэль по ссылке",
     "modeLinkDescription": "{count} вопросов MCQ, без таймера. Ссылка действует {days} дн.",
     "modeLiveTitle": "Живая дуэль",

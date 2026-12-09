@@ -693,6 +693,8 @@
     "title": "1v1 Duel",
     "subtitle": "25 mixed questions. Share a link and compare results.",
     "modeLabel": "Mode",
+    "createCardTitle": "Start a duel",
+    "createCardDescription": "Choose a mode and invite an opponent.",
     "modeLinkTitle": "Link duel",
     "modeLinkDescription": "{count} MCQ questions, untimed. Link stays valid for {days} days.",
     "modeLiveTitle": "Live duel",

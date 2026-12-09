@@ -171,6 +171,11 @@ describe('features/create-duel', () => {
     );
 
     await user.click(screen.getByRole('radio', { name: uzMessages.duel.modeLiveTitle }));
+    expect(screen.getByText(uzMessages.duel.createCardTitle)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.duel.createCardDescription)).toBeInTheDocument();
+    expect(
+      screen.getAllByText('25 ta savol, har biri 30 soniya. Jonli xona 15 daqiqa ochiq turadi.'),
+    ).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: uzMessages.duel.createButton }));
 
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/duel/LiveSlug12'));

@@ -693,6 +693,8 @@
     "title": "1v1 Duel",
     "subtitle": "25 ta aralash savol. Havolani ulashing va natijalarni solishtiring.",
     "modeLabel": "Rejim",
+    "createCardTitle": "Duel boshlash",
+    "createCardDescription": "Rejimni tanlang va raqibni taklif qiling.",
     "modeLinkTitle": "Havola orqali duel",
     "modeLinkDescription": "{count} ta MCQ savol, vaqtsiz. Havola {days} kun amal qiladi.",
     "modeLiveTitle": "Jonli duel",

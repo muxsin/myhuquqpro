@@ -137,7 +137,9 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
     expect(screen.getByText(uzMessages.duel.liveLobbyTitle)).toBeInTheDocument();
     expect(screen.getByText('Ali (Siz)')).toBeInTheDocument();
     expect(screen.getByLabelText(uzMessages.duel.shareLinkLabel)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: uzMessages.duel.readyButton })).toBeInTheDocument();
+    const readyButton = screen.getByRole('button', { name: uzMessages.duel.readyButton });
+    expect(readyButton).toBeInTheDocument();
+    expect(readyButton.className).toContain('bg-secondary');
   });
 
   it('triggers markReady in lobby when clicking Ready', async () => {
@@ -145,7 +147,9 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
     const markReady = vi.fn();
     renderLiveRoom(makeState({ markReady }));
 
-    await user.click(screen.getByRole('button', { name: uzMessages.duel.readyButton }));
+    const readyButton = screen.getByRole('button', { name: uzMessages.duel.readyButton });
+    expect(readyButton.className).toContain('bg-primary');
+    await user.click(readyButton);
     expect(markReady).toHaveBeenCalledTimes(1);
   });
 
@@ -328,5 +332,130 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
 
     expect(screen.getByText(uzMessages.duel.outcomeFinishedTitle)).toBeInTheDocument();
     expect(screen.getByText('20 / 25')).toBeInTheDocument();
+  });
+
+  it('keeps youTag in a shrink-0 span inside min-w-0 scoreboard card for long names', () => {
+    const longName = 'VeryLongPlayerNameThatCouldOverflowNarrowMobileViewports12345';
+    renderLiveRoom(
+      makeState({
+        phase: 'question',
+        seats: [
+          {
+            seat: 1,
+            name: longName,
+            ready: true,
+            connected: true,
+            reconnectBy: null,
+            answeredCount: 1,
+            score: 1,
+            answeredThisRound: true,
+          },
+          {
+            seat: 2,
+            name: 'Opponent',
+            ready: true,
+            connected: true,
+            reconnectBy: null,
+            answeredCount: 0,
+            score: 0,
+            answeredThisRound: false,
+          },
+        ],
+        question: {
+          slug: 'LiveSlug12',
+          index: 0,
+          total: 25,
+          topicName: null,
+          scenarioText: null,
+          text: { uz: 'Savol?' },
+          options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+          endsAt: new Date(Date.now() + 25_000).toISOString(),
+          serverNow: new Date().toISOString(),
+        },
+      }),
+    );
+
+    const nameEl = screen.getByText(longName);
+    const youEl = screen.getByText(uzMessages.duel.youTag);
+    expect(nameEl.className).toContain('truncate');
+    expect(youEl.className).toContain('shrink-0');
+    expect(nameEl.closest('[class*="min-w-0"]')).not.toBeNull();
+  });
+
+  it('syncs countdown immediately when opponent disconnects after mount', () => {
+    vi.useFakeTimers();
+    const t0 = new Date('2026-12-09T10:00:00.000Z').getTime();
+    vi.setSystemTime(t0);
+
+    const { rerender } = renderLiveRoom(
+      makeState({
+        phase: 'question',
+        question: {
+          slug: 'LiveSlug12',
+          index: 0,
+          total: 25,
+          topicName: null,
+          scenarioText: null,
+          text: { uz: 'Savol?' },
+          options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+          endsAt: new Date(t0 + 30_000).toISOString(),
+          serverNow: new Date(t0).toISOString(),
+        },
+      }),
+    );
+
+    // Advance 3s before opponent disconnects.
+    vi.setSystemTime(t0 + 3_000);
+    useLiveDuelMock.mockReturnValue(
+      makeState({
+        phase: 'question',
+        seats: [
+          {
+            seat: 1,
+            name: 'Ali',
+            ready: true,
+            connected: true,
+            reconnectBy: null,
+            answeredCount: 0,
+            score: 0,
+            answeredThisRound: false,
+          },
+          {
+            seat: 2,
+            name: 'Vali',
+            ready: true,
+            connected: false,
+            reconnectBy: new Date(t0 + 33_000).toISOString(),
+            answeredCount: 0,
+            score: 0,
+            answeredThisRound: false,
+          },
+        ],
+        question: {
+          slug: 'LiveSlug12',
+          index: 0,
+          total: 25,
+          topicName: null,
+          scenarioText: null,
+          text: { uz: 'Savol?' },
+          options: [{ uz: 'A' }, { uz: 'B' }, { uz: 'C' }, { uz: 'D' }],
+          endsAt: new Date(t0 + 30_000).toISOString(),
+          serverNow: new Date(t0 + 3_000).toISOString(),
+        },
+      }),
+    );
+
+    rerender(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={new QueryClient()}>
+          <DuelLiveRoom duel={baseDuel} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByText('Vali aloqadan uzildi. Qayta ulanish uchun 30 s qoldi.'),
+    ).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });
