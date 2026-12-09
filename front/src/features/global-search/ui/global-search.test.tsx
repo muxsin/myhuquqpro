@@ -158,6 +158,29 @@ describe('GlobalSearch', () => {
     );
   });
 
+  it('cancels pending typed debounce when clicking a quick chip before 500 ms', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(sampleResults), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderSearch();
+
+    const input = screen.getByRole('searchbox', { name: uzMessages.search.inputLabel });
+    fireEvent.change(input, { target: { value: 'oila' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mehnat' }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/api/search?q=Mehnat&locale=uz');
+
+    await vi.advanceTimersByTimeAsync(600);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(input).toHaveValue('Mehnat');
+  });
+
   it('renders loading, empty, and retryable error states', async () => {
     const user = userEvent.setup();
     let rejectNext = true;

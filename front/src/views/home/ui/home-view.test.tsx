@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -135,5 +135,33 @@ describe('HomeView', () => {
       topicId: 'konstitutsiya',
       timerMinutes: 15,
     });
+  });
+
+  it('recovers QuickStats topic count on client fetch when initialTopics is undefined', async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (String(url).endsWith('/leaderboard')) {
+        return Promise.resolve(new Response(JSON.stringify(emptyLeaderboard), { status: 200 }));
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify({ topics: sampleTopics }), { status: 200 }),
+      );
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    client.setQueryData(sessionKeys.me(), null);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <HomeView initialTopics={undefined} initialLeaderboard={emptyLeaderboard} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText('1 ta mavzu')).toBeInTheDocument());
+    expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument();
   });
 });

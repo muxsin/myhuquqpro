@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { TimerChoice } from '@/entities/attempt';
-import type { TopicSummary } from '@/entities/topic';
+import { useTopics, type TopicSummary } from '@/entities/topic';
 import { HomeTestEntry } from '@/widgets/home-test-entry';
 import { QuickStats } from '@/widgets/quick-stats';
 import { TopicGrid } from '@/widgets/topic-grid';
@@ -13,12 +13,14 @@ export type HomePracticeSectionProps = Readonly<{
 
 export function HomePracticeSection({ initialTopics }: HomePracticeSectionProps) {
   const [timerMinutes, setTimerMinutes] = useState<TimerChoice>(30);
-  const topicsCount = initialTopics?.length ?? 0;
+  const { topics } = useTopics(
+    initialTopics !== undefined ? { initialData: { topics: [...initialTopics] } } : undefined,
+  );
 
   return (
     <div className="space-y-8">
       <HomeTestEntry timerMinutes={timerMinutes} onTimerChange={setTimerMinutes} />
-      <QuickStats topicsCount={topicsCount} />
+      <QuickStats topicsCount={topics.length} />
       <TopicGrid initialTopics={initialTopics} timerMinutes={timerMinutes} />
     </div>
   );

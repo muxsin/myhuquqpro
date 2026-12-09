@@ -32,10 +32,24 @@ export function SearchInput({
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onSearchRef = useRef(onSearch);
+  const lastInternalRef = useRef(value ?? defaultValue);
 
   useEffect(() => {
     onSearchRef.current = onSearch;
   }, [onSearch]);
+
+  useEffect(() => {
+    if (!isControlled) {
+      return;
+    }
+    if (value !== lastInternalRef.current) {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      lastInternalRef.current = value;
+    }
+  }, [isControlled, value]);
 
   useEffect(() => {
     return () => {
@@ -57,6 +71,7 @@ export function SearchInput({
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const nextValue = event.target.value;
+    lastInternalRef.current = nextValue;
     if (!isControlled) {
       setInternalValue(nextValue);
     }
@@ -65,6 +80,7 @@ export function SearchInput({
   };
 
   const handleClear = () => {
+    lastInternalRef.current = '';
     if (timerRef.current !== null) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
