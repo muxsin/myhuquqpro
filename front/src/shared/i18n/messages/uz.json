@@ -820,6 +820,269 @@
     }
   },
   "admin": {
+    "localeNames": { "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
+    "topics": {
+      "title": "Mavzular",
+      "create": "Yangi mavzu",
+      "columns": {
+        "sort": "Tartib",
+        "name": "Nomi",
+        "id": "Identifikator",
+        "questions": "Savollar",
+        "lectures": "Ma’ruzalar",
+        "actions": "Amallar"
+      },
+      "edit": "Tahrirlash",
+      "editLabel": "Mavzuni tahrirlash: {name}",
+      "retry": "Qayta urinish",
+      "emptyTitle": "Hali mavzu yoʻq",
+      "emptyDescription": "Savol va ma’ruzalar qoʻshish uchun birinchi mavzuni yarating.",
+      "errorTitle": "Mavzularni yuklab boʻlmadi",
+      "errorDescription": "Ulanishni tekshirib, qayta urinib koʻring.",
+      "forbiddenTitle": "Ruxsat yoʻq",
+      "forbiddenDescription": "Hisobingiz mavzularni boshqara olmaydi.",
+      "form": {
+        "close": "Yopish",
+        "createTitle": "Yangi mavzu",
+        "editTitle": "Mavzuni tahrirlash",
+        "intro": "Nomi va tavsifi oʻzbek tilida majburiy. Rus va ingliz tillari ixtiyoriy.",
+        "id": "Identifikator",
+        "idHelp": "Kichik lotin harflari, raqamlar va pastki chiziq. Keyin oʻzgartirib boʻlmaydi.",
+        "sort": "Tartib",
+        "icon": "Belgi nomi",
+        "iconHelp": "Defis bilan ulangan kichik harflar, masalan scale yoki book-open.",
+        "name": "Nomi",
+        "description": "Tavsif",
+        "cancel": "Bekor qilish",
+        "submit": "Saqlash",
+        "saved": "Mavzu saqlandi",
+        "errors": {
+          "id": "1 dan 40 gacha kichik lotin harfi, raqam yoki pastki chiziq kiriting.",
+          "sort": "1 dan 10 000 gacha butun son kiriting.",
+          "icon": "Defis bilan ulangan kichik harflar, 40 belgigacha.",
+          "name": "Oʻzbekcha nomni kiriting, 200 belgigacha.",
+          "description": "Oʻzbekcha tavsifni kiriting, 1000 belgigacha.",
+          "conflict": "Bunday identifikatorli mavzu allaqachon bor.",
+          "validation": "Maydonlarni tekshirib, qayta urinib koʻring.",
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Mavzuni saqlab boʻlmadi. Qayta urinib koʻring."
+        }
+      },
+      "delete": {
+        "open": "Oʻchirish",
+        "openLabel": "Mavzuni oʻchirish: {name}",
+        "title": "“{name}” mavzusi oʻchirilsinmi?",
+        "description": "Mavzu saytdan olib tashlanadi. Buni qaytarib boʻlmaydi.",
+        "confirm": "Oʻchirish",
+        "cancel": "Yopish",
+        "done": "Mavzu oʻchirildi",
+        "errors": {
+          "conflict": "Mavzuda hali savol yoki ma’ruzalar bor. Avval ularni koʻchiring yoki oʻchiring.",
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Mavzuni oʻchirib boʻlmadi. Qayta urinib koʻring."
+        }
+      }
+    },
+    "lectures": {
+      "title": "Ma’ruzalar",
+      "create": "Yangi ma’ruza",
+      "topicFilter": "Mavzu",
+      "columns": { "position": "Tartib", "heading": "Sarlavha", "actions": "Amallar" },
+      "moveUp": "Yuqoriga: {heading}",
+      "moveDown": "Pastga: {heading}",
+      "edit": "Tahrirlash",
+      "editLabel": "Ma’ruzani tahrirlash: {heading}",
+      "retry": "Qayta urinish",
+      "emptyTitle": "Bu mavzuda ma’ruza yoʻq",
+      "emptyDescription": "Shu mavzu uchun birinchi ma’ruzani yarating.",
+      "noTopicsTitle": "Hali mavzu yoʻq",
+      "noTopicsDescription": "Avval mavzu yarating, keyin unga ma’ruza qoʻshing.",
+      "errorTitle": "Ma’ruzalarni yuklab boʻlmadi",
+      "errorDescription": "Ulanishni tekshirib, qayta urinib koʻring.",
+      "forbiddenTitle": "Ruxsat yoʻq",
+      "forbiddenDescription": "Hisobingiz ma’ruzalarni boshqara olmaydi.",
+      "form": {
+        "close": "Yopish",
+        "createTitle": "Yangi ma’ruza",
+        "editTitle": "Ma’ruzani tahrirlash",
+        "description": "Sarlavha va matn oʻzbek tilida majburiy. Rus va ingliz tillari ixtiyoriy.",
+        "heading": "Sarlavha",
+        "body": "Matn",
+        "bodyHelp": "Markdown.",
+        "cancel": "Bekor qilish",
+        "submit": "Saqlash",
+        "saved": "Ma’ruza saqlandi",
+        "retry": "Qayta urinish",
+        "loadErrorTitle": "Ma’ruzani yuklab boʻlmadi",
+        "loadErrorDescription": "Ulanishni tekshirib, qayta urinib koʻring.",
+        "errors": {
+          "heading": "Oʻzbekcha sarlavhani kiriting, 300 belgigacha.",
+          "body": "Oʻzbekcha matnni kiriting, 100 000 belgigacha.",
+          "validation": "Maydonlarni tekshirib, qayta urinib koʻring.",
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Ma’ruzani saqlab boʻlmadi. Qayta urinib koʻring."
+        }
+      },
+      "delete": {
+        "open": "Oʻchirish",
+        "openLabel": "Ma’ruzani oʻchirish: {heading}",
+        "title": "“{heading}” ma’ruzasi oʻchirilsinmi?",
+        "description": "Ma’ruza kursdan olib tashlanadi. Buni qaytarib boʻlmaydi.",
+        "confirm": "Oʻchirish",
+        "cancel": "Yopish",
+        "done": "Ma’ruza oʻchirildi",
+        "errors": {
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Ma’ruzani oʻchirib boʻlmadi. Qayta urinib koʻring."
+        }
+      },
+      "reorder": {
+        "errors": {
+          "stale": "Roʻyxat oʻzgargan. U yangilandi, qayta urinib koʻring.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Tartibni oʻzgartirib boʻlmadi. Qayta urinib koʻring."
+        }
+      }
+    },
+    "questions": {
+      "title": "Savollar",
+      "create": "Yangi savol",
+      "search": "Savollarni qidirish",
+      "clearSearch": "Qidiruvni tozalash",
+      "filterAll": "Hammasi",
+      "filters": { "topic": "Mavzu", "bank": "Bank", "type": "Turi", "status": "Holati" },
+      "banks": {
+        "practice": "Mashq",
+        "cert_y1": "Sertifikat, 1-qism",
+        "cert_y2": "Sertifikat, 2-qism",
+        "cert_open": "Sertifikat, ochiq",
+        "legal_en": "Legal English"
+      },
+      "types": { "mcq": "Variantli", "open": "Ochiq javobli" },
+      "active": "Faol",
+      "inactive": "Nofaol",
+      "readOnly": "Faqat oʻqish",
+      "columns": {
+        "text": "Savol",
+        "topic": "Mavzu",
+        "bank": "Bank",
+        "type": "Turi",
+        "status": "Holati",
+        "actions": "Amallar"
+      },
+      "edit": "Tahrirlash",
+      "editLabel": "Savolni tahrirlash: {id}",
+      "previous": "Oldingi",
+      "next": "Keyingi",
+      "retry": "Qayta urinish",
+      "emptyTitle": "Savollar topilmadi",
+      "emptyDescription": "Filtrlarni oʻzgartiring yoki savol yarating.",
+      "errorTitle": "Savollarni yuklab boʻlmadi",
+      "errorDescription": "Ulanishni tekshirib, qayta urinib koʻring.",
+      "forbiddenTitle": "Ruxsat yoʻq",
+      "forbiddenDescription": "Hisobingiz savollarni boshqara olmaydi.",
+      "form": {
+        "close": "Yopish",
+        "createTitle": "Yangi savol",
+        "editTitle": "Savolni tahrirlash",
+        "description": "Matn oʻzbek tilida majburiy. Rus va ingliz tillari ixtiyoriy.",
+        "editWarning": "Toʻgʻri javob yoki variantlarni oʻzgartirsangiz, oldingi urinishlar tahlili ham oʻzgaradi.",
+        "id": "Identifikator",
+        "idHelp": "Ixtiyoriy. Boʻsh qoldirsangiz, avtomatik beriladi.",
+        "topic": "Mavzu",
+        "bank": "Bank",
+        "type": "Turi",
+        "scenarioSetId": "Stsenariy toʻplami identifikatori",
+        "scenarioText": "Stsenariy",
+        "text": "Savol",
+        "option": "{number}-variant",
+        "displayAnswer": "Tekshiruvdan keyin koʻrsatiladigan javob",
+        "displayAnswerHelp": "Ixtiyoriy.",
+        "explanation": "Izoh",
+        "correct": "Toʻgʻri variant",
+        "acceptedAnswers": "Qabul qilinadigan javoblar",
+        "acceptedAnswersHelp": "Har qatorda bitta javob, {max} tagacha.",
+        "active": "Faol",
+        "cancel": "Bekor qilish",
+        "submit": "Saqlash",
+        "saved": "Savol saqlandi",
+        "errors": {
+          "id": "64 belgigacha harf, raqam, defis yoki pastki chiziq. le_ old qoʻshimchasi band.",
+          "topic": "Mavzuni tanlang.",
+          "text": "Oʻzbekcha matnni kiriting, 5000 belgigacha.",
+          "options": "Toʻrtala variantni oʻzbek tilida toʻldiring, har biri 1000 belgigacha.",
+          "acceptedAnswers": "1 dan 20 gacha javob kiriting, har biri 300 belgigacha.",
+          "displayAnswer": "Oʻzbekcha variantni kiriting, 1000 belgigacha.",
+          "explanation": "Oʻzbekcha variantni kiriting, 10 000 belgigacha.",
+          "scenarioSetId": "Stsenariy toʻplami identifikatorini kiriting, 64 belgigacha.",
+          "scenarioText": "Oʻzbekcha stsenariyni kiriting, 20 000 belgigacha.",
+          "conflict": "Bunday identifikatorli savol allaqachon bor.",
+          "validation": "Maydonlarni tekshirib, qayta urinib koʻring.",
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Savolni saqlab boʻlmadi. Qayta urinib koʻring."
+        }
+      },
+      "delete": {
+        "open": "Oʻchirish",
+        "openLabel": "Savolni oʻchirish: {id}",
+        "title": "{id} savoli oʻchirilsinmi?",
+        "description": "Savol testlardan olib tashlanadi. Oldingi urinishlar natijalari saqlanadi.",
+        "confirm": "Oʻchirish",
+        "cancel": "Yopish",
+        "done": "Savol oʻchirildi",
+        "errors": {
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Savolni oʻchirib boʻlmadi. Qayta urinib koʻring."
+        }
+      },
+      "import": {
+        "open": "Import",
+        "close": "Yopish",
+        "title": "Savollarni import qilish",
+        "description": "Shu yerdan eksport qilingan JSON faylni tanlang. Tasdiqlamaguncha hech narsa saqlanmaydi.",
+        "fileLabel": "Savollar bilan JSON fayl",
+        "choose": "Fayl tanlash",
+        "chooseOther": "Boshqa fayl tanlash",
+        "noFile": "Fayl tanlanmagan",
+        "checking": "Fayl tekshirilmoqda",
+        "cancel": "Bekor qilish",
+        "confirm": "Import qilish",
+        "done": "Import qilindi: {create} ta yangi, {update} ta yangilandi",
+        "summary": { "create": "Yangi", "update": "Yangilanadi", "unchanged": "Oʻzgarmagan" },
+        "errorsTitle": "Xatolar: {count} ta. Faylni tuzatib, qayta tanlang.",
+        "errorsList": "Import xatolari",
+        "errorRow": "{row}-element, {path}: {message}",
+        "errorsMore": "Yana {count} ta xato.",
+        "fileErrors": {
+          "tooLarge": "Fayl 5 MB dan katta.",
+          "badJson": "Fayl savollar roʻyxati boʻlgan yaroqli JSON emas.",
+          "noItems": "Faylda savol yoʻq.",
+          "tooMany": "Faylda 2000 tadan ortiq savol bor."
+        },
+        "errors": {
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "rateLimited": "Importlar juda koʻp. Biroz kutib, qayta urinib koʻring.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "validation": "Server faylni qabul qilmadi.",
+          "generic": "Import qilib boʻlmadi. Qayta urinib koʻring."
+        }
+      },
+      "export": {
+        "open": "Eksport",
+        "done": "Fayl yuklab olindi",
+        "errors": {
+          "forbidden": "Sizda bu amalga ruxsat yoʻq.",
+          "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+          "generic": "Eksport qilib boʻlmadi. Qayta urinib koʻring."
+        }
+      }
+    },
     "metaTitle": "Admin panel",
     "navLabel": "Admin boʻlimlari",
     "openMenu": "Admin menyusini ochish",
@@ -985,6 +1248,202 @@
           "network": "Ulanish yoʻq. Qayta urinib koʻring.",
           "generic": "Amalni bajarib boʻlmadi. Qayta urinib koʻring."
         }
+      }
+    },
+    "content": {
+      "position": "№",
+      "actions": "Amallar",
+      "edit": "Tahrirlash",
+      "editItem": "Tahrirlash: {name}",
+      "moveUp": "Yuqoriga siljitish: {name}",
+      "moveDown": "Pastga siljitish: {name}",
+      "save": "Saqlash",
+      "cancel": "Bekor qilish",
+      "close": "Yopish",
+      "retry": "Qayta urinish",
+      "errorTitle": "Roʻyxatni yuklab boʻlmadi",
+      "errorDescription": "Ulanishni tekshirib, qayta urinib koʻring.",
+      "forbiddenTitle": "Ruxsat yoʻq",
+      "forbiddenDescription": "Hisobingiz bu boʻlimni boshqara olmaydi.",
+      "created": "Yozuv qoʻshildi",
+      "saved": "Oʻzgarishlar saqlandi",
+      "deleted": "Yozuv oʻchirildi",
+      "localized": "{field} ({locale})",
+      "i18nHint": "Oʻzbekcha matn majburiy. Ruscha va inglizcha boʻsh boʻlsa, oʻzbekcha koʻrsatiladi.",
+      "fieldErrors": {
+        "required": "Bu maydonni toʻldiring.",
+        "tooLong": "Matn juda uzun.",
+        "number": "Ruxsat etilgan oraliqdagi butun son kiriting.",
+        "invalid": "Qiymatni tekshiring."
+      },
+      "errors": {
+        "validation": "Maydonlarni tekshirib, qayta urinib koʻring.",
+        "forbidden": "Bu amal uchun ruxsat yoʻq.",
+        "conflict": "Bunday yozuv allaqachon mavjud.",
+        "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+        "rateLimited": "Soʻrovlar koʻp. Biroz kutib, qayta urinib koʻring.",
+        "generic": "Amalni bajarib boʻlmadi. Qayta urinib koʻring."
+      },
+      "delete": {
+        "open": "Oʻchirish: {name}",
+        "title": "«{name}» oʻchirilsinmi?",
+        "description": "Yozuv saytdan olib tashlanadi. Buni bekor qilib boʻlmaydi.",
+        "confirm": "Oʻchirish",
+        "cancel": "Bekor qilish"
+      }
+    },
+    "videos": {
+      "title": "Videolar",
+      "add": "Video qoʻshish",
+      "newTitle": "Yangi video",
+      "editTitle": "Videoni tahrirlash",
+      "emptyTitle": "Videolar hali yoʻq",
+      "emptyDescription": "Birinchi videoni qoʻshing.",
+      "columns": { "title": "Nomi", "topic": "Mavzu", "youtube": "YouTube ID" },
+      "fields": { "title": "Nomi", "topicId": "Mavzu ID", "url": "YouTube havolasi" }
+    },
+    "cheatsheet": {
+      "title": "Shpargalka",
+      "add": "Qator qoʻshish",
+      "newTitle": "Yangi qator",
+      "editTitle": "Qatorni tahrirlash",
+      "emptyTitle": "Shpargalka boʻsh",
+      "emptyDescription": "Birinchi qatorni qoʻshing.",
+      "columns": { "topic": "Mavzu", "metric": "Koʻrsatkich" },
+      "fields": { "topic": "Mavzu", "metric": "Koʻrsatkich", "rule": "Qoida" }
+    },
+    "laws": {
+      "title": "Qonunlar",
+      "add": "Qonun qoʻshish",
+      "newTitle": "Yangi qonun",
+      "editTitle": "Qonunni tahrirlash",
+      "emptyTitle": "Qonunlar hali yoʻq",
+      "emptyDescription": "Birinchi qonunni qoʻshing.",
+      "columns": { "number": "Raqami", "title": "Nomi", "url": "Havola" },
+      "fields": { "number": "Raqami", "title": "Nomi", "url": "Havola (https)" }
+    },
+    "consulting": {
+      "title": "Maslahat holatlari",
+      "add": "Holat qoʻshish",
+      "newTitle": "Yangi holat",
+      "editTitle": "Holatni tahrirlash",
+      "emptyTitle": "Holatlar hali yoʻq",
+      "emptyDescription": "Birinchi holatni qoʻshing.",
+      "columns": { "badge": "Belgi", "title": "Nomi" },
+      "fields": { "badge": "Belgi", "title": "Nomi", "solution": "Yechim" }
+    },
+    "legalEnglish": {
+      "title": "Legal English",
+      "tabs": { "terms": "Atamalar", "collocations": "Birikmalar" },
+      "terms": {
+        "title": "Atamalar",
+        "add": "Atama qoʻshish",
+        "newTitle": "Yangi atama",
+        "editTitle": "Atamani tahrirlash",
+        "emptyTitle": "Atamalar hali yoʻq",
+        "emptyDescription": "Birinchi atamani qoʻshing.",
+        "columns": { "en": "Inglizcha", "translation": "Tarjima", "category": "Turkum" },
+        "fields": {
+          "en": "Inglizcha atama",
+          "translation": "Tarjima",
+          "category": "Turkum",
+          "example": "Misol"
+        }
+      },
+      "collocations": {
+        "title": "Birikmalar",
+        "add": "Birikma qoʻshish",
+        "newTitle": "Yangi birikma",
+        "editTitle": "Birikmani tahrirlash",
+        "emptyTitle": "Birikmalar hali yoʻq",
+        "emptyDescription": "Birinchi birikmani qoʻshing.",
+        "columns": { "phrase": "Ibora", "meaning": "Maʼnosi" },
+        "fields": { "phrase": "Ibora", "meaning": "Maʼnosi" }
+      }
+    },
+    "landingPages": {
+      "title": "Landing sahifalar",
+      "editTitle": "Sahifani tahrirlash",
+      "emptyTitle": "Sahifalar topilmadi",
+      "emptyDescription": "Landing sahifalar hali sozlanmagan.",
+      "columns": { "slug": "Sahifa", "title": "Sarlavha", "updated": "Yangilangan" },
+      "fields": {
+        "title": "Brauzer sarlavhasi",
+        "description": "Meta tavsif",
+        "keywords": "Kalit soʻzlar",
+        "pill": "Sarlavha ustidagi belgi",
+        "h1": "Sarlavha",
+        "lead": "Kirish matni",
+        "heading": "Blok sarlavhasi",
+        "body": "Blok matni"
+      },
+      "blocks": "Matn bloklari",
+      "blockTitle": "{number}-blok",
+      "addBlock": "Blok qoʻshish",
+      "moveBlockUp": "{number}-blokni yuqoriga siljitish",
+      "moveBlockDown": "{number}-blokni pastga siljitish",
+      "removeBlock": "{number}-blokni oʻchirish"
+    },
+    "shop": {
+      "title": "Doʻkon",
+      "editTitle": "Mahsulotni tahrirlash",
+      "emptyTitle": "Mahsulotlar yoʻq",
+      "emptyDescription": "Mahsulotlar yaratilgach shu yerda paydo boʻladi.",
+      "columns": { "title": "Nomi", "category": "Turkum", "price": "Narxi", "status": "Holat" },
+      "fields": {
+        "category": "Turkum",
+        "title": "Nomi",
+        "description": "Tavsif",
+        "priceUzs": "Narxi (UZS)",
+        "isActive": "Doʻkonda koʻrsatish"
+      },
+      "categories": {
+        "testBazasi": "Test bazasi",
+        "kitob": "Kitob",
+        "hujjat": "Hujjat",
+        "xizmat": "Xizmat",
+        "audio": "Audio"
+      },
+      "priceValue": "{price} UZS",
+      "statusActive": "Koʻrsatiladi",
+      "statusHidden": "Yashirin"
+    },
+    "ticker": {
+      "title": "Yugurma qator",
+      "description": "Qatorlar saytning yuqoridagi lentasida yuradi. 10 tagacha qator.",
+      "lineTitle": "{number}-qator",
+      "text": "Matn {locale}, {number}-qator",
+      "url": "Havola, {number}-qator",
+      "urlHelp": "Ixtiyoriy. https:// bilan boshlanishi kerak.",
+      "addLine": "Qator qoʻshish",
+      "save": "Saqlash",
+      "saved": "Yugurma qator saqlandi",
+      "moveUp": "{number}-qatorni yuqoriga siljitish",
+      "moveDown": "{number}-qatorni pastga siljitish",
+      "removeLine": "{number}-qatorni oʻchirish",
+      "retry": "Qayta urinish",
+      "errorTitle": "Yugurma qatorni yuklab boʻlmadi",
+      "errorDescription": "Ulanishni tekshirib, qayta urinib koʻring.",
+      "forbiddenTitle": "Ruxsat yoʻq",
+      "forbiddenDescription": "Hisobingiz yugurma qatorni boshqara olmaydi.",
+      "fieldErrors": {
+        "required": "Bu maydonni toʻldiring.",
+        "tooLong": "Matn juda uzun.",
+        "url": "https:// bilan boshlanadigan havola kiriting."
+      },
+      "errors": {
+        "validation": "Qatorlarni tekshirib, qayta urinib koʻring.",
+        "forbidden": "Bu amal uchun ruxsat yoʻq.",
+        "network": "Ulanish yoʻq. Qayta urinib koʻring.",
+        "generic": "Amalni bajarib boʻlmadi. Qayta urinib koʻring."
+      },
+      "reset": {
+        "open": "Standartga qaytarish",
+        "title": "Standart qatorlar qaytarilsinmi?",
+        "description": "Sizning qatorlaringiz standart qatorlar bilan almashtiriladi.",
+        "confirm": "Qaytarish",
+        "cancel": "Bekor qilish",
+        "done": "Standart qatorlar qaytarildi"
       }
     },
     "auditLog": {

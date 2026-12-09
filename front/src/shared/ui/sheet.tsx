@@ -34,7 +34,7 @@ export function SheetOverlay({
 }
 
 const sheetContentVariants = cva(
-  'fixed z-50 flex flex-col gap-4 bg-card p-6 text-foreground shadow-popover focus-visible:outline-none',
+  'fixed z-50 flex flex-col gap-4 overflow-y-auto bg-card p-6 text-foreground shadow-popover focus-visible:outline-none',
   {
     variants: {
       side: {
@@ -43,9 +43,14 @@ const sheetContentVariants = cva(
         top: 'inset-x-0 top-0 border-b border-border',
         bottom: 'inset-x-0 bottom-0 rounded-t-card border-t border-border',
       },
+      size: {
+        default: '',
+        wide: 'w-full max-w-2xl',
+      },
     },
     defaultVariants: {
       side: 'right',
+      size: 'default',
     },
   },
 );
@@ -57,6 +62,7 @@ export type SheetContentProps = ComponentProps<typeof DialogPrimitive.Content> &
 
 export function SheetContent({
   side,
+  size,
   closeLabel = 'Close',
   className,
   children,
@@ -65,7 +71,10 @@ export function SheetContent({
   return (
     <DialogPrimitive.Portal>
       <SheetOverlay />
-      <DialogPrimitive.Content className={cn(sheetContentVariants({ side }), className)} {...props}>
+      <DialogPrimitive.Content
+        className={cn(sheetContentVariants({ side, size }), className)}
+        {...props}
+      >
         {children}
         <DialogPrimitive.Close
           aria-label={closeLabel}

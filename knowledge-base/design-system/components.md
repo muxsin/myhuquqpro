@@ -8,7 +8,7 @@ Shared kit in `front/src/shared/ui/`, ported from the owner's reference kit and 
 | ---------- | ---------- |
 | Actions    | `Button` (default, soft, secondary, accent, destructive, ghost, outline, link; sizes lg 46, default 40, sm 32, icon variants; `loading` keeps width; off = `aria-disabled` + reason tooltip) |
 | Fields     | `TextField` (floating label, 48px), `PasswordField`, `TextAreaField`, `Select`, `SelectField`, `Checkbox`, `SearchInput` (debounced 500 ms), `Input` |
-| Switching  | `Tabs`, `SegmentedControl`, `DropdownMenu`, `Popover`, `Tooltip`, `Sheet` |
+| Switching  | `Tabs`, `LocaleTabs` (one panel per locale for uz/ru/en form fields), `SegmentedControl`, `DropdownMenu`, `Popover`, `Tooltip`, `Sheet` (`size="wide"` for admin edit forms), `MoveButtons` (up/down icon pair for ordered lists; caller supplies both `aria-label`s) |
 | Data       | `Card`, `Badge` (success, warning, destructive, info, neutral, accent, solid), `Progress`, `DataTable` + `DataTablePagination` (admin), `TruncatedText`, `DetailList`, `Avatar`, `Separator` |
 | Feedback   | `Toaster` (sonner), `Dialog`, `AlertDialog`, `ConfirmDialog`, `FormError`, `EmptyState`, `ErrorState`, `Skeleton` |
 | Admin shell| `Sidebar`, `Toolbar`, `FilterPanel` |

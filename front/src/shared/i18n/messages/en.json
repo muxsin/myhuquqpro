@@ -820,6 +820,269 @@
     }
   },
   "admin": {
+    "localeNames": { "uz": "Oʻzbekcha", "ru": "Русский", "en": "English" },
+    "topics": {
+      "title": "Topics",
+      "create": "New topic",
+      "columns": {
+        "sort": "Order",
+        "name": "Name",
+        "id": "Id",
+        "questions": "Questions",
+        "lectures": "Lectures",
+        "actions": "Actions"
+      },
+      "edit": "Edit",
+      "editLabel": "Edit topic {name}",
+      "retry": "Try again",
+      "emptyTitle": "No topics yet",
+      "emptyDescription": "Create the first topic to add questions and lectures.",
+      "errorTitle": "Could not load topics",
+      "errorDescription": "Check your connection and try again.",
+      "forbiddenTitle": "No access",
+      "forbiddenDescription": "Your account cannot manage topics.",
+      "form": {
+        "close": "Close",
+        "createTitle": "New topic",
+        "editTitle": "Edit topic",
+        "intro": "Name and description are required in Uzbek. Russian and English are optional.",
+        "id": "Id",
+        "idHelp": "Lowercase letters, digits and underscores. Cannot be changed later.",
+        "sort": "Order",
+        "icon": "Icon name",
+        "iconHelp": "Lowercase words joined by hyphens, for example scale or book-open.",
+        "name": "Name",
+        "description": "Description",
+        "cancel": "Cancel",
+        "submit": "Save",
+        "saved": "Topic saved",
+        "errors": {
+          "id": "Use 1 to 40 lowercase letters, digits or underscores.",
+          "sort": "Enter a whole number from 1 to 10,000.",
+          "icon": "Use lowercase words joined by hyphens, up to 40 characters.",
+          "name": "Enter the Uzbek name, up to 200 characters.",
+          "description": "Enter the Uzbek description, up to 1,000 characters.",
+          "conflict": "A topic with this id already exists.",
+          "validation": "Check the fields and try again.",
+          "forbidden": "You are not allowed to do this.",
+          "network": "No connection. Try again.",
+          "generic": "Could not save the topic. Try again."
+        }
+      },
+      "delete": {
+        "open": "Delete",
+        "openLabel": "Delete topic {name}",
+        "title": "Delete the topic {name}?",
+        "description": "The topic is removed from the site. This cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Close",
+        "done": "Topic deleted",
+        "errors": {
+          "conflict": "The topic still has questions or lectures. Move or delete them first.",
+          "forbidden": "You are not allowed to do this.",
+          "network": "No connection. Try again.",
+          "generic": "Could not delete the topic. Try again."
+        }
+      }
+    },
+    "lectures": {
+      "title": "Lectures",
+      "create": "New lecture",
+      "topicFilter": "Topic",
+      "columns": { "position": "Order", "heading": "Heading", "actions": "Actions" },
+      "moveUp": "Move up: {heading}",
+      "moveDown": "Move down: {heading}",
+      "edit": "Edit",
+      "editLabel": "Edit lecture {heading}",
+      "retry": "Try again",
+      "emptyTitle": "No lectures in this topic",
+      "emptyDescription": "Create the first lecture for this topic.",
+      "noTopicsTitle": "No topics yet",
+      "noTopicsDescription": "Create a topic first, then add lectures to it.",
+      "errorTitle": "Could not load lectures",
+      "errorDescription": "Check your connection and try again.",
+      "forbiddenTitle": "No access",
+      "forbiddenDescription": "Your account cannot manage lectures.",
+      "form": {
+        "close": "Close",
+        "createTitle": "New lecture",
+        "editTitle": "Edit lecture",
+        "description": "Heading and text are required in Uzbek. Russian and English are optional.",
+        "heading": "Heading",
+        "body": "Text",
+        "bodyHelp": "Markdown.",
+        "cancel": "Cancel",
+        "submit": "Save",
+        "saved": "Lecture saved",
+        "retry": "Try again",
+        "loadErrorTitle": "Could not load the lecture",
+        "loadErrorDescription": "Check your connection and try again.",
+        "errors": {
+          "heading": "Enter the Uzbek heading, up to 300 characters.",
+          "body": "Enter the Uzbek text, up to 100,000 characters.",
+          "validation": "Check the fields and try again.",
+          "forbidden": "You are not allowed to do this.",
+          "network": "No connection. Try again.",
+          "generic": "Could not save the lecture. Try again."
+        }
+      },
+      "delete": {
+        "open": "Delete",
+        "openLabel": "Delete lecture {heading}",
+        "title": "Delete the lecture {heading}?",
+        "description": "The lecture is removed from the course. This cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Close",
+        "done": "Lecture deleted",
+        "errors": {
+          "forbidden": "You are not allowed to do this.",
+          "network": "No connection. Try again.",
+          "generic": "Could not delete the lecture. Try again."
+        }
+      },
+      "reorder": {
+        "errors": {
+          "stale": "The list changed. It was refreshed, try again.",
+          "network": "No connection. Try again.",
+          "generic": "Could not change the order. Try again."
+        }
+      }
+    },
+    "questions": {
+      "title": "Questions",
+      "create": "New question",
+      "search": "Search questions",
+      "clearSearch": "Clear search",
+      "filterAll": "All",
+      "filters": { "topic": "Topic", "bank": "Bank", "type": "Type", "status": "Status" },
+      "banks": {
+        "practice": "Practice",
+        "cert_y1": "Certificate, part 1",
+        "cert_y2": "Certificate, part 2",
+        "cert_open": "Certificate, open",
+        "legal_en": "Legal English"
+      },
+      "types": { "mcq": "Multiple choice", "open": "Open answer" },
+      "active": "Active",
+      "inactive": "Inactive",
+      "readOnly": "Read-only",
+      "columns": {
+        "text": "Question",
+        "topic": "Topic",
+        "bank": "Bank",
+        "type": "Type",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "edit": "Edit",
+      "editLabel": "Edit question {id}",
+      "previous": "Previous",
+      "next": "Next",
+      "retry": "Try again",
+      "emptyTitle": "No questions found",
+      "emptyDescription": "Change the filters or create a question.",
+      "errorTitle": "Could not load questions",
+      "errorDescription": "Check your connection and try again.",
+      "forbiddenTitle": "No access",
+      "forbiddenDescription": "Your account cannot manage questions.",
+      "form": {
+        "close": "Close",
+        "createTitle": "New question",
+        "editTitle": "Edit question",
+        "description": "Text is required in Uzbek. Russian and English are optional.",
+        "editWarning": "Changing the answer key or the options changes how past attempts are reviewed.",
+        "id": "Id",
+        "idHelp": "Optional. Leave empty to generate one.",
+        "topic": "Topic",
+        "bank": "Bank",
+        "type": "Type",
+        "scenarioSetId": "Scenario set id",
+        "scenarioText": "Scenario",
+        "text": "Question",
+        "option": "Option {number}",
+        "displayAnswer": "Answer shown after checking",
+        "displayAnswerHelp": "Optional.",
+        "explanation": "Explanation",
+        "correct": "Correct option",
+        "acceptedAnswers": "Accepted answers",
+        "acceptedAnswersHelp": "One answer per line, up to {max}.",
+        "active": "Active",
+        "cancel": "Cancel",
+        "submit": "Save",
+        "saved": "Question saved",
+        "errors": {
+          "id": "Use up to 64 letters, digits, hyphens or underscores. The prefix le_ is reserved.",
+          "topic": "Choose a topic.",
+          "text": "Enter the Uzbek text, up to 5,000 characters.",
+          "options": "Fill in all four options in Uzbek, up to 1,000 characters each.",
+          "acceptedAnswers": "Enter 1 to 20 answers, up to 300 characters each.",
+          "displayAnswer": "Enter the Uzbek version, up to 1,000 characters.",
+          "explanation": "Enter the Uzbek version, up to 10,000 characters.",
+          "scenarioSetId": "Enter the scenario set id, up to 64 characters.",
+          "scenarioText": "Enter the Uzbek scenario, up to 20,000 characters.",
+          "conflict": "A question with this id already exists.",
+          "validation": "Check the fields and try again.",
+          "forbidden": "You are not allowed to do this.",
+          "network": "No connection. Try again.",
+          "generic": "Could not save the question. Try again."
+        }
+      },
+      "delete": {
+        "open": "Delete",
+        "openLabel": "Delete question {id}",
+        "title": "Delete question {id}?",
+        "description": "The question is removed from tests. Past attempts keep their results.",
+        "confirm": "Delete",
+        "cancel": "Close",
+        "done": "Question deleted",
+        "errors": {
+          "forbidden": "You are not allowed to do this.",
+          "network": "No connection. Try again.",
+          "generic": "Could not delete the question. Try again."
+        }
+      },
+      "import": {
+        "open": "Import",
+        "close": "Close",
+        "title": "Import questions",
+        "description": "Choose a JSON file exported from here. Nothing is saved until you confirm.",
+        "fileLabel": "JSON file with questions",
+        "choose": "Choose file",
+        "chooseOther": "Choose another file",
+        "noFile": "No file chosen",
+        "checking": "Checking the file",
+        "cancel": "Cancel",
+        "confirm": "Import",
+        "done": "Imported: {create} new, {update} updated",
+        "summary": { "create": "New", "update": "Updated", "unchanged": "Unchanged" },
+        "errorsTitle": "{count} errors. Fix the file and choose it again.",
+        "errorsList": "Import errors",
+        "errorRow": "Item {row}, {path}: {message}",
+        "errorsMore": "And {count} more errors.",
+        "fileErrors": {
+          "tooLarge": "The file is larger than 5 MB.",
+          "badJson": "The file is not valid JSON with a list of questions.",
+          "noItems": "The file has no questions.",
+          "tooMany": "The file has more than 2,000 questions."
+        },
+        "errors": {
+          "forbidden": "You are not allowed to do this.",
+          "rateLimited": "Too many imports. Wait a while and try again.",
+          "network": "No connection. Try again.",
+          "validation": "The server rejected the file.",
+          "generic": "Could not import. Try again."
+        }
+      },
+      "export": {
+        "open": "Export",
+        "done": "File downloaded",
+        "errors": {
+          "forbidden": "You are not allowed to do this.",
+          "network": "No connection. Try again.",
+          "generic": "Could not export. Try again."
+        }
+      }
+    },
     "metaTitle": "Admin panel",
     "navLabel": "Admin sections",
     "openMenu": "Open admin menu",
@@ -985,6 +1248,202 @@
           "network": "No connection. Try again.",
           "generic": "The action failed. Try again."
         }
+      }
+    },
+    "content": {
+      "position": "No.",
+      "actions": "Actions",
+      "edit": "Edit",
+      "editItem": "Edit {name}",
+      "moveUp": "Move up: {name}",
+      "moveDown": "Move down: {name}",
+      "save": "Save",
+      "cancel": "Cancel",
+      "close": "Close",
+      "retry": "Try again",
+      "errorTitle": "Could not load the list",
+      "errorDescription": "Check your connection and try again.",
+      "forbiddenTitle": "No access",
+      "forbiddenDescription": "Your account cannot manage this content.",
+      "created": "Item added",
+      "saved": "Changes saved",
+      "deleted": "Item deleted",
+      "localized": "{field} ({locale})",
+      "i18nHint": "Uzbek is required. Empty Russian and English fields show the Uzbek text.",
+      "fieldErrors": {
+        "required": "Fill in this field.",
+        "tooLong": "The text is too long.",
+        "number": "Enter a whole number in the allowed range.",
+        "invalid": "Check this value."
+      },
+      "errors": {
+        "validation": "Check the fields and try again.",
+        "forbidden": "You do not have permission for this action.",
+        "conflict": "This item already exists.",
+        "network": "No connection. Try again.",
+        "rateLimited": "Too many requests. Wait a moment and try again.",
+        "generic": "Could not complete the action. Try again."
+      },
+      "delete": {
+        "open": "Delete {name}",
+        "title": "Delete {name}?",
+        "description": "The item is removed from the site. This cannot be undone.",
+        "confirm": "Delete",
+        "cancel": "Cancel"
+      }
+    },
+    "videos": {
+      "title": "Videos",
+      "add": "Add video",
+      "newTitle": "New video",
+      "editTitle": "Edit video",
+      "emptyTitle": "No videos yet",
+      "emptyDescription": "Add the first video.",
+      "columns": { "title": "Title", "topic": "Topic", "youtube": "YouTube ID" },
+      "fields": { "title": "Title", "topicId": "Topic ID", "url": "YouTube link" }
+    },
+    "cheatsheet": {
+      "title": "Cheatsheet",
+      "add": "Add row",
+      "newTitle": "New row",
+      "editTitle": "Edit row",
+      "emptyTitle": "The cheatsheet is empty",
+      "emptyDescription": "Add the first row.",
+      "columns": { "topic": "Topic", "metric": "Metric" },
+      "fields": { "topic": "Topic", "metric": "Metric", "rule": "Rule" }
+    },
+    "laws": {
+      "title": "Laws",
+      "add": "Add law",
+      "newTitle": "New law",
+      "editTitle": "Edit law",
+      "emptyTitle": "No laws yet",
+      "emptyDescription": "Add the first law.",
+      "columns": { "number": "Number", "title": "Title", "url": "Link" },
+      "fields": { "number": "Number", "title": "Title", "url": "Link (https)" }
+    },
+    "consulting": {
+      "title": "Consulting cases",
+      "add": "Add case",
+      "newTitle": "New case",
+      "editTitle": "Edit case",
+      "emptyTitle": "No cases yet",
+      "emptyDescription": "Add the first case.",
+      "columns": { "badge": "Badge", "title": "Title" },
+      "fields": { "badge": "Badge", "title": "Title", "solution": "Solution" }
+    },
+    "legalEnglish": {
+      "title": "Legal English",
+      "tabs": { "terms": "Terms", "collocations": "Collocations" },
+      "terms": {
+        "title": "Terms",
+        "add": "Add term",
+        "newTitle": "New term",
+        "editTitle": "Edit term",
+        "emptyTitle": "No terms yet",
+        "emptyDescription": "Add the first term.",
+        "columns": { "en": "English", "translation": "Translation", "category": "Category" },
+        "fields": {
+          "en": "English term",
+          "translation": "Translation",
+          "category": "Category",
+          "example": "Example"
+        }
+      },
+      "collocations": {
+        "title": "Collocations",
+        "add": "Add collocation",
+        "newTitle": "New collocation",
+        "editTitle": "Edit collocation",
+        "emptyTitle": "No collocations yet",
+        "emptyDescription": "Add the first collocation.",
+        "columns": { "phrase": "Phrase", "meaning": "Meaning" },
+        "fields": { "phrase": "Phrase", "meaning": "Meaning" }
+      }
+    },
+    "landingPages": {
+      "title": "Landing pages",
+      "editTitle": "Edit page",
+      "emptyTitle": "No pages found",
+      "emptyDescription": "The landing pages are not set up yet.",
+      "columns": { "slug": "Page", "title": "Title", "updated": "Updated" },
+      "fields": {
+        "title": "Title tag",
+        "description": "Meta description",
+        "keywords": "Keywords",
+        "pill": "Label above the heading",
+        "h1": "Heading",
+        "lead": "Lead text",
+        "heading": "Block heading",
+        "body": "Block text"
+      },
+      "blocks": "Text blocks",
+      "blockTitle": "Block {number}",
+      "addBlock": "Add block",
+      "moveBlockUp": "Move block {number} up",
+      "moveBlockDown": "Move block {number} down",
+      "removeBlock": "Remove block {number}"
+    },
+    "shop": {
+      "title": "Shop",
+      "editTitle": "Edit item",
+      "emptyTitle": "No shop items",
+      "emptyDescription": "Shop items appear here once they exist.",
+      "columns": { "title": "Title", "category": "Category", "price": "Price", "status": "Status" },
+      "fields": {
+        "category": "Category",
+        "title": "Title",
+        "description": "Description",
+        "priceUzs": "Price (UZS)",
+        "isActive": "Show in the shop"
+      },
+      "categories": {
+        "testBazasi": "Test bank",
+        "kitob": "Book",
+        "hujjat": "Document",
+        "xizmat": "Service",
+        "audio": "Audio"
+      },
+      "priceValue": "{price} UZS",
+      "statusActive": "Shown",
+      "statusHidden": "Hidden"
+    },
+    "ticker": {
+      "title": "Ticker",
+      "description": "Lines scroll in the strip above the site. Up to 10 lines.",
+      "lineTitle": "Line {number}",
+      "text": "Text {locale}, line {number}",
+      "url": "Link, line {number}",
+      "urlHelp": "Optional. Must start with https://",
+      "addLine": "Add line",
+      "save": "Save",
+      "saved": "Ticker saved",
+      "moveUp": "Move line {number} up",
+      "moveDown": "Move line {number} down",
+      "removeLine": "Remove line {number}",
+      "retry": "Try again",
+      "errorTitle": "Could not load the ticker",
+      "errorDescription": "Check your connection and try again.",
+      "forbiddenTitle": "No access",
+      "forbiddenDescription": "Your account cannot manage the ticker.",
+      "fieldErrors": {
+        "required": "Fill in this field.",
+        "tooLong": "The text is too long.",
+        "url": "Enter a link that starts with https://"
+      },
+      "errors": {
+        "validation": "Check the lines and try again.",
+        "forbidden": "You do not have permission for this action.",
+        "network": "No connection. Try again.",
+        "generic": "Could not complete the action. Try again."
+      },
+      "reset": {
+        "open": "Restore defaults",
+        "title": "Restore the default ticker?",
+        "description": "Your lines are replaced by the default ones.",
+        "confirm": "Restore",
+        "cancel": "Cancel",
+        "done": "Defaults restored"
       }
     },
     "auditLog": {
