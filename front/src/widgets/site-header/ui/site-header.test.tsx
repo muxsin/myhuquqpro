@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import type * as NextNavigationModule from 'next/navigation';
@@ -87,6 +87,8 @@ describe('SiteHeader', () => {
     expect(screen.getByRole('link', { name: 'Kirish' })).toHaveAttribute('href', '/kirish');
     expect(screen.queryByRole('link', { name: 'Bepul' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'PRO' })).not.toBeInTheDocument();
+    expect(screen.queryByText('120')).not.toBeInTheDocument();
+    expect(screen.queryByText('Stajyor')).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Media' }));
     expect(await screen.findByRole('menuitem', { name: uzMessages.nav.videos })).toHaveAttribute(
@@ -141,10 +143,13 @@ describe('SiteHeader', () => {
 
     const accountTrigger = screen.getByRole('button', { name: 'Ali' });
     expect(screen.getByRole('link', { name: 'Bepul' })).toHaveAttribute('href', '/pro');
+    expect(screen.getByText('120').parentElement).toHaveClass('hidden', 'md:inline-flex');
+    expect(screen.getByText('Stajyor').parentElement).toHaveClass('hidden', 'xl:inline-flex');
     await user.click(accountTrigger);
 
-    expect(await screen.findByText('120')).toBeInTheDocument();
-    expect(screen.getByText('Stajyor')).toBeInTheDocument();
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText('120')).toBeInTheDocument();
+    expect(within(menu).getByText('Stajyor')).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: uzMessages.nav.profile })).toHaveAttribute(
       'href',
       '/profil',

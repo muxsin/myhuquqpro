@@ -94,7 +94,7 @@ export function SiteHeader() {
   return (
     <header className="mx-auto w-full max-w-content px-4 pt-3 md:px-6 md:pt-4 lg:px-8">
       <div className="flex h-16 items-center justify-between gap-3 rounded-card border border-border bg-card px-4 md:px-5">
-        <div className="flex items-center gap-4 lg:gap-6">
+        <div className="flex min-w-0 items-center gap-4">
           <Logo href={ROUTES.home} />
 
           <nav aria-label={t('mainLabel')} className="hidden items-center gap-1 lg:flex">
@@ -106,7 +106,7 @@ export function SiteHeader() {
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'rounded-pill px-3 py-1.5 text-body2-m whitespace-nowrap transition-colors duration-300 ease-out',
+                    'rounded-pill px-2.5 py-1.5 text-body2-m whitespace-nowrap transition-colors duration-300 ease-out xl:px-3',
                     'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
                     active
                       ? 'bg-primary-soft text-primary-soft-foreground'
@@ -123,7 +123,7 @@ export function SiteHeader() {
                 <button
                   type="button"
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-pill px-3 py-1.5 text-body2-m whitespace-nowrap transition-colors duration-300 ease-out',
+                    'inline-flex items-center gap-1 rounded-pill px-2.5 py-1.5 text-body2-m whitespace-nowrap transition-colors duration-300 ease-out xl:px-3',
                     'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
                     isMediaActive
                       ? 'bg-primary-soft text-primary-soft-foreground'
@@ -148,7 +148,7 @@ export function SiteHeader() {
                 <button
                   type="button"
                   className={cn(
-                    'inline-flex items-center gap-1 rounded-pill px-3 py-1.5 text-body2-m whitespace-nowrap transition-colors duration-300 ease-out',
+                    'inline-flex items-center gap-1 rounded-pill px-2.5 py-1.5 text-body2-m whitespace-nowrap transition-colors duration-300 ease-out xl:px-3',
                     'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
                     isMoreActive
                       ? 'bg-primary-soft text-primary-soft-foreground'
@@ -170,7 +170,7 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <LanguageSwitch size="sm" className="hidden sm:inline-flex" />
 
           {isLoading ? (
@@ -179,6 +179,19 @@ export function SiteHeader() {
             </div>
           ) : user ? (
             <>
+              <CoinBalance
+                coins={user.coins}
+                size="sm"
+                variant="soft"
+                className="hidden md:inline-flex"
+              />
+              <RankBadge
+                icon={user.rank.icon}
+                label={user.rank.label}
+                size="sm"
+                variant="neutral"
+                className="hidden xl:inline-flex"
+              />
               <Link
                 href={ROUTES.pro}
                 className="hidden rounded-pill focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:inline-flex"
@@ -187,7 +200,11 @@ export function SiteHeader() {
               </Link>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="hidden max-w-44 sm:inline-flex">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="hidden max-w-36 sm:inline-flex xl:max-w-44"
+                  >
                     <User className="size-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">{firstName}</span>
                     <ChevronDown className="size-4 shrink-0" aria-hidden="true" />
