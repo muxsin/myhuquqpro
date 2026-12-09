@@ -28,6 +28,7 @@ export type GetArticlesServerOptions = {
   page?: number | undefined;
   size?: number | undefined;
   revalidate?: number | false | undefined;
+  tags?: readonly string[] | undefined;
   signal?: AbortSignal | undefined;
 };
 
@@ -83,7 +84,7 @@ export function getArticlesServer(options: GetArticlesServerOptions): Promise<Ar
     }),
     {
       revalidate: options.revalidate ?? ARTICLES_REVALIDATE_SECONDS,
-      tags: [ARTICLES_CACHE_TAG],
+      tags: options.tags ? [...options.tags] : [ARTICLES_CACHE_TAG],
       locale: options.locale,
       schema: ArticleListResponseSchema,
       signal: options.signal,
