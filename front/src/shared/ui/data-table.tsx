@@ -45,7 +45,12 @@ export function DataTable<TData>({
   }
 
   return (
-    <div className={cn('overflow-x-auto rounded-card border border-border bg-card', className)}>
+    <div
+      className={cn(
+        'relative w-full min-w-0 max-w-full overflow-x-auto rounded-card border border-border bg-card',
+        className,
+      )}
+    >
       <table className="w-full border-collapse text-left">
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>

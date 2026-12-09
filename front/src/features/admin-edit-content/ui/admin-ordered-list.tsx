@@ -151,7 +151,7 @@ export function AdminOrderedList<TItem extends ContentRow>({
         onOpenChange={(open) => {
           if (!open) setSheet(null);
         }}
-        title={editing ? t('editTitle') : t('newTitle')}
+        title={editing || !canCreate ? t('editTitle') : t('newTitle')}
         namespace={namespace}
         fields={config.fields}
         source={editing ? (config.toSource ? config.toSource(editing) : { ...editing }) : null}

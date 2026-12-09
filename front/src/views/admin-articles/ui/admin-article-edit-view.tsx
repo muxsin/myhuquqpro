@@ -1,3 +1,5 @@
+'use client';
+
 import { AdminArticleEditor } from '@/features/admin-edit-article';
 import { ArticleBody } from '@/widgets/article-body';
 
