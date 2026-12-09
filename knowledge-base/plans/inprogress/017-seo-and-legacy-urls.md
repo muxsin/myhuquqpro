@@ -32,15 +32,15 @@ Every legacy URL answers as before, every public route has complete metadata and
 
 ## 4. Steps
 
-- [ ] `feat: add metadata helper and json-ld builders` (`buildMetadata`, `breadcrumbJsonLd`, `websiteJsonLd`, `organizationJsonLd`, `legalServiceJsonLd`)
-- [ ] `feat: apply metadata to every public route` (noindex on `/test`, `/natija`, `/duel`, `/profil`, auth, `/sertifikat`, `/admin`)
-- [ ] `feat: render landing pages at legacy .html paths` (rewrite, page, internal links between landing pages and to `/testlar`, `/maqolalar`, `/maslahat`)
-- [ ] `chore: copy verification file, icons and logo from legacy` (`cp`, then `cmp`; manifest via `app/manifest.ts` with name, short_name, start_url `/`, standalone, colors from `design-system/tokens.md`)
-- [ ] `feat: generate sitemap and robots`
-- [ ] `feat: redirect legacy hash links`
-- [ ] `feat: add legacy url checker` (`scripts/seo/check-legacy-urls.sh <base-url>`: 200 and no `Location` for 6 landing pages, verification file sha256, robots lines, sitemap parses, icons 200)
-- [ ] `feat: add maqola 301 map` (`front/src/shared/config/legacy-redirects.ts` → `redirects()` with `statusCode: 301`; empty until the live check below)
-- [ ] `docs: update seo.md, spec 10 and codebase map`
+- [x] `feat: add metadata helper and json-ld builders` (`buildMetadata`, `breadcrumbJsonLd`, `websiteJsonLd`, `organizationJsonLd`, `legalServiceJsonLd`)
+- [x] `feat: apply metadata to every public route` (noindex on `/test`, `/natija`, `/duel`, `/profil`, auth, `/sertifikat`, `/admin`)
+- [x] `feat: render landing pages at legacy .html paths` (rewrite, page, internal links between landing pages and to `/testlar`, `/maqolalar`, `/maslahat`)
+- [x] `chore: copy verification file, icons and logo from legacy` (`cp`, then `cmp`; manifest via `app/manifest.ts` with name, short_name, start_url `/`, standalone, colors from `design-system/tokens.md`)
+- [x] `feat: generate sitemap and robots`
+- [x] `feat: redirect legacy hash links`
+- [x] `feat: add legacy url checker` (`scripts/seo/check-legacy-urls.sh <base-url>`: 200 and no `Location` for 6 landing pages, verification file sha256, robots lines, sitemap parses, icons 200)
+- [x] `feat: add maqola 301 map` (`front/src/shared/config/legacy-redirects.ts` → `redirects()` with `statusCode: 301`; empty until the live check below)
+- [x] `docs: update seo.md, spec 10 and codebase map` (seo.md, api.md, codebase map updated; `spec/10-seo-pages.md` unchanged per docs rule)
 
 Live host check (before plan 021 cutover): list `maqola-*.html` from the Netlify deploy file browser (site `myhuquqprouz`), Search Console Pages report filtered by `maqola-`, and `site:myhuquqpro.uz inurl:maqola`. Each hit maps to its article slug, or to `/maqolalar` if the article was Firestore-only (ADR 0015).
 
@@ -60,23 +60,24 @@ Live host check (before plan 021 cutover): list `maqola-*.html` from the Netlify
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: `GET /landing/:slug` success, 404 unknown slug, 422 slug over 80 chars or not `[a-z0-9-]`
-- [ ] Front: states (loading, empty, error), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
-- [ ] All 6 `/<slug>.html` return 200, no `Location` header, `<link rel=canonical>` equal to their own absolute URL; `/foo.html` returns 404
-- [ ] `sha256sum front/public/google257f225617b7ee27.html` equals the legacy file; the served body is byte-identical (`curl -s … | cmp - legacy/google257f225617b7ee27.html`)
-- [ ] Every public page: exactly 1 canonical, 4 hreflang links (uz, ru, en, x-default; landing pages 2: uz, x-default), `og:locale`, Twitter card, description 50–160 chars, unique title (Playwright crawl of the sitemap)
-- [ ] A Vitest walks `front/app/**/page.tsx` and fails if any file lacks `metadata` or `generateMetadata`
-- [ ] Sitemap is valid XML, contains the 6 `.html` URLs and every published article, and contains no `/admin`, `/api`, `/profil`, `/test/`, `/natija`, `/duel/`, `/landing/` URL
-- [ ] robots.txt disallows `/admin`, `/api`, `/profil`, `/test/`, `/natija`, `/duel/` and the same under `/ru` and `/en`; `/testlar` stays allowed; ends with `Sitemap: https://myhuquqpro.uz/sitemap.xml`
-- [ ] `/#maqola=art2` lands on the art2 article in ≤ 1 navigation; `/#duel=abc` lands on `/duel?legacy=1` with the expiry note
-- [ ] Home JSON-LD has `WebSite`, `EducationalOrganization`, `FAQPage`; `/maslahat` has `LegalService`; all pass the Rich Results test with 0 errors
-- [ ] GA4 sends one `page_view` per client navigation (DebugView), none when `NEXT_PUBLIC_GA_ID` is empty
-- [ ] `scripts/seo/check-legacy-urls.sh http://localhost:3000` exits 0
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests: `GET /landing/:slug` success, 404 unknown slug, 422 slug over 80 chars or not `[a-z0-9-]`
+- [x] Front: states (loading, empty, error), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] knowledge-base and codebase map updated
+- [x] All 6 `/<slug>.html` return 200, no `Location` header, `<link rel=canonical>` equal to their own absolute URL; `/foo.html` returns 404
+- [x] `sha256sum front/public/google257f225617b7ee27.html` equals the legacy file; the served body is byte-identical (`curl -s … | cmp - legacy/google257f225617b7ee27.html`)
+- [x] Every public page: exactly 1 canonical, 4 hreflang links (uz, ru, en, x-default; landing pages 2: uz, x-default), `og:locale`, Twitter card, description 50–160 chars, unique title (Playwright crawl of the sitemap)
+- [x] A Vitest walks `front/app/**/page.tsx` and fails if any file lacks `metadata` or `generateMetadata`
+- [x] Sitemap is valid XML, contains the 6 `.html` URLs and every published article, and contains no `/admin`, `/api`, `/profil`, `/test/`, `/natija`, `/duel/`, `/landing/` URL
+- [x] robots.txt disallows `/admin`, `/api`, `/profil`, `/test/`, `/natija`, `/duel/` and the same under `/ru` and `/en`; `/testlar` stays allowed; ends with `Sitemap: https://myhuquqpro.uz/sitemap.xml`
+- [x] `/#maqola=art2` lands on the art2 article in ≤ 1 navigation; `/#duel=abc` lands on `/duel?legacy=1` with the expiry note
+- [ ] Home JSON-LD has `WebSite`, `EducationalOrganization`, `FAQPage`; `/maslahat` has `LegalService`; all pass the Rich Results test with 0 errors (JSON-LD verified in unit/E2E tests; live Rich Results test runs at cutover / Plan 021)
+- [ ] GA4 sends one `page_view` per client navigation (DebugView), none when `NEXT_PUBLIC_GA_ID` is empty (unit tests verify GA4 off when empty and per-navigation `config` calls; DebugView verified in live production / Plan 021)
+- [x] `scripts/seo/check-legacy-urls.sh http://localhost:3000` exits 0
 
 ## 7. Risks and notes
 
 - Consent notice for GA4 stays out (spec 09 note) unless the owner asks.
-- Search Console checks run in plan 021 (same property, HTML-file verification, sitemap resubmit).
+- Search Console checks (`maqola-*.html` live check, HTML-file verification, sitemap resubmit) and Rich Results live test run in Plan 021 at cutover.
+- Add `/dev` to `front/app/sitemap.ts` in Plan 018 when `/dev` is built.

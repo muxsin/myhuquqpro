@@ -28,6 +28,7 @@ One table per area. One row per file or folder, one short line of purpose. Group
 | `scripts/verify.sh` | `all` or `changed`: typecheck, lint, tests (related in `changed`), build per existing project; pass stamps in `.git/verify-pass/`, repo lock |
 | `scripts/gate.sh` | Push gate: verify + `npm audit --omit=dev --audit-level=high` + E2E mapped by `front/e2e/spec-map.txt`; `GATE=full git push` runs everything |
 | `scripts/check-push-refs.sh` | Pre-push: pushes to `main` allowed; deleting or rewriting `main` refused |
+| `scripts/seo/check-legacy-urls.sh` | Checks 6 `.html` landings (200, no redirect, canonical), `/foo.html` 404, verification file, `robots.txt`, `sitemap.xml`, manifest, icons |
 | `scripts/lib/verify-common.sh` | Lock, tree hash, stamps, changed files since the last pass |
 | `.github/workflows/ci.yml` | On push to `main`: commitlint on the pushed range; typecheck, lint, build, audit per existing project |
 | `legacy/` | Old static site, frozen; denied to agents |

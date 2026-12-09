@@ -15,20 +15,23 @@
 | `/profil`, `/profil/xatolar`, `/profil/natijalar` | Account | client, noindex |
 | `/sertifikat/[code]` | Certificate check | Dynamic SSR, noindex |
 | `/kirish`, `/royxatdan-otish`, `/parol-tiklash` | Auth | Dynamic SSR, noindex |
-| `/dev` | Owner page frame | Dynamic SSR |
+| `/dev` | Owner page frame | Dynamic SSR (Plan 018) |
+| `/landing/[slug]` | Legacy `.html` rewrite target (uz only, `dynamicParams = false`) | ISR (3600 s, tag `landing:<slug>`) |
 | `/admin/*` | Admin | client, noindex, disallowed |
+| `/[...rest]` | Localized catch-all `notFound()` | Dynamic SSR, noindex |
 
 ## Legacy URLs (must answer 200, same path)
 
-- The 6 landing pages `/<slug>.html`: rendered from `landing_pages` through a rewrite `/:slug.html` → `/landing/:slug`.
+- The 6 landing pages `/<slug>.html`: `next.config.ts` `afterFiles` rewrite `/:slug(<6 slugs>).html` → `/uz/landing/:slug` rendered by `LandingView` from `GET /api/landing/:slug` (ISR 3600 s, tag `landing:<slug>`). `proxy.ts` skips `handleI18nRouting` for `*.html` (keeping CSP + `x-nonce`) and matcher skips static/metadata extensions; unknown `*.html` hits `[...rest]` → 404.
 - `/google257f225617b7ee27.html` byte-identical in `front/public/`.
-- `/robots.txt`, `/sitemap.xml` (generated), `/manifest.webmanifest`, `/favicon.ico`, `/favicon-48x48.png`, `/favicon-192x192.png`, `/apple-touch-icon.png`, `/logo.png`.
-- Hash links on `/`: `#maqola=art1..art3` → article slug (map in `front/src/shared/config/legacy.ts`, slugs from the article seed); `#duel=…` → `/duel` with a note that old links expired. Handled by a tiny client script.
-- Any `maqola-*.html` found on the live host before cutover gets a 301 to its article.
+- `/robots.txt` (`front/app/robots.ts`), `/sitemap.xml` (`front/app/sitemap.ts`), `/manifest.webmanifest` (`front/app/manifest.ts`), `/favicon.ico`, `/favicon-48x48.png`, `/favicon-192x192.png`, `/apple-touch-icon.png`, `/logo.png`.
+- Hash links on `/`: `LegacyHashRedirect` in `HomeView` maps `#maqola=art1|art2|art3` → `/maqolalar/<slug>` (`front/src/shared/config/legacy.ts`), other `#maqola=…` → `/maqolalar`, `#duel`/`#duel=…` → `/duel?legacy=1` (expiry note).
+- Any `maqola-*.html` found on the live host before Plan 021 cutover gets a 301 via `LEGACY_MAQOLA_REDIRECTS` + `buildLegacyRedirects` (`front/src/shared/config/legacy-redirects.ts`) in `next.config.ts` `redirects()`.
+- Live check script: `scripts/seo/check-legacy-urls.sh <base-url>`.
 
 ## Metadata
 
-- Every public page: title, description, canonical, `hreflang` (uz, ru, en, x-default), Open Graph, Twitter card, `og:locale`.
-- JSON-LD: `WebSite` + `EducationalOrganization` on home, `FAQPage` for the FAQ, `Article`/`ScholarlyArticle` + `citation_*` on articles, `BreadcrumbList` on inner pages, `LegalService` on consulting.
-- Sitemap: home, sections, topics, published articles, landing pages, with language alternates and `lastmod`.
-- robots.txt: allow all, disallow `/admin`, `/api`, `/profil`, `/test/`, `/natija`, `/duel/` and the same under `/ru/` and `/en/` (`/testlar` stays allowed); sitemap line.
+- `buildMetadata()` (`front/src/shared/lib/seo/build-metadata.ts`) + `buildPublicPageMetadata()` (`metadata.ts`): title (`<page> — MyHuquqPro.uz`), description, absolute canonical, `alternates.languages` (`uz`, `ru`, `en`, `x-default` → `uz`; landing `.html` `uz` + `x-default`), Open Graph (`og:locale` `uz_UZ`/`ru_RU`/`en_US`, `/logo.png` 512), Twitter `summary`, `robots` (`noindex` on `/test/*`, `/natija/*`, `/duel*`, `/profil*`, `/sertifikat/*`, auth, `/admin/*`, `[...rest]`). Enforced across all `app/**/page.tsx` by `front/app/page-metadata.test.ts`.
+- JSON-LD (`JsonLd` / `serializeJsonLd`, builders in `json-ld-builders.ts`): `WebSite` (`SearchAction` `/?q={search_term_string}`) + `EducationalOrganization` on home; `FAQPage` in `HomeFaq`; `ScholarlyArticle` + `BreadcrumbList` + `citation_*` on articles; `BreadcrumbList` on `/testlar/[topic]`, `/kurs/[topic]`, `/maslahat`, `/landing/[slug]`; `LegalService` on `/maslahat` and `/advokat-va-yuridik-maslahat.html`; `WebPage` on other landing pages.
+- Sitemap (`front/app/sitemap.ts`, revalidate 3600 s, tag `sitemap`): home, 11 public sections, `/testlar/[topic]`, published articles (cap 200, `lastmod` `updatedAt`), 6 `.html` landing URLs (`uz` + `x-default`, `lastmod` `updatedAt`), with language alternates (`/dev` added in Plan 018).
+- robots.txt (`front/app/robots.ts`): `Allow: /`, `Disallow: /api/` plus `/admin`, `/admin/`, `/profil`, `/profil/`, `/test/`, `/natija`, `/natija/`, `/duel`, `/duel/` across `''`, `/ru`, `/en` (`/testlar` stays allowed); `Sitemap: https://myhuquqpro.uz/sitemap.xml`.
