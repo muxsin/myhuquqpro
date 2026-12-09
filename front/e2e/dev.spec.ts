@@ -180,9 +180,45 @@ test.describe('Dev page', () => {
       }
       expect(Math.abs(headerBox.height - 48)).toBeLessThanOrEqual(1);
 
-      await expect(
-        header.getByRole('heading', { level: 1, name: `Muxsinjon · ${item.role}` }),
-      ).toBeVisible();
+      const heading = header.getByRole('heading', {
+        level: 1,
+        name: `Muxsinjon · ${item.role}`,
+      });
+      await expect(heading).toBeVisible();
+
+      const headingMetrics = await heading.evaluate((element) => ({
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      }));
+      expect(headingMetrics.scrollWidth).toBeLessThanOrEqual(headingMetrics.clientWidth);
+
+      const ownerName = heading.getByText('Muxsinjon', { exact: true });
+      await expect(ownerName).toBeVisible();
+      const ownerNameBox = await ownerName.boundingBox();
+      if (!ownerNameBox) {
+        throw new Error('Expected owner name bounding box');
+      }
+      const viewportSize = page.viewportSize();
+      if (!viewportSize) {
+        throw new Error('Expected viewport size');
+      }
+      expect(ownerNameBox.width).toBeGreaterThan(0);
+      expect(ownerNameBox.height).toBeGreaterThan(0);
+      expect(ownerNameBox.x).toBeGreaterThanOrEqual(0);
+      expect(ownerNameBox.x + ownerNameBox.width).toBeLessThanOrEqual(viewportSize.width);
+      expect(ownerNameBox.x).toBeGreaterThanOrEqual(headerBox.x);
+      expect(ownerNameBox.x + ownerNameBox.width).toBeLessThanOrEqual(
+        headerBox.x + headerBox.width,
+      );
+      expect(ownerNameBox.y).toBeGreaterThanOrEqual(headerBox.y);
+      expect(ownerNameBox.y + ownerNameBox.height).toBeLessThanOrEqual(
+        headerBox.y + headerBox.height,
+      );
+      const ownerNameMetrics = await ownerName.evaluate((element) => ({
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+      }));
+      expect(ownerNameMetrics.scrollWidth).toBeLessThanOrEqual(ownerNameMetrics.clientWidth);
 
       const ownerSiteLink = header.getByRole('link', { name: 'muxsinjon.uz' });
       await expect(ownerSiteLink).toBeVisible();
@@ -244,20 +280,24 @@ test.describe('Dev page', () => {
     page,
   }) => {
     allowBlockedDevFrame = true;
-    await page.route(`${OWNER_SITE_URL}/**`, (route) => route.abort());
+    await page.route(`${OWNER_SITE_URL}/**`, () => {});
 
-    await page.goto('/dev', { waitUntil: 'domcontentloaded' });
+    try {
+      await page.goto('/dev', { waitUntil: 'domcontentloaded' });
 
-    await expect(page.getByRole('status', { name: 'Sahifa yuklanmoqda' })).toBeVisible();
+      await expect(page.getByRole('status', { name: 'Sahifa yuklanmoqda' })).toBeVisible();
 
-    const main = page.getByRole('main');
-    await expect(main.getByText('Sahifa yuklanmadi')).toBeVisible({ timeout: 11_000 });
+      const main = page.getByRole('main');
+      await expect(main.getByText('Sahifa yuklanmadi')).toBeVisible({ timeout: 11_000 });
 
-    const fallbackLink = main.getByRole('link', { name: 'Yangi oynada ochish' });
-    await expect(fallbackLink).toBeVisible();
-    await expect(fallbackLink).toHaveAttribute('href', DEV_FRAME_URL);
-    await expect(fallbackLink).toHaveAttribute('target', '_blank');
-    await expect(page.locator('iframe[title="Muxsinjon"]')).toHaveCount(0);
+      const fallbackLink = main.getByRole('link', { name: 'Yangi oynada ochish' });
+      await expect(fallbackLink).toBeVisible();
+      await expect(fallbackLink).toHaveAttribute('href', DEV_FRAME_URL);
+      await expect(fallbackLink).toHaveAttribute('target', '_blank');
+      await expect(page.locator('iframe[title="Muxsinjon"]')).toHaveCount(0);
+    } finally {
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+    }
   });
 
   test('includes muxsinjon.uz without wildcard in frame-src CSP header', async ({ request }) => {
