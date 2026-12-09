@@ -2,6 +2,7 @@ import type { LeaderboardResponse } from '@/entities/attempt';
 import type { TopicSummary } from '@/entities/topic';
 import { DtmCalculator } from '@/features/dtm-calculator';
 import { GlobalSearch } from '@/features/global-search';
+import { LegacyHashRedirect } from '@/features/legacy-hash-redirect';
 import { HomeFaq } from '@/widgets/home-faq';
 import { LeaderboardList } from '@/widgets/leaderboard';
 import { SectionsHub } from '@/widgets/sections-hub';
@@ -16,6 +17,7 @@ export type HomeViewProps = Readonly<{
 export function HomeView({ initialTopics, initialLeaderboard, initialQuery }: HomeViewProps) {
   return (
     <div className="space-y-10">
+      <LegacyHashRedirect />
       <HomePracticeSection initialTopics={initialTopics} />
 
       <GlobalSearch initialQuery={initialQuery} />

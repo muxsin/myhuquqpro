@@ -68,6 +68,7 @@ export {
 } from './constants';
 export { CONTACTS, OFFICIAL_SOURCES, type OfficialSource } from './contacts';
 export { buildCspHeader, generateNonce, type BuildCspOptions } from './csp';
+export { LEGACY_ARTICLE_SLUGS, resolveLegacyHashTarget } from './legacy';
 export {
   getRankIcon,
   RANK_ICON_KEYS,

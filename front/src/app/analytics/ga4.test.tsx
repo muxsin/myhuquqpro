@@ -19,11 +19,22 @@ describe('Ga4Analytics', () => {
   afterEach(() => {
     delete window.gtag;
     delete window.dataLayer;
+    vi.unstubAllEnvs();
+    usePathnameMock.mockReset();
+    usePathnameMock.mockReturnValue('/testlar');
   });
 
-  it('renders nothing when gaId is empty', () => {
+  it('renders nothing and sends zero gtag calls when gaId or NEXT_PUBLIC_GA_ID is empty', () => {
     const { container } = render(<Ga4Analytics gaId="" />);
     expect(container).toBeEmptyDOMElement();
+    expect(window.dataLayer).toBeUndefined();
+    expect(window.gtag).toBeUndefined();
+
+    vi.stubEnv('NEXT_PUBLIC_GA_ID', '');
+    const envResult = render(<Ga4Analytics />);
+    expect(envResult.container).toBeEmptyDOMElement();
+    expect(window.dataLayer).toBeUndefined();
+    expect(window.gtag).toBeUndefined();
   });
 
   it('loads gtag script with nonce and records pathname-only pageview', () => {
@@ -44,6 +55,35 @@ describe('Ga4Analytics', () => {
         page_path: '/testlar',
         page_location: `${window.location.origin}/testlar`,
       },
+    ]);
+  });
+
+  it('records one config call per client navigation when pathname changes', () => {
+    usePathnameMock.mockReturnValue('/testlar');
+    const { rerender } = render(<Ga4Analytics gaId="G-TEST1234" />);
+
+    usePathnameMock.mockReturnValue('/maqolalar');
+    rerender(<Ga4Analytics gaId="G-TEST1234" />);
+
+    const calls = window.dataLayer?.map((entry) => Array.from(entry as ArrayLike<unknown>)) ?? [];
+    const configCalls = calls.filter((entry) => entry[0] === 'config');
+    expect(configCalls).toEqual([
+      [
+        'config',
+        'G-TEST1234',
+        {
+          page_path: '/testlar',
+          page_location: `${window.location.origin}/testlar`,
+        },
+      ],
+      [
+        'config',
+        'G-TEST1234',
+        {
+          page_path: '/maqolalar',
+          page_location: `${window.location.origin}/maqolalar`,
+        },
+      ],
     ]);
   });
 
