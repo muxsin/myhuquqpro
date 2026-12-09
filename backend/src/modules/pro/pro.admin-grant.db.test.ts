@@ -15,7 +15,11 @@ import {
 import { users } from '../../core/db/schema/accounts.js';
 import { auditLog } from '../../core/db/schema/audit.js';
 import { proEvents } from '../../core/db/schema/pro.js';
-import { createProAdminGrantService, reduceProUntil } from './pro.admin-grant.service.js';
+import {
+  createProAdminGrantService,
+  reduceProUntil,
+  revokedWholeDays,
+} from './pro.admin-grant.service.js';
 import { adminSetUserProResponseSchema } from './pro.admin.schema.js';
 
 const t = useTestDb();
@@ -52,6 +56,17 @@ describe('reduceProUntil', () => {
     expect(reduceProUntil(in30, 10, NOW).getTime()).toBe(NOW.getTime() + 20 * MS_PER_DAY);
     expect(reduceProUntil(in30, 30, NOW).getTime()).toBe(NOW.getTime());
     expect(reduceProUntil(in30, 400, NOW).getTime()).toBe(NOW.getTime());
+  });
+
+  it('counts the removed time in whole days, rounding a partial day up', () => {
+    const in30 = new Date(NOW.getTime() + 30 * MS_PER_DAY);
+    const in29Half = new Date(NOW.getTime() + 29.5 * MS_PER_DAY);
+    expect(revokedWholeDays(in30, reduceProUntil(in30, 400, NOW))).toBe(30);
+    expect(revokedWholeDays(in30, reduceProUntil(in30, 30, NOW))).toBe(30);
+    expect(revokedWholeDays(in30, reduceProUntil(in30, 29, NOW))).toBe(29);
+    expect(revokedWholeDays(in29Half, reduceProUntil(in29Half, 400, NOW))).toBe(30);
+    expect(revokedWholeDays(in29Half, reduceProUntil(in29Half, 29, NOW))).toBe(29);
+    expect(revokedWholeDays(new Date(NOW.getTime() + 1), NOW)).toBe(1);
   });
 });
 
@@ -124,19 +139,27 @@ describe('POST /api/admin/users/:id/pro (postgres)', () => {
     expect(adminSetUserProResponseSchema.parse(res.body)).toEqual({
       userId: target.id,
       proUntil: NOW.toISOString(),
-      days: -400,
+      days: -30,
     });
     const [event] = await t.db.select().from(proEvents).where(eq(proEvents.userId, target.id));
-    expect(event).toMatchObject({ source: 'admin', days: -400 });
+    expect(event).toMatchObject({ source: 'admin', days: -30 });
     expect(event?.proUntilAfter.toISOString()).toBe(NOW.toISOString());
+    const [revokeAudit] = await t.db
+      .select()
+      .from(auditLog)
+      .where(eq(auditLog.entityId, target.id));
+    expect(revokeAudit?.after).toMatchObject({ days: -30 });
 
     const part = await post(app, `/api/admin/users/${partial.id}/pro`, cookie).send({
       action: 'revoke',
       days: 10,
     });
-    expect(adminSetUserProResponseSchema.parse(part.body).proUntil).toBe(
-      new Date(NOW.getTime() + 20 * MS_PER_DAY).toISOString(),
-    );
+    expect(adminSetUserProResponseSchema.parse(part.body)).toMatchObject({
+      proUntil: new Date(NOW.getTime() + 20 * MS_PER_DAY).toISOString(),
+      days: -10,
+    });
+    const [partEvent] = await t.db.select().from(proEvents).where(eq(proEvents.userId, partial.id));
+    expect(partEvent?.days).toBe(-10);
 
     const none = await post(app, `/api/admin/users/${target.id}/pro`, cookie).send({
       action: 'revoke',
@@ -192,6 +215,31 @@ describe('POST /api/admin/users/:id/pro (postgres)', () => {
     }
     expect(await t.db.select().from(proEvents)).toHaveLength(0);
     expect(await auditCount()).toBe(0);
+  });
+
+  it('lets an admin revoke PRO from a blocked user but not grant it', async () => {
+    const { app, cookie } = await setup();
+    const proUntil = new Date(NOW.getTime() + 30 * MS_PER_DAY);
+    const blocked = await insertUser(t.db, { email: 'bl@x.uz', blockedAt: NOW, proUntil });
+    const path = `/api/admin/users/${blocked.id}/pro`;
+
+    const grant = await post(app, path, cookie).send({ action: 'grant', days: 10 });
+    expect(grant.status).toBe(409);
+
+    const revoke = await post(app, path, cookie).send({ action: 'revoke', days: 30 });
+    expect(revoke.status).toBe(200);
+    expect(adminSetUserProResponseSchema.parse(revoke.body)).toEqual({
+      userId: blocked.id,
+      proUntil: NOW.toISOString(),
+      days: -30,
+    });
+    const [row] = await t.db.select().from(users).where(eq(users.id, blocked.id));
+    expect(row?.proUntil?.toISOString()).toBe(NOW.toISOString());
+    expect(row?.blockedAt?.toISOString()).toBe(NOW.toISOString());
+    const events = await t.db.select().from(proEvents).where(eq(proEvents.userId, blocked.id));
+    expect(events).toHaveLength(1);
+    expect(events[0]?.days).toBe(-30);
+    expect(await auditCount()).toBe(1);
   });
 
   it('serialises concurrent grants so every grant counts once', async () => {

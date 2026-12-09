@@ -27,6 +27,10 @@ export function reduceProUntil(currentProUntil: Date, days: number, now: Date): 
   return new Date(Math.max(currentProUntil.getTime() - days * MS_PER_DAY, now.getTime()));
 }
 
+export function revokedWholeDays(before: Date, after: Date): number {
+  return Math.ceil((before.getTime() - after.getTime()) / MS_PER_DAY);
+}
+
 export function createProAdminGrantService({
   db,
   now,
@@ -42,13 +46,12 @@ export function createProAdminGrantService({
         if (!target) {
           throw new AppError('NOT_FOUND', 'User not found');
         }
-        if (target.blockedAt !== null) {
-          throw new AppError('CONFLICT', 'User is blocked');
-        }
-
         let nextProUntil: Date;
         let days: number;
         if (input.action === 'grant') {
+          if (target.blockedAt !== null) {
+            throw new AppError('CONFLICT', 'User is blocked');
+          }
           nextProUntil = extendProUntil(target.proUntil, input.days, nowTime);
           days = input.days;
         } else {
@@ -56,7 +59,7 @@ export function createProAdminGrantService({
             throw new AppError('CONFLICT', 'User has no active PRO');
           }
           nextProUntil = reduceProUntil(target.proUntil, input.days, nowTime);
-          days = -input.days;
+          days = -revokedWholeDays(target.proUntil, nextProUntil);
         }
 
         await updateUserProUntil(tx, target.id, nextProUntil);
