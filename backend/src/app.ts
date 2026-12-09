@@ -27,6 +27,7 @@ import { createMailer } from './core/mail/mailer.js';
 import type { Mailer } from './core/mail/mailer.js';
 import { createRevalidator } from './core/revalidate/revalidate.js';
 import type { Revalidator } from './core/revalidate/revalidate.js';
+import { createAdminRouter } from './modules/admin/admin.router.js';
 import { createAdminArticlesRouter } from './modules/articles/articles.admin.routes.js';
 import { createArticlesRouter } from './modules/articles/articles.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
@@ -216,15 +217,25 @@ export function createApp({
     app.use(`${API_PREFIX}/consulting`, createConsultingRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/articles`, createArticlesRouter({ db: db.db, redis, logger }));
     app.use(
-      `${API_PREFIX}/admin/articles`,
-      createAdminArticlesRouter({
+      `${API_PREFIX}/admin`,
+      createAdminRouter({
         db: db.db,
         env,
         redis,
         logger,
         guards,
-        revalidator: resolvedRevalidator,
-        now,
+        domains: [
+          {
+            path: '/articles',
+            router: createAdminArticlesRouter({
+              db: db.db,
+              redis,
+              logger,
+              revalidator: resolvedRevalidator,
+              now,
+            }),
+          },
+        ],
       }),
     );
     app.use(

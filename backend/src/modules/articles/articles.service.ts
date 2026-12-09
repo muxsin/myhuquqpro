@@ -5,6 +5,7 @@ import {
   writeJsonCache,
 } from '../../core/cache/json-cache.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
+import { revalidationTags } from '../../core/revalidate/tags.js';
 import {
   ARTICLE_CACHE_TTL_SECONDS,
   ARTICLE_CATEGORIES,
@@ -306,12 +307,7 @@ export function createArticlesService({
     ]);
 
     if (!revalidator) return;
-    const tags = [
-      'articles',
-      `article:${slug}`,
-      ...(oldSlug ? [`article:${oldSlug}`] : []),
-      'sitemap',
-    ];
+    const tags = revalidationTags('article', { slug, previousSlug: oldSlug });
     try {
       await revalidator.revalidateTags(tags);
     } catch (error) {
