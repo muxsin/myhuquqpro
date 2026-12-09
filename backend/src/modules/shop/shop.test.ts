@@ -98,7 +98,7 @@ describe('shop service (unit)', () => {
       logger,
     });
     expect(client.values.has(SHOP_CACHE_KEY)).toBe(false);
-    expect(client.calls).toEqual([`del:${SHOP_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`unlink:${SHOP_CACHE_KEY}`]);
 
     client.mode = 'fail';
     await expect(

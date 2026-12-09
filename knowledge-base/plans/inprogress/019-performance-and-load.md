@@ -48,7 +48,7 @@ Images and fonts: `next/image` with `sizes` everywhere; no public image > 200 kB
 
 ## 4. Steps
 
-- [ ] `feat: add cache helper with prefix invalidation` + tests (Redis down → direct DB read, no error)
+- [x] `feat: add cache helper with prefix invalidation` + tests (Redis down → direct DB read, no error)
 - [ ] `refactor: move every cached read to the key table` (one constant file `backend/src/core/cache/keys.ts`)
 - [ ] `test: every admin write invalidates its keys and tags`
 - [ ] `perf: check hot queries` (`EXPLAIN (ANALYZE)` on leaderboard, attempt create, answer, finish, article list, search; no `Seq Scan` on tables > 1000 rows; add indexes in a migration if needed)

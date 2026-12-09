@@ -9,7 +9,7 @@ export type CacheReadOptions<T> = {
   logger: Logger;
   key: string;
   schema: z.ZodType<T>;
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
 };
 
 export type CacheWriteOptions = {
@@ -18,23 +18,23 @@ export type CacheWriteOptions = {
   key: string;
   value: unknown;
   ttlSeconds: number;
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
 };
 
 export type CacheInvalidateOptions = {
   redis: RedisHandle | null;
   logger: Logger;
   key: string;
-  timeoutMs?: number;
+  timeoutMs?: number | undefined;
 };
 
 export type CacheInvalidateByPrefixOptions = {
   redis: RedisHandle | null;
   logger: Logger;
   prefix: string;
-  timeoutMs?: number;
-  scanCount?: number;
-  maxIterations?: number;
+  timeoutMs?: number | undefined;
+  scanCount?: number | undefined;
+  maxIterations?: number | undefined;
 };
 
 const DEFAULT_SCAN_COUNT = 100;
@@ -102,7 +102,7 @@ export async function invalidateCache({
   if (!active) return;
 
   try {
-    await withTimeout(active.client.del(key), timeoutMs);
+    await withTimeout(active.client.unlink(key), timeoutMs);
   } catch (error) {
     logger.warn({ err: error, key }, 'cache invalidation failed');
   }
@@ -130,7 +130,7 @@ export async function invalidateCacheByPrefix({
         timeoutMs,
       );
       if (keys.length > 0) {
-        await withTimeout(active.client.del(...keys), timeoutMs);
+        await withTimeout(active.client.unlink(...keys), timeoutMs);
       }
       if (nextCursor === '0') {
         return;

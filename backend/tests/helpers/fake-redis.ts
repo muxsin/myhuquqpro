@@ -65,7 +65,15 @@ export class FakeRedisClient extends EventEmitter implements RedisClient {
   }
 
   del(...keys: string[]): Promise<number> {
-    this.calls.push(`del:${keys.join(',')}`);
+    return this.removeKeys('del', keys);
+  }
+
+  unlink(...keys: string[]): Promise<number> {
+    return this.removeKeys('unlink', keys);
+  }
+
+  private removeKeys(command: 'del' | 'unlink', keys: string[]): Promise<number> {
+    this.calls.push(`${command}:${keys.join(',')}`);
     if (this.mode !== 'ok') return this.reply(0);
     let removed = 0;
     for (const key of keys) {

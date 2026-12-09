@@ -34,6 +34,8 @@ describe('json-cache', () => {
     expect(hit).toEqual({ count: 42 });
 
     await invalidateCache({ redis, logger, key: 'mhp:test:k' });
+    expect(client.calls).toContain('unlink:mhp:test:k');
+    expect(client.calls.some((c) => c.startsWith('del:'))).toBe(false);
     const miss = await readJsonCache({ redis, logger, key: 'mhp:test:k', schema: sampleSchema });
     expect(miss).toBeNull();
   });
@@ -153,6 +155,8 @@ describe('json-cache', () => {
         'mhp:topics:list',
       ]);
       expect(client.calls.filter((c) => c.startsWith('scan:'))).toHaveLength(3);
+      expect(client.calls.filter((c) => c.startsWith('unlink:'))).toHaveLength(3);
+      expect(client.calls.some((c) => c.startsWith('del:'))).toBe(false);
     });
 
     it('stops at maxIterations and logs a warning without throwing', async () => {
