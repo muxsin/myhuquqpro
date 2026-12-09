@@ -7,6 +7,7 @@ export {
   resetAuthRefreshState,
   type RequestOptions,
 } from './http-client';
+export { isForbiddenError } from './is-forbidden-error';
 export { serverFetch, type ServerFetchOptions } from './server-fetch';
 export {
   SOCKET_IO_PATH,

@@ -31,4 +31,8 @@ export const ROUTES = {
   admin: '/admin',
   adminUsers: '/admin/users',
   adminSection: (slug: string) => `/admin/${slug}`,
+  adminArticles: '/admin/articles',
+  adminArticleNew: '/admin/articles/new',
+  adminArticle: (id: string) => `/admin/articles/${id}`,
+  adminAuditLog: '/admin/audit-log',
 } as const;
