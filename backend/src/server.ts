@@ -11,6 +11,7 @@ import type { Closer } from './core/http/graceful-shutdown.js';
 import { createLogger } from './core/logger/logger.js';
 import { createMailer } from './core/mail/mailer.js';
 import { createSocketServer } from './core/realtime/socket-server.js';
+import type { SocketServerHandle } from './core/realtime/socket-server.js';
 import { attachLiveDuelGateway } from './modules/duels/live/live.gateway.js';
 import type { LiveDuelGateway } from './modules/duels/live/live.gateway.js';
 import { createLiveDuelService } from './modules/duels/live/live.service.js';
@@ -52,6 +53,7 @@ async function start(): Promise<void> {
   });
 
   const liveGatewayRef: { current?: LiveDuelGateway } = {};
+  const socketServerRef: { current?: SocketServerHandle } = {};
   const app = createApp({
     env,
     logger,
@@ -69,6 +71,9 @@ async function start(): Promise<void> {
     onLiveDuelExpired: async (duelId, userIds) => {
       await liveGatewayRef.current?.onDuelExpired(duelId, userIds);
     },
+    onUserBlocked: (userId) => {
+      socketServerRef.current?.disconnectUser(userId);
+    },
   });
 
   const server = createServer(app);
@@ -79,6 +84,7 @@ async function start(): Promise<void> {
     logger,
     db: database.db,
   });
+  socketServerRef.current = socketServer;
   const liveGateway = attachLiveDuelGateway({
     io: socketServer.io,
     liveService,

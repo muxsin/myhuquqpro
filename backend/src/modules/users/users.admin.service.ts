@@ -103,6 +103,8 @@ export function createUsersAdminService({
 
         return toAdminUser(updated);
       });
+      await notifyBlocked(blocked.id);
+      return blocked;
     },
 
     async unblock(userId, actor) {

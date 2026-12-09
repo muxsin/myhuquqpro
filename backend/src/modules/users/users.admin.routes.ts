@@ -1,20 +1,29 @@
 import { Router } from 'express';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { validate } from '../../core/http/validate.js';
+import type { Logger } from '../../core/logger/logger.js';
 import { adminSetUserProBodySchema } from '../pro/pro.admin.schema.js';
 import { createProAdminGrantService } from '../pro/pro.admin-grant.service.js';
 import { createUsersAdminController } from './users.admin.controller.js';
 import { adminListUsersQuerySchema, adminUserIdParamsSchema } from './users.admin.schema.js';
 import { createUsersAdminService } from './users.admin.service.js';
+import type { OnUserBlocked } from './users.admin.service.js';
 
 export type AdminUsersRouterDeps = {
   db: RootDatabase;
+  logger: Logger;
   now?: (() => Date) | undefined;
+  onUserBlocked?: OnUserBlocked | undefined;
 };
 
-export function createAdminUsersRouter({ db, now }: AdminUsersRouterDeps): Router {
+export function createAdminUsersRouter({
+  db,
+  logger,
+  now,
+  onUserBlocked,
+}: AdminUsersRouterDeps): Router {
   const controller = createUsersAdminController(
-    createUsersAdminService({ db, now }),
+    createUsersAdminService({ db, now, onUserBlocked, logger }),
     createProAdminGrantService({ db, now }),
   );
 
