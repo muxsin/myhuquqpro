@@ -70,6 +70,8 @@ Link mode plays through `/attempts/:id` (`kind: 'duel'`, `mode: 'exam'`, no time
 | GET `/laws?size` | any | `{ items }` (`id`, `position`, `number`, `title`, `url`; Redis `mhp:laws:all` 600 s) |
 | GET `/legal-english?size` | any | `{ terms, collocations }` (`size` ≤ 50 slices `terms`; Redis `mhp:legal-english:all` 600 s) |
 | GET `/consulting?size` | any | `{ cases }` (`id`, `position`, `badge`, `title`, `solution`; Redis `mhp:consulting:all` 600 s) |
+| GET `/search?q&locale` | any | `q` 2–100 chars (trimmed), `locale` (`uz\|ru\|en`, else `Accept-Language` fallback `uz`), 30/min per IP, Redis `mhp:search:<locale>:<q>` 60 s → `{ questions (≤ 5, practice/active only, no keys), cheatsheet (≤ 4), laws (≤ 4), articles (≤ 3, published), terms (≤ 4) }` |
+| GET `/ticker` | any | `{ lines: { text, url \| null }[] }` (`http(s)://` URLs re-validated on read; `[]` when unset; Redis `mhp:site:ticker` 300 s) |
 
 ## Admin (`/admin/*`, role admin, `Origin` === `APP_URL` on writes → 403, `no-store`, 300/min per admin, audited)
 

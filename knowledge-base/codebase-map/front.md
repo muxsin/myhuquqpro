@@ -20,8 +20,8 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `app/[locale]/layout.tsx` | `await connection()`, `x-nonce` header to `Ga4Analytics`, locale check, `setRequestLocale`, Geologica, providers, shell |
-| `app/[locale]/page.tsx` | Locale home route rendering `HomeView` |
+| `app/[locale]/layout.tsx` | `await connection()`, `x-nonce` to `Ga4Analytics`, locale check, `setRequestLocale`, Geologica, `getTickerServer`, providers, shell (`SiteHeader`, `NewsTicker`, `SiteFooter`, `MobileTabBar`, `HelpButton`) |
+| `app/[locale]/page.tsx` | Home route: metadata (`buildPublicPageMetadata`), server `getTopicsServer`/`getLeaderboardServer`, `?q=` to `HomeView` |
 | `app/[locale]/{[...rest]/page.tsx,not-found.tsx,error.tsx}` | Localized catch-all `notFound()`, 404 screen (`EmptyState`), client error boundary (`ErrorState`) |
 | `app/[locale]/{kirish,royxatdan-otish,parol-tiklash}/page.tsx` | Auth routes rendering `LoginView`, `RegisterView`, `PasswordResetView` (`?token`) |
 | `app/[locale]/profil/{page,xatolar/page,natijalar/page}.tsx` | `ProfileView`, `NotebookView` (mistakes/saved), `ResultsHistoryView` |
@@ -46,15 +46,14 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | --- | --- |
 | `src/app/styles/globals.css` | Tokens (`:root` + `@theme inline`), type scale (`text-h1`..`text-reading`), container widths, `.article-prose` |
 | `src/app/fonts/geologica.ts` | `Geologica` via `next/font/google` (`latin`, `latin-ext`, `cyrillic`, 400/500/600, `swap`) |
-| `src/app/providers/` | `QueryProvider` (`QueryClient` defaults + `Toaster`) |
-| `src/app/providers/hide-on-admin.tsx` | `HideOnAdmin`: hides site header, footer and tab bar on `/admin/*` |
+| `src/app/providers/` | `QueryProvider` (`QueryClient` defaults + `Toaster`), `HideOnAdmin` (`hide-on-admin.tsx`: hides chrome on `/admin/*`) |
 | `src/app/analytics/` | `Ga4Analytics` (`NEXT_PUBLIC_GA_ID`, nonce-aware script, route-change page views) |
 
 ## Views (`src/views/`)
 
 | Path | Purpose |
 | --- | --- |
-| `src/views/home/` | `HomeView` placeholder home card linking to tests and course |
+| `src/views/home/` | `HomeView`, `HomePracticeSection`: `HomeTestEntry`, `QuickStats`, `TopicGrid`, `GlobalSearch`, `DtmCalculator`, `LeaderboardList`, `SectionsHub`, `HomeFaq` |
 | `src/views/{login,register,password-reset}/` | `LoginView`/`RegisterView` (`GuestOnly`, `?next` via `resolveSafeNextPath`, email + `GoogleAuthButton`), `PasswordResetView` (`?token`) |
 | `src/views/profile/` | `ProfileView`: `RequireAuth`, `ProfileContent` (`ProSubscriptionTile`, `MyDuelsList`), `ProfileEditForm`, stats, `CertificateList`, `LogoutButton` |
 | `src/views/{topics,topic}/` | `TopicsView` (active resume, demo, exam link, topics, `LeaderboardList`) and `TopicDetailView` (`StartAttemptForm`) |
@@ -72,32 +71,32 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/legal-english/` | `LegalEnglishView`: `LegalFlashcards`, 6 collocations, `LegalGlossary`, `StartLegalEnTestButton` |
 | `src/views/consulting/` | `ConsultingView`: hero (`CONTACTS` Telegram/phone), 4 services, cases, 40 laws (`#law-<pos>`) + `lex.uz`; `lib/seo.ts` (`LegalService` + `BreadcrumbList`) |
 | `src/views/admin-{users,pro-codes,questions,topics,lectures,audit-log}/` | Table views with filters and pagination; `admin-questions` (filters in URL, import/export, edit sheet), `admin-topics`/`admin-lectures` (form sheets, delete, lecture reorder), `admin-audit-log` (filters, detail `Sheet`) |
-| `src/views/admin-{articles,videos,cheatsheet,laws,legal-english,consulting,shop}/` | Articles table + editor page; the rest are `model/config.ts` + `AdminOrderedList` |
-| `src/views/admin-{landing-pages,ticker}/` | `AdminLandingList`, `AdminTickerEditor` |
+| `src/views/admin-{articles,videos,cheatsheet,laws,legal-english,consulting,shop,landing-pages,ticker}/` | Articles table + editor; ordered lists (`AdminOrderedList`); `AdminLandingList`, `AdminTickerEditor` |
 
 ## Widgets (`src/widgets/`)
 
 | Path | Purpose |
 | --- | --- |
-| `src/widgets/{site-header,site-footer,mobile-tab-bar}/` | `SiteHeader` (`Logo`, nav + Media/More dropdowns, `LanguageSwitch`, `ProBadge`, auth/Sheet), `SiteFooter` (links, contacts, `/dev`), `MobileTabBar` (4 bottom tabs `< md`) |
+| `src/widgets/{site-header,site-footer,mobile-tab-bar}/` | `SiteHeader` (`Logo`, nav + Media/More dropdowns, `LanguageSwitch`, `ProBadge`, `CoinBalance`, `RankBadge`, auth/Sheet), `SiteFooter` (`OFFICIAL_SOURCES` strip, `CONTACTS`, `CopyCardButton`, `/dev`), `MobileTabBar` (4 bottom tabs `< md`) |
+| `src/widgets/{news-ticker,help-button}/` | `NewsTicker` (40 px/s CSS marquee, pause, reduced-motion, safe `http(s)://` links) and `HelpButton` (floating Telegram bottom-left, hidden on `/admin`/`/dev`) |
+| `src/widgets/{home-test-entry,quick-stats,topic-grid,home-faq,sections-hub}/` | `HomeTestEntry` (0/15/30/45/90 min timer, demo, lazy `HomeExamProLock`), `QuickStats`, `TopicGrid` (`TopicCard` + `TopicPracticeButton`), `HomeFaq` (4 items + `FAQPage` JSON-LD via `buildFaqJsonLd`), `SectionsHub` (10 cards) |
 | `src/widgets/{question-card,exam-bar}/` | `QuestionCard` (scenario, MCQ/open, explanation, flag/save), `ExamBar`, `ExamTimer` (server-synced, warning < 5 min), `QuestionMap` (28px squares) |
 | `src/widgets/{result-summary,attempt-review}/` | `ResultSummary` (score ring, grade, XP/coins, topic bars) and `AttemptReview` (All/Wrong filter) |
-| `src/widgets/{leaderboard,notebook-list}/` | `LeaderboardList`/`useLeaderboard` (top 10 by XP + current user) and `NotebookList`/`useNotebook` (wrong/saved tabs, remove/clear, notebook practice) |
+| `src/widgets/{leaderboard,notebook-list}/` | `LeaderboardList`/`useLeaderboard` (top 10 by XP + current user, `initialData` SSR) and `NotebookList`/`useNotebook` (wrong/saved tabs, remove/clear, notebook practice) |
 | `src/widgets/{duel-result,my-duels}/` | `DuelResult` (2-seat outcome + score/duration comparison) and `MyDuelsList` (paged duel history) |
 | `src/widgets/duel-live/` | `DuelLiveRoom` (`useLiveDuel`, `live-error-key.ts` code to `duel.errors.live*`, session refresh and reconnect on `io server disconnect`, `useCountdown`, `Lobby`, `Countdown`, `LiveQuestion` keyboard 1–4, `DuelScoreboard`, `ReconnectBanner`) |
 | `src/widgets/{course-stages,certificate-list}/` | `CourseStages` (3 stages, locks, profile-name prompt) and `CertificateList` (verify link, `DownloadCertificateButtons`) |
 | `src/widgets/{article-body,related-articles}/` | `ArticleBody` (`.article-prose` sole `dangerouslySetInnerHTML`) and `RelatedArticles` (up to 3 same-category `ArticleCard`s) |
 | `src/widgets/admin-shell/` | `AdminShell` (270 px sidebar card, header card, `AdminUserMenu`), `AdminSidebarNav`, `model/sections.ts` (15 sections) |
-| `src/widgets/video-grid/` | `VideoGrid`: "Barchasi" + 12 topic filter chips, single open `VideoCard`, empty link to `/testlar` |
-| `src/widgets/audio-player/` | `AudioPlayer`: title, status badge, `0.9x`–`1.4x` `SegmentedControl`, pause/resume/stop, uz-voice note |
-| `src/widgets/legal-flashcards/` | `LegalFlashcards`: 50 cards, click/Enter/Space flip, wrapping prev/next, `n / total` counter, `en-US` 0.92x speech |
-| `src/widgets/legal-glossary/` | `LegalGlossary`: search over en/uz/category, speaker button per term, `#<term-id>` anchors |
+| `src/widgets/{video-grid,audio-player}/` | `VideoGrid` ("Barchasi" + 12 topic chips, `VideoCard`) and `AudioPlayer` (status, `0.9x`–`1.4x`, pause/resume/stop, uz-voice note) |
+| `src/widgets/{legal-flashcards,legal-glossary}/` | `LegalFlashcards` (50 cards, flip, `en-US` 0.92x speech) and `LegalGlossary` (search, speaker, `#<term-id>` anchors) |
 
 ## Features (`src/features/`)
 
 | Path | Purpose |
 | --- | --- |
 | `src/features/language-switch/` | `LanguageSwitch`: `UZ`/`RU`/`EN` `SegmentedControl` preserving path and query (`Suspense`) |
+| `src/features/{dtm-calculator,global-search}/` | `DtmCalculator` (`calcDtmScore` pure scorer, clamped inputs) and `GlobalSearch` (500 ms debounce, quick chips, grouped hits, `?q=` init) |
 | `src/features/{auth-by-email,register,auth-by-google,password-reset,logout}/` | `useLogin`/`LoginForm`, `useRegister`/`RegisterForm`, `useGoogleAuth`/`GoogleAuthButton` (invalidate course/cert/attempt caches), `ForgotPasswordForm`/`ResetPasswordForm`, `useLogout`/`LogoutButton` (clears query cache) |
 | `src/features/{start-attempt,answer-question,toggle-flag,toggle-saved,finish-attempt,clear-notebook}/` | `StartAttemptForm`, `useAnswerQuestion` (1-4/A-D/Enter, offline retry), `ToggleFlagButton`, `ToggleSavedButton`, `FinishAttemptButton` (invalidates `duelKeys` on duel), `ClearNotebookButton` |
 | `src/features/{mark-lecture-read,start-course-stage,download-certificate}/` | `MarkLectureReadButton`, `StartCourseStageButton` (`course_s2`/`course_s3`), `DownloadCertificateButtons` + `certificate-export.ts` (PNG + lazy `jspdf` PDF) |
@@ -116,7 +115,8 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/entities/session/` | `session-api.ts`, `schemas.ts` (`SessionUserSchema`), `use-session.ts`, `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
-| `src/entities/attempt/` | `attempt-api.ts`, `schemas.ts` (`AttemptView` incl. `duel`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `clock.ts`, `exam-section.ts`, `use-attempt-position-store.ts` (Zustand `sessionStorage`) |
+| `src/entities/attempt/` | `attempt-api.ts` (incl. `getLeaderboardServer`), `schemas.ts` (`AttemptView` incl. `duel`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `clock.ts`, `exam-section.ts`, `use-attempt-position-store.ts` (Zustand `sessionStorage`) |
+| `src/entities/site/` | `get-ticker.ts` (`getTicker`, `getTickerServer` with `ticker` tag), `schemas.ts` (`getSafeHttpUrl`, `TickerLineSchema`, `TickerResponseSchema`) |
 | `src/entities/duel/` | `duel-api.ts`, `schemas.ts`, `live-events.ts` (Zod live Socket.IO event schemas), `query-keys.ts`, `use-duel.ts`, `use-my-duels.ts`, `format-duration.ts`, `DuelStatusBadge` |
 | `src/entities/question/` | `AnswerOption` (idle, selected, correct, wrong, disabled) |
 | `src/entities/topic/` | `topic-api.ts`, `schemas.ts`, `use-topics.ts`, `topic-icons.ts`, `TopicCard` |
@@ -136,9 +136,9 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, `api-error-kind.ts`, `is-forbidden-error.ts`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod); `socket-client.ts` (`createLiveSocket`, lazy `socket.io-client` import, cookie auth + 401 refresh retry) |
-| `src/shared/config/` | `constants.ts` (incl. `SOCKET_URL`, `MEDIA_REVALIDATE_SECONDS`, cache tags, speech rates, link/live duel constants), `contacts.ts`, `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `test-setup.ts` |
+| `src/shared/config/` | `constants.ts` (incl. `SOCKET_URL`, `SEARCH_DEBOUNCE_MS`, revalidate/cache tags, speech rates, duel constants), `contacts.ts` (`CONTACTS`, `OFFICIAL_SOURCES`), `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `test-setup.ts` |
 | `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity + legacy PRO code check in `messages.test.ts`), `messages/{uz,ru,en}.json` |
-| `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `return-url.ts` (`resolveSafeNextPath`), `route-segment.ts`, `seo.ts` (`buildLocalePath`, `buildPublicPageMetadata`, `serializeJsonLd`), `i18n-draft.ts`, `use-debounced-value.ts`, `speech.ts` (`createSpeechController`, `splitTextIntoChunks`, `hasVoiceForLang`, `isSpeechSupported`) |
+| `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `return-url.ts` (`resolveSafeNextPath`), `route-segment.ts`, `seo/` (`metadata.ts`, `json-ld.tsx`: `JsonLd`, `serializeJsonLd` escaping `<`), `i18n-draft.ts`, `use-debounced-value.ts`, `speech.ts` (`createSpeechController`, `splitTextIntoChunks`, `hasVoiceForLang`, `isSpeechSupported`) |
 | `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`, `locale-tabs`, `move-buttons`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
 
 ## Public and E2E
@@ -146,4 +146,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `admin.spec.ts`, `admin-sections.spec.ts`, `admin-writes.spec.ts` (+ `admin-helpers.ts`), `duel.spec.ts` (link + live duels, public-page JS exclusion); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`, incl. `socket-client.ts` and `widgets/duel-live/`) |
+| `e2e/` | `shell.spec.ts`, `home.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `admin.spec.ts`, `admin-sections.spec.ts`, `admin-writes.spec.ts` (+ `admin-helpers.ts`), `duel.spec.ts` (link + live duels, public-page JS exclusion); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
