@@ -77,7 +77,7 @@ Writes run in a transaction with one `audit_log` row, then clear caches and call
 
 | Area | Paths |
 | ---- | ----- |
-| Users | GET `/admin/users?q&role&status&page&size` · POST `/:id/block` · `/:id/unblock` (403 for self and for the owner) · `/:id/pro { action: grant \| revoke, days 1-3650 }` |
+| Users | GET `/admin/users?q&role&status&page&size` · POST `/:id/block` · `/:id/unblock` (403 for self and for the owner) · `/:id/pro { action: grant \| revoke, days 1-3650 }` (revoke writes `pro_events.days` as minus the whole days actually removed, rounded up) |
 | PRO codes | POST `/admin/pro-codes` (plaintext shown once) · GET `?status&page` · POST `/:id/revoke` |
 | Questions | GET `/admin/questions?topic&bank&type&q&active&page` · GET/POST/PATCH/DELETE `/:id` (bank `legal_en` read-only; `open` may have `displayAnswer` null) · POST `/import?dryRun` (5 MB, 2 000 items; real import 5/h, dry run 30/h; real import with errors → 422 and writes nothing) · GET `/export?topic&bank` |
 | Topics, lectures | `/admin/topics` GET, POST, PATCH, DELETE (409 while in use) · `/admin/lectures` CRUD + POST `/reorder` per topic |

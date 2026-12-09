@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Build the admin panel for users, PRO codes and content
-status: inprogress
+status: done
 depends: [007, 008, 009, 010, 011, 012, 013, 014]
 created: 2026-12-02
 updated: 2026-12-09
@@ -24,7 +24,7 @@ Admins manage users, PRO codes and every content table from `/admin/*` in the re
 
 ## 3. Approach
 
-`modules/admin/admin.router.ts` mounts every `<domain>.admin.routes.ts` under `/api/admin` behind `requireAuth`, `requireAdmin`, `requireSameOrigin` (writes) and an admin rate limit of 300 per minute. Each domain keeps its own admin routes and calls its own service. Every write runs in a transaction with `writeAudit(tx, { action, entity, entityId, before, after, ip })` and then calls `revalidate(tags)`. Simple lists (cheatsheet, laws, collocations, cases, videos) share one front pattern: `DataTable` plus a side `Sheet` form plus drag reorder that posts the ordered ids.
+`modules/admin/admin.router.ts` mounts every `<domain>.admin.routes.ts` under `/api/admin` behind `requireAuth`, `requireAdmin`, `requireSameOrigin` (writes) and an admin rate limit of 300 per minute. Each domain keeps its own admin routes and calls its own service. Every write runs in a transaction with `writeAudit(tx, { action, entity, entityId, before, after, ip })` and then calls `revalidate(tags)`. Simple lists (cheatsheet, laws, collocations, cases, videos) share one front pattern: `DataTable` plus a side `Sheet` form plus up/down buttons that post the ordered ids.
 Rejected: one big admin module that reaches into other modules' repositories (breaks module rules). A generic schema-driven CRUD engine (harder to validate per table).
 
 ## 4. Steps
@@ -41,7 +41,7 @@ Rejected: one big admin module that reaches into other modules' repositories (br
 - [x] `feat: admin landing pages, shop and ticker`: landing pages (6, PATCH only, slugs fixed by legacy URLs, `blocks` checked by `landing.schema.ts`). Shop items: PATCH, active toggle and reorder, with `price_uzs` an integer from 0 to 100 000 000. Ticker: PUT `/admin/ticker { lines: 1–10 of { text 1–200, url? https } }` and POST `/admin/ticker/reset` (restores the 4 defaults).
 - [x] `feat: admin audit log`: GET `/admin/audit-log?actorId&entity&action&from&to&cursor` is keyset, 50 per page. `views/admin-audit-log` shows a table and a detail `Sheet` with before/after as escaped JSON.
 - [x] `feat: revalidation map`: `core/revalidate/tags.ts` maps entities to tags: article → `articles`, `article:<slug>`, `sitemap`; video → `videos`; lecture → `lectures`; cheatsheet; laws; legal term/collocation → `legal-english`; case → `consulting`; topic → `topics`; landing → `landing:<slug>`, `sitemap`; shop → `shop`; ticker → `ticker`.
-- [ ] `test: admin e2e`: Playwright as admin covers block user → user refresh fails, create code → redeem as user, import 3 questions, edit ticker → home shows it, publish article → public page. As a normal user, `/admin` shows 403.
+- [x] `test: admin e2e`: Playwright as admin covers block user → user refresh fails, create code → redeem as user, import 3 questions, edit ticker → home shows it, publish article → public page. As a normal user, `/admin` shows 403.
 
 ## 5. Files
 
@@ -58,18 +58,18 @@ Rejected: one big admin module that reaches into other modules' repositories (br
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests for every admin route: success, 401 (guest), 403 (user role, wrong or missing Origin), 404, 409, 422, and abuse (block owner, block self, grant 0 or 3 651 days, unknown fields, oversized import, duplicate ids in import, XSS strings stored and returned as plain text)
-- [ ] Front: states (loading, empty, error, forbidden), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
-- [ ] Every successful admin write creates exactly 1 `audit_log` row, and a failed write creates 0 (test per route).
-- [ ] A PRO code plaintext appears in exactly 1 response. The list, audit log and logs show only the last 4 chars.
-- [ ] Granting 30 days to a user with `pro_until` in the past gives now + 30 d. Revoking 400 days from 30 left gives now.
-- [ ] Importing the full exported bank (876 questions) as a dry run reports 0 errors and 0 creates. A file with 1 bad item writes nothing.
-- [ ] A blocked user's next API call returns 401 or 403 within 1 access-token lifetime, and refresh fails at once.
-- [ ] A public page reflects an admin edit within 5 s (revalidation).
-- [ ] `/admin` and `/api/admin` are absent from the sitemap and disallowed in robots.
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests for every admin route: success, 401 (guest), 403 (user role, wrong or missing Origin), 404, 409, 422, and abuse (block owner, block self, grant 0 or 3 651 days, unknown fields, oversized import, duplicate ids in import, XSS strings stored and returned as plain text)
+- [x] Front: states (loading, empty, error, forbidden), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] knowledge-base and codebase map updated
+- [x] Every successful admin write creates exactly 1 `audit_log` row, and a failed write creates 0 (test per route).
+- [x] A PRO code plaintext appears in exactly 1 response. The list, audit log and logs show only the last 4 chars.
+- [x] Granting 30 days to a user with `pro_until` in the past gives now + 30 d. Revoking 400 days from 30 left gives now.
+- [x] Importing the full exported bank (876 questions) as a dry run reports 0 errors and 0 creates. A file with 1 bad item writes nothing.
+- [x] A blocked user's next API call returns 401 or 403 within 1 access-token lifetime, and refresh fails at once.
+- [x] A public page reflects an admin edit within 5 s (revalidation).
+- [x] `/admin` and `/api/admin` are absent from the sitemap and disallowed in robots.
 
 ## 7. Risks and notes
 
@@ -77,3 +77,4 @@ Rejected: one big admin module that reaches into other modules' repositories (br
 - Article admin routes come from 011, and `pro.service.createCode` comes from 010. This plan adds `pro.admin.routes.ts` and the UI.
 - Editing a question's key changes the review of old attempts but not their stored scores. The UI warns about this.
 - User search uses ILIKE without a trigram index. That is fine for thousands of users, so add an index only if k6 shows a need.
+- Built in commits 5cbe97e..HEAD.

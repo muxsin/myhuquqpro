@@ -31,7 +31,7 @@ Modules never import each other's internals. Shared needs move to `core/`. A mod
 
 ## Request pipeline
 
-`helmet` (API headers only; page CSP is in Next, [security.md](security.md)) → rate limit (Redis store, memory fallback) → `express.json` (100 kb default; per route: question import 5 MB, admin articles 300 kb) → `cookie-parser` → `pino-http` (server-generated request id) → routes → 404 → error handler.
+`helmet` (API headers only; page CSP is in Next, [security.md](security.md)) → rate limit (Redis store, memory fallback) → `express.json` (100 kb default; per route: question import 5 MB, admin articles 256 kb; the global parser skips those paths and each route parses its body only after auth, admin, same-origin and the limiter) → `cookie-parser` → `pino-http` (server-generated request id) → routes → 404 → error handler.
 
 ## Errors
 

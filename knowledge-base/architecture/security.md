@@ -24,7 +24,7 @@ Security wins over speed and convenience.
 - Coin and XP changes are idempotent: unique `ledger (user_id, reason, ref_id)`, so a replayed request awards or debits nothing. `best_percent`/`best_grade` update only for `BEST_SCORE_KINDS` (`demo`, `practice`, `exam`, `course_s2`, `course_s3`), not `notebook`/`duel`/`legal_en`.
 - Guests are tracked by `mhp_guest` (`httpOnly`, `Path=/api`, `SameSite=Lax`, 30 days; stored as SHA-256 `guest_token_hash`, max 128 chars). Guest attempts earn no ledger, notebook, or history rows and are deleted after 7 days.
 - PRO codes hashed, redemption rate-limited ([ADR 0009](../decisions/0009-pro-codes.md)).
-- Admin API: `requireAdmin`, `Origin` check on writes, 300/min per admin, one audit row per write, plaintext codes never stored or logged. Admins cannot block themselves or the owner. Rules in [ADR 0017](../decisions/0017-admin-panel.md).
+- Admin API: `requireAdmin`, `Origin` check on writes, 300/min per admin, one audit row per write, plaintext codes never stored or logged. Admins cannot block themselves or the owner. Block also disconnects that user's sockets on the same process only; with more than one API process it needs a shared Socket.IO adapter. Revoke is allowed for blocked users, grant is not. Rules in [ADR 0017](../decisions/0017-admin-panel.md).
 
 ## Web
 

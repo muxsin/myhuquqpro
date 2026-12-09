@@ -37,7 +37,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `app/[locale]/duel/{page,[slug]/page}.tsx` | `DuelView` (`?legacy=1`, `noindex`) and `DuelRoomView` (`noindex`) |
 | `app/[locale]/{video,audio,shpargalka,legal-english,maslahat}/page.tsx` | ISR public media/study routes (SEO meta): `VideoView`, `AudioView` (`sp15`), `CheatsheetView`, `LegalEnglishView`, `ConsultingView` (`LegalService` + `BreadcrumbList` JSON-LD) |
 | `app/[locale]/admin/**` | `layout.tsx` (`RequireAdmin`, `AdminShell`, noindex), `/admin` redirects to `/admin/users`; one `page.tsx` per section (users, pro-codes, questions, topics, lectures, articles + `new` + `[id]`, videos, cheatsheet, laws, legal-english, consulting, landing-pages, shop, ticker, audit-log) rendering `Admin*View` |
-| `app/robots.ts` | `robots()`: disallows `/duel/`, `/ru/duel/`, `/en/duel/`, `/api/`, `/admin/` |
+| `app/robots.ts` | `robots()`: disallows `/duel/`, `/ru/duel/`, `/en/duel/`, `/api/`, `/admin/` (all locales) |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
 
 ## App (`src/app/`)
@@ -146,4 +146,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `duel.spec.ts` (link + live duels, public-page JS exclusion); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`, incl. `socket-client.ts` and `widgets/duel-live/`) |
+| `e2e/` | `shell.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `admin.spec.ts`, `admin-sections.spec.ts`, `admin-writes.spec.ts` (+ `admin-helpers.ts`), `duel.spec.ts` (link + live duels, public-page JS exclusion); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`, incl. `socket-client.ts` and `widgets/duel-live/`) |

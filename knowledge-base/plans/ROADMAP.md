@@ -18,7 +18,7 @@ Order follows dependencies. Each row is one plan in `idea/`, built through the [
 | 012 | Media and reference | Video, audio, cheatsheet, 40 laws, Legal English, consulting | 004, 005, 007 |
 | 013 | Duel: link mode | Create, share, play, results, expiry | 007 |
 | 014 | Duel: live mode (done) | Socket.IO rooms, rounds, reconnect, results | 013 |
-| 015 | Admin panel | Shell, users, PRO codes, content CRUD, audit log | 007–014 |
+| 015 | Admin panel (done) | Shell, users, PRO codes, content CRUD, audit log | 007–014 |
 | 016 | Home and site chrome | Home sections, search, ticker, FAQ, DTM calculator, footer | 007, 011, 012 |
 | 017 | SEO and legacy URLs | Landing pages, sitemap, robots, metadata, hash links | 011, 016 |
 | 018 | Dev page | `/dev` frame, owner credit | 005 |
@@ -26,3 +26,4 @@ Order follows dependencies. Each row is one plan in `idea/`, built through the [
 | 020 | Deployment | Releases, systemd, nginx, backups, monitoring (+ server plan) | 019 |
 | 021 | Launch | Cutover from the legacy host, checks, announcement (+ server plan) | 020 |
 | 022 | Live duel file split | Split oversized live gateway, duels service, socket auth, use-live-duel | 014 |
+| 023 | Test db prefix (idea) | Per-process db name prefix so parallel vitest runs stop dropping each other's databases | 002 |
