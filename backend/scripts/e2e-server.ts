@@ -11,12 +11,15 @@ import { z } from 'zod';
 import { createApp } from '../src/app.js';
 import type { AppEnv } from '../src/app.js';
 import { createGoogleVerifier } from '../src/core/auth/google.js';
+import { hashPassword } from '../src/core/auth/password.js';
 import {
   ACCESS_TOKEN_TTL_MINUTES_DEFAULT,
   DEFAULT_APP_URL,
   DEFAULT_MAIL_FROM,
   DEV_JWT_ACCESS_SECRET,
   JSON_BODY_LIMIT,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
   PRO_CODE_MAX_DAYS,
   PRO_CODE_MAX_USES,
   REFRESH_TOKEN_TTL_DAYS_DEFAULT,
@@ -71,6 +74,12 @@ const E2E_MS_PER_DAY = 24 * 60 * 60 * 1000;
 const grantProBodySchema = z.object({
   email: z.email().trim().toLowerCase(),
   days: z.number().int().min(-3650).max(3650),
+});
+
+const createUserBodySchema = z.object({
+  email: z.email().trim().toLowerCase(),
+  password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
+  name: z.string().trim().min(2).max(60),
 });
 
 const createProCodeBodySchema = z.object({
@@ -277,6 +286,45 @@ async function start(): Promise<void> {
       resetToken: extractResetToken(matched.text) ?? extractResetToken(matched.html),
     });
   });
+
+  outerApp.post(
+    '/__e2e/create-user',
+    express.json({ limit: JSON_BODY_LIMIT }),
+    async (req, res, next) => {
+      try {
+        res.set('Cache-Control', 'no-store');
+        const parsed = createUserBodySchema.safeParse(req.body);
+        if (!parsed.success) {
+          res.status(422).json({
+            error: { code: 'VALIDATION_ERROR', message: 'Invalid create-user payload' },
+          });
+          return;
+        }
+
+        const passwordHash = await hashPassword(parsed.data.password);
+        const [inserted] = await database.db
+          .insert(users)
+          .values({
+            email: parsed.data.email,
+            passwordHash,
+            name: parsed.data.name,
+          })
+          .returning({
+            id: users.id,
+            email: users.email,
+            name: users.name,
+          });
+
+        res.status(201).json(inserted);
+      } catch (error) {
+        if (isPgError(error, PG_ERROR.uniqueViolation, 'users_email_key')) {
+          res.status(409).json({ error: { code: 'CONFLICT', message: 'Email already exists' } });
+          return;
+        }
+        next(error);
+      }
+    },
+  );
 
   outerApp.post(
     '/__e2e/grant-pro',

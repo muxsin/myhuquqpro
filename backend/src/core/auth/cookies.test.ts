@@ -23,6 +23,9 @@ import {
 
 describe('auth cookies', () => {
   it('builds cookie options with expected paths, ttls, httpOnly, sameSite and secure flag', () => {
+    expect(ACCESS_COOKIE_PATH).toBe('/');
+    expect(REFRESH_COOKIE_PATH).toBe('/api/auth');
+    expect(GUEST_COOKIE_PATH).toBe('/api');
     expect(accessCookieOptions({ cookieSecure: true })).toEqual({
       httpOnly: true,
       sameSite: 'lax',
