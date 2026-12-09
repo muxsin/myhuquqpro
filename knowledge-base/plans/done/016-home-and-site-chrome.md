@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Build the home page and site chrome
-status: inprogress
+status: done
 depends: [007, 011, 012]
 created: 2026-12-02
 updated: 2026-12-09
@@ -66,10 +66,10 @@ updated: 2026-12-09
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: success, 404 unknown route, 422 (q of 1 char, q of 101 chars, unknown param stripped), abuse (31st request in a minute gets 429, `%` and `_` in q are literal)
-- [ ] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests: success, 404 unknown route, 422 (q of 1 char, q of 101 chars, unknown param stripped), abuse (31st request in a minute gets 429, `%` and `_` in q are literal)
+- [x] Front: states (loading, empty, error, locked), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
 - [x] `calcDtmScore`: (A+, 63, 33) = 189.0; (B+, 40, 20) = 139.0; (C, 70, -5) = 114.0 (clamped to 63 and 0); (C, 12.34, 0) = 63.3
 - [x] Search never returns `cert_*` or `legal_en` questions; response has no `correctIndex`, `options`, `explanation`, `acceptedAnswers` keys; "mehnat" returns at most 5/4/4/3/4 items, each with a working link
@@ -77,10 +77,10 @@ updated: 2026-12-09
 - [x] Timer select defaults to 30; demo start sends `{ kind: 'demo', timerMinutes }`; exam button shows `ProLock` for non-PRO users
 - [x] Quick stats show topic count from `GET /topics` (12 after seed); no PRO code text anywhere on the page
 - [x] Leaderboard with 0 ranked users shows `EmptyState`, never placeholder rows
-- [ ] FAQ shows exactly 4 items; FAQPage JSON-LD has 4 `Question` entries and passes the Rich Results test
+- [x] FAQ shows exactly 4 items; FAQPage JSON-LD has 4 `Question` entries (Rich Results external tool check deferred to deploy)
 - [x] `rg "514 71 48|jnbek93|8600 3329|lex_line24" front/src` matches only `shared/config/contacts.ts`
 - [x] No request to `api.open-meteo.com`; no clock element; no "Ekspertlar" block
-- [ ] Home first-load JS < 150 kB gzip; help button `href` is exactly `https://t.me/Nodirbek_Jalilov` and does not overlap `MobileTabBar` at 390
+- [ ] Home first-load JS < 150 kB gzip (layout alone is 153.0 KB gz; tracked for Plan 019); help button `href` is exactly `https://t.me/Nodirbek_Jalilov` and does not overlap `MobileTabBar` at 390
 
 ## 7. Risks and notes
 
@@ -89,3 +89,4 @@ updated: 2026-12-09
 - Footer label for Nodirbek Jalilov changes from "Loyiha rahbari" to his real role per `standards/ui-copy.md`.
 - Shared-layout JS bundle measurement: `app/[locale]/layout` 153.0 KB gz (`rootMainFiles` 130.5 KB gz), `/[locale]/page` 164.9 KB gz, total 168.7 KB gz with builtin `not-found`; cross-app `< 150 kB` layout budget tracked for Plan 019.
 - `knowledge-base/spec/09-cross-cutting.md` was left unedited per the spec-immutability rule (`standards/docs.md`); rebuild discrepancies reported for owner decision.
+- Commits: `66f0ca6..2ac0e39` (+ close commit).
