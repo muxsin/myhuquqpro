@@ -1,18 +1,11 @@
-import { randomUUID } from 'node:crypto';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { io as createClient } from 'socket.io-client';
-import type { Socket as ClientSocket } from 'socket.io-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { captureLogger } from '../../../../tests/helpers/capture-logger.js';
-import type { AuthUser } from '../../../core/auth/active-user.js';
-import { signAccessToken } from '../../../core/auth/tokens.js';
-import { ACCESS_COOKIE_NAME } from '../../../core/config/constants.js';
-import { SOCKET_IO_PATH } from '../../../core/config/duels.js';
-import type { Duel } from '../../../core/db/schema/activity.js';
-import { createSocketServer } from '../../../core/realtime/socket-server.js';
-import { createInitialLiveState, reduceLiveEvent } from './live.engine.js';
-import type { LiveEngineConfig, LiveQuestionSnapshot } from './live.engine.js';
+import {
+  captureAllEvents,
+  closeAllRigs,
+  connectUser,
+  setupRig,
+} from '../../../../tests/helpers/live-gateway-rig.js';
+import { reduceLiveEvent } from './live.engine.js';
 import {
   LIVE_CLIENT_EVENTS,
   LIVE_SERVER_EVENTS,
@@ -25,322 +18,8 @@ import {
   duelStateEventSchema,
 } from './live.events.js';
 import type { SocketAck } from './live.events.js';
-import { attachLiveDuelGateway } from './live.gateway.js';
-import type { LiveDuelService } from './live.service.js';
-import { createMemoryLiveStateStore } from './live.state.js';
-import { createLiveTimers } from './live.timers.js';
 
-const SECRET = 'test-live-gateway-secret-at-least-32!';
-const APP_URL = 'https://myhuquqpro.uz';
-
-function makeUser(name: string): AuthUser {
-  return {
-    id: randomUUID(),
-    email: `${name.toLowerCase()}@example.uz`,
-    name,
-    role: 'user',
-    isOwner: false,
-    locale: 'uz',
-    proUntil: null,
-    coins: 0,
-    xp: 0,
-    attemptsCount: 0,
-    bestPercent: null,
-    bestGrade: null,
-  };
-}
-
-function makeQuestions(count = 3): LiveQuestionSnapshot[] {
-  return Array.from({ length: count }, (_, i) => ({
-    questionId: `q_${i + 1}`,
-    topicName: { uz: `Mavzu ${i + 1}` },
-    scenarioText: null,
-    text: { uz: `Savol ${i + 1}` },
-    options: [
-      { uz: `Opt 0 (${i})` },
-      { uz: `Opt 1 (${i})` },
-      { uz: `Opt 2 (${i})` },
-      { uz: `Opt 3 (${i})` },
-    ],
-    correctIndex: i % 4,
-  }));
-}
-
-type Rig = {
-  baseUrl: string;
-  duel: Duel;
-  users: { u1: AuthUser; u2: AuthUser; outsider: AuthUser };
-  attemptIds: { a1: string; a2: string };
-  stateStore: ReturnType<typeof createMemoryLiveStateStore>;
-  timers: ReturnType<typeof createLiveTimers>;
-  gateway: ReturnType<typeof attachLiveDuelGateway>;
-  liveService: LiveDuelService;
-  recordedAnswers: { attemptId: string; position: number; choice: number; isCorrect: boolean }[];
-  finalizedCalls: unknown[];
-  clients: ClientSocket[];
-  advanceTime: (ms: number) => void;
-  closeAll: () => Promise<void>;
-};
-
-const rigs: Rig[] = [];
-
-afterEach(async () => {
-  for (const rig of rigs.splice(0)) {
-    await rig.closeAll();
-  }
-});
-
-async function setupRig(
-  options: {
-    questionCount?: number;
-    engineConfig?: LiveEngineConfig;
-    duelOverrides?: Partial<Duel>;
-    seat2Joined?: boolean;
-  } = {},
-): Promise<Rig> {
-  let nowMs = 1_000_000;
-  const u1 = makeUser('Alice');
-  const u2 = makeUser('Bob');
-  const outsider = makeUser('Outsider');
-  const usersMap = new Map<string, AuthUser>([
-    [u1.id, u1],
-    [u2.id, u2],
-    [outsider.id, outsider],
-  ]);
-
-  const duelId = randomUUID();
-  const slug = 'LiveSlug99';
-  const a1 = randomUUID();
-  const a2 = randomUUID();
-  const questions = makeQuestions(options.questionCount ?? 3);
-
-  const duel: Duel = {
-    id: duelId,
-    slug,
-    mode: 'live',
-    status: 'waiting',
-    creatorId: u1.id,
-    questionIds: questions.map((q) => q.questionId),
-    optionOrders: questions.map(() => [0, 1, 2, 3]),
-    secondsPerQuestion: 30,
-    createdAt: new Date(nowMs),
-    expiresAt: new Date(nowMs + 15 * 60_000),
-    finishedAt: null,
-    winnerId: null,
-    ...options.duelOverrides,
-  };
-
-  let initialState = createInitialLiveState({
-    duelId: duel.id,
-    slug: duel.slug,
-    creatorId: u1.id,
-    creatorName: u1.name,
-    questions,
-    createdAtMs: duel.createdAt.getTime(),
-    expiresAtMs: duel.expiresAt.getTime(),
-  });
-  if (options.seat2Joined ?? true) {
-    initialState = reduceLiveEvent(initialState, {
-      type: 'seat_joined',
-      userId: u2.id,
-      name: u2.name,
-      nowMs,
-    }).state;
-  }
-
-  const stateStore = createMemoryLiveStateStore({ now: () => new Date(nowMs) });
-  await stateStore.set(initialState);
-  await stateStore.claimUserActiveDuel(u1.id, duel.id);
-  if (options.seat2Joined ?? true) {
-    await stateStore.claimUserActiveDuel(u2.id, duel.id);
-  }
-
-  const recordedAnswers: Rig['recordedAnswers'] = [];
-  const finalizedCalls: unknown[] = [];
-
-  const liveService: LiveDuelService = {
-    createAttemptsForLiveDuel: vi.fn().mockImplementation(() => {
-      duel.status = 'in_progress';
-      return Promise.resolve({ seat1AttemptId: a1, seat2AttemptId: a2 });
-    }),
-    recordLiveAnswer: vi.fn().mockImplementation((input: Rig['recordedAnswers'][number]) => {
-      recordedAnswers.push(input);
-      return Promise.resolve(true);
-    }),
-    finalizeLiveDuel: vi
-      .fn()
-      .mockImplementation(async (input: { status: 'finished' | 'abandoned' }) => {
-        duel.status = input.status;
-        finalizedCalls.push(input);
-        await stateStore.delete(duel.id);
-        await stateStore.releaseUserActiveDuel(u1.id, duel.id);
-        await stateStore.releaseUserActiveDuel(u2.id, duel.id);
-        return { finalized: true, userIds: [u1.id, u2.id] };
-      }),
-    expireWaitingLiveDuel: vi.fn().mockImplementation(async () => {
-      duel.status = 'expired';
-      await stateStore.delete(duel.id);
-      await stateStore.releaseUserActiveDuel(u1.id, duel.id);
-      await stateStore.releaseUserActiveDuel(u2.id, duel.id);
-      return { expired: true, userIds: [u1.id, u2.id] };
-    }),
-    abandonWaitingLiveDuel: vi.fn().mockResolvedValue({ abandoned: true, userIds: [u1.id, u2.id] }),
-    loadDuelJoinContext: vi.fn().mockImplementation((requestedSlug: string) => {
-      if (requestedSlug !== duel.slug) return Promise.resolve(null);
-      const participants = [
-        {
-          participant: {
-            duelId: duel.id,
-            seat: 1,
-            userId: u1.id,
-            attemptId: duel.status === 'in_progress' || duel.status === 'finished' ? a1 : null,
-            correctCount: null,
-            durationMs: null,
-            result: null,
-          },
-          userName: u1.name,
-        },
-      ];
-      if (options.seat2Joined ?? true) {
-        participants.push({
-          participant: {
-            duelId: duel.id,
-            seat: 2,
-            userId: u2.id,
-            attemptId: duel.status === 'in_progress' || duel.status === 'finished' ? a2 : null,
-            correctCount: null,
-            durationMs: null,
-            result: null,
-          },
-          userName: u2.name,
-        });
-      }
-      return Promise.resolve({ duel, participants });
-    }),
-    loadOrRebuildWaitingLiveState: vi.fn().mockResolvedValue(initialState),
-    buildTerminalFinishedEvent: vi.fn().mockResolvedValue({
-      slug: duel.slug,
-      status: 'finished',
-      reason: 'completed',
-      winnerSeat: 1,
-      forfeitSeat: null,
-      finishedAt: new Date(nowMs).toISOString(),
-      myAttemptId: a1,
-      seats: [
-        { seat: 1, name: u1.name, correctCount: 1, durationMs: 1000, result: 'win' },
-        { seat: 2, name: u2.name, correctCount: 0, durationMs: 2000, result: 'lose' },
-      ],
-    }),
-    recoverInProgressLiveDuelsOnBoot: vi.fn().mockResolvedValue({
-      abandonedCount: 0,
-      expiredCount: 0,
-      survivingWaiting: [],
-    }),
-  };
-
-  const httpServer = createServer((_req, res) => {
-    res.statusCode = 404;
-    res.end();
-  });
-  await new Promise<void>((resolve) => {
-    httpServer.listen(0, '127.0.0.1', resolve);
-  });
-  const port = (httpServer.address() as AddressInfo).port;
-  const baseUrl = `http://127.0.0.1:${port}`;
-  const logger = captureLogger().logger;
-
-  const socketServer = createSocketServer({
-    httpServer,
-    env: { APP_URL, JWT_ACCESS_SECRET: SECRET, TRUST_PROXY: 0 },
-    redis: null,
-    logger,
-    loadActiveUser: (id) => Promise.resolve(usersMap.get(id)),
-    now: () => new Date(nowMs),
-  });
-
-  const timers = createLiveTimers({ now: () => new Date(nowMs) });
-  const gateway = attachLiveDuelGateway({
-    io: socketServer.io,
-    liveService,
-    liveStateStore: stateStore,
-    timers,
-    logger,
-    engineConfig: options.engineConfig ?? {
-      countdownMs: 30,
-      roundMs: 120,
-      nextQuestionDelayMs: 20,
-      reconnectWindowMs: 80,
-    },
-    now: () => new Date(nowMs),
-  });
-
-  const clients: ClientSocket[] = [];
-  const rig: Rig = {
-    baseUrl,
-    duel,
-    users: { u1, u2, outsider },
-    attemptIds: { a1, a2 },
-    stateStore,
-    timers,
-    gateway,
-    liveService,
-    recordedAnswers,
-    finalizedCalls,
-    clients,
-    advanceTime: (ms) => {
-      nowMs += ms;
-    },
-    closeAll: async () => {
-      for (const c of clients) c.disconnect();
-      gateway.close();
-      await socketServer.close();
-      await new Promise<void>((resolve) => {
-        httpServer.close(() => {
-          resolve();
-        });
-      });
-    },
-  };
-  rigs.push(rig);
-  return rig;
-}
-
-async function connectUser(rig: Rig, user: AuthUser): Promise<ClientSocket> {
-  const token = await signAccessToken({ sub: user.id, role: user.role }, { secret: SECRET });
-  const client = createClient(rig.baseUrl, {
-    path: SOCKET_IO_PATH,
-    transports: ['websocket'],
-    reconnection: false,
-    extraHeaders: {
-      origin: APP_URL,
-      cookie: `${ACCESS_COOKIE_NAME}=${token}`,
-    },
-  });
-  rig.clients.push(client);
-  await new Promise<void>((resolve, reject) => {
-    client.once('connect', () => {
-      resolve();
-    });
-    client.once('connect_error', (err) => {
-      reject(err);
-    });
-  });
-  return client;
-}
-
-function captureAllEvents(client: ClientSocket) {
-  const events: { name: string; payload: unknown }[] = [];
-  for (const name of Object.values(LIVE_SERVER_EVENTS)) {
-    client.on(name, (payload: unknown) => {
-      events.push({ name, payload });
-      const raw = JSON.stringify(payload);
-      expect(raw).not.toContain('correctIndex');
-      expect(raw).not.toContain('explanation');
-      expect(raw).not.toContain('acceptedAnswers');
-    });
-  }
-  return events;
-}
+afterEach(closeAllRigs);
 
 describe('attachLiveDuelGateway (unit + Socket.IO)', () => {
   it('runs a full multi-round duel over Socket.IO with strict schemas and zero leaked keys', async () => {
@@ -569,22 +248,28 @@ describe('attachLiveDuelGateway (unit + Socket.IO)', () => {
     const e1 = captureAllEvents(c1);
     await c1.emitWithAck(LIVE_CLIENT_EVENTS.JOIN, { slug: lobbyRig.duel.slug });
 
-    // onSeatJoined merges seat2 and broadcasts updated duel:lobby
-    const updatedLobbyState = reduceLiveEvent((await lobbyRig.stateStore.get(lobbyRig.duel.id))!, {
-      type: 'seat_joined',
-      userId: lobbyRig.users.u2.id,
-      name: lobbyRig.users.u2.name,
-      nowMs: 1_000_005,
-    }).state;
-    await lobbyRig.stateStore.set({
-      ...(await lobbyRig.stateStore.get(lobbyRig.duel.id))!,
-      seat2: null,
-    });
-    await lobbyRig.gateway.onSeatJoined(updatedLobbyState);
+    // onSeatJoined merges seat2 inside lock without clobbering seat1.connected
+    const currentLobbyState = (await lobbyRig.stateStore.get(lobbyRig.duel.id))!;
+    const candidateFromHttp = reduceLiveEvent(
+      {
+        ...currentLobbyState,
+        seat1: { ...currentLobbyState.seat1, connected: false, ready: false },
+      },
+      {
+        type: 'seat_joined',
+        userId: lobbyRig.users.u2.id,
+        name: lobbyRig.users.u2.name,
+        nowMs: 1_000_005,
+      },
+    ).state;
+    await lobbyRig.gateway.onSeatJoined(candidateFromHttp);
     await vi.waitFor(() => {
       const lobbies = e1.filter((e) => e.name === LIVE_SERVER_EVENTS.LOBBY);
       expect(lobbies.length).toBeGreaterThanOrEqual(2);
     });
+    const afterJoinLobby = (await lobbyRig.stateStore.get(lobbyRig.duel.id))!;
+    expect(afterJoinLobby.seat1.connected).toBe(true);
+    expect(afterJoinLobby.seat2?.userId).toBe(lobbyRig.users.u2.id);
 
     // Leave during lobby -> abandoned
     const leaveLobbyAck = (await c1.emitWithAck(LIVE_CLIENT_EVENTS.LEAVE, {})) as SocketAck;
@@ -734,5 +419,89 @@ describe('attachLiveDuelGateway (unit + Socket.IO)', () => {
     })) as SocketAck;
     expect(unavailAck.ok).toBe(false);
     if (!unavailAck.ok) expect(unavailAck.error.code).toBe('LIVE_UNAVAILABLE');
+  });
+
+  it('does not bind dead sockets or clear reconnect timers if client disconnects mid-join await', async () => {
+    const rig = await setupRig({
+      questionCount: 2,
+      engineConfig: {
+        countdownMs: 15,
+        roundMs: 400,
+        nextQuestionDelayMs: 20,
+        reconnectWindowMs: 200,
+      },
+    });
+    const c1 = await connectUser(rig, rig.users.u1);
+    const c2 = await connectUser(rig, rig.users.u2);
+    await c1.emitWithAck(LIVE_CLIENT_EVENTS.JOIN, { slug: rig.duel.slug });
+    await c2.emitWithAck(LIVE_CLIENT_EVENTS.JOIN, { slug: rig.duel.slug });
+    await c1.emitWithAck(LIVE_CLIENT_EVENTS.READY, {});
+    await c2.emitWithAck(LIVE_CLIENT_EVENTS.READY, {});
+    rig.advanceTime(25);
+    await vi.waitFor(async () => {
+      const st = await rig.stateStore.get(rig.duel.id);
+      expect(st?.phase).toBe('question');
+    });
+
+    c2.disconnect();
+    await vi.waitFor(async () => {
+      const st = await rig.stateStore.get(rig.duel.id);
+      expect(st?.seat2?.connected).toBe(false);
+    });
+    const deadlineBeforeRejoin = (await rig.stateStore.get(rig.duel.id))!.seat2!
+      .reconnectDeadlineMs;
+    expect(deadlineBeforeRejoin).not.toBeNull();
+    expect(rig.timers.has(rig.duel.id, 'reconnect:2')).toBe(true);
+
+    // Case A: disconnect mid liveStateStore.get await during rejoin
+    const c2Mid = await connectUser(rig, rig.users.u2);
+    const origGet = rig.stateStore.get.bind(rig.stateStore);
+    let releaseGet!: () => void;
+    const getEntered = new Promise<void>((resolve) => {
+      vi.spyOn(rig.stateStore, 'get').mockImplementationOnce(async (duelId) => {
+        resolve();
+        await new Promise<void>((r) => {
+          releaseGet = r;
+        });
+        return origGet(duelId);
+      });
+    });
+
+    c2Mid.emit(LIVE_CLIENT_EVENTS.JOIN, { slug: rig.duel.slug });
+    await getEntered;
+    c2Mid.disconnect();
+    await new Promise((r) => setTimeout(r, 20));
+    releaseGet();
+    await new Promise((r) => setTimeout(r, 25));
+
+    const stateAfterMidAbort = (await rig.stateStore.get(rig.duel.id))!;
+    expect(stateAfterMidAbort.seat2?.connected).toBe(false);
+    expect(stateAfterMidAbort.seat2?.reconnectDeadlineMs).toBe(deadlineBeforeRejoin);
+    expect(rig.timers.has(rig.duel.id, 'reconnect:2')).toBe(true);
+
+    // Case B: disconnect while applyEffects (liveStateStore.set) is awaiting -> detaches immediately after lock
+    const rigB = await setupRig();
+    const b1 = await connectUser(rigB, rigB.users.u1);
+    const origSet = rigB.stateStore.set.bind(rigB.stateStore);
+    let releaseSet!: () => void;
+    const setEntered = new Promise<void>((resolve) => {
+      vi.spyOn(rigB.stateStore, 'set').mockImplementationOnce(async (state) => {
+        resolve();
+        await new Promise<void>((r) => {
+          releaseSet = r;
+        });
+        return origSet(state);
+      });
+    });
+
+    b1.emit(LIVE_CLIENT_EVENTS.JOIN, { slug: rigB.duel.slug });
+    await setEntered;
+    b1.disconnect();
+    await new Promise((r) => setTimeout(r, 20));
+    releaseSet();
+    await vi.waitFor(async () => {
+      const st = await rigB.stateStore.get(rigB.duel.id);
+      expect(st?.seat1.connected).toBe(false);
+    });
   });
 });

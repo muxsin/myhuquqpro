@@ -70,6 +70,7 @@ function makeSocket(options: { cookie?: string; conn?: FakeTransport } = {}): Fa
     headers: options.cookie !== undefined ? { cookie: options.cookie } : {},
   };
   socket.data = {} as AuthenticatedSocketData;
+  socket.disconnect = vi.fn();
   if (options.conn !== undefined) {
     socket.conn = options.conn;
   }
@@ -535,6 +536,73 @@ describe('createSocketAuth authenticate', () => {
       expect(rejected[0]!.data).toEqual({ code: 'TOO_MANY_CONNECTIONS' });
       expect(auth.getActiveSocketCount(user.id)).toBe(3);
     } finally {
+      auth.close();
+    }
+  });
+
+  it('disconnects at the access token exp, clears the timer on disconnect, and exposes the loader', async () => {
+    const user = makeUser();
+    const token = await signAccessToken(
+      { sub: user.id, role: user.role },
+      { secret: SECRET, now: NOW, ttlMinutes: 1 },
+    );
+    const loadActiveUser = vi.fn(() => Promise.resolve(user));
+    const auth = createSocketAuth({
+      appUrl: APP_URL,
+      jwtAccessSecret: SECRET,
+      trustProxy: 0,
+      redis: null,
+      logger: captureLogger().logger,
+      loadActiveUser,
+      now: () => NOW,
+    });
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const expiring = makeSocket({ cookie: `${ACCESS_COOKIE_NAME}=${token}` });
+      const leaving = makeSocket({ cookie: `${ACCESS_COOKIE_NAME}=${token}` });
+      expect(await runAuthenticate(auth.authenticate, expiring)).toBeUndefined();
+      expect(await runAuthenticate(auth.authenticate, leaving)).toBeUndefined();
+
+      leaving.emit('disconnect', 'client namespace disconnect');
+      vi.advanceTimersByTime(59_999);
+      expect(expiring.disconnect).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(expiring.disconnect).toHaveBeenCalledWith(true);
+      expect(leaving.disconnect).not.toHaveBeenCalled();
+
+      expect(await auth.loadActiveUser(user.id)).toBe(user);
+      expect(loadActiveUser).toHaveBeenCalledWith(user.id);
+    } finally {
+      vi.useRealTimers();
+      auth.close();
+    }
+  });
+
+  it('caps the expiry timer delay instead of firing immediately for far-future tokens', async () => {
+    const user = makeUser();
+    const token = await signAccessToken(
+      { sub: user.id, role: user.role },
+      { secret: SECRET, now: NOW },
+    );
+    const auth = createSocketAuth({
+      appUrl: APP_URL,
+      jwtAccessSecret: SECRET,
+      trustProxy: 0,
+      redis: null,
+      logger: captureLogger().logger,
+      loadActiveUser: () => Promise.resolve(user),
+      now: () => new Date(0),
+    });
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const socket = makeSocket({ cookie: `${ACCESS_COOKIE_NAME}=${token}` });
+      expect(await runAuthenticate(auth.authenticate, socket)).toBeUndefined();
+      vi.advanceTimersByTime(60_000);
+      expect(socket.disconnect).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
       auth.close();
     }
   });

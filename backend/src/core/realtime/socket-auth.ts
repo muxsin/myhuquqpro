@@ -2,6 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import { isIP } from 'node:net';
 import { ipKeyGenerator } from 'express-rate-limit';
 import type { Options as RateLimitOptions } from 'express-rate-limit';
+import { decodeJwt } from 'jose';
 import type { ExtendedError } from 'socket.io';
 import { z } from 'zod';
 import { findActiveUserById } from '../auth/active-user.js';
@@ -15,6 +16,7 @@ import {
   SOCKET_HANDSHAKE_RATE_LIMIT,
   SOCKET_HANDSHAKE_RATE_WINDOW_MS,
   SOCKET_MAX_PER_USER,
+  SOCKET_MAX_TIMER_DELAY_MS,
 } from '../config/duels.js';
 import type { Executor } from '../db/tx.js';
 import type { Logger } from '../logger/logger.js';
@@ -36,6 +38,7 @@ export type AuthenticableSocket = {
     };
   };
   data: AuthenticatedSocketData;
+  disconnect: (close?: boolean) => unknown;
   once: (event: 'disconnect', listener: () => void) => unknown;
   off?: ((event: 'disconnect', listener: () => void) => unknown) | undefined;
   conn?: SocketAuthTransport | undefined;
@@ -64,6 +67,7 @@ export type SocketAuthHandler = {
   ) => void;
   authenticate: (socket: AuthenticableSocket, next: (err?: ExtendedError) => void) => void;
   getActiveSocketCount: (userId: string) => number;
+  loadActiveUser: (userId: string) => Promise<AuthUser | undefined>;
   close: () => void;
 };
 
@@ -204,6 +208,7 @@ export function createSocketAuth(config: SocketAuthConfig): SocketAuthHandler {
     conn?.once('close', onAbort);
 
     let user: AuthUser | undefined;
+    let tokenExpMs: number | undefined;
     try {
       const token = parseCookieValue(socket.handshake.headers.cookie, ACCESS_COOKIE_NAME);
       if (!token) {
@@ -229,6 +234,7 @@ export function createSocketAuth(config: SocketAuthConfig): SocketAuthHandler {
         next(createSocketAuthError('UNAUTHORIZED', 'Authentication required'));
         return;
       }
+      tokenExpMs = (decodeJwt(token).exp ?? 0) * 1000;
 
       user = await loadUser(payload.sub);
       if (!user) {
@@ -252,10 +258,19 @@ export function createSocketAuth(config: SocketAuthConfig): SocketAuthHandler {
 
     activeSocketsByUser.set(user.id, currentCount + 1);
     const userId = user.id;
+    const nowMs = (config.now?.() ?? new Date()).getTime();
+    const expiryTimer = setTimeout(
+      () => {
+        socket.disconnect(true);
+      },
+      Math.min(Math.max(0, tokenExpMs - nowMs), SOCKET_MAX_TIMER_DELAY_MS),
+    );
+    expiryTimer.unref();
     let released = false;
     const release = (): void => {
       if (released) return;
       released = true;
+      clearTimeout(expiryTimer);
       socket.off?.('disconnect', release);
       conn?.off?.('close', release);
       const count = activeSocketsByUser.get(userId) ?? 0;
@@ -284,6 +299,7 @@ export function createSocketAuth(config: SocketAuthConfig): SocketAuthHandler {
     allowRequest,
     authenticate,
     getActiveSocketCount: (userId) => activeSocketsByUser.get(userId) ?? 0,
+    loadActiveUser: loadUser,
     close: () => {
       handshakeStore.shutdown();
       activeSocketsByUser.clear();

@@ -85,6 +85,7 @@ async function start(): Promise<void> {
     liveStateStore,
     timers: liveTimers,
     logger,
+    loadActiveUser: socketServer.loadActiveUser,
   });
   liveGatewayRef.current = liveGateway;
 

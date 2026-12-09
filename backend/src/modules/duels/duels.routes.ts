@@ -59,6 +59,7 @@ export function createDuelsRouter({
 }: DuelsRouterDeps): Router {
   const service = createDuelsService({
     db,
+    logger,
     now,
     liveStateStore,
     onLiveDuelCreated,

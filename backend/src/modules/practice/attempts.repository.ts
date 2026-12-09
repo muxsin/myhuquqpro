@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import type { AttemptGrade, SelectedAttemptItem } from '../../core/attempts/policy.js';
 import {
   attempts,
@@ -223,6 +223,46 @@ export async function savePracticeAnswerIfUnanswered(
     )
     .returning({ position: attemptItems.position });
   return updated.length > 0;
+}
+
+export async function findAnsweredItem(
+  executor: Executor,
+  attemptId: string,
+  position: number,
+): Promise<{ answer: unknown; answeredAt: Date } | undefined> {
+  const [row] = await executor
+    .select({ answer: attemptItems.answer, answeredAt: attemptItems.answeredAt })
+    .from(attemptItems)
+    .where(and(eq(attemptItems.attemptId, attemptId), eq(attemptItems.position, position)));
+  if (!row?.answeredAt) return undefined;
+  return { answer: row.answer, answeredAt: row.answeredAt };
+}
+
+export async function findAnsweredItemsAtPosition(
+  executor: Executor,
+  attemptIds: readonly string[],
+  position: number,
+): Promise<{ attemptId: string; answer: unknown; answeredAt: Date }[]> {
+  if (attemptIds.length === 0) return [];
+  const rows = await executor
+    .select({
+      attemptId: attemptItems.attemptId,
+      answer: attemptItems.answer,
+      answeredAt: attemptItems.answeredAt,
+    })
+    .from(attemptItems)
+    .where(
+      and(
+        inArray(attemptItems.attemptId, [...attemptIds]),
+        eq(attemptItems.position, position),
+        isNotNull(attemptItems.answeredAt),
+      ),
+    );
+  return rows.flatMap((row) =>
+    row.answeredAt
+      ? [{ attemptId: row.attemptId, answer: row.answer, answeredAt: row.answeredAt }]
+      : [],
+  );
 }
 
 export async function saveExamAnswer(

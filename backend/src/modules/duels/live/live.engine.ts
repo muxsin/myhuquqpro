@@ -110,7 +110,14 @@ export type LiveEngineEvent =
   | { type: 'connect'; seat: LiveSeatNumber; nowMs: number }
   | { type: 'ready'; seat: LiveSeatNumber; nowMs: number }
   | { type: 'countdown_ended'; nowMs: number }
-  | { type: 'answer'; seat: LiveSeatNumber; questionIndex: number; choice: number; nowMs: number }
+  | {
+      type: 'answer';
+      seat: LiveSeatNumber;
+      questionIndex: number;
+      choice: number;
+      nowMs: number;
+      answeredAtMs?: number;
+    }
   | { type: 'round_timeout'; questionIndex: number; nowMs: number }
   | { type: 'next_round'; nowMs: number }
   | { type: 'disconnect'; seat: LiveSeatNumber; nowMs: number }
@@ -421,7 +428,8 @@ function handleAnswer(
   if (event.questionIndex !== state.currentIndex) {
     return reject(state, 'VALIDATION_ERROR', 'Answer does not match current question');
   }
-  if (event.nowMs > state.roundEndsAtMs) {
+  const answeredAtMs = event.answeredAtMs ?? event.nowMs;
+  if (answeredAtMs > state.roundEndsAtMs) {
     return reject(state, 'ROUND_EXPIRED', 'Round time has expired');
   }
   if (!Number.isInteger(event.choice) || event.choice < 0 || event.choice >= I18N_OPTIONS_COUNT) {
@@ -446,7 +454,7 @@ function handleAnswer(
   const seatState = requireSeatState(nextState, event.seat);
   const elapsedMs = Math.max(
     0,
-    Math.min(config.roundMs, Math.round(event.nowMs - roundStartedAtMs)),
+    Math.min(config.roundMs, Math.round(answeredAtMs - roundStartedAtMs)),
   );
   const isCorrect = question.correctIndex === event.choice;
 
@@ -454,7 +462,7 @@ function handleAnswer(
     choice: event.choice,
     isCorrect,
     elapsedMs,
-    answeredAtMs: event.nowMs,
+    answeredAtMs,
   };
   seatState.answeredCount += 1;
   if (isCorrect) {
@@ -468,7 +476,7 @@ function handleAnswer(
       questionIndex: event.questionIndex,
       choice: event.choice,
       isCorrect,
-      answeredAtMs: event.nowMs,
+      answeredAtMs,
     },
   ];
 

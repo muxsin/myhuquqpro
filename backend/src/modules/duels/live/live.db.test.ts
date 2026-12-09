@@ -177,6 +177,8 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
     ]);
     const createStatuses = [raceA.status, raceB.status].sort((a, b) => a - b);
     expect(createStatuses).toEqual([201, 409]);
+    const loserCreateRes = raceA.status === 409 ? raceA : raceB;
+    expect(errorBody(loserCreateRes).error.code).toBe('DUEL_ALREADY_ACTIVE');
 
     const createdRes = raceA.status === 201 ? raceA : raceB;
     const createdBody = createDuelResponseSchema.parse(createdRes.body);
@@ -198,12 +200,13 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
     expect(initialLiveState?.phase).toBe('lobby');
     expect(initialLiveState?.questions).toHaveLength(DUEL_QUESTION_COUNT);
 
-    // 2nd active create rejected cleanly
+    // 2nd active create rejected cleanly with DUEL_ALREADY_ACTIVE
     const secondCreate = await request(app)
       .post('/api/duels')
       .set('Cookie', c1)
       .send({ mode: 'live' });
     expect(secondCreate.status).toBe(409);
+    expect(errorBody(secondCreate).error.code).toBe('DUEL_ALREADY_ACTIVE');
 
     // Creator cannot join own duel
     const selfJoin = await request(app)
@@ -310,6 +313,7 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
     );
     await request(app).post(`/api/duels/${created.slug}/join`).set('Cookie', c2);
     const [duelRow] = await t.db.select().from(duels).where(eq(duels.slug, created.slug));
+    expect((await store.get(duelRow!.id))?.seat2?.userId).toBe(u2.id);
 
     // POST /api/attempts { kind: 'duel' } rejects at Zod validation (422) AND duel policy gate skips mode='live' (403)
     const restDuelAttempt = await request(app)
@@ -389,7 +393,6 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
       ).toBe(403);
     }
 
-    // Record answer idempotently (second write for same position returns false and preserves first)
     const firstRecord = await liveService.recordLiveAnswer({
       attemptId: seat1AttemptId,
       position: 0,
@@ -404,8 +407,27 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
       isCorrect: false,
       answeredAt: new Date(now.getTime() + 4_000),
     });
-    expect(firstRecord).toBe(true);
-    expect(duplicateRecord).toBe(false);
+    const firstAnsweredAt = new Date(now.getTime() + 2_000);
+    expect(firstRecord).toEqual({ choice: 2, answeredAt: firstAnsweredAt });
+    expect(duplicateRecord).toEqual({ choice: 2, answeredAt: firstAnsweredAt });
+    expect(
+      await liveService.loadStoredLiveAnswers({
+        attemptIds: [seat1AttemptId, seat2AttemptId],
+        position: 0,
+      }),
+    ).toEqual([{ attemptId: seat1AttemptId, choice: 2, answeredAt: firstAnsweredAt }]);
+    expect(
+      await liveService.loadStoredLiveAnswers({ attemptIds: [seat1AttemptId], position: 1 }),
+    ).toEqual([]);
+    expect(
+      await liveService.recordLiveAnswer({
+        attemptId: randomUUID(),
+        position: 0,
+        choice: 1,
+        isCorrect: false,
+        answeredAt: now,
+      }),
+    ).toBeNull();
 
     // Rollback proof: failing rewardsHook inside finalizeLiveDuel leaves DB & Redis intact
     const failingService = createLiveDuelService({
@@ -532,6 +554,7 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
       liveStateStore: store,
       timers,
       logger,
+      loadActiveUser: socketServer.loadActiveUser,
       engineConfig: {
         countdownMs: 30,
         roundMs: 500,
@@ -860,6 +883,7 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
     );
     await request(app).post(`/api/duels/${created.slug}/join`).set('Cookie', c2);
     const [duelRow] = await t.db.select().from(duels).where(eq(duels.slug, created.slug));
+    expect((await store.get(duelRow!.id))?.seat2?.userId).toBe(u2.id);
 
     // Delete Redis state, then rebuild from Postgres with both seats
     await store.delete(duelRow!.id);
@@ -945,5 +969,104 @@ describe('live duels persistence, guards, settlement, and recovery (Postgres)', 
     expect(abEv?.reason).toBe('abandoned');
     expect(abEv?.winnerSeat).toBeNull();
     expect(abEv?.forfeitSeat).toBeNull();
+  });
+
+  it('returns 200 for a committed seat 2 when the live publish fails after commit, and repeats idempotently', async () => {
+    await seedLiveQuestionBank(t.db);
+    const u1 = await insertUser(t.db, { email: 'pub-1@example.uz', name: 'Publish One' });
+    const u2 = await insertUser(t.db, { email: 'pub-2@example.uz', name: 'Publish Two' });
+    const now = new Date('2026-12-08T15:00:00.000Z');
+    const store = createMemoryLiveStateStore({ now: () => now });
+    const onLiveSeatJoined = vi.fn().mockRejectedValue(new Error('redis blip'));
+    const { app, lines } = buildTestApp({
+      db: { ping: () => Promise.resolve(true), db: t.db },
+      now: () => now,
+      liveStateStore: store,
+      onLiveSeatJoined,
+    });
+    const c1 = await makeAccessCookie(u1.id, now);
+    const c2 = await makeAccessCookie(u2.id, now);
+
+    const created = createDuelResponseSchema.parse(
+      (await request(app).post('/api/duels').set('Cookie', c1).send({ mode: 'live' })).body,
+    );
+    const joinRes = await request(app).post(`/api/duels/${created.slug}/join`).set('Cookie', c2);
+    expect(joinRes.status).toBe(200);
+    expect(joinDuelResponseSchema.parse(joinRes.body)).toEqual({
+      slug: created.slug,
+      attemptId: null,
+    });
+    expect(onLiveSeatJoined).toHaveBeenCalledTimes(1);
+    expect(lines.some((l) => l.msg === 'live seat joined publish failed after commit')).toBe(true);
+
+    const [duelRow] = await t.db.select().from(duels).where(eq(duels.slug, created.slug));
+    const seats = await t.db
+      .select()
+      .from(duelParticipants)
+      .where(eq(duelParticipants.duelId, duelRow!.id))
+      .orderBy(asc(duelParticipants.seat));
+    expect(seats.map((s) => s.userId)).toEqual([u1.id, u2.id]);
+    expect(await store.getUserActiveDuel(u2.id)).toBe(duelRow!.id);
+
+    const repeat = await request(app).post(`/api/duels/${created.slug}/join`).set('Cookie', c2);
+    expect(repeat.status).toBe(200);
+    expect(joinDuelResponseSchema.parse(repeat.body)).toEqual({
+      slug: created.slug,
+      attemptId: null,
+    });
+  });
+
+  it('expireWaitingLiveDuel keeps Redis state and claims unless the row was actually expired', async () => {
+    await seedLiveQuestionBank(t.db);
+    const u1 = await insertUser(t.db, { email: 'exp-1@example.uz', name: 'Expire One' });
+    const now = new Date('2026-12-08T16:00:00.000Z');
+    const store = createMemoryLiveStateStore({ now: () => now });
+    const { app } = buildTestApp({
+      db: { ping: () => Promise.resolve(true), db: t.db },
+      now: () => now,
+      liveStateStore: store,
+    });
+    const logger = captureLogger().logger;
+    const liveService = createLiveDuelService({
+      db: t.db,
+      liveStateStore: store,
+      rewardsHook: createRewardsService({ redis: null, logger }),
+      logger,
+      now: () => now,
+    });
+    const c1 = await makeAccessCookie(u1.id, now);
+    const created = createDuelResponseSchema.parse(
+      (await request(app).post('/api/duels').set('Cookie', c1).send({ mode: 'live' })).body,
+    );
+    const [duelRow] = await t.db.select().from(duels).where(eq(duels.slug, created.slug));
+    const expiresAtMs = duelRow!.expiresAt.getTime();
+
+    const early = await liveService.expireWaitingLiveDuel({
+      duelId: duelRow!.id,
+      now: new Date(expiresAtMs - 1),
+    });
+    expect(early).toEqual({ expired: false, userIds: [u1.id] });
+    expect(await store.get(duelRow!.id)).not.toBeNull();
+    expect(await store.getUserActiveDuel(u1.id)).toBe(duelRow!.id);
+
+    await t.db.update(duels).set({ status: 'in_progress' }).where(eq(duels.id, duelRow!.id));
+    const running = await liveService.expireWaitingLiveDuel({
+      duelId: duelRow!.id,
+      now: new Date(expiresAtMs + 60_000),
+    });
+    expect(running.expired).toBe(false);
+    expect(await store.get(duelRow!.id)).not.toBeNull();
+    expect(await store.getUserActiveDuel(u1.id)).toBe(duelRow!.id);
+
+    await t.db.update(duels).set({ status: 'waiting' }).where(eq(duels.id, duelRow!.id));
+    const [first, second] = await Promise.all([
+      liveService.expireWaitingLiveDuel({ duelId: duelRow!.id, now: new Date(expiresAtMs) }),
+      liveService.expireWaitingLiveDuel({ duelId: duelRow!.id, now: new Date(expiresAtMs) }),
+    ]);
+    expect([first.expired, second.expired].sort()).toEqual([false, true]);
+    expect(await store.get(duelRow!.id)).toBeNull();
+    expect(await store.getUserActiveDuel(u1.id)).toBeNull();
+    const [expiredRow] = await t.db.select().from(duels).where(eq(duels.id, duelRow!.id));
+    expect(expiredRow?.status).toBe('expired');
   });
 });

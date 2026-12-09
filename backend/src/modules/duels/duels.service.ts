@@ -12,6 +12,7 @@ import type { Duel } from '../../core/db/schema/activity.js';
 import { withTx } from '../../core/db/tx.js';
 import type { Executor, RootDatabase, Tx } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
+import type { Logger } from '../../core/logger/logger.js';
 import { createDuelAttemptInTx } from '../practice/attempts.service.js';
 import { toLiveQuestionSnapshots, toSelectedDuelItems } from './duels.kind-policy.js';
 import { pickDuelQuestions } from './duels.picker.js';
@@ -49,7 +50,7 @@ import type {
   MyDuelsResponse,
 } from './duels.schema.js';
 import { createInitialLiveState, reduceLiveEvent } from './live/live.engine.js';
-import type { LiveDuelState } from './live/live.engine.js';
+import type { LiveDuelState, LiveQuestionSnapshot } from './live/live.engine.js';
 import type { LiveStateStore } from './live/live.state.js';
 
 export { formatDuelDisplayName } from './duels.schema.js';
@@ -59,6 +60,7 @@ const DUEL_SLUG_UNIQUE_CONSTRAINT = 'duels_slug_unique';
 
 export type DuelsServiceDeps = {
   db: RootDatabase;
+  logger?: Logger | undefined;
   now?: (() => Date) | undefined;
   liveStateStore?: LiveStateStore | undefined;
   onLiveDuelCreated?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
@@ -184,7 +186,7 @@ async function claimLiveUserSlot(
     }
   }
 
-  throw new AppError('CONFLICT', 'User is already in an active live duel');
+  throw new AppError('DUEL_ALREADY_ACTIVE', 'User is already in an active live duel');
 }
 
 async function ensureNoActiveLiveDuelInDb(
@@ -201,12 +203,13 @@ async function ensureNoActiveLiveDuelInDb(
       await expireWaitingDuelIfPast(tx, active.id, now);
       continue;
     }
-    throw new AppError('CONFLICT', 'User is already in an active live duel');
+    throw new AppError('DUEL_ALREADY_ACTIVE', 'User is already in an active live duel');
   }
 }
 
 export function createDuelsService({
   db,
+  logger,
   now: getNow = () => new Date(),
   liveStateStore,
   onLiveDuelCreated,
@@ -221,6 +224,52 @@ export function createDuelsService({
       }
     }
     await onLiveDuelExpired?.(duelId, userIds);
+  }
+
+  async function publishLiveSeatJoined(
+    joined: {
+      duel: Duel;
+      creatorName: string;
+      opponentName: string;
+      snapshots: LiveQuestionSnapshot[];
+    },
+    userId: string,
+    now: Date,
+  ): Promise<void> {
+    if (!liveStateStore) {
+      throw new AppError('LIVE_UNAVAILABLE', 'Live duels are not available');
+    }
+
+    const buildFallbackState = (): LiveDuelState =>
+      createInitialLiveState({
+        duelId: joined.duel.id,
+        slug: joined.duel.slug,
+        creatorId: joined.duel.creatorId,
+        creatorName: joined.creatorName,
+        questions: joined.snapshots,
+        createdAtMs: joined.duel.createdAt.getTime(),
+        expiresAtMs: joined.duel.expiresAt.getTime(),
+      });
+    const seatJoined = {
+      type: 'seat_joined' as const,
+      userId,
+      name: joined.opponentName,
+      nowMs: now.getTime(),
+    };
+
+    if (onLiveSeatJoined) {
+      const candidate = reduceLiveEvent(buildFallbackState(), seatJoined);
+      if (!candidate.error) {
+        await onLiveSeatJoined(candidate.state);
+      }
+      return;
+    }
+
+    const existingState = await liveStateStore.get(joined.duel.id);
+    const reduced = reduceLiveEvent(existingState ?? buildFallbackState(), seatJoined);
+    if (!reduced.error) {
+      await liveStateStore.set(reduced.state);
+    }
   }
 
   return {
@@ -498,34 +547,14 @@ export function createDuelsService({
       }
 
       if (outcome.outcome === 'joined_live') {
-        if (!liveStateStore) {
-          throw new AppError('LIVE_UNAVAILABLE', 'Live duels are not available');
+        try {
+          await publishLiveSeatJoined(outcome, userId, now);
+        } catch (error) {
+          logger?.warn(
+            { err: error, duelId: outcome.duel.id },
+            'live seat joined publish failed after commit',
+          );
         }
-        const existingState = await liveStateStore.get(outcome.duel.id);
-        const baseState =
-          existingState ??
-          createInitialLiveState({
-            duelId: outcome.duel.id,
-            slug: outcome.duel.slug,
-            creatorId: outcome.duel.creatorId,
-            creatorName: outcome.creatorName,
-            questions: outcome.snapshots,
-            createdAtMs: outcome.duel.createdAt.getTime(),
-            expiresAtMs: outcome.duel.expiresAt.getTime(),
-          });
-
-        const reduced = reduceLiveEvent(baseState, {
-          type: 'seat_joined',
-          userId,
-          name: outcome.opponentName,
-          nowMs: now.getTime(),
-        });
-
-        if (!reduced.error) {
-          await liveStateStore.set(reduced.state);
-          await onLiveSeatJoined?.(reduced.state);
-        }
-
         return {
           slug: outcome.duel.slug,
           attemptId: null,

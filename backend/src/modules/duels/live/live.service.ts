@@ -7,6 +7,7 @@ import type { Logger } from '../../../core/logger/logger.js';
 import {
   createDuelAttemptInTx,
   finalizeDuelAttemptInTx,
+  findDuelAnswersAtPosition,
   recordDuelAttemptAnswer,
 } from '../../practice/attempts.service.js';
 import { toLiveQuestionSnapshots, toSelectedDuelItems } from '../duels.kind-policy.js';
@@ -77,7 +78,11 @@ export type LiveDuelService = {
     choice: number;
     isCorrect: boolean;
     answeredAt: Date;
-  }) => Promise<boolean>;
+  }) => Promise<{ choice: number; answeredAt: Date } | null>;
+  loadStoredLiveAnswers: (input: {
+    attemptIds: readonly string[];
+    position: number;
+  }) => Promise<{ attemptId: string; choice: number; answeredAt: Date }[]>;
   finalizeLiveDuel: (
     input: FinalizeLiveDuelInput,
   ) => Promise<{ finalized: boolean; userIds: string[] }>;
@@ -188,6 +193,10 @@ export function createLiveDuelService({
       });
     },
 
+    loadStoredLiveAnswers({ attemptIds, position }) {
+      return findDuelAnswersAtPosition(db, attemptIds, position);
+    },
+
     async finalizeLiveDuel(input) {
       const outcome = await withTx(db, async (tx) => {
         const duel = await findDuelByIdForUpdate(tx, input.duelId);
@@ -272,7 +281,9 @@ export function createLiveDuelService({
       const expired = await expireWaitingDuelIfPast(db, duelId, now);
       const participants = await findDuelParticipantsWithNames(db, duelId);
       const userIds = participants.map((p) => p.participant.userId);
-      await cleanupLiveKeys(duelId, userIds);
+      if (expired) {
+        await cleanupLiveKeys(duelId, userIds);
+      }
       return { expired, userIds };
     },
 

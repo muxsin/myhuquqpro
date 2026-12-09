@@ -209,6 +209,7 @@ async function startIntegrationServer(
     liveStateStore: store,
     timers,
     logger,
+    loadActiveUser: socketServer.loadActiveUser,
     engineConfig: options.engineConfig ?? {
       countdownMs: 25,
       roundMs: 220,
@@ -930,6 +931,7 @@ describe('live duels full Socket.IO + Postgres integration', () => {
       .set('Cookie', c1)
       .send({ mode: 'live' });
     expect(secondActiveCreate.status).toBe(409);
+    expect(errorBody(secondActiveCreate).error.code).toBe('DUEL_ALREADY_ACTIVE');
 
     const duelByU3 = createDuelResponseSchema.parse(
       (await request(srv.app).post('/api/duels').set('Cookie', c3).send({ mode: 'live' })).body,
@@ -938,6 +940,7 @@ describe('live duels full Socket.IO + Postgres integration', () => {
       .post(`/api/duels/${duelByU3.slug}/join`)
       .set('Cookie', c1);
     expect(secondActiveJoin.status).toBe(409);
+    expect(errorBody(secondActiveJoin).error.code).toBe('DUEL_ALREADY_ACTIVE');
 
     await request(srv.app).post(`/api/duels/${duel1.slug}/join`).set('Cookie', c2);
 

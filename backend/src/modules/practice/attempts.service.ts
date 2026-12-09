@@ -28,6 +28,8 @@ import {
   claimFirstTimeSolvedQuestions,
   expireActiveAttemptsForOwner,
   findActiveRetryQuestions,
+  findAnsweredItem,
+  findAnsweredItemsAtPosition,
   findAttemptById,
   findAttemptByIdForUpdate,
   findAttemptItemWithQuestion,
@@ -176,7 +178,7 @@ export async function createDuelAttemptInTx(
   });
 }
 
-export function recordDuelAttemptAnswer(
+export async function recordDuelAttemptAnswer(
   executor: Executor,
   input: {
     attemptId: string;
@@ -185,8 +187,8 @@ export function recordDuelAttemptAnswer(
     isCorrect: boolean;
     answeredAt: Date;
   },
-): Promise<boolean> {
-  return savePracticeAnswerIfUnanswered(
+): Promise<{ choice: number; answeredAt: Date } | null> {
+  const inserted = await savePracticeAnswerIfUnanswered(
     executor,
     input.attemptId,
     input.position,
@@ -194,6 +196,31 @@ export function recordDuelAttemptAnswer(
     input.isCorrect,
     input.answeredAt,
   );
+  if (inserted) return { choice: input.choice, answeredAt: input.answeredAt };
+  const stored = await findAnsweredItem(executor, input.attemptId, input.position);
+  const parsed = mcqAnswerSchema.safeParse(stored?.answer);
+  if (!stored || !parsed.success) return null;
+  return { choice: parsed.data.selectedIndex, answeredAt: stored.answeredAt };
+}
+
+export async function findDuelAnswersAtPosition(
+  executor: Executor,
+  attemptIds: readonly string[],
+  position: number,
+): Promise<{ attemptId: string; choice: number; answeredAt: Date }[]> {
+  const rows = await findAnsweredItemsAtPosition(executor, attemptIds, position);
+  return rows.flatMap((row) => {
+    const parsed = mcqAnswerSchema.safeParse(row.answer);
+    return parsed.success
+      ? [
+          {
+            attemptId: row.attemptId,
+            choice: parsed.data.selectedIndex,
+            answeredAt: row.answeredAt,
+          },
+        ]
+      : [];
+  });
 }
 
 function resolveGuestTokenHash(guestToken: string | null): string | null {
