@@ -77,6 +77,15 @@ export const questions = pgTable(
     index('questions_topic_bank_idx')
       .on(t.topicId, t.bank)
       .where(sql`${t.isActive}`),
+    index('questions_active_bank_type_id_idx')
+      .on(t.bank, t.type, t.id)
+      .where(sql`${t.isActive} = true and ${t.deletedAt} is null`),
+    index('questions_active_topic_bank_id_idx')
+      .on(t.topicId, t.bank, t.id, t.type)
+      .where(sql`${t.isActive} = true and ${t.deletedAt} is null`),
+    index('questions_active_y2_scenario_idx')
+      .on(t.scenarioSetId, t.id)
+      .where(sql`${t.bank} = 'cert_y2' and ${t.isActive} = true and ${t.deletedAt} is null`),
     index('questions_scenario_set_id_idx').on(t.scenarioSetId),
   ],
 );
@@ -161,6 +170,12 @@ export const articles = pgTable(
       .on(t.slug)
       .where(sql`${t.deletedAt} is null`),
     index('articles_status_published_at_idx').on(t.status, t.publishedAt.desc()),
+    index('articles_published_order_idx')
+      .on(t.publishedAt.desc(), t.id.desc())
+      .where(sql`${t.status} = 'published' and ${t.deletedAt} is null`),
+    index('articles_published_category_order_idx')
+      .on(t.category, t.publishedAt.desc(), t.id.desc())
+      .where(sql`${t.status} = 'published' and ${t.deletedAt} is null`),
     index('articles_related_topic_id_idx').on(t.relatedTopicId),
     index('articles_created_by_idx').on(t.createdBy),
   ],

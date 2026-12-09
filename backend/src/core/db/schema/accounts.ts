@@ -47,6 +47,9 @@ export const users = pgTable(
     index('users_xp_idx')
       .on(t.xp.desc())
       .where(sql`${t.deletedAt} is null`),
+    index('users_leaderboard_idx')
+      .on(t.xp.desc(), t.createdAt.asc(), t.id.asc())
+      .where(sql`${t.deletedAt} is null and ${t.blockedAt} is null`),
   ],
 );
 

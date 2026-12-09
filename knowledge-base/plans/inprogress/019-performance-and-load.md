@@ -51,7 +51,7 @@ Images and fonts: `next/image` with `sizes` everywhere; no public image > 200 kB
 - [x] `feat: add cache helper with prefix invalidation` + tests (Redis down → direct DB read, no error)
 - [x] `refactor: move every cached read to the key table` (one constant file `backend/src/core/cache/keys.ts`)
 - [x] `test: every admin write invalidates its keys and tags`
-- [ ] `perf: check hot queries` (`EXPLAIN (ANALYZE)` on leaderboard, attempt create, answer, finish, article list, search; no `Seq Scan` on tables > 1000 rows; add indexes in a migration if needed)
+- [x] `perf: check hot queries` (`EXPLAIN (ANALYZE)` on leaderboard, attempt create, answer, finish, article list, search; no `Seq Scan` on tables > 1000 rows; add indexes in a migration if needed)
 - [ ] `chore: add bundle analyzer` (`ANALYZE=true npm run build`)
 - [ ] `ci: add lighthouse ci` (`front/lighthouserc.json`, mobile preset, 3 runs, median; URLs: `/`, `/ru`, `/en`, `/testlar`, `/testlar/konstitutsiya`, `/maqolalar`, one article, `/shpargalka`, `/legal-english`, `/huquq-milliy-sertifikat.html`; `/dev` excluded)
 - [ ] `test: add k6 config and auth helpers` (`backend/load/lib/{config,auth}.js`; `BASE_URL` env; logs in pre-seeded users in `setup()`)
