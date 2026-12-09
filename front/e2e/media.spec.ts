@@ -448,7 +448,7 @@ test.describe('Media and reference pages', () => {
     expect(speechSnapshot.paused).toBe(1);
     expect(speechSnapshot.resumed).toBe(1);
 
-    await page.getByRole('button', { name: 'Toʻxtatish' }).click();
+    await page.locator('main').getByRole('button', { name: 'Toʻxtatish', exact: true }).click();
     await expect(page.getByText('Toʻxtatildi', { exact: true })).toBeVisible();
 
     const readTextLinks = page.locator('main').getByRole('link', { name: 'Matni' });
@@ -633,7 +633,7 @@ test.describe('Media and reference pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Huquqiy maslahat' })).toBeVisible();
     await auditLayout(page);
 
-    await expect(page.getByText('Nodirbek Jalilov')).toBeVisible();
+    await expect(page.locator('main').getByText('Nodirbek Jalilov', { exact: true })).toBeVisible();
 
     const telegramLink = page.locator(`main a[href="${TELEGRAM_URL}"]`);
     await expect(telegramLink).toBeVisible();

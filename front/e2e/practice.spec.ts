@@ -327,7 +327,7 @@ test.describe('Practice and notebook flows', () => {
     await page.goto('/profil');
     await expect(page.getByText('Urinishlar')).toBeVisible();
     await expect(page.getByText('2', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Talaba')).toBeVisible();
+    await expect(page.locator('main').getByText('Talaba')).toBeVisible();
 
     await page.goto('/profil/xatolar');
     await expect(page.getByRole('button', { name: 'Qayta ishlash' })).toBeVisible();

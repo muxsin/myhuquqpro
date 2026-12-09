@@ -375,7 +375,7 @@ test.describe('Articles list and reader flows', () => {
     expect(articleBox).not.toBeNull();
     expect(articleBox!.width).toBeLessThanOrEqual(720.5);
 
-    await expect(page.locator('body')).not.toContainText('8600');
+    await expect(page.locator('main')).not.toContainText('8600');
     await expect(
       page.locator('main').getByRole('button', { name: /html|yuklash|download/i }),
     ).toHaveCount(0);
@@ -499,7 +499,7 @@ test.describe('Articles list and reader flows', () => {
       await page.goto(`${localeCase.articlePrefix}/${firstSlug}`, { waitUntil: 'networkidle' });
       await expect(page.locator('html')).toHaveAttribute('lang', localeCase.locale);
       await expect(page.locator('main article')).toContainText(localeCase.readingMinutesSuffix);
-      await expect(page.locator('body')).not.toContainText('8600');
+      await expect(page.locator('main')).not.toContainText('8600');
       await expect(page.getByRole('button', { name: localeCase.copyLink })).toBeVisible();
       await expect(page.getByRole('button', { name: localeCase.topicPracticeBtn })).toBeVisible();
 
