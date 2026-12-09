@@ -24,6 +24,7 @@
     "seed:content": "tsx --env-file-if-exists=.env seed/seed-content.ts",
     "seed:owner": "tsx --env-file-if-exists=.env seed/seed-owner.ts",
     "seed:dev": "tsx --env-file-if-exists=.env seed/seed-dev.ts",
+    "seed:load-users": "tsx --env-file-if-exists=.env seed/seed-load-users.ts",
     "e2e:server": "tsx scripts/e2e-server.ts"
   },
   "dependencies": {

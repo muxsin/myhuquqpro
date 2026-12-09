@@ -55,7 +55,7 @@ Images and fonts: `next/image` with `sizes` everywhere; no public image > 200 kB
 - [x] `chore: add bundle analyzer` (`ANALYZE=true npm run build`)
 - [ ] `ci: add lighthouse ci` (`front/lighthouserc.json`, mobile preset, 3 runs, median; URLs: `/`, `/ru`, `/en`, `/testlar`, `/testlar/konstitutsiya`, `/maqolalar`, one article, `/shpargalka`, `/legal-english`, `/huquq-milliy-sertifikat.html`; `/dev` excluded)
 - [ ] `test: add k6 config and auth helpers` (`backend/load/lib/{config,auth}.js`; `BASE_URL` env; logs in pre-seeded users in `setup()`)
-- [ ] `feat: add load-test user seed` (`backend/src/seed/load-users.ts`: 1000 users, 100 with PRO; refuses to run unless `ALLOW_LOAD_SEED=true` and `APP_URL` is not `https://myhuquqpro.uz`)
+- [x] `feat: add load-test user seed` (`backend/src/seed/load-users.ts`: 1000 users, 100 with PRO; refuses to run unless `ALLOW_LOAD_SEED=true` and `APP_URL` is not `https://myhuquqpro.uz`)
 - [ ] `test: add browse, practice, exam finish and link duel scripts`
 - [ ] `test: add 1000-user peak scenario`
 - [ ] `docs: update performance.md and codebase map`
