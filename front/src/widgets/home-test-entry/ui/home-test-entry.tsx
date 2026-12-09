@@ -1,17 +1,25 @@
 'use client';
 
 import { Lock, Play } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { TIMER_CHOICES, type TimerChoice } from '@/entities/attempt';
 import { useSession } from '@/entities/session';
-import { isPro, ProLock } from '@/entities/user';
-import { ProOffer } from '@/features/redeem-pro-code';
+import { isPro } from '@/entities/user';
 import { useStartAttempt } from '@/features/start-attempt';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
-import { Button, Card, CardContent, SelectField, type SelectOption } from '@/shared/ui';
+import { Button, Card, CardContent, SelectField, Skeleton, type SelectOption } from '@/shared/ui';
+
+const HomeExamProLock = dynamic(
+  () => import('./home-exam-pro-lock').then((mod) => mod.HomeExamProLock),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-32 w-full rounded-card" />,
+  },
+);
 
 export type HomeTestEntryProps = Readonly<{
   timerMinutes?: TimerChoice | undefined;
@@ -104,18 +112,13 @@ export function HomeTestEntry({ timerMinutes, onTimerChange, className }: HomeTe
         </div>
 
         {!hasPro && showExamLock ? (
-          <ProLock
-            reason={tEntry('examProReason')}
+          <HomeExamProLock
             open={proDialogOpen}
             onOpenChange={setProDialogOpen}
-            offerContent={
-              <ProOffer
-                onRedeemed={() => {
-                  setProDialogOpen(false);
-                  setShowExamLock(false);
-                }}
-              />
-            }
+            onRedeemed={() => {
+              setProDialogOpen(false);
+              setShowExamLock(false);
+            }}
           />
         ) : null}
       </CardContent>

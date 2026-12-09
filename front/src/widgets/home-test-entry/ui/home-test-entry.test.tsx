@@ -122,7 +122,7 @@ describe('HomeTestEntry', () => {
 
     await user.click(screen.getByRole('button', { name: uzMessages.homeTestEntry.examButton }));
 
-    expect(screen.getByText(uzMessages.homeTestEntry.examProReason)).toBeInTheDocument();
+    expect(await screen.findByText(uzMessages.homeTestEntry.examProReason)).toBeInTheDocument();
     expect(await screen.findByRole('dialog')).toHaveTextContent(uzMessages.pro.dialogTitle);
     expect(screen.getByLabelText(uzMessages.pro.codeLabel)).toBeInTheDocument();
   });
