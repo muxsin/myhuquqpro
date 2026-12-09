@@ -36,10 +36,19 @@
     }
   },
   "footer": {
+    "sourcesTitle": "Rasmiy huquqiy manbalar va ijtimoiy tarmoqlar",
+    "lawyerRole": "Huquqiy maslahatchi: {name}",
     "sectionsTitle": "Boʻlimlar",
     "supportTitle": "Qoʻllab-quvvatlash",
     "pro": "PRO obuna",
-    "telegram": "Telegram: @Nodirbek_Jalilov",
+    "telegram": "Telegram: {handle}",
+    "instagram": "Instagram: {handle}",
+    "donateTitle": "Loyihani qoʻllab-quvvatlash",
+    "cardOwner": "Karta egasi: {owner}",
+    "copyCard": "Kartani nusxalash",
+    "cardCopiedButton": "Nusxalandi",
+    "cardCopied": "Karta raqami nusxalandi",
+    "cardCopyFailed": "Nusxalab boʻlmadi. Karta raqamini qoʻlda koʻchiring.",
     "copyright": "MyHuquqPro"
   },
   "home": {

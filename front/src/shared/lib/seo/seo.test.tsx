@@ -1,5 +1,6 @@
+import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { buildLocalePath, buildPublicPageMetadata, serializeJsonLd } from './seo';
+import { buildLocalePath, buildPublicPageMetadata, JsonLd, serializeJsonLd } from './index';
 
 describe('shared/lib/seo', () => {
   it('builds localized paths with unprefixed uz', () => {
@@ -52,5 +53,16 @@ describe('shared/lib/seo', () => {
     const output = serializeJsonLd({ title: '<script>alert(1)</script>' });
     expect(output).not.toContain('<');
     expect(output).toContain('\\u003cscript>');
+  });
+
+  it('renders JsonLd script tag with escaped payload', () => {
+    const { container } = render(
+      <JsonLd data={{ '@type': 'FAQPage', title: '<img src=x onerror=alert(1)>' }} />,
+    );
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+    expect(script?.textContent).toContain('FAQPage');
+    expect(script?.textContent).toContain('\\u003cimg');
+    expect(script?.textContent).not.toContain('<');
   });
 });

@@ -17,8 +17,10 @@ export { isSafeRouteSegment } from './route-segment';
 export {
   buildLocalePath,
   buildPublicPageMetadata,
+  JsonLd,
   serializeJsonLd,
   type BuildPublicPageMetadataInput,
+  type JsonLdProps,
 } from './seo';
 export {
   createSpeechController,

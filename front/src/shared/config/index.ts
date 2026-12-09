@@ -44,6 +44,8 @@ export {
   DUEL_QUESTION_COUNT,
   DUEL_SLUG_RE,
   LAWS_CACHE_TAG,
+  LEADERBOARD_CACHE_TAG,
+  LEADERBOARD_REVALIDATE_SECONDS,
   LECTURES_CACHE_TAG,
   LEGAL_EN_QUESTION_COUNT,
   LEGAL_EN_SPEECH_RATE,
@@ -57,10 +59,14 @@ export {
   SHOP_REVALIDATE_SECONDS,
   SITE_NAME,
   SOCKET_URL,
+  TICKER_CACHE_TAG,
+  TICKER_REVALIDATE_SECONDS,
+  TOPICS_CACHE_TAG,
+  TOPICS_REVALIDATE_SECONDS,
   VIDEOS_CACHE_TAG,
   type AudioSpeechRate,
 } from './constants';
-export { CONTACTS } from './contacts';
+export { CONTACTS, OFFICIAL_SOURCES, type OfficialSource } from './contacts';
 export { buildCspHeader, generateNonce, type BuildCspOptions } from './csp';
 export {
   getRankIcon,

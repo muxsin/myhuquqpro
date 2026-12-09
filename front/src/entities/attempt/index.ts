@@ -5,6 +5,7 @@ export {
   getActiveAttempt,
   getAttempt,
   getLeaderboard,
+  getLeaderboardServer,
   getNotebook,
   getResults,
   removeWrongNotebookQuestion,
@@ -12,6 +13,7 @@ export {
   submitAttemptAnswer,
   toggleAttemptFlag,
   unsaveNotebookQuestion,
+  type GetLeaderboardServerOptions,
   type GetResultsOptions,
   type SignalOption,
 } from './api/attempt-api';

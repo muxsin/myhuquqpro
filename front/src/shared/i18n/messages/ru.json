@@ -36,10 +36,19 @@
     }
   },
   "footer": {
+    "sourcesTitle": "Официальные правовые источники и соцсети",
+    "lawyerRole": "Юридический консультант: {name}",
     "sectionsTitle": "Разделы",
     "supportTitle": "Поддержка",
     "pro": "PRO-подписка",
-    "telegram": "Telegram: @Nodirbek_Jalilov",
+    "telegram": "Telegram: {handle}",
+    "instagram": "Instagram: {handle}",
+    "donateTitle": "Поддержать проект",
+    "cardOwner": "Владелец карты: {owner}",
+    "copyCard": "Скопировать карту",
+    "cardCopiedButton": "Скопировано",
+    "cardCopied": "Номер карты скопирован",
+    "cardCopyFailed": "Не удалось скопировать. Скопируйте номер вручную.",
     "copyright": "MyHuquqPro"
   },
   "home": {

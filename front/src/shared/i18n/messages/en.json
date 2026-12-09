@@ -36,10 +36,19 @@
     }
   },
   "footer": {
+    "sourcesTitle": "Official legal sources and social media",
+    "lawyerRole": "Legal consultant: {name}",
     "sectionsTitle": "Sections",
     "supportTitle": "Support",
     "pro": "PRO plan",
-    "telegram": "Telegram: @Nodirbek_Jalilov",
+    "telegram": "Telegram: {handle}",
+    "instagram": "Instagram: {handle}",
+    "donateTitle": "Support the project",
+    "cardOwner": "Cardholder: {owner}",
+    "copyCard": "Copy card",
+    "cardCopiedButton": "Copied",
+    "cardCopied": "Card number copied",
+    "cardCopyFailed": "Could not copy. Copy the card number manually.",
     "copyright": "MyHuquqPro"
   },
   "home": {

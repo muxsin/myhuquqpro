@@ -1,4 +1,6 @@
-import { httpClient } from '@/shared/api';
+import { httpClient, serverFetch } from '@/shared/api';
+import { LEADERBOARD_CACHE_TAG, LEADERBOARD_REVALIDATE_SECONDS } from '@/shared/config';
+import type { AppLocale } from '@/shared/i18n';
 import {
   ActiveAttemptResponseSchema,
   AttemptViewSchema,
@@ -122,8 +124,26 @@ export function getResults(options?: GetResultsOptions): Promise<ResultsResponse
   });
 }
 
+export type GetLeaderboardServerOptions = {
+  locale?: AppLocale | undefined;
+  revalidate?: number | false | undefined;
+  signal?: AbortSignal | undefined;
+};
+
 export function getLeaderboard(options?: SignalOption): Promise<LeaderboardResponse> {
   return httpClient.get('/leaderboard', {
+    schema: LeaderboardResponseSchema,
+    signal: options?.signal,
+  });
+}
+
+export function getLeaderboardServer(
+  options?: GetLeaderboardServerOptions,
+): Promise<LeaderboardResponse> {
+  return serverFetch('/leaderboard', {
+    revalidate: options?.revalidate ?? LEADERBOARD_REVALIDATE_SECONDS,
+    tags: [LEADERBOARD_CACHE_TAG],
+    locale: options?.locale,
     schema: LeaderboardResponseSchema,
     signal: options?.signal,
   });

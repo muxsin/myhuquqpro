@@ -16,6 +16,12 @@ export const PRO_COIN_PRICE = 5_000;
 export const PRO_COIN_DAYS = 30;
 export const SHOP_REVALIDATE_SECONDS = 3_600;
 export const SHOP_CACHE_TAG = 'shop';
+export const TICKER_REVALIDATE_SECONDS = 300;
+export const TICKER_CACHE_TAG = 'ticker';
+export const LEADERBOARD_REVALIDATE_SECONDS = 30;
+export const LEADERBOARD_CACHE_TAG = 'leaderboard';
+export const TOPICS_REVALIDATE_SECONDS = 300;
+export const TOPICS_CACHE_TAG = 'topics';
 
 export const MEDIA_REVALIDATE_SECONDS = 3_600;
 export const VIDEOS_CACHE_TAG = 'videos';
