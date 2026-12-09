@@ -114,3 +114,26 @@ src/views/duel/ duel.spec.ts
 src/views/duel-room/ duel.spec.ts
 app/[locale]/duel/ duel.spec.ts
 app/robots.ts duel.spec.ts
+src/widgets/admin-shell/ admin.spec.ts admin-sections.spec.ts
+app/[locale]/admin/ admin.spec.ts admin-sections.spec.ts
+src/entities/pro-code/ admin-writes.spec.ts
+src/features/admin-block-user/ admin-writes.spec.ts
+src/features/admin-create-pro-code/ admin-writes.spec.ts
+src/features/admin-import-questions/ admin-writes.spec.ts
+src/features/admin-edit-ticker/ admin-writes.spec.ts
+src/features/admin-edit-article/ admin-writes.spec.ts admin-sections.spec.ts
+src/views/admin-users/ admin.spec.ts admin-sections.spec.ts
+src/views/admin-pro-codes/ admin-sections.spec.ts
+src/views/admin-questions/ admin-sections.spec.ts
+src/views/admin-topics/ admin-sections.spec.ts
+src/views/admin-lectures/ admin-sections.spec.ts
+src/views/admin-articles/ admin-sections.spec.ts
+src/views/admin-videos/ admin-sections.spec.ts
+src/views/admin-cheatsheet/ admin-sections.spec.ts
+src/views/admin-laws/ admin-sections.spec.ts
+src/views/admin-legal-english/ admin-sections.spec.ts
+src/views/admin-consulting/ admin-sections.spec.ts
+src/views/admin-landing-pages/ admin-sections.spec.ts
+src/views/admin-shop/ admin-sections.spec.ts
+src/views/admin-ticker/ admin-sections.spec.ts
+src/views/admin-audit-log/ admin-sections.spec.ts

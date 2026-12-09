@@ -47,6 +47,8 @@ export default defineConfig({
       env: {
         REVALIDATE_URL: `http://127.0.0.1:${PORT}/api/revalidate`,
         REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
+        OWNER_EMAIL: process.env['OWNER_EMAIL'] ?? 'e2e-owner@example.com',
+        OWNER_PASSWORD: process.env['OWNER_PASSWORD'] ?? 'E2eOwnerPass123!',
       },
     },
     {
