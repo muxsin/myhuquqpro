@@ -78,6 +78,12 @@ export {
   type RankInfo,
   type RankKey,
 } from './ranks';
+export {
+  buildLegacyRedirects,
+  LEGACY_MAQOLA_REDIRECTS,
+  type LegacyNextRedirect,
+  type LegacyRedirectRule,
+} from './legacy-redirects';
 export { ROUTES } from './routes';
 export {
   isLandingSlug,
