@@ -142,7 +142,6 @@ test.describe('Home and site chrome', () => {
   let pageErrors: string[] = [];
   let failedRequests: string[] = [];
   let weatherRequests: string[] = [];
-  let allowDev404 = false;
   let allowSearch500 = false;
 
   test.beforeEach(({ page }) => {
@@ -150,7 +149,6 @@ test.describe('Home and site chrome', () => {
     pageErrors = [];
     failedRequests = [];
     weatherRequests = [];
-    allowDev404 = false;
     allowSearch500 = false;
 
     page.on('request', (request) => {
@@ -162,13 +160,6 @@ test.describe('Home and site chrome', () => {
     page.on('console', (message) => {
       if (message.type() !== 'error') return;
       if (isExpectedGuestSession401(message)) return;
-      if (
-        allowDev404 &&
-        message.text().includes('404') &&
-        message.location().url.endsWith('/dev')
-      ) {
-        return;
-      }
       if (
         allowSearch500 &&
         message.text().includes('500') &&
@@ -187,7 +178,6 @@ test.describe('Home and site chrome', () => {
       const status = response.status();
       if (status < 400) return;
       if (status === 401 && isExpectedGuestAuthPath(response.url())) return;
-      if (allowDev404 && status === 404 && new URL(response.url()).pathname === '/dev') return;
       if (allowSearch500 && status === 500 && new URL(response.url()).pathname === '/api/search')
         return;
       failedRequests.push(`${status} ${response.url()}`);
@@ -552,7 +542,13 @@ test.describe('Home and site chrome', () => {
     await expect(page).toHaveURL(/\/admin\/users/);
     await expect(page.getByRole('link', { name: 'Huquqiy yordam' })).toHaveCount(0);
 
-    allowDev404 = true;
+    await page.route('https://www.muxsinjon.uz/dev', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/html; charset=utf-8',
+        body: '<!doctype html><html><body>ok</body></html>',
+      }),
+    );
     await page.goto('/dev', { waitUntil: 'networkidle' });
     await expect(page.getByRole('link', { name: 'Huquqiy yordam' })).toHaveCount(0);
   });
