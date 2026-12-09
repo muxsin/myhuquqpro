@@ -1,10 +1,10 @@
 ---
 id: 018
 title: Add the /dev owner page
-status: idea
+status: inprogress
 depends: [005]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-09
 ---
 
 # 018 · Dev page
