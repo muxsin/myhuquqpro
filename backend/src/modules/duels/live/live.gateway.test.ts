@@ -23,7 +23,15 @@ afterEach(closeAllRigs);
 
 describe('attachLiveDuelGateway (unit + Socket.IO)', () => {
   it('runs a full multi-round duel over Socket.IO with strict schemas and zero leaked keys', async () => {
-    const rig = await setupRig({ questionCount: 2 });
+    const rig = await setupRig({
+      questionCount: 2,
+      engineConfig: {
+        countdownMs: 30,
+        roundMs: 60_000,
+        nextQuestionDelayMs: 20,
+        reconnectWindowMs: 80,
+      },
+    });
     const c1 = await connectUser(rig, rig.users.u1);
     const c2 = await connectUser(rig, rig.users.u2);
     const e1 = captureAllEvents(c1);
@@ -97,8 +105,12 @@ describe('attachLiveDuelGateway (unit + Socket.IO)', () => {
       expect(e1.filter((e) => e.name === LIVE_SERVER_EVENTS.QUESTION)).toHaveLength(2);
     });
 
-    await c1.emitWithAck(LIVE_CLIENT_EVENTS.ANSWER, { questionIndex: 1, choice: 1 });
-    await c2.emitWithAck(LIVE_CLIENT_EVENTS.ANSWER, { questionIndex: 1, choice: 0 });
+    expect(
+      await c1.emitWithAck(LIVE_CLIENT_EVENTS.ANSWER, { questionIndex: 1, choice: 1 }),
+    ).toEqual({ ok: true });
+    expect(
+      await c2.emitWithAck(LIVE_CLIENT_EVENTS.ANSWER, { questionIndex: 1, choice: 0 }),
+    ).toEqual({ ok: true });
 
     await vi.waitFor(() => {
       expect(e1.some((e) => e.name === LIVE_SERVER_EVENTS.FINISHED)).toBe(true);

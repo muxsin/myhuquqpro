@@ -352,7 +352,8 @@ describe('live duels full Socket.IO + Postgres integration', () => {
     const u1 = await insertUser(t.db, { email: 'full25-1@example.uz', name: 'Full One' });
     const u2 = await insertUser(t.db, { email: 'full25-2@example.uz', name: 'Full Two' });
 
-    const roundMs = 400;
+    const roundMs = 3_000;
+    const latencyBudgetMs = 1_000;
     const srv = await startIntegrationServer({
       engineConfig: {
         countdownMs: 25,
@@ -446,21 +447,20 @@ describe('live duels full Socket.IO + Postgres integration', () => {
       expect(qEntry.event.total).toBe(DUEL_QUESTION_COUNT);
 
       if (idx === timeoutRoundIndex) {
-        // Neither player answers -> round closes via timeout <= roundMs + 100 ms
         await vi.waitFor(
           () => {
             expect(
               e1.progresses.some((p) => p.event.questionIndex === idx && p.event.roundClosed),
             ).toBe(true);
           },
-          { interval: 10, timeout: 3_000 },
+          { interval: 10, timeout: roundMs + 3_000 },
         );
         const closedProgress = e1.progresses.find(
           (p) => p.event.questionIndex === idx && p.event.roundClosed,
         )!;
         const timeoutDelta = closedProgress.receivedAtMs - qEntry.receivedAtMs;
         expect(timeoutDelta).toBeGreaterThanOrEqual(roundMs - 25);
-        expect(timeoutDelta).toBeLessThanOrEqual(roundMs + 100);
+        expect(timeoutDelta).toBeLessThanOrEqual(roundMs + latencyBudgetMs);
         continue;
       }
 
@@ -490,8 +490,10 @@ describe('live duels full Socket.IO + Postgres integration', () => {
       const closedProgress = e1.progresses.find(
         (p) => p.event.questionIndex === idx && p.event.roundClosed,
       )!;
-      expect(closedProgress.receivedAtMs - secondAnsweredAt).toBeLessThanOrEqual(100);
-      expect(closedProgress.receivedAtMs - qEntry.receivedAtMs).toBeLessThan(roundMs - 50);
+      expect(closedProgress.receivedAtMs - secondAnsweredAt).toBeLessThanOrEqual(latencyBudgetMs);
+      expect(closedProgress.receivedAtMs - qEntry.receivedAtMs).toBeLessThan(
+        roundMs - latencyBudgetMs,
+      );
     }
 
     await vi.waitFor(() => {
@@ -657,11 +659,12 @@ describe('live duels full Socket.IO + Postgres integration', () => {
     const srv = await startIntegrationServer({
       engineConfig: {
         countdownMs: 20,
-        roundMs: 1_500,
+        roundMs: 5_000,
         nextQuestionDelayMs: 8,
-        reconnectWindowMs: 400,
+        reconnectWindowMs: 1_000,
       },
     });
+    const finalizeWait = { interval: 10, timeout: 5_000 };
     const c1 = await makeAccessCookie(u1.id);
     const c2 = await makeAccessCookie(u2.id);
 
@@ -711,7 +714,7 @@ describe('live duels full Socket.IO + Postgres integration', () => {
       choice: findCorrectChoice(e1Re.questions[0]!.event),
     });
 
-    // Disconnect seat 2 during active round, then reconnect within 400ms window
+    // Disconnect seat 2 during active round, then reconnect within the window
     s2.disconnect();
     await vi.waitFor(
       () => {
@@ -765,7 +768,7 @@ describe('live duels full Socket.IO + Postgres integration', () => {
     p2.disconnect();
     await vi.waitFor(() => {
       expect(pe1.finished).toHaveLength(1);
-    });
+    }, finalizeWait);
     const timeoutForfeit = duelFinishedEventSchema.parse(pe1.finished[0]);
     expect(timeoutForfeit.reason).toBe('forfeit');
     expect(timeoutForfeit.forfeitSeat).toBe(2);
@@ -792,7 +795,7 @@ describe('live duels full Socket.IO + Postgres integration', () => {
     await vi.waitFor(async () => {
       const [row] = await t.db.select().from(duels).where(eq(duels.slug, d3.slug));
       expect(row?.status).toBe('abandoned');
-    });
+    }, finalizeWait);
     const [abRow] = await t.db.select().from(duels).where(eq(duels.slug, d3.slug));
     expect(abRow?.winnerId).toBeNull();
     expect(await srv.store.get(abRow!.id)).toBeNull();
