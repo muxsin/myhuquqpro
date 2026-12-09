@@ -4,6 +4,9 @@ const E2E_API_ORIGIN = 'http://127.0.0.1:4000';
 const APP_ORIGIN = 'http://localhost:3000';
 const OWNER_EMAIL = process.env['OWNER_EMAIL'] ?? 'e2e-owner@example.com';
 const OWNER_PASSWORD = process.env['OWNER_PASSWORD'] ?? 'E2eOwnerPass123!';
+const REGULAR_EMAIL = 'user@example.uz';
+const PRO_EMAIL = 'pro@example.uz';
+const DEV_PASSWORD = 'DevPassword123!';
 
 type LocaleHomeCase = {
   locale: 'uz' | 'ru' | 'en';
@@ -140,6 +143,7 @@ test.describe('Home and site chrome', () => {
   let failedRequests: string[] = [];
   let weatherRequests: string[] = [];
   let allowDev404 = false;
+  let allowSearch500 = false;
 
   test.beforeEach(({ page }) => {
     consoleErrors = [];
@@ -147,6 +151,7 @@ test.describe('Home and site chrome', () => {
     failedRequests = [];
     weatherRequests = [];
     allowDev404 = false;
+    allowSearch500 = false;
 
     page.on('request', (request) => {
       if (request.url().includes('api.open-meteo.com')) {
@@ -164,6 +169,13 @@ test.describe('Home and site chrome', () => {
       ) {
         return;
       }
+      if (
+        allowSearch500 &&
+        message.text().includes('500') &&
+        message.location().url.includes('/api/search')
+      ) {
+        return;
+      }
       consoleErrors.push(`${message.text()} (${message.location().url})`);
     });
 
@@ -176,6 +188,8 @@ test.describe('Home and site chrome', () => {
       if (status < 400) return;
       if (status === 401 && isExpectedGuestAuthPath(response.url())) return;
       if (allowDev404 && status === 404 && new URL(response.url()).pathname === '/dev') return;
+      if (allowSearch500 && status === 500 && new URL(response.url()).pathname === '/api/search')
+        return;
       failedRequests.push(`${status} ${response.url()}`);
     });
 
@@ -570,5 +584,106 @@ test.describe('Home and site chrome', () => {
       () => (window as unknown as { __e2eCopied: string[] }).__e2eCopied,
     );
     expect(copied).toEqual(['8600 3329 8588 3945']);
+  });
+
+  test('signed-in regular and PRO states: header chips, quick stats, ProLock, and PRO exam start', async ({
+    page,
+  }) => {
+    const width = getViewportWidth(page);
+
+    const userLogin = await page.request.post('/api/auth/login', {
+      headers: { Origin: APP_ORIGIN },
+      data: { email: REGULAR_EMAIL, password: DEV_PASSWORD },
+    });
+    expect(userLogin.status()).toBe(200);
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const quickStats = page.getByRole('region', { name: 'Tezkor koʻrsatkichlar' });
+    await expect(quickStats.getByText('Urinishlar', { exact: true })).toBeVisible();
+    await expect(quickStats.getByText('Eng yaxshi natija', { exact: true })).toBeVisible();
+    await expect(quickStats.getByRole('link', { name: 'Bepul' })).toBeVisible();
+
+    if (width >= 1024) {
+      await expect(page.locator('header').getByRole('link', { name: 'Bepul' })).toBeVisible();
+    }
+
+    await page
+      .getByRole('button', { name: 'Milliy sertifikat imtihoni (45 savol • 90 daq)' })
+      .click();
+    await expect(page.getByRole('dialog').getByText('PRO obuna')).toBeVisible();
+    await page.getByRole('dialog').getByRole('button', { name: 'Yopish' }).first().click();
+
+    await page.request.post('/api/auth/logout', { headers: { Origin: APP_ORIGIN } });
+    const proLogin = await page.request.post('/api/auth/login', {
+      headers: { Origin: APP_ORIGIN },
+      data: { email: PRO_EMAIL, password: DEV_PASSWORD },
+    });
+    expect(proLogin.status()).toBe(200);
+
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await expect(quickStats.getByRole('link', { name: 'PRO', exact: true })).toBeVisible();
+    if (width >= 1024) {
+      await expect(
+        page.locator('header').getByRole('link', { name: 'PRO', exact: true }),
+      ).toBeVisible();
+    }
+
+    await page
+      .getByRole('link', { name: 'Milliy sertifikat imtihoni (45 savol • 90 daq)' })
+      .click();
+    await expect(page).toHaveURL(/\/imtihon$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  });
+
+  test('double-clicking demo start sends only one attempt request', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    let attemptPosts = 0;
+    page.on('request', (req) => {
+      if (req.method() === 'POST' && new URL(req.url()).pathname === '/api/attempts') {
+        attemptPosts += 1;
+      }
+    });
+
+    await page.getByRole('button', { name: 'Bepul demo test (25 savol)' }).dblclick();
+    await expect(page).toHaveURL(/\/test\/[0-9a-f-]+$/);
+    expect(attemptPosts).toBe(1);
+  });
+
+  test('global search handles empty hits, literal wildcards, and error retry recovery', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const searchbox = page.getByRole('searchbox', { name: 'Sayt boʻyicha qidirish' });
+
+    const wildcardResPromise = page.waitForResponse(
+      (res) => new URL(res.url()).pathname === '/api/search' && res.status() === 200,
+    );
+    await searchbox.fill('%_%_');
+    await wildcardResPromise;
+    await expect(page.getByText('Hech narsa topilmadi')).toBeVisible();
+
+    allowSearch500 = true;
+    let shouldFailSearch = true;
+    await page.route('**/api/search*', async (route) => {
+      if (shouldFailSearch) {
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Failed' } }),
+        });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.getByRole('button', { name: 'Mehnat', exact: true }).click();
+    await expect(page.getByText('Qidirib boʻlmadi')).toBeVisible({ timeout: 10_000 });
+
+    shouldFailSearch = false;
+    await page.getByRole('button', { name: 'Qayta urinish' }).click();
+    await expect(page.getByRole('heading', { level: 3, name: 'Savollar' })).toBeVisible();
   });
 });
