@@ -128,7 +128,7 @@ status="$(fetch "/sitemap.xml")"
 node -e '
   const fs = require("node:fs");
   const xml = fs.readFileSync(process.argv[1], "utf8");
-  const slugs = JSON.parse(process.argv[2]);
+  const slugs = process.argv.slice(2);
   if (!xml.includes("<urlset") || !xml.includes("</urlset>")) {
     console.error("Invalid sitemap XML envelope");
     process.exit(1);
@@ -155,7 +155,7 @@ node -e '
       }
     }
   }
-' "$TMP_DIR/body.bin" "$(printf '["%s"]' "$(IFS='","'; echo "${LANDING_SLUGS[*]}")")" \
+' "$TMP_DIR/body.bin" "${LANDING_SLUGS[@]}" \
   || fail "/sitemap.xml failed validation"
 echo "OK: /sitemap.xml"
 
