@@ -88,7 +88,10 @@ async function readJsonSafe(response: Response): Promise<unknown> {
 
 let refreshInFlight: Promise<boolean> | null = null;
 
-async function refreshSession(baseUrl: string, locale: AppLocale): Promise<boolean> {
+export async function refreshAuthSession(
+  baseUrl: string = API_BASE_URL,
+  locale: AppLocale = resolveBrowserLocale(),
+): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
       try {
@@ -174,7 +177,7 @@ export async function apiRequest<TResponse = unknown>(
   }
 
   if (response.status === 401 && !shouldSkipRefresh(path, skipAuthRefresh)) {
-    const refreshed = await refreshSession(baseUrl, locale);
+    const refreshed = await refreshAuthSession(baseUrl, locale);
     if (refreshed) {
       await response.arrayBuffer().catch(() => undefined);
       return apiRequest<TResponse>(path, {

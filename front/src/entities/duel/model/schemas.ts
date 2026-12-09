@@ -23,13 +23,13 @@ export type CreateDuelBody = z.infer<typeof CreateDuelBodySchema>;
 
 export const CreateDuelResponseSchema = z.object({
   slug: z.string().min(1),
-  attemptId: z.string().uuid(),
+  attemptId: z.string().uuid().nullable(),
 });
 export type CreateDuelResponse = z.infer<typeof CreateDuelResponseSchema>;
 
 export const JoinDuelResponseSchema = z.object({
   slug: z.string().min(1),
-  attemptId: z.string().uuid(),
+  attemptId: z.string().uuid().nullable(),
 });
 export type JoinDuelResponse = z.infer<typeof JoinDuelResponseSchema>;
 

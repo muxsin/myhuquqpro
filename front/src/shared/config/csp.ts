@@ -9,15 +9,22 @@ const YOUTUBE_THUMB_ORIGIN = 'https://i.ytimg.com';
 const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com';
 const DEV_EMBED_ORIGIN = 'https://www.muxsinjon.uz';
 
-function resolveOrigin(urlValue: string | undefined): string | null {
+function resolveConnectOrigins(urlValue: string | undefined): string[] {
   if (!urlValue) {
-    return null;
+    return [];
   }
 
   try {
-    return new URL(urlValue).origin;
+    const parsed = new URL(urlValue);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'ws:') {
+      return [`http://${parsed.host}`, `ws://${parsed.host}`];
+    }
+    if (parsed.protocol === 'https:' || parsed.protocol === 'wss:') {
+      return [`https://${parsed.host}`, `wss://${parsed.host}`];
+    }
+    return [parsed.origin];
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -29,10 +36,18 @@ export type BuildCspOptions = {
   nonce: string;
   isDev?: boolean;
   apiUrl?: string | undefined;
+  socketUrl?: string | undefined;
 };
 
-export function buildCspHeader({ nonce, isDev = false, apiUrl }: BuildCspOptions): string {
-  const apiOrigin = resolveOrigin(apiUrl);
+export function buildCspHeader({
+  nonce,
+  isDev = false,
+  apiUrl,
+  socketUrl,
+}: BuildCspOptions): string {
+  const dynamicConnectOrigins = Array.from(
+    new Set([...resolveConnectOrigins(apiUrl), ...resolveConnectOrigins(socketUrl)]),
+  );
   const scriptSources = [
     "'self'",
     `'nonce-${nonce}'`,
@@ -44,7 +59,7 @@ export function buildCspHeader({ nonce, isDev = false, apiUrl }: BuildCspOptions
     "'self'",
     GOOGLE_IDENTITY_ORIGIN,
     ...GOOGLE_ANALYTICS_ORIGINS,
-    ...(apiOrigin ? [apiOrigin] : []),
+    ...dynamicConnectOrigins,
   ];
 
   const directives = [

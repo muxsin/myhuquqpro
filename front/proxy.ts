@@ -11,6 +11,7 @@ export function proxy(request: NextRequest) {
     nonce,
     isDev: process.env.NODE_ENV !== 'production',
     apiUrl: process.env['NEXT_PUBLIC_API_URL'],
+    socketUrl: process.env['NEXT_PUBLIC_SOCKET_URL'],
   });
 
   request.headers.set('x-nonce', nonce);

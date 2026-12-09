@@ -27,7 +27,30 @@ describe('csp', () => {
       'frame-src https://www.youtube-nocookie.com https://www.muxsinjon.uz https://accounts.google.com',
     );
     expect(csp).toContain('https://api.myhuquqpro.uz');
+    expect(csp).toContain('wss://api.myhuquqpro.uz');
     expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  it('allows ws/wss connect-src origins for apiUrl and optional socketUrl without duplicates', () => {
+    const csp = buildCspHeader({
+      nonce: 'ws-nonce',
+      isDev: false,
+      apiUrl: 'http://127.0.0.1:4000/api',
+      socketUrl: 'https://ws.myhuquqpro.uz',
+    });
+
+    expect(csp).toContain('http://127.0.0.1:4000 ws://127.0.0.1:4000');
+    expect(csp).toContain('https://ws.myhuquqpro.uz wss://ws.myhuquqpro.uz');
+
+    const deduped = buildCspHeader({
+      nonce: 'ws-nonce',
+      isDev: false,
+      apiUrl: 'http://localhost:4000/api',
+      socketUrl: 'http://localhost:4000',
+    });
+    const connectDirective =
+      deduped.split('; ').find((part) => part.startsWith('connect-src ')) ?? '';
+    expect(connectDirective.match(/ws:\/\/localhost:4000/g)).toHaveLength(1);
   });
 
   it('includes unsafe-eval only in development and ignores invalid apiUrl', () => {
@@ -35,6 +58,7 @@ describe('csp', () => {
       nonce: 'dev-nonce',
       isDev: true,
       apiUrl: 'not-a-url',
+      socketUrl: 'invalid-socket-url',
     });
 
     expect(csp).toContain("'unsafe-eval'");

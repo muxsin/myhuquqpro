@@ -56,6 +56,7 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         NEXT_PUBLIC_API_URL: '/api',
+        NEXT_PUBLIC_SOCKET_URL: 'http://localhost:4000',
         API_INTERNAL_URL: 'http://127.0.0.1:4000/api',
         REVALIDATE_SECRET: E2E_REVALIDATE_SECRET,
       },
