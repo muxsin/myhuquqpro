@@ -1,13 +1,14 @@
 'use client';
 
 import { ArrowLeft, RefreshCw, Swords } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { DuelStatusBadge, formatDuration, useDuel } from '@/entities/duel';
 import { useSession } from '@/entities/session';
 import { JoinDuelButton } from '@/features/join-duel';
 import { ShareDuelBox } from '@/features/share-duel';
 import { ApiError } from '@/shared/api';
-import { DUEL_SLUG_RE, ROUTES } from '@/shared/config';
+import { DUEL_LIVE_SECONDS_PER_QUESTION, DUEL_SLUG_RE, ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { formatShortDate } from '@/shared/lib';
 import {
@@ -22,6 +23,16 @@ import {
   Skeleton,
 } from '@/shared/ui';
 import { DuelResult } from '@/widgets/duel-result';
+
+const DuelLiveRoom = dynamic(() => import('@/widgets/duel-live').then((mod) => mod.DuelLiveRoom), {
+  ssr: false,
+  loading: () => (
+    <section role="status" aria-busy="true" className="mx-auto w-full max-w-3xl space-y-4">
+      <Skeleton className="h-9 w-36 rounded-control" />
+      <Skeleton className="h-72 w-full rounded-card" />
+    </section>
+  ),
+});
 
 export type DuelRoomViewProps = Readonly<{
   slug: string;
@@ -184,16 +195,19 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
   }
 
   if (duel.status === 'expired' || duel.status === 'abandoned') {
+    const isAbandoned = duel.status === 'abandoned';
     return (
       <section className="mx-auto w-full max-w-3xl space-y-6">
         {backLink}
         <Card>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{t('expiredTitle')}</CardTitle>
+              <CardTitle>{isAbandoned ? t('abandonedTitle') : t('expiredTitle')}</CardTitle>
               <DuelStatusBadge status={duel.status} />
             </div>
-            <CardDescription>{t('expiredDescription')}</CardDescription>
+            <CardDescription>
+              {isAbandoned ? t('abandonedDescription') : t('expiredDescription')}
+            </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 sm:flex-row">
             <Button asChild className="w-full sm:w-auto">
@@ -204,6 +218,70 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
                 <Link href={ROUTES.result(duel.me.attemptId)}>{t('viewMyResult')}</Link>
               </Button>
             ) : null}
+          </CardContent>
+        </Card>
+      </section>
+    );
+  }
+
+  if (duel.mode === 'live') {
+    if (duel.me !== null) {
+      return (
+        <DuelLiveRoom
+          duel={duel}
+          renderResult={(finishedDuel) => <DuelResult duel={finishedDuel} />}
+        />
+      );
+    }
+
+    if (duel.status === 'in_progress' || seat2 !== null) {
+      return (
+        <section className="mx-auto w-full max-w-3xl space-y-6">
+          {backLink}
+          <Card>
+            <CardHeader className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle>{t('seatTakenTitle')}</CardTitle>
+                <DuelStatusBadge status={duel.status} />
+              </div>
+              <CardDescription>{t('seatTakenDescription')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild className="w-full sm:w-auto">
+                <Link href={ROUTES.duel}>{t('createNewDuel')}</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </section>
+      );
+    }
+
+    const creatorName = seat1?.name.trim() || t('seatLabel', { seat: 1 });
+    return (
+      <section className="mx-auto w-full max-w-3xl space-y-6">
+        {backLink}
+        <Card>
+          <CardHeader className="space-y-2 border-b border-border pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle>{t('inviteTitle', { name: creatorName })}</CardTitle>
+              <DuelStatusBadge status="waiting" />
+            </div>
+            <CardDescription>
+              {t('inviteLiveDescription', {
+                count: duel.questionCount,
+                seconds: DUEL_LIVE_SECONDS_PER_QUESTION,
+              })}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-5 pt-6">
+            {expiresDate ? (
+              <p className="text-body2-s text-muted-foreground tabular-nums">
+                {t('expiresLabel')}: {expiresDate}
+              </p>
+            ) : null}
+
+            <JoinDuelButton slug={duel.slug} />
           </CardContent>
         </Card>
       </section>

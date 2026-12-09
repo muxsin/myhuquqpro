@@ -1,10 +1,17 @@
 'use client';
 
-import { Link2, Swords } from 'lucide-react';
+import { Link2, Swords, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { CreateDuelResponse } from '@/entities/duel';
+import { useState } from 'react';
+import type { CreateDuelResponse, DuelMode } from '@/entities/duel';
 import { useSession } from '@/entities/session';
-import { DUEL_LINK_TTL_DAYS, DUEL_QUESTION_COUNT, ROUTES } from '@/shared/config';
+import {
+  DUEL_LINK_TTL_DAYS,
+  DUEL_LIVE_SECONDS_PER_QUESTION,
+  DUEL_LIVE_WAITING_TTL_MINUTES,
+  DUEL_QUESTION_COUNT,
+  ROUTES,
+} from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
 import {
@@ -16,6 +23,7 @@ import {
   CardHeader,
   CardTitle,
   FormError,
+  SegmentedControl,
   Skeleton,
 } from '@/shared/ui';
 import { useCreateDuel } from '../model/use-create-duel';
@@ -29,16 +37,19 @@ export function DuelInvite({ className, onCreated }: DuelInviteProps) {
   const t = useTranslations('duel');
   const tAuth = useTranslations('auth');
   const tCommon = useTranslations('common');
+  const [mode, setMode] = useState<DuelMode>('link');
   const { user, isLoading } = useSession();
-  const { create, isPending, errorMessage } = useCreateDuel({ onSuccess: onCreated });
+  const { create, isPending, errorMessage } = useCreateDuel({ mode, onSuccess: onCreated });
 
   if (isLoading) {
     return (
       <div role="status" aria-busy="true" aria-label={tCommon('loading')}>
-        <Skeleton className="h-52 w-full rounded-card" />
+        <Skeleton className="h-56 w-full rounded-card" />
       </div>
     );
   }
+
+  const isLive = mode === 'live';
 
   return (
     <Card className={cn('w-full', className)}>
@@ -46,31 +57,57 @@ export function DuelInvite({ className, onCreated }: DuelInviteProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Swords className="size-5 text-primary" aria-hidden="true" />
-            <CardTitle>{t('modeLinkTitle')}</CardTitle>
+            <CardTitle>{isLive ? t('modeLiveTitle') : t('modeLinkTitle')}</CardTitle>
           </div>
           <Badge variant="info" size="sm">
             {t('modeLabel')}
           </Badge>
         </div>
         <CardDescription>
-          {t('modeLinkDescription', {
-            count: DUEL_QUESTION_COUNT,
-            days: DUEL_LINK_TTL_DAYS,
-          })}
+          {isLive
+            ? t('modeLiveDescription', {
+                count: DUEL_QUESTION_COUNT,
+                seconds: DUEL_LIVE_SECONDS_PER_QUESTION,
+                minutes: DUEL_LIVE_WAITING_TTL_MINUTES,
+              })
+            : t('modeLinkDescription', {
+                count: DUEL_QUESTION_COUNT,
+                days: DUEL_LINK_TTL_DAYS,
+              })}
         </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <SegmentedControl
+          aria-label={t('modeLabel')}
+          value={mode}
+          onValueChange={setMode}
+          options={[
+            { value: 'link', label: t('modeLinkTitle') },
+            { value: 'live', label: t('modeLiveTitle') },
+          ]}
+        />
+
         <div className="rounded-xl border border-primary bg-primary-soft/40 p-4">
           <div className="flex items-center gap-2 text-body-l text-foreground">
-            <Link2 className="size-4 text-primary" aria-hidden="true" />
-            <span>{t('modeLinkTitle')}</span>
+            {isLive ? (
+              <Zap className="size-4 text-primary" aria-hidden="true" />
+            ) : (
+              <Link2 className="size-4 text-primary" aria-hidden="true" />
+            )}
+            <span>{isLive ? t('modeLiveTitle') : t('modeLinkTitle')}</span>
           </div>
           <p className="mt-1 text-body2-s text-muted-foreground">
-            {t('modeLinkDescription', {
-              count: DUEL_QUESTION_COUNT,
-              days: DUEL_LINK_TTL_DAYS,
-            })}
+            {isLive
+              ? t('modeLiveDescription', {
+                  count: DUEL_QUESTION_COUNT,
+                  seconds: DUEL_LIVE_SECONDS_PER_QUESTION,
+                  minutes: DUEL_LIVE_WAITING_TTL_MINUTES,
+                })
+              : t('modeLinkDescription', {
+                  count: DUEL_QUESTION_COUNT,
+                  days: DUEL_LINK_TTL_DAYS,
+                })}
           </p>
         </div>
 

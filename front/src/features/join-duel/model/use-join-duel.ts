@@ -29,8 +29,10 @@ export function useJoinDuel({ slug, onSuccess }: UseJoinDuelOptions) {
       void queryClient.invalidateQueries({ queryKey: attemptKeys.active() });
       if (onSuccess) {
         onSuccess(data);
-      } else {
+      } else if (data.attemptId) {
         router.push(ROUTES.testAttempt(data.attemptId));
+      } else {
+        void queryClient.refetchQueries({ queryKey: duelKeys.detail(slug) });
       }
     },
     onError: (error) => {
@@ -44,8 +46,12 @@ export function useJoinDuel({ slug, onSuccess }: UseJoinDuelOptions) {
           return;
         }
         if (error.status === 409) {
-          setErrorMessage(t('errors.cannotJoinNow'));
-          void queryClient.invalidateQueries({ queryKey: duelKeys.detail(slug) });
+          if (error.code === 'DUEL_ALREADY_ACTIVE' || error.code === 'ALREADY_IN_LIVE_DUEL') {
+            setErrorMessage(t('errors.alreadyInLiveDuel'));
+          } else {
+            setErrorMessage(t('errors.cannotJoinNow'));
+            void queryClient.invalidateQueries({ queryKey: duelKeys.detail(slug) });
+          }
           return;
         }
         if (error.status === 410) {
@@ -55,6 +61,10 @@ export function useJoinDuel({ slug, onSuccess }: UseJoinDuelOptions) {
         }
         if (error.status === 429) {
           setErrorMessage(t('errors.rateLimited'));
+          return;
+        }
+        if (error.status === 503) {
+          setErrorMessage(t('errors.liveUnavailable'));
           return;
         }
         if (error.code === 'NETWORK_ERROR') {

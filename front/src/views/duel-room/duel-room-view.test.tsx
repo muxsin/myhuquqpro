@@ -9,6 +9,12 @@ import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 import { DuelRoomView } from './index';
 
+vi.mock('@/widgets/duel-live', () => ({
+  DuelLiveRoom: ({ duel }: { duel: DuelViewResponse }) => (
+    <div data-testid="live-duel-room">{duel.slug}</div>
+  ),
+}));
+
 vi.mock('@/shared/i18n', async () => {
   const actual = await vi.importActual<typeof I18nModule>('@/shared/i18n');
   return {
@@ -286,5 +292,73 @@ describe('views/duel-room', () => {
     expect(screen.getByText(uzMessages.duel.outcomeWinTitle)).toBeInTheDocument();
     expect(screen.getByText('Ali Valiyev (Siz)')).toBeInTheDocument();
     expect(screen.getByText('22 / 25')).toBeInTheDocument();
+  });
+
+  it('shows abandoned card when duel status is abandoned', () => {
+    renderRoom('LiveSlug12', signedInUser, {
+      slug: 'LiveSlug12',
+      mode: 'live',
+      status: 'abandoned',
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: '2026-12-08T12:00:00.000Z',
+      seats: [],
+      me: null,
+    });
+
+    expect(screen.getByText(uzMessages.duel.abandonedTitle)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.duel.abandonedDescription)).toBeInTheDocument();
+  });
+
+  it('shows live invite for unseated visitor and dynamically loads DuelLiveRoom for seated player', async () => {
+    renderRoom('LiveSlug12', signedInUser, {
+      slug: 'LiveSlug12',
+      mode: 'live',
+      status: 'waiting',
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: null,
+      seats: [
+        {
+          seat: 1,
+          name: 'Dilshod',
+          finished: false,
+          correctCount: null,
+          durationMs: null,
+          result: null,
+        },
+      ],
+      me: null,
+    });
+
+    expect(screen.getByText('Dilshod sizni duelga chorladi')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: uzMessages.duel.acceptChallenge }),
+    ).toBeInTheDocument();
+
+    renderRoom('LiveSlug99', signedInUser, {
+      slug: 'LiveSlug99',
+      mode: 'live',
+      status: 'waiting',
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: null,
+      seats: [
+        {
+          seat: 1,
+          name: 'Ali Valiyev',
+          finished: false,
+          correctCount: null,
+          durationMs: null,
+          result: null,
+        },
+      ],
+      me: {
+        seat: 1,
+        attemptId: null,
+      },
+    });
+
+    expect(await screen.findByTestId('live-duel-room')).toHaveTextContent('LiveSlug99');
   });
 });

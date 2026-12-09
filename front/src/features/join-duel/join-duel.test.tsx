@@ -93,5 +93,41 @@ describe('features/join-duel', () => {
     status = 410;
     await user.click(btn);
     expect(await screen.findByText(uzMessages.duel.errors.expired)).toBeInTheDocument();
+
+    status = 503;
+    await user.click(btn);
+    expect(await screen.findByText(uzMessages.duel.errors.liveUnavailable)).toBeInTheDocument();
+  });
+
+  it('stays on /duel/[slug] and refetches duel when live join returns attemptId null', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            slug: 'LiveSlug12',
+            attemptId: null,
+          }),
+          { status: 200 },
+        ),
+      ),
+    );
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const refetchSpy = vi.spyOn(client, 'refetchQueries');
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <JoinDuelButton slug="LiveSlug12" />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.duel.acceptChallenge }));
+
+    await waitFor(() => expect(refetchSpy).toHaveBeenCalled());
+    expect(pushMock).not.toHaveBeenCalled();
   });
 });

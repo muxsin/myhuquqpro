@@ -88,6 +88,7 @@ export function MyDuelsList({ hideCreateCta = false, className }: MyDuelsListPro
                     : t('waitingOpponent');
                 const createdDate = formatShortDate(item.createdAt);
                 const canContinueAttempt =
+                  item.mode === 'link' &&
                   item.myCorrectCount === null &&
                   item.myAttemptId !== null &&
                   (item.status === 'waiting' || item.status === 'in_progress');

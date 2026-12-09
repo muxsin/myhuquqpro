@@ -138,4 +138,49 @@ describe('features/create-duel', () => {
 
     expect(await screen.findByText(uzMessages.duel.errors.rateLimited)).toBeInTheDocument();
   });
+
+  it('switches to live mode, navigates to /duel/[slug], and handles 409/503 errors', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ slug: 'LiveSlug12', attemptId: null }), {
+        status: 201,
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), signedInUser);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <DuelInvite />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('radio', { name: uzMessages.duel.modeLiveTitle }));
+    await user.click(screen.getByRole('button', { name: uzMessages.duel.createButton }));
+
+    await waitFor(() => expect(pushMock).toHaveBeenCalledWith('/duel/LiveSlug12'));
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(JSON.parse(String(init.body))).toEqual({ mode: 'live' });
+
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ error: { code: 'DUEL_ALREADY_ACTIVE', message: 'Conflict' } }),
+        { status: 409 },
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: uzMessages.duel.createButton }));
+    expect(await screen.findByText(uzMessages.duel.errors.alreadyInLiveDuel)).toBeInTheDocument();
+
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: { code: 'LIVE_UNAVAILABLE', message: 'Redis down' } }), {
+        status: 503,
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: uzMessages.duel.createButton }));
+    expect(await screen.findByText(uzMessages.duel.errors.liveUnavailable)).toBeInTheDocument();
+  });
 });
