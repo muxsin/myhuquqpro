@@ -11,8 +11,11 @@ export function OwnerBar() {
       className="flex h-12 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-border bg-card px-3 sm:px-4"
     >
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-label-m text-foreground">
-          {OWNER_NAME} · {t('role')}
+        <h1 className="flex min-w-0 items-center text-label-m text-foreground">
+          <span className="shrink-0 font-medium">{OWNER_NAME}</span>{' '}
+          <span className="sr-only sm:not-sr-only sm:truncate sm:text-muted-foreground">
+            &nbsp;· {t('role')}
+          </span>
         </h1>
       </div>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -20,7 +23,7 @@ export function OwnerBar() {
           href={OWNER_SITE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center whitespace-nowrap rounded-control border border-border bg-card px-2 py-1 text-label-s text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:px-2.5 sm:text-label-m"
+          className="inline-flex items-center whitespace-nowrap rounded-control px-1.5 py-1 text-label-s text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:px-2.5 sm:text-label-m"
         >
           {t('ownerSiteLabel')}
         </a>

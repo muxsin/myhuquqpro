@@ -40,6 +40,20 @@ describe('proxy', () => {
     expect(forwardedCsp).toBe(responseCsp);
   });
 
+  it('sets x-pathname to request pathname and overwrites any client-spoofed x-pathname', () => {
+    const cleanRequest = new NextRequest('https://myhuquqpro.uz/ru/dev');
+    proxy(cleanRequest);
+    expect(cleanRequest.headers.get('x-pathname')).toBe('/ru/dev');
+
+    const spoofedRequest = new NextRequest('https://myhuquqpro.uz/dev', {
+      headers: {
+        'x-pathname': '/admin',
+      },
+    });
+    proxy(spoofedRequest);
+    expect(spoofedRequest.headers.get('x-pathname')).toBe('/dev');
+  });
+
   it('generates a fresh nonce per request and redirects /uz to /', () => {
     const first = proxy(new NextRequest('https://myhuquqpro.uz/ru'));
     const second = proxy(new NextRequest('https://myhuquqpro.uz/en'));

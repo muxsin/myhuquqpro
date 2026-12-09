@@ -15,6 +15,7 @@ export function proxy(request: NextRequest) {
   });
 
   request.headers.set('x-nonce', nonce);
+  request.headers.set('x-pathname', request.nextUrl.pathname);
   request.headers.set('Content-Security-Policy', csp);
 
   if (request.nextUrl.pathname.endsWith('.html')) {

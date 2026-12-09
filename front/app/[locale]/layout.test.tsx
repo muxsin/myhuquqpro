@@ -97,6 +97,7 @@ describe('LocaleLayout', () => {
     setRequestLocaleMock.mockReset();
     notFoundMock.mockClear();
     connectionMock.mockClear();
+    getTickerServerMock.mockClear();
     headersMock.mockImplementation(async () => new Headers([['x-nonce', 'test-nonce-123']]));
   });
 
@@ -121,6 +122,40 @@ describe('LocaleLayout', () => {
     expect(html).toContain('data-nonce="test-nonce-123"');
     expect(html).toContain('Content');
   });
+
+  it.each([
+    { pathname: '/dev', locale: 'uz' },
+    { pathname: '/ru/dev', locale: 'ru' },
+  ])(
+    'skips getTickerServer and omits public shell for standalone dev path $pathname',
+    async ({ pathname, locale }) => {
+      headersMock.mockImplementation(
+        async () =>
+          new Headers([
+            ['x-nonce', 'dev-nonce-456'],
+            ['x-pathname', pathname],
+          ]),
+      );
+
+      const element = await LocaleLayout({
+        children: <p>Dev Content</p>,
+        params: Promise.resolve({ locale }),
+      });
+      const html = renderToStaticMarkup(element);
+
+      expect(setRequestLocaleMock).toHaveBeenCalledWith(locale);
+      expect(getTickerServerMock).not.toHaveBeenCalled();
+      expect(html).toContain(`lang="${locale}"`);
+      expect(html).toContain('--font-geologica');
+      expect(html).toContain('data-nonce="dev-nonce-456"');
+      expect(html).toContain('Dev Content');
+      expect(html).not.toContain('data-testid="site-header"');
+      expect(html).not.toContain('data-testid="news-ticker"');
+      expect(html).not.toContain('data-testid="site-footer"');
+      expect(html).not.toContain('data-testid="mobile-tab-bar"');
+      expect(html).not.toContain('data-testid="help-button"');
+    },
+  );
 
   it('calls notFound for an unsupported locale', async () => {
     await expect(

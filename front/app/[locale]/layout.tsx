@@ -9,7 +9,7 @@ import { Ga4Analytics } from '@/app/analytics';
 import { geologica } from '@/app/fonts/geologica';
 import { LocaleShell, QueryProvider } from '@/app/providers';
 import '@/app/styles/globals.css';
-import { SITE_NAME } from '@/shared/config';
+import { ROUTES, SITE_NAME } from '@/shared/config';
 import { getTickerServer } from '@/entities/site';
 import { routing } from '@/shared/i18n';
 import { HelpButton } from '@/widgets/help-button';
@@ -17,6 +17,16 @@ import { MobileTabBar } from '@/widgets/mobile-tab-bar';
 import { NewsTicker } from '@/widgets/news-ticker';
 import { SiteFooter } from '@/widgets/site-footer';
 import { SiteHeader } from '@/widgets/site-header';
+
+const LOCALE_PREFIX_RE = /^\/(?:uz|ru|en)(?=\/|$)/;
+
+function isStandaloneDevPath(pathname: string | null): boolean {
+  if (!pathname) {
+    return false;
+  }
+  const stripped = pathname.replace(LOCALE_PREFIX_RE, '') || '/';
+  return stripped === ROUTES.dev || stripped.startsWith(`${ROUTES.dev}/`);
+}
 
 export const metadata: Metadata = {
   title: SITE_NAME,
@@ -37,7 +47,9 @@ type LocaleLayoutProps = Readonly<{
 
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   await connection();
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get('x-nonce') ?? undefined;
+  const pathname = requestHeaders.get('x-pathname');
 
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
@@ -45,6 +57,18 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
 
   setRequestLocale(locale);
+
+  if (isStandaloneDevPath(pathname)) {
+    return (
+      <html lang={locale} className={geologica.variable}>
+        <body className="bg-canvas font-sans text-body-s text-foreground antialiased">
+          {children}
+          <Ga4Analytics nonce={nonce} />
+        </body>
+      </html>
+    );
+  }
+
   const ticker = await getTickerServer({ locale }).catch(() => ({ lines: [] }));
 
   return (
