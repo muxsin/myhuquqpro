@@ -32,6 +32,7 @@ export const LEGAL_EN_QUESTION_COUNT = 15;
 export const AUDIO_CHANNEL_SHOP_ITEM_ID = 'sp15';
 
 export const DUEL_QUESTION_COUNT = 25;
+export const DUEL_OPTIONS_COUNT = 4;
 export const DUEL_LINK_TTL_DAYS = 7;
 export const DUEL_LIVE_SECONDS_PER_QUESTION = 30;
 export const DUEL_LIVE_WAITING_TTL_MINUTES = 15;

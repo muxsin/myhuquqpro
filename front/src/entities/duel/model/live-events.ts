@@ -1,9 +1,12 @@
 import { z } from 'zod';
-import { DUEL_NAME_MAX_LENGTH, DUEL_QUESTION_COUNT, DUEL_SLUG_RE } from '@/shared/config';
+import {
+  DUEL_NAME_MAX_LENGTH,
+  DUEL_OPTIONS_COUNT,
+  DUEL_QUESTION_COUNT,
+  DUEL_SLUG_RE,
+} from '@/shared/config';
 import { I18nTextSchema } from '@/shared/lib';
 import { DuelResultSchema } from './schemas';
-
-const LIVE_OPTIONS_COUNT = 4;
 
 export const LIVE_CLIENT_EVENTS = {
   JOIN: 'duel:join',
@@ -66,7 +69,7 @@ export const DuelAnswerPayloadSchema = z
       .number()
       .int()
       .min(0)
-      .max(LIVE_OPTIONS_COUNT - 1),
+      .max(DUEL_OPTIONS_COUNT - 1),
   })
   .strict();
 export type DuelAnswerPayload = z.infer<typeof DuelAnswerPayloadSchema>;
@@ -230,7 +233,7 @@ export const DuelStateEventSchema = z
       .number()
       .int()
       .min(0)
-      .max(LIVE_OPTIONS_COUNT - 1)
+      .max(DUEL_OPTIONS_COUNT - 1)
       .nullable(),
     startsAt: z.string().nullable(),
     nextRoundAt: z.string().nullable(),

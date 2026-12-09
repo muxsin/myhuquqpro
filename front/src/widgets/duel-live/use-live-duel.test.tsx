@@ -47,8 +47,9 @@ function createFakeSocket() {
   return socket;
 }
 
-const { createLiveSocketMock } = vi.hoisted(() => ({
+const { createLiveSocketMock, refreshAuthSessionMock } = vi.hoisted(() => ({
   createLiveSocketMock: vi.fn(),
+  refreshAuthSessionMock: vi.fn(),
 }));
 
 vi.mock('@/shared/api', async () => {
@@ -56,6 +57,7 @@ vi.mock('@/shared/api', async () => {
   return {
     ...actual,
     createLiveSocket: createLiveSocketMock,
+    refreshAuthSession: refreshAuthSessionMock,
   };
 });
 
@@ -88,6 +90,7 @@ function wrap(client: QueryClient, children: ReactNode) {
 describe('widgets/duel-live/useLiveDuel', () => {
   beforeEach(() => {
     createLiveSocketMock.mockReset();
+    refreshAuthSessionMock.mockReset();
   });
 
   afterEach(() => {
@@ -250,5 +253,114 @@ describe('widgets/duel-live/useLiveDuel', () => {
 
     expect(fakeSocket.removeAllListeners).toHaveBeenCalledTimes(1);
     expect(fakeSocket.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('transitions to expired on GONE error and to abandoned on abandoned duel:finished', async () => {
+    const fakeSocket = createFakeSocket();
+    createLiveSocketMock.mockResolvedValue(fakeSocket);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+
+    render(wrap(client, <HookHarness slug="LiveSlug12" />));
+
+    await waitFor(() =>
+      expect(fakeSocket.emit).toHaveBeenCalledWith(
+        LIVE_CLIENT_EVENTS.JOIN,
+        { slug: 'LiveSlug12' },
+        expect.any(Function),
+      ),
+    );
+
+    act(() => {
+      fakeSocket.trigger(LIVE_SERVER_EVENTS.ERROR, {
+        code: 'GONE',
+        message: 'Duel expired',
+      });
+    });
+    expect(screen.getByTestId('phase')).toHaveTextContent('expired');
+    expect(screen.getByTestId('error')).toHaveTextContent('GONE');
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: duelKeys.all });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sessionKeys.me() });
+
+    act(() => {
+      fakeSocket.trigger(LIVE_SERVER_EVENTS.FINISHED, {
+        slug: 'LiveSlug12',
+        status: 'abandoned',
+        reason: 'abandoned',
+        winnerSeat: null,
+        forfeitSeat: null,
+        finishedAt: '2026-12-09T10:12:00.000Z',
+        myAttemptId: null,
+        seats: [{ seat: 1, name: 'Ali', correctCount: 0, durationMs: 0, result: null }],
+      });
+    });
+    expect(screen.getByTestId('phase')).toHaveTextContent('abandoned');
+  });
+
+  it('refreshes the session and reconnects after a server-side disconnect', async () => {
+    const fakeSocket = createFakeSocket();
+    createLiveSocketMock.mockResolvedValue(fakeSocket);
+    refreshAuthSessionMock.mockResolvedValue(true);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(wrap(client, <HookHarness slug="LiveSlug12" />));
+
+    await waitFor(() => expect(screen.getByTestId('conn')).toHaveTextContent('connected'));
+    fakeSocket.emit.mockClear();
+    fakeSocket.connect.mockClear();
+
+    act(() => {
+      fakeSocket.trigger('disconnect', 'io server disconnect');
+      fakeSocket.trigger('disconnect', 'io server disconnect');
+    });
+
+    await waitFor(() => expect(fakeSocket.connect).toHaveBeenCalledTimes(1));
+    expect(refreshAuthSessionMock).toHaveBeenCalledTimes(1);
+    expect(fakeSocket.emit).toHaveBeenCalledWith(
+      LIVE_CLIENT_EVENTS.JOIN,
+      { slug: 'LiveSlug12' },
+      expect.any(Function),
+    );
+    expect(screen.getByTestId('conn')).toHaveTextContent('connected');
+  });
+
+  it('sets auth_error when the session refresh fails after a server-side disconnect', async () => {
+    const fakeSocket = createFakeSocket();
+    createLiveSocketMock.mockResolvedValue(fakeSocket);
+    refreshAuthSessionMock.mockResolvedValue(false);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+    render(wrap(client, <HookHarness slug="LiveSlug12" />));
+
+    await waitFor(() => expect(screen.getByTestId('conn')).toHaveTextContent('connected'));
+    fakeSocket.connect.mockClear();
+
+    act(() => {
+      fakeSocket.trigger('disconnect', 'io server disconnect');
+    });
+
+    await waitFor(() => expect(screen.getByTestId('conn')).toHaveTextContent('auth_error'));
+    expect(fakeSocket.connect).not.toHaveBeenCalled();
+    expect(screen.getByTestId('error')).toHaveTextContent('UNAUTHORIZED');
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: sessionKeys.me() });
+  });
+
+  it('keeps reconnecting without a refresh for other disconnect reasons', async () => {
+    const fakeSocket = createFakeSocket();
+    createLiveSocketMock.mockResolvedValue(fakeSocket);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(wrap(client, <HookHarness slug="LiveSlug12" />));
+
+    await waitFor(() => expect(screen.getByTestId('conn')).toHaveTextContent('connected'));
+
+    act(() => {
+      fakeSocket.trigger('disconnect', 'transport close');
+    });
+
+    expect(screen.getByTestId('conn')).toHaveTextContent('reconnecting');
+    expect(refreshAuthSessionMock).not.toHaveBeenCalled();
   });
 });

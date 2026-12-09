@@ -23,6 +23,7 @@ import {
   FormError,
   Skeleton,
 } from '@/shared/ui';
+import { liveErrorKey } from '../model/live-error-key';
 import { useLiveDuel } from '../model/use-live-duel';
 import { Countdown } from './countdown';
 import { DuelScoreboard } from './duel-scoreboard';
@@ -186,12 +187,12 @@ export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProp
       );
     }
 
-    if (live.errorCode !== null || live.errorMessage !== null) {
+    if (live.errorCode !== null) {
       return (
         <section className={cn('mx-auto w-full max-w-3xl space-y-4', className)}>
           {backLink}
           <ErrorState
-            title={live.errorMessage ?? t('errors.socketError')}
+            title={t(liveErrorKey(live.errorCode))}
             retryLabel={tCommon('retry')}
             onRetry={live.reconnect}
           />
@@ -224,7 +225,7 @@ export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProp
         onRetry={live.reconnect}
       />
 
-      <FormError message={live.errorMessage} />
+      <FormError message={live.errorCode === null ? null : t(liveErrorKey(live.errorCode))} />
 
       {live.phase === 'lobby' ? (
         <Lobby

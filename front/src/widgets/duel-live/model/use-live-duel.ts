@@ -23,7 +23,8 @@ import {
   type LiveSeatNumber,
 } from '@/entities/duel';
 import { sessionKeys } from '@/entities/session';
-import { createLiveSocket, isSocketAuthError } from '@/shared/api';
+import { createLiveSocket, isSocketAuthError, refreshAuthSession } from '@/shared/api';
+import { DUEL_QUESTION_COUNT } from '@/shared/config';
 
 export type LiveConnectionState = 'connecting' | 'connected' | 'reconnecting' | 'auth_error';
 
@@ -56,7 +57,6 @@ export type LiveDuelState = Readonly<{
   answerPending: boolean;
   leavePending: boolean;
   errorCode: string | null;
-  errorMessage: string | null;
 }>;
 
 export type UseLiveDuelResult = LiveDuelState &
@@ -73,11 +73,15 @@ function isTerminalPhase(phase: LivePhase | null): boolean {
   return phase !== null && TERMINAL_PHASES.has(phase);
 }
 
+function isExpiredErrorCode(code: string): boolean {
+  return code === 'GONE' || code === 'DUEL_EXPIRED';
+}
+
 const INITIAL_STATE: LiveDuelState = {
   connectionState: 'connecting',
   phase: null,
   mySeat: null,
-  total: 25,
+  total: DUEL_QUESTION_COUNT,
   question: null,
   myChoice: null,
   roundClosed: false,
@@ -91,10 +95,12 @@ const INITIAL_STATE: LiveDuelState = {
   answerPending: false,
   leavePending: false,
   errorCode: null,
-  errorMessage: null,
 };
 
-export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDuelResult {
+export function useLiveDuel(
+  slug: string,
+  initialTotal: number = DUEL_QUESTION_COUNT,
+): UseLiveDuelResult {
   const queryClient = useQueryClient();
   const [state, setState] = useState<LiveDuelState>(() => ({
     ...INITIAL_STATE,
@@ -134,17 +140,17 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
       if (!parsed.success || parsed.data.ok) {
         return;
       }
-      const { code, message } = parsed.data.error;
+      const { code } = parsed.data.error;
+      const expired = isExpiredErrorCode(code);
       setState((prev) => ({
         ...prev,
-        phase: code === 'DUEL_EXPIRED' ? 'expired' : prev.phase,
+        phase: expired ? 'expired' : prev.phase,
         readyPending: false,
         answerPending: false,
         leavePending: false,
         errorCode: code,
-        errorMessage: message,
       }));
-      if (code === 'DUEL_EXPIRED') {
+      if (expired) {
         invalidateOnTerminal();
       }
     };
@@ -165,7 +171,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
               answerPending: false,
               leavePending: false,
               errorCode: 'UNAUTHORIZED',
-              errorMessage: null,
             }));
           },
         });
@@ -175,7 +180,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
             ...prev,
             connectionState: 'reconnecting',
             errorCode: 'SOCKET_INIT_FAILED',
-            errorMessage: null,
           }));
         }
         return;
@@ -197,7 +201,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
           ...prev,
           connectionState: 'connected',
           errorCode: null,
-          errorMessage: null,
         }));
         socket.emit(LIVE_CLIENT_EVENTS.JOIN, { slug }, (ack: unknown) => {
           if (cancelled) {
@@ -207,7 +210,9 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
         });
       });
 
-      socket.on('disconnect', () => {
+      let refreshing = false;
+
+      socket.on('disconnect', (reason: string) => {
         if (cancelled || isTerminalPhase(phaseRef.current)) {
           return;
         }
@@ -215,6 +220,31 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
           ...prev,
           connectionState: prev.connectionState === 'auth_error' ? 'auth_error' : 'reconnecting',
         }));
+        if (reason !== 'io server disconnect' || refreshing) {
+          return;
+        }
+        refreshing = true;
+        void refreshAuthSession()
+          .catch(() => false)
+          .then((ok) => {
+            refreshing = false;
+            if (cancelled || isTerminalPhase(phaseRef.current)) {
+              return;
+            }
+            if (ok) {
+              socket.connect();
+              return;
+            }
+            setState((prev) => ({
+              ...prev,
+              connectionState: 'auth_error',
+              readyPending: false,
+              answerPending: false,
+              leavePending: false,
+              errorCode: 'UNAUTHORIZED',
+            }));
+            void queryClient.invalidateQueries({ queryKey: sessionKeys.me() });
+          });
       });
 
       socket.on('connect_error', (error: Error) => {
@@ -258,7 +288,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
           })),
           readyPending: false,
           errorCode: null,
-          errorMessage: null,
         }));
       });
 
@@ -279,7 +308,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
           clockOffsetMs,
           readyPending: false,
           errorCode: null,
-          errorMessage: null,
         }));
       });
 
@@ -307,7 +335,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
             answeredThisRound: false,
           })),
           errorCode: null,
-          errorMessage: null,
         }));
       });
 
@@ -398,7 +425,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
           answerPending: false,
           leavePending: false,
           errorCode: null,
-          errorMessage: null,
         }));
         if (isTerminalPhase(data.phase)) {
           invalidateOnTerminal();
@@ -416,13 +442,12 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
         const data = parsed.data;
         setState((prev) => ({
           ...prev,
-          phase: 'finished',
+          phase: data.status,
           roundClosed: true,
           answerPending: false,
           leavePending: false,
           finished: data,
           errorCode: null,
-          errorMessage: null,
         }));
         invalidateOnTerminal();
       });
@@ -435,17 +460,17 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
         if (!parsed.success) {
           return;
         }
-        const { code, message } = parsed.data;
+        const { code } = parsed.data;
+        const expired = isExpiredErrorCode(code);
         setState((prev) => ({
           ...prev,
-          phase: code === 'DUEL_EXPIRED' ? 'expired' : prev.phase,
+          phase: expired ? 'expired' : prev.phase,
           readyPending: false,
           answerPending: false,
           leavePending: false,
           errorCode: code,
-          errorMessage: message,
         }));
-        if (code === 'DUEL_EXPIRED') {
+        if (expired) {
           invalidateOnTerminal();
         }
       });
@@ -462,7 +487,7 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
         activeSocket.disconnect();
       }
     };
-  }, [slug, invalidateOnTerminal]);
+  }, [slug, invalidateOnTerminal, queryClient]);
 
   const markReady = useCallback(() => {
     const socket = socketRef.current;
@@ -473,7 +498,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
       ...prev,
       readyPending: true,
       errorCode: null,
-      errorMessage: null,
     }));
     socket.emit(LIVE_CLIENT_EVENTS.READY, {}, (ack: unknown) => {
       if (ack === undefined) {
@@ -482,12 +506,11 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
       }
       const parsed = SocketAckSchema.safeParse(ack);
       if (parsed.success && !parsed.data.ok) {
-        const { code, message } = parsed.data.error;
+        const { code } = parsed.data.error;
         setState((prev) => ({
           ...prev,
           readyPending: false,
           errorCode: code,
-          errorMessage: message,
         }));
       } else {
         setState((prev) => ({ ...prev, readyPending: false }));
@@ -516,7 +539,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
         myChoice: choice,
         answerPending: true,
         errorCode: null,
-        errorMessage: null,
       }));
       socket.emit(LIVE_CLIENT_EVENTS.ANSWER, { questionIndex, choice }, (ack: unknown) => {
         if (ack === undefined) {
@@ -525,13 +547,13 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
         }
         const parsed = SocketAckSchema.safeParse(ack);
         if (parsed.success && !parsed.data.ok) {
-          const { code, message } = parsed.data.error;
+          const { code } = parsed.data.error;
           setState((prev) => ({
             ...prev,
-            myChoice: code === 'ALREADY_ANSWERED' || code === 'ROUND_CLOSED' ? prev.myChoice : null,
+            myChoice:
+              code === 'ALREADY_ANSWERED' || code === 'ROUND_EXPIRED' ? prev.myChoice : null,
             answerPending: false,
             errorCode: code,
-            errorMessage: message,
           }));
         } else {
           setState((prev) => ({ ...prev, answerPending: false }));
@@ -550,7 +572,6 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
       ...prev,
       leavePending: true,
       errorCode: null,
-      errorMessage: null,
     }));
     socket.emit(LIVE_CLIENT_EVENTS.LEAVE, {}, (ack: unknown) => {
       if (ack === undefined) {
@@ -559,12 +580,11 @@ export function useLiveDuel(slug: string, initialTotal: number = 25): UseLiveDue
       }
       const parsed = SocketAckSchema.safeParse(ack);
       if (parsed.success && !parsed.data.ok) {
-        const { code, message } = parsed.data.error;
+        const { code } = parsed.data.error;
         setState((prev) => ({
           ...prev,
           leavePending: false,
           errorCode: code,
-          errorMessage: message,
         }));
       } else {
         setState((prev) => ({ ...prev, leavePending: false }));

@@ -52,6 +52,7 @@ export async function createLiveSocket(options: LiveSocketOptions = {}): Promise
   const targetUrl = resolveSocketBaseUrl(options.url);
   const socketOptions = {
     path: SOCKET_IO_PATH,
+    transports: ['websocket'],
     withCredentials: true,
     autoConnect: options.autoConnect ?? false,
   };

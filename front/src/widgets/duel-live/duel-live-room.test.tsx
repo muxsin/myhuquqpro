@@ -80,7 +80,6 @@ function makeState(overrides: Partial<UseLiveDuelResult> = {}): UseLiveDuelResul
     answerPending: false,
     leavePending: false,
     errorCode: null,
-    errorMessage: null,
     markReady: vi.fn(),
     submitAnswer: vi.fn(),
     leaveDuel: vi.fn(),
@@ -457,5 +456,40 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
       screen.getByText('Vali aloqadan uzildi. Qayta ulanish uchun 30 s qoldi.'),
     ).toBeInTheDocument();
     vi.useRealTimers();
+  });
+
+  it('renders the localized text for a known error code', () => {
+    renderLiveRoom(makeState({ errorCode: 'RATE_LIMITED' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(uzMessages.duel.errors.liveRateLimited);
+    expect(screen.queryByText('Too many socket events')).not.toBeInTheDocument();
+  });
+
+  it('falls back to the generic message for an unknown error code', () => {
+    renderLiveRoom(makeState({ phase: null, mySeat: null, errorCode: 'SOMETHING_NEW' }));
+
+    expect(screen.getByText(uzMessages.duel.errors.socketError)).toBeInTheDocument();
+  });
+
+  it('renders abandoned card when phase is abandoned', () => {
+    renderLiveRoom(
+      makeState({
+        phase: 'abandoned',
+        finished: {
+          slug: 'LiveSlug12',
+          status: 'abandoned',
+          reason: 'abandoned',
+          winnerSeat: null,
+          forfeitSeat: null,
+          finishedAt: '2026-12-09T10:12:00.000Z',
+          myAttemptId: null,
+          seats: [{ seat: 1, name: 'Ali', correctCount: 0, durationMs: 0, result: null }],
+        },
+      }),
+    );
+
+    expect(screen.getByText(uzMessages.duel.abandonedTitle)).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.duel.abandonedDescription)).toBeInTheDocument();
+    expect(screen.queryByText(uzMessages.duel.outcomeFinishedTitle)).not.toBeInTheDocument();
   });
 });

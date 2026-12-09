@@ -83,6 +83,7 @@ describe('shared/api/socket-client', () => {
 
     expect(ioMock).toHaveBeenCalledWith('http://localhost:4000', {
       path: '/socket.io',
+      transports: ['websocket'],
       withCredentials: true,
       autoConnect: false,
     });
