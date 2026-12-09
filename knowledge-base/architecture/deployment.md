@@ -10,7 +10,7 @@ One Ubuntu 24.04 VPS (Contabo) ([ADR 0013](../decisions/0013-vps-deployment.md))
 
 ## Request path
 
-nginx: `/api/` and `/socket.io/` → :4000 (WebSocket upgrade on), everything else → :3000. Static `/_next/static/` cached 1 year; HTML never cached. Legacy URLs listed in [seo.md](seo.md) answer 200 at the same path, never redirected.
+nginx: `/api/` → :4000, `location /socket.io/` → :4000 (`proxy_http_version 1.1`, `Upgrade`/`Connection` headers, `proxy_read_timeout 75s`), everything else → :3000. Static `/_next/static/` cached 1 year; HTML never cached. Legacy URLs listed in [seo.md](seo.md) answer 200 at the same path, never redirected.
 
 ## DNS and hosts
 
