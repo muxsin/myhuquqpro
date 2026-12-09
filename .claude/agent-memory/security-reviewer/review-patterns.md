@@ -28,6 +28,6 @@ Added 2026-12-09, plan 014 live duels (Socket.IO):
 
 Added 2026-12-09, plan 015 admin panel:
 
-- Route-specific large JSON parsers (`mountAdminBodyParsers` in app.admin-domains.ts: articles 256kb, questions import 5mb) are mounted app-wide before auth, so guests can make the server parse big bodies; only the global per-IP limiter runs first. Flag any new big-limit parser not placed after requireAuth/requireAdmin.
-- Admin block revokes refresh tokens and guards reload the user (blocked → 401 at once), but open Socket.IO connections are not dropped (see the socket item above).
-- robots.ts disallows `/admin/` only; with next-intl `localePrefix: 'as-needed'` the `/ru/admin` and `/en/admin` paths are not covered (noindex meta still set in admin layout).
+- Large JSON parsers must run inside the route after auth (fixed cd1f6c2: global parser skips paths listed in `hasRouteParsedBody`, routes parse after guards and limiter). Any new big-limit route must be added to that skip list and parse after requireAdmin.
+- Blocking disconnects that user's sockets via `onUserBlocked` → `disconnectUser` (710b28e). It only reaches local sockets; re-check if a Socket.IO Redis adapter or more instances appear.
+- robots must list locale-prefixed paths too (`localePrefix: 'as-needed'`), e.g. `/ru/admin`, `/en/admin` (fixed 8b11235).
