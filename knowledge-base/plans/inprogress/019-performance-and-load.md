@@ -1,10 +1,10 @@
 ---
 id: 019
 title: Meet performance budgets and load-test the stack
-status: idea
+status: inprogress
 depends: [007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-09
 ---
 
 # 019 · Performance and load
