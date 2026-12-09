@@ -148,6 +148,7 @@
   },
   "topicGrid": {
     "title": "Темы права",
+    "allTopics": "Все темы",
     "practiceButton": "Практика",
     "detailsButton": "Подробнее",
     "emptyTitle": "Темы пока отсутствуют",

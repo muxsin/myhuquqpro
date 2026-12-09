@@ -148,6 +148,7 @@
   },
   "topicGrid": {
     "title": "Law topics",
+    "allTopics": "All topics",
     "practiceButton": "Practice",
     "detailsButton": "Details",
     "emptyTitle": "No topics available yet",

@@ -17,7 +17,6 @@ export type TopicGridProps = Readonly<{
 
 export function TopicGrid({ initialTopics, timerMinutes = 30, className }: TopicGridProps) {
   const t = useTranslations('topicGrid');
-  const tHome = useTranslations('home');
   const tPractice = useTranslations('practice');
   const tCommon = useTranslations('common');
 
@@ -30,7 +29,7 @@ export function TopicGrid({ initialTopics, timerMinutes = 30, className }: Topic
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-h2 text-foreground">{t('title')}</h2>
         <Button asChild variant="outline" size="sm">
-          <Link href={ROUTES.tests}>{tHome('startTest')}</Link>
+          <Link href={ROUTES.tests}>{t('allTopics')}</Link>
         </Button>
       </div>
 

@@ -68,7 +68,7 @@ export function HomeTestEntry({ timerMinutes, onTimerChange, className }: HomeTe
           <p className="max-w-2xl text-body-s text-muted-foreground">{tHome('subtitle')}</p>
         </div>
 
-        <div className="flex flex-col gap-3 md:flex-row md:items-end">
+        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
           <SelectField
             name="timerMinutes"
             label={tPractice('timerLabel')}
@@ -84,14 +84,19 @@ export function HomeTestEntry({ timerMinutes, onTimerChange, className }: HomeTe
             size="lg"
             loading={isDemoPending}
             onClick={startDemo}
-            className="w-full md:w-auto"
+            className="h-auto min-h-11 w-full whitespace-normal py-2 text-center sm:whitespace-nowrap md:w-auto"
           >
             <Play className="size-4" aria-hidden="true" />
             <span>{tEntry('demoButton')}</span>
           </Button>
 
           {hasPro ? (
-            <Button asChild variant="accent" size="lg" className="w-full md:w-auto">
+            <Button
+              asChild
+              variant="accent"
+              size="lg"
+              className="h-auto min-h-11 w-full whitespace-normal py-2 text-center sm:whitespace-nowrap md:w-auto"
+            >
               <Link href={ROUTES.exam}>{tEntry('examButton')}</Link>
             </Button>
           ) : (
@@ -103,7 +108,7 @@ export function HomeTestEntry({ timerMinutes, onTimerChange, className }: HomeTe
                 setShowExamLock(true);
                 setProDialogOpen(true);
               }}
-              className="w-full md:w-auto"
+              className="h-auto min-h-11 w-full whitespace-normal py-2 text-center sm:whitespace-nowrap md:w-auto"
             >
               <Lock className="size-4 text-accent" aria-hidden="true" />
               <span>{tEntry('examButton')}</span>

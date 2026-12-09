@@ -101,7 +101,7 @@ describe('TopicGrid', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: uzMessages.topicGrid.title }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: uzMessages.home.startTest })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: uzMessages.topicGrid.allTopics })).toHaveAttribute(
       'href',
       '/testlar',
     );
