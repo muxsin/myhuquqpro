@@ -41,7 +41,7 @@ Rejected: a free race over 25 questions (Q12 chose rounds). Postgres-only state 
 - [x] `feat: live client`: `shared/api/socket-client.ts` is dynamically imported only in the duel room. `entities/duel/model/live-events.ts` validates server events with Zod. `widgets/duel-live` has `Lobby` (both names, ready state), `Countdown`, `LiveQuestion` (countdown from `endsAt` adjusted by `serverNow`, options locked after answer, keyboard 1–4), `DuelScoreboard`, and a reconnect banner. Sockets and timers are cleaned up on unmount.
 - [x] `feat: live mode in create flow`: `DuelInvite` offers link or live. `views/duel-room` switches on mode. When finished, it links to `/natija/[attemptId]` for review.
 - [x] `docs: nginx websocket note`: deployment.md and plan 020 add `location /socket.io/` with `proxy_http_version 1.1`, `Upgrade`/`Connection` headers and `proxy_read_timeout 75s`.
-- [ ] `test: live integration`: `socket.io-client` against `createApp` on a random port covers the full duel, timeouts, reconnect, forfeit, auth and rate limits. A Playwright test plays one live duel in 2 contexts. A k6 or socket script runs 50 concurrent duels.
+- [x] `test: live integration`: `socket.io-client` against `createApp` on a random port covers the full duel, timeouts, reconnect, forfeit, auth and rate limits. A Playwright test plays one live duel in 2 contexts. A k6 or socket script runs 50 concurrent duels.
 
 ## 5. Files
 

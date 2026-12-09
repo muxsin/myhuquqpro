@@ -1,4 +1,10 @@
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type ConsoleMessage,
+  type Page,
+} from '@playwright/test';
 
 const E2E_API_ORIGIN = 'http://127.0.0.1:4000';
 const BASE_URL = 'http://localhost:3000';
@@ -81,17 +87,30 @@ async function expectNoIndexMeta(page: Page): Promise<void> {
   );
 }
 
-async function registerViaUi(
-  page: Page,
+async function seedUser(
+  request: APIRequestContext,
   name: string,
   email: string,
   password: string,
 ): Promise<void> {
-  await page.goto('/royxatdan-otish');
-  await page.getByLabel('Ism').fill(name);
+  const res = await request.post(`${E2E_API_ORIGIN}/__e2e/create-user`, {
+    data: { name, email, password },
+  });
+  expect(res.status()).toBe(201);
+}
+
+async function seedAndLoginViaUi(
+  page: Page,
+  request: APIRequestContext,
+  name: string,
+  email: string,
+  password: string,
+): Promise<void> {
+  await seedUser(request, name, email, password);
+  await page.goto('/kirish');
   await page.getByLabel('Email').fill(email);
   await page.getByRole('textbox', { name: 'Parol', exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Roʼyxatdan oʻtish' }).click();
+  await page.getByRole('button', { name: 'Kirish' }).click();
   await expect(page).toHaveURL(/\/profil$/);
   await expect(page.getByText('Hali duellar yoʻq')).toBeVisible();
   await expect(page.getByText('Hali sertifikatlar yoʻq')).toBeVisible();
@@ -207,17 +226,14 @@ test.describe('Link duels (Plan 013)', () => {
       [p2Name, opponentEmail],
       [p3Name, thirdEmail],
     ] as const) {
-      const regRes = await request.post(`${E2E_API_ORIGIN}/api/auth/register`, {
-        data: { name, email, password: PASSWORD, locale: 'uz' },
-      });
-      expect([200, 201]).toContain(regRes.status());
+      await seedUser(request, name, email, PASSWORD);
     }
 
     await page
       .context()
       .grantPermissions(['clipboard-read', 'clipboard-write'])
       .catch(() => {});
-    await registerViaUi(page, p1Name, creatorEmail, PASSWORD);
+    await seedAndLoginViaUi(page, request, p1Name, creatorEmail, PASSWORD);
 
     await page.goto('/duel');
     await expect(page.getByRole('heading', { level: 1, name: '1v1 Duel' })).toBeVisible();
@@ -416,7 +432,7 @@ test.describe('Link duels (Plan 013)', () => {
     const suffix = `${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const email = `e2e-duel-exp-${suffix}@example.com`;
 
-    await registerViaUi(page, 'Expire Tester', email, PASSWORD);
+    await seedAndLoginViaUi(page, request, 'Expire Tester', email, PASSWORD);
     await page.goto('/duel');
     await expect(page.getByText('Hali duellar yoʻq')).toBeVisible();
 
@@ -431,6 +447,238 @@ test.describe('Link duels (Plan 013)', () => {
 
     await expect(page).toHaveURL(new RegExp(`/test/${created.attemptId}$`));
     await expect(page.getByText('1 / 25')).toBeVisible();
+
+    const expireRes = await request.post(`${E2E_API_ORIGIN}/__e2e/expire-duel/${created.slug}`);
+    expect(expireRes.status()).toBe(200);
+
+    await page.goto(`/duel/${created.slug}`);
+    await expectNoIndexMeta(page);
+    await expect(page.getByText('Duel muddati tugagan')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Yangi duel yaratish' })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+});
+
+test.describe('Live duels (Plan 014)', () => {
+  let tracker: DiagnosticsTracker = {
+    consoleErrors: [],
+    pageErrors: [],
+    failedRequests: [],
+  };
+
+  test.beforeEach(({ page }) => {
+    tracker = {
+      consoleErrors: [],
+      pageErrors: [],
+      failedRequests: [],
+    };
+    attachDiagnostics(page, tracker);
+  });
+
+  test.afterEach(() => {
+    expect(tracker.consoleErrors, 'Expected zero unexpected console errors').toEqual([]);
+    expect(tracker.pageErrors, 'Expected zero page errors').toEqual([]);
+    expect(tracker.failedRequests, 'Expected zero unexpected failed network requests').toEqual([]);
+  });
+
+  test('two contexts: live duel lobby, both ready, countdown, rounds, forfeit result, and /natija/[attemptId]', async ({
+    page,
+    browser,
+    request,
+  }, testInfo) => {
+    const suffix = `${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const p1Name = 'Live Creator';
+    const p2Name = 'Live Opponent';
+    const creatorEmail = `e2e-live-p1-${suffix}@example.com`;
+    const opponentEmail = `e2e-live-p2-${suffix}@example.com`;
+
+    await seedUser(request, p2Name, opponentEmail, PASSWORD);
+
+    await seedAndLoginViaUi(page, request, p1Name, creatorEmail, PASSWORD);
+    await page.goto('/duel');
+    await expect(page.getByRole('heading', { level: 1, name: '1v1 Duel' })).toBeVisible();
+
+    await page.getByRole('radio', { name: 'Jonli duel' }).click();
+    await expect(page.getByText(/25 ta savol, har biri 30 soniya/).first()).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    const [createRes] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url().endsWith('/api/duels') && res.request().method() === 'POST',
+      ),
+      page.getByRole('button', { name: 'Duel yaratish' }).click(),
+    ]);
+    expect(createRes.status()).toBe(201);
+    const created = (await createRes.json()) as { slug: string; attemptId: string | null };
+    expect(created.attemptId).toBeNull();
+    const slug = created.slug;
+
+    await expect(page).toHaveURL(new RegExp(`/duel/${slug}$`));
+    await expectNoIndexMeta(page);
+    await expect(page.getByText('Jonli duel xonasi')).toBeVisible();
+    await expect(page.getByText(`${p1Name} (Siz)`)).toBeVisible();
+    await expect(page.getByText('Kutilmoqda').first()).toBeVisible();
+    await expect(page.getByLabel('Duel havolasi')).toHaveValue(new RegExp(`/duel/${slug}$`));
+    await expectNoHorizontalOverflow(page);
+
+    const viewport = page.viewportSize() ?? undefined;
+    const opponentContext = await browser.newContext({
+      baseURL: BASE_URL,
+      ...(viewport ? { viewport } : {}),
+    });
+    const opponentPage = await opponentContext.newPage();
+    attachDiagnostics(opponentPage, tracker);
+
+    try {
+      await opponentPage.goto(`/duel/${slug}`);
+      await expectNoIndexMeta(opponentPage);
+      await expect(opponentPage.getByText('Duelga kirish uchun tizimga kiring')).toBeVisible();
+
+      await opponentPage.locator('main').getByRole('link', { name: 'Kirish' }).click();
+      await expect(opponentPage).toHaveURL(new RegExp(`/kirish\\?next=.*${slug}`));
+      await opponentPage.getByLabel('Email').fill(opponentEmail);
+      await opponentPage.getByRole('textbox', { name: 'Parol', exact: true }).fill(PASSWORD);
+      await opponentPage.getByRole('button', { name: 'Kirish' }).click();
+
+      await expect(opponentPage).toHaveURL(new RegExp(`/duel/${slug}$`));
+      await expect(opponentPage.getByText(`${p1Name} sizni duelga chorladi`)).toBeVisible();
+      await expectNoHorizontalOverflow(opponentPage);
+
+      const [joinRes] = await Promise.all([
+        opponentPage.waitForResponse(
+          (res) => res.url().includes(`/api/duels/${slug}/join`) && res.status() === 200,
+        ),
+        opponentPage.getByRole('button', { name: 'Qabul qilish' }).click(),
+      ]);
+      const joined = (await joinRes.json()) as { slug: string; attemptId: string | null };
+      expect(joined.attemptId).toBeNull();
+
+      await expect(opponentPage.getByText('Jonli duel xonasi')).toBeVisible();
+      await expect(opponentPage.getByText(`${p2Name} (Siz)`)).toBeVisible();
+      await expect(page.getByText(p2Name)).toBeVisible();
+      await expect(opponentPage.getByText(p1Name)).toBeVisible();
+      await expectNoHorizontalOverflow(opponentPage);
+
+      await page.getByRole('button', { name: 'Tayyorman' }).click();
+      await expect(page.getByText('Tayyor', { exact: true })).toBeVisible();
+      await expect(opponentPage.getByText('Tayyor', { exact: true })).toBeVisible();
+
+      await opponentPage.getByRole('button', { name: 'Tayyorman' }).click();
+
+      await expect(page.getByText('Duel boshlanmoqda')).toBeVisible();
+      await expect(opponentPage.getByText('Duel boshlanmoqda')).toBeVisible();
+
+      // Countdown (3 s) transitions automatically to round 1/25
+      await expect(page.getByText('1 / 25')).toBeVisible({ timeout: 10_000 });
+      await expect(opponentPage.getByText('1 / 25')).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByRole('timer')).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await expectNoHorizontalOverflow(opponentPage);
+
+      // Round 1: both answer via click
+      const p1Options = page.locator('button[data-state="idle"]');
+      const p2Options = opponentPage.locator('button[data-state="idle"]');
+      await expect(p1Options).toHaveCount(4);
+      await expect(p2Options).toHaveCount(4);
+      await p1Options.first().click();
+      await expect(page.getByText('Javob qabul qilindi. Raqib kutilmoqda.')).toBeVisible();
+      await p2Options.nth(1).click();
+
+      // Next round (2/25) opens ~1 s after both answer
+      await expect(page.getByText('2 / 25')).toBeVisible({ timeout: 6_000 });
+      await expect(opponentPage.getByText('2 / 25')).toBeVisible({ timeout: 6_000 });
+
+      // Round 2: answer via keyboard 1 and click
+      await page.keyboard.press('1');
+      await expect(page.getByText('Javob qabul qilindi. Raqib kutilmoqda.')).toBeVisible();
+      await opponentPage.locator('button[data-state="idle"]').first().click();
+
+      await expect(page.getByText('3 / 25')).toBeVisible({ timeout: 6_000 });
+      await expect(opponentPage.getByText('3 / 25')).toBeVisible({ timeout: 6_000 });
+
+      // Opponent leaves (forfeit) -> both settle and see result + /natija/[attemptId] link
+      await opponentPage.getByRole('button', { name: 'Chiqish' }).click();
+      const leaveDialog = opponentPage.getByRole('alertdialog');
+      await expect(leaveDialog).toBeVisible();
+      await leaveDialog.getByRole('button', { name: 'Chiqish' }).click();
+
+      await expect(opponentPage.getByText('Raqib gʻalaba qozondi')).toBeVisible({
+        timeout: 10_000,
+      });
+      await expect(opponentPage.getByText('Magʻlubiyat', { exact: true }).first()).toBeVisible();
+      await expect(page.getByText('Siz gʻalaba qozondingiz')).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText('Gʻalaba', { exact: true }).first()).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      await expectNoHorizontalOverflow(opponentPage);
+
+      const viewResultLink = page.getByRole('link', { name: 'Natijani koʻrish' });
+      await expect(viewResultLink).toHaveAttribute('href', /\/natija\/[^/]+$/);
+      await viewResultLink.click();
+      await expect(page).toHaveURL(/\/natija\/[^/]+$/);
+      await expect(page.getByText('Siz gʻalaba qozondingiz')).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+
+      for (const [localePath, winHeading] of [
+        [`/ru/duel/${slug}`, 'Вы победили'],
+        [`/en/duel/${slug}`, 'You won'],
+      ] as const) {
+        await page.goto(localePath);
+        await expect(page.getByText(winHeading)).toBeVisible();
+        await expectNoHorizontalOverflow(page);
+      }
+    } finally {
+      await opponentContext.close();
+    }
+  });
+
+  test('expired live duel shows expired state and public pages exclude socket.io-client from JS chunks', async ({
+    page,
+    request,
+  }, testInfo) => {
+    const publicJsBodies: { url: string; body: string }[] = [];
+    page.on('response', async (response) => {
+      const url = response.url();
+      const contentType = response.headers()['content-type'] ?? '';
+      if (url.endsWith('.js') || contentType.includes('javascript')) {
+        try {
+          const body = await response.text();
+          publicJsBodies.push({ url, body });
+        } catch {
+          // Ignore aborted prefetch chunks
+        }
+      }
+    });
+
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.goto('/testlar');
+    await page.waitForLoadState('networkidle');
+
+    expect(publicJsBodies.length).toBeGreaterThan(0);
+    for (const chunk of publicJsBodies) {
+      expect(chunk.url).not.toContain('socket.io');
+      expect(chunk.body).not.toContain('socket.io-client');
+      expect(chunk.body).not.toContain('engine.io-client');
+      expect(chunk.body).not.toContain('socket.io-parser');
+    }
+
+    const suffix = `${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const email = `e2e-live-exp-${suffix}@example.com`;
+    await seedAndLoginViaUi(page, request, 'Live Expire', email, PASSWORD);
+
+    await page.goto('/duel');
+    await page.getByRole('radio', { name: 'Jonli duel' }).click();
+    const [createRes] = await Promise.all([
+      page.waitForResponse(
+        (res) => res.url().endsWith('/api/duels') && res.request().method() === 'POST',
+      ),
+      page.getByRole('button', { name: 'Duel yaratish' }).click(),
+    ]);
+    expect(createRes.status()).toBe(201);
+    const created = (await createRes.json()) as { slug: string };
+
+    await expect(page).toHaveURL(new RegExp(`/duel/${created.slug}$`));
+    await expect(page.getByText('Jonli duel xonasi')).toBeVisible();
 
     const expireRes = await request.post(`${E2E_API_ORIGIN}/__e2e/expire-duel/${created.slug}`);
     expect(expireRes.status()).toBe(200);

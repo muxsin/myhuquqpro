@@ -102,10 +102,12 @@ src/views/articles/ articles.spec.ts
 src/views/article/ articles.spec.ts
 app/[locale]/maqolalar/ articles.spec.ts
 src/shared/lib/return-url.ts duel.spec.ts
+src/shared/api/socket-client.ts duel.spec.ts
 src/entities/duel/ duel.spec.ts
 src/features/create-duel/ duel.spec.ts
 src/features/join-duel/ duel.spec.ts
 src/features/share-duel/ duel.spec.ts
+src/widgets/duel-live/ duel.spec.ts
 src/widgets/duel-result/ duel.spec.ts
 src/widgets/my-duels/ duel.spec.ts
 src/views/duel/ duel.spec.ts
