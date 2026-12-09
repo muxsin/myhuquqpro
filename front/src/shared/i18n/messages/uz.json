@@ -1669,5 +1669,20 @@
         }
       }
     }
+  },
+  "landing": {
+    "telegramLink": "Telegramda yozish",
+    "relatedTitle": "Boshqa yoʻnalishlar",
+    "loadError": "Sahifani yuklab boʻlmadi. Qayta urinib koʻring.",
+    "emptyTitle": "Maʼlumot topilmadi",
+    "fallbackDescription": "Oʻzbekiston huquqi boʻyicha testlar, maqolalar va yuridik maslahatlar.",
+    "slugs": {
+      "huquq-milliy-sertifikat": "Huquq milliy sertifikat",
+      "aliment-undirish-tartibi": "Aliment undirish tartibi",
+      "mehnat-tatili-va-mehnat-huquqi": "Mehnat taʼtili va mehnat huquqi",
+      "advokat-va-yuridik-maslahat": "Advokat va yuridik maslahat",
+      "qonun-va-konstitutsiya-testlari": "Qonun va Konstitutsiya testlari",
+      "huquqiy-maqolalar-va-tahlil": "Huquqiy maqolalar va tahlil"
+    }
   }
 }

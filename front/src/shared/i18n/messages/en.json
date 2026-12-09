@@ -1669,5 +1669,20 @@
         }
       }
     }
+  },
+  "landing": {
+    "telegramLink": "Message on Telegram",
+    "relatedTitle": "Related guides",
+    "loadError": "Could not load this page. Try again.",
+    "emptyTitle": "No content found",
+    "fallbackDescription": "Uzbekistan law tests, legal articles, and lawyer consulting.",
+    "slugs": {
+      "huquq-milliy-sertifikat": "Law national certificate",
+      "aliment-undirish-tartibi": "Child support procedure",
+      "mehnat-tatili-va-mehnat-huquqi": "Annual leave and labor law",
+      "advokat-va-yuridik-maslahat": "Lawyer and legal consulting",
+      "qonun-va-konstitutsiya-testlari": "Law and Constitution tests",
+      "huquqiy-maqolalar-va-tahlil": "Legal articles and analysis"
+    }
   }
 }

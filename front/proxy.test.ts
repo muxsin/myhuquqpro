@@ -64,6 +64,20 @@ describe('proxy', () => {
     expect(response.headers.get('x-middleware-rewrite')).toBe('https://myhuquqpro.uz/uz');
   });
 
+  it('bypasses next-intl routing for .html requests while still setting nonce and CSP', () => {
+    const request = new NextRequest('https://myhuquqpro.uz/huquq-milliy-sertifikat.html');
+    const response = proxy(request);
+
+    const nonce = request.headers.get('x-nonce');
+    const csp = response.headers.get('Content-Security-Policy');
+
+    expect(nonce).toBeTruthy();
+    expect(csp).toContain(`'nonce-${nonce}'`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('location')).toBeNull();
+    expect(response.headers.get('x-middleware-rewrite')).toBeNull();
+  });
+
   it('matches .html routes while skipping static asset extensions', () => {
     const pattern = config.matcher[0];
     if (!pattern) {

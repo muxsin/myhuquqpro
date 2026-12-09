@@ -1,7 +1,13 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import {
+  buildLegacyRedirects,
+  LEGACY_MAQOLA_REDIRECTS,
+} from './src/shared/config/legacy-redirects';
+import { LANDING_SLUGS } from './src/shared/config/site';
 
 const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
+const LANDING_SLUG_PATTERN = LANDING_SLUGS.join('|');
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -29,7 +35,16 @@ const nextConfig: NextConfig = {
           destination: `${apiBase}/:path`,
         },
       ],
+      afterFiles: [
+        {
+          source: `/:slug(${LANDING_SLUG_PATTERN}).html`,
+          destination: '/uz/landing/:slug',
+        },
+      ],
     };
+  },
+  async redirects() {
+    return buildLegacyRedirects(LEGACY_MAQOLA_REDIRECTS);
   },
   async headers() {
     return [

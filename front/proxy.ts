@@ -1,4 +1,4 @@
-import type { NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
 import { buildCspHeader, generateNonce } from '@/shared/config';
 import { routing } from '@/shared/i18n';
@@ -16,6 +16,16 @@ export function proxy(request: NextRequest) {
 
   request.headers.set('x-nonce', nonce);
   request.headers.set('Content-Security-Policy', csp);
+
+  if (request.nextUrl.pathname.endsWith('.html')) {
+    const response = NextResponse.next({
+      request: {
+        headers: request.headers,
+      },
+    });
+    response.headers.set('Content-Security-Policy', csp);
+    return response;
+  }
 
   const response = handleI18nRouting(request);
   response.headers.set('Content-Security-Policy', csp);

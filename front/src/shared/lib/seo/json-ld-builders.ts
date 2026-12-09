@@ -152,6 +152,7 @@ export type WebPageJsonLdInput = Readonly<{
   name: string;
   description: string;
   inLanguage?: AppLocale | undefined;
+  dateModified?: string | undefined;
   siteUrl?: string | undefined;
 }>;
 
@@ -160,6 +161,7 @@ export function webPageJsonLd({
   name,
   description,
   inLanguage = 'uz',
+  dateModified,
   siteUrl = DEFAULT_SITE_URL,
 }: WebPageJsonLdInput) {
   const base = normalizeSiteUrl(siteUrl);
@@ -170,6 +172,7 @@ export function webPageJsonLd({
     description,
     url: resolveAbsoluteUrl(base, url),
     inLanguage,
+    ...(dateModified !== undefined ? { dateModified } : {}),
     isPartOf: {
       '@type': 'WebSite',
       name: SITE_DOMAIN_TITLE,

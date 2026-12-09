@@ -1674,5 +1674,20 @@
         }
       }
     }
+  },
+  "landing": {
+    "telegramLink": "Написать в Telegram",
+    "relatedTitle": "Другие разделы",
+    "loadError": "Не удалось загрузить страницу. Попробуйте ещё раз.",
+    "emptyTitle": "Данные не найдены",
+    "fallbackDescription": "Тесты по праву Узбекистана, статьи и юридические консультации.",
+    "slugs": {
+      "huquq-milliy-sertifikat": "Национальный сертификат по праву",
+      "aliment-undirish-tartibi": "Порядок взыскания алиментов",
+      "mehnat-tatili-va-mehnat-huquqi": "Трудовой отпуск и трудовое право",
+      "advokat-va-yuridik-maslahat": "Адвокат и юридическая консультация",
+      "qonun-va-konstitutsiya-testlari": "Тесты по законам и Конституции",
+      "huquqiy-maqolalar-va-tahlil": "Правовые статьи и анализ"
+    }
   }
 }
