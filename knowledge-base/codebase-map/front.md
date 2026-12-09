@@ -36,6 +36,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `app/[locale]/maqolalar/{page,[slug]/page}.tsx` | `ArticlesView` (ISR, `?kategoriya`, SEO meta) and `ArticleView` (ISR, `ScholarlyArticle` + `BreadcrumbList` JSON-LD, `citation_*` tags) |
 | `app/[locale]/duel/{page,[slug]/page}.tsx` | `DuelView` (`?legacy=1`, `noindex`) and `DuelRoomView` (`noindex`) |
 | `app/[locale]/{video,audio,shpargalka,legal-english,maslahat}/page.tsx` | ISR public media/study routes (SEO meta): `VideoView`, `AudioView` (`sp15`), `CheatsheetView`, `LegalEnglishView`, `ConsultingView` (`LegalService` + `BreadcrumbList` JSON-LD) |
+| `app/[locale]/admin/**` | `layout.tsx` (`RequireAdmin`, `AdminShell`, noindex), `/admin` redirects to `/admin/users`; one `page.tsx` per section (users, pro-codes, questions, topics, lectures, articles + `new` + `[id]`, videos, cheatsheet, laws, legal-english, consulting, landing-pages, shop, ticker, audit-log) rendering `Admin*View` |
 | `app/robots.ts` | `robots()`: disallows `/duel/`, `/ru/duel/`, `/en/duel/`, `/api/`, `/admin/` |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
 
@@ -46,6 +47,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/app/styles/globals.css` | Tokens (`:root` + `@theme inline`), type scale (`text-h1`..`text-reading`), container widths, `.article-prose` |
 | `src/app/fonts/geologica.ts` | `Geologica` via `next/font/google` (`latin`, `latin-ext`, `cyrillic`, 400/500/600, `swap`) |
 | `src/app/providers/` | `QueryProvider` (`QueryClient` defaults + `Toaster`) |
+| `src/app/providers/hide-on-admin.tsx` | `HideOnAdmin`: hides site header, footer and tab bar on `/admin/*` |
 | `src/app/analytics/` | `Ga4Analytics` (`NEXT_PUBLIC_GA_ID`, nonce-aware script, route-change page views) |
 
 ## Views (`src/views/`)
@@ -69,6 +71,9 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/cheatsheet/` | `CheatsheetView`: 3-column table / <768 px cards, `SearchInput` over topic/metric/rule, `#cs-<pos>` anchors |
 | `src/views/legal-english/` | `LegalEnglishView`: `LegalFlashcards`, 6 collocations, `LegalGlossary`, `StartLegalEnTestButton` |
 | `src/views/consulting/` | `ConsultingView`: hero (`CONTACTS` Telegram/phone), 4 services, cases, 40 laws (`#law-<pos>`) + `lex.uz`; `lib/seo.ts` (`LegalService` + `BreadcrumbList`) |
+| `src/views/admin-{users,pro-codes,questions,topics,lectures,audit-log}/` | Table views with filters and pagination; `admin-questions` (filters in URL, import/export, edit sheet), `admin-topics`/`admin-lectures` (form sheets, delete, lecture reorder), `admin-audit-log` (filters, detail `Sheet`) |
+| `src/views/admin-{articles,videos,cheatsheet,laws,legal-english,consulting,shop}/` | Articles table + editor page; the rest are `model/config.ts` + `AdminOrderedList` |
+| `src/views/admin-{landing-pages,ticker}/` | `AdminLandingList`, `AdminTickerEditor` |
 
 ## Widgets (`src/widgets/`)
 
@@ -82,6 +87,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/widgets/duel-live/` | `DuelLiveRoom` (`useLiveDuel`, `live-error-key.ts` code to `duel.errors.live*`, session refresh and reconnect on `io server disconnect`, `useCountdown`, `Lobby`, `Countdown`, `LiveQuestion` keyboard 1–4, `DuelScoreboard`, `ReconnectBanner`) |
 | `src/widgets/{course-stages,certificate-list}/` | `CourseStages` (3 stages, locks, profile-name prompt) and `CertificateList` (verify link, `DownloadCertificateButtons`) |
 | `src/widgets/{article-body,related-articles}/` | `ArticleBody` (`.article-prose` sole `dangerouslySetInnerHTML`) and `RelatedArticles` (up to 3 same-category `ArticleCard`s) |
+| `src/widgets/admin-shell/` | `AdminShell` (270 px sidebar card, header card, `AdminUserMenu`), `AdminSidebarNav`, `model/sections.ts` (15 sections) |
 | `src/widgets/video-grid/` | `VideoGrid`: "Barchasi" + 12 topic filter chips, single open `VideoCard`, empty link to `/testlar` |
 | `src/widgets/audio-player/` | `AudioPlayer`: title, status badge, `0.9x`–`1.4x` `SegmentedControl`, pause/resume/stop, uz-voice note |
 | `src/widgets/legal-flashcards/` | `LegalFlashcards`: 50 cards, click/Enter/Space flip, wrapping prev/next, `n / total` counter, `en-US` 0.92x speech |
@@ -99,6 +105,11 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/features/order-shop-item/` | `OrderDialog` (contacts + card details, copies order text + opens Telegram), `order-link.ts` |
 | `src/features/{filter-articles,copy-link,play-video,start-legal-en-test}/` | `ArticleCategoryFilter` (`?kategoriya=`), `CopyLinkButton`, `VideoCard` (`youtube-nocookie.com` embed), `StartLegalEnTestButton` (`legal_en` -> `/test/[attemptId]`) |
 | `src/features/{create-duel,join-duel,share-duel}/` | `DuelInvite` (`link`\|`live` selector)/`useCreateDuel`, `JoinDuelButton`/`useJoinDuel`, `ShareDuelBox` (copy link + Telegram share) |
+| `src/features/admin-{block-user,grant-pro,revoke-pro-code,create-pro-code}/` | Block/unblock, PRO grant/revoke (guarded buttons, 403 toast), revoke code, create code with one-time `CreatedCodePanel` |
+| `src/features/admin-{edit-question,import-questions,export-questions}/` | Question form sheet (`question-form.ts` mapping), import (`readImportFile`, dry run then confirm, `ImportSummary`), export download |
+| `src/features/admin-edit-article/` | Markdown editor, debounced preview, locale fields, status actions |
+| `src/features/admin-edit-content/` | Shared ordered-list kit: `AdminOrderedList`, `useOrderedList`, content form/sheet, `AdminLandingList`, landing forms (`draft.ts`, `limits.ts`) |
+| `src/features/admin-edit-ticker/` | `AdminTickerEditor`, `ticker-draft.ts`, reset |
 
 ## Entities (`src/entities/`)
 
@@ -117,16 +128,18 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/entities/article/` | `article-api.ts` (client + server `articles`/`article:<slug>` tags), `schemas.ts`, `query-keys.ts`, `use-articles.ts`, `seo.ts`, `category-icons.ts`, `ArticleCard`, `ArticleMeta`, `CategoryBadge` |
 | `src/entities/video/` | `video-api.ts` (client + server `videos` tag), `schemas.ts`, `use-videos.ts`, `youtube.ts` (thumb + nocookie embed URLs) |
 | `src/entities/{cheatsheet,legal-term,law}/` | `cheatsheet-api.ts`, `legal-english-api.ts` (`LegalTermSchema`, `CollocationSchema`), `law-api.ts` (`LawItemSchema`, `ConsultingCaseSchema`) + Zod schemas & hooks (`cheatsheet`, `legal-english`, `laws`, `consulting` tags) |
+| `src/entities/admin-{user,question,topic,lecture}/` | `admin-*-api.ts`, query keys, list and mutation hooks |
+| `src/entities/{audit-entry,pro-code}/` | `use-audit-log.ts`; `use-admin-pro-codes.ts` + schemas. `article` adds `admin-article-api.ts`, `use-admin-articles.ts` |
 
 ## Shared (`src/shared/`)
 
 | Path | Purpose |
 | --- | --- |
-| `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod); `socket-client.ts` (`createLiveSocket`, lazy `socket.io-client` import, cookie auth + 401 refresh retry) |
+| `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, `api-error-kind.ts`, `is-forbidden-error.ts`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod); `socket-client.ts` (`createLiveSocket`, lazy `socket.io-client` import, cookie auth + 401 refresh retry) |
 | `src/shared/config/` | `constants.ts` (incl. `SOCKET_URL`, `MEDIA_REVALIDATE_SECONDS`, cache tags, speech rates, link/live duel constants), `contacts.ts`, `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `test-setup.ts` |
 | `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity + legacy PRO code check in `messages.test.ts`), `messages/{uz,ru,en}.json` |
-| `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `return-url.ts` (`resolveSafeNextPath`), `route-segment.ts`, `seo.ts` (`buildLocalePath`, `buildPublicPageMetadata`, `serializeJsonLd`), `speech.ts` (`createSpeechController`, `splitTextIntoChunks`, `hasVoiceForLang`, `isSpeechSupported`) |
-| `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
+| `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `return-url.ts` (`resolveSafeNextPath`), `route-segment.ts`, `seo.ts` (`buildLocalePath`, `buildPublicPageMetadata`, `serializeJsonLd`), `i18n-draft.ts`, `use-debounced-value.ts`, `speech.ts` (`createSpeechController`, `splitTextIntoChunks`, `hasVoiceForLang`, `isSpeechSupported`) |
+| `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`, `locale-tabs`, `move-buttons`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
 
 ## Public and E2E
 

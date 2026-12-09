@@ -70,23 +70,21 @@ Link mode plays through `/attempts/:id` (`kind: 'duel'`, `mode: 'exam'`, no time
 | GET `/laws?size` | any | `{ items }` (`id`, `position`, `number`, `title`, `url`; Redis `mhp:laws:all` 600 s) |
 | GET `/legal-english?size` | any | `{ terms, collocations }` (`size` ≤ 50 slices `terms`; Redis `mhp:legal-english:all` 600 s) |
 | GET `/consulting?size` | any | `{ cases }` (`id`, `position`, `badge`, `title`, `solution`; Redis `mhp:consulting:all` 600 s) |
-| GET `/landing/:slug` · `/ticker` | any | cached reads |
-| GET `/search?q=` | any | questions, articles, cheatsheet, laws, terms |
 
-## Admin (`/admin/*`, role admin, `Origin` === `APP_URL` on writes → 403, `no-store`, audited)
+## Admin (`/admin/*`, role admin, `Origin` === `APP_URL` on writes → 403, `no-store`, 300/min per admin, audited)
+
+Writes run in a transaction with one `audit_log` row, then clear caches and call front revalidate for the entity's tags (`core/revalidate/tags.ts`). Lists are `{ items, page, size, total }`.
 
 | Area | Paths |
 | ---- | ----- |
-| Users | GET `/admin/users?q&role&status&page&size` · POST `/:id/block` · `/:id/unblock` · `/:id/pro { action: grant \| revoke, days }` |
+| Users | GET `/admin/users?q&role&status&page&size` · POST `/:id/block` · `/:id/unblock` (403 for self and for the owner) · `/:id/pro { action: grant \| revoke, days 1-3650 }` |
 | PRO codes | POST `/admin/pro-codes` (plaintext shown once) · GET `?status&page` · POST `/:id/revoke` |
-| Questions | GET `/admin/questions?topic&bank&type&q&active&page` · GET/POST/PATCH/DELETE `/:id` · POST `/import?dryRun` · GET `/export?topic&bank` |
-| Topics, lectures | `/admin/topics` (POST, PATCH; DELETE 409 while in use) · `/admin/lectures` CRUD + reorder per topic |
-| Articles | GET `/admin/articles?status&q&page&size` (`slugLocked`) · GET `/:id` · POST `/` (201) · PATCH `/:id` (422 `SLUG_LOCKED` after publish) · POST `/:id/publish` · `/:id/unpublish` · DELETE `/:id` (soft) · POST `/preview` (`{ markdown }`); writes 60/min, 256 KB body, cache clear + revalidate (`articles`, `article:<slug>`, `sitemap`) |
-| Simple content | `/admin/{videos,cheatsheet,laws,legal-terms,collocations,consulting}` CRUD + POST `/reorder { ids }` |
-| Landing, shop, ticker | PATCH `/admin/landing-pages/:slug` · `/admin/shop` PATCH, active toggle, reorder · PUT `/admin/ticker` · POST `/admin/ticker/reset` |
+| Questions | GET `/admin/questions?topic&bank&type&q&active&page` · GET/POST/PATCH/DELETE `/:id` (bank `legal_en` read-only; `open` may have `displayAnswer` null) · POST `/import?dryRun` (5 MB, 2 000 items; real import 5/h, dry run 30/h; real import with errors → 422 and writes nothing) · GET `/export?topic&bank` |
+| Topics, lectures | `/admin/topics` GET, POST, PATCH, DELETE (409 while in use) · `/admin/lectures` CRUD + POST `/reorder` per topic |
+| Articles | GET `/admin/articles?status&q&page&size` (`slugLocked`) · GET `/:id` · POST `/` (201) · PATCH `/:id` (422 `SLUG_LOCKED` after publish) · POST `/:id/publish` · `/:id/unpublish` · DELETE `/:id` (soft) · POST `/preview` (`{ markdown }`); writes 60/min, 256 KB body |
+| Ordered content | `/admin/{videos,cheatsheet,laws,consulting,legal-english/terms,legal-english/collocations}`: GET, POST, PATCH `/:id`, DELETE `/:id`, POST `/reorder { ids }` (hard delete with `before` snapshot) |
+| Landing, shop, ticker | PATCH `/admin/landing-pages/:slug` (6 fixed slugs) · `/admin/shop` GET, PATCH `/:id`, POST `/reorder` (no create or delete) · GET/PUT `/admin/ticker { lines: 1-10 of { text (i18n), url? } }` · POST `/admin/ticker/reset` |
 | Audit log | GET `/admin/audit-log?actorId&entity&action&from&to&cursor` (keyset, 50) |
-
-Every admin write calls the front revalidate route for affected tags.
 
 ## Health
 

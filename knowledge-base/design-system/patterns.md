@@ -14,7 +14,11 @@
 
 ## Admin shell
 
-Reference-kit app shell: sidebar card (270px) + header card + toolbar + `DataTable`. Admin only, `/admin/*`, not indexed.
+Reference-kit app shell: sidebar card (270px) + header card + toolbar + `DataTable`. Admin only, `/admin/*`, not indexed. Site header, footer and tab bar are hidden on `/admin` (`HideOnAdmin`). Sections: `widgets/admin-shell/model/sections.ts`.
+
+- Edit forms open in a side `Sheet` over the `DataTable`; destructive actions use `ConfirmDialog`.
+- Ordered lists (cheatsheet, laws, terms, collocations, cases, videos, shop, lectures): rows with `MoveButtons` (up/down), one reorder request with the ordered ids.
+- Translatable fields use `LocaleTabs` (uz, ru, en); uz is required.
 
 ## Test flow
 

@@ -19,7 +19,8 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer, revalidator })`: helmet, pino-http (`x-request-id`), rate limit, json (100 KB; 256 KB on `/api/admin/articles`), cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`me/duels`/`practice`/`duels`/`progress`/`pro`/`shop`/`videos`/`lectures`/`cheatsheet`/`laws`/`legal-english`/`consulting`/`articles`/`admin/articles` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`, `legal_en`, `duel`), 404, error handler |
+| `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer, revalidator })`: helmet, pino-http (`x-request-id`), rate limit, json (100 KB; 256 KB on `/api/admin/articles`), cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`me/duels`/`practice`/`duels`/`progress`/`pro`/`shop`/`videos`/`lectures`/`cheatsheet`/`laws`/`legal-english`/`consulting`/`articles` routes, `/api/admin` via `createAdminRouter`, + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`, `legal_en`, `duel`), 404, error handler |
+| `src/app.admin-domains.ts` | `mountAdminBodyParsers()` (256 KB articles, 5 MB question import) and `createAdminDomains()`: the list of `<domain>.admin.routes` mounted under `/api/admin` |
 | `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, Socket.IO + live duel gateway + boot recovery, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
@@ -52,9 +53,12 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/attempts/` | `policy.ts` (`AttemptPolicy`, `AttemptRewardsHook`, `computePercent()`, `computeGrade()`, `ATTEMPT_GRADES`), `shuffle.ts` (`shuffle()`, `shuffleOptionOrder()`), `select-questions.ts` (`selectUnseenFirst()`) |
 | `src/core/pro/is-pro-active.ts` | `isProActive(user, now)`: active PRO check (`role === 'admin'` or `proUntil > now`) |
 | `src/core/auth/` | `password.ts` (argon2id), `tokens.ts` (HS256 JWT + SHA-256 opaque hash), `cookies.ts` (`mhp_access`/`mhp_refresh`), `refresh.ts` (rotation + reuse revoke), `google.ts`, `active-user.ts`, `session-user.ts` (`sessionUserSchema`, `toSessionUser`), `guards.ts` (`requireAuth`, `requireAdmin`, `optionalAuth`) |
+| `src/core/admin/` | Shared admin content kit: `content-schema.ts` (reorder body, uuid params, bounded i18n), `ordered-content.ts` (`OrderedService`: list, create, patch, remove, reorder in one transaction with audit, revalidate, advisory lock), `ordered-router.ts` (`createOrderedRouter`); used by cheatsheet, laws, legal terms, collocations, consulting cases, videos, shop |
+| `src/core/config/{admin,admin-content,questions,site}.ts` | Admin limits (300/min, page sizes, PRO days 1-3650, audit page 50), ticker/landing/shop limits, question import limits, `LANDING_SLUGS` and `DEFAULT_TICKER_LINES` |
 | `src/core/audit/write-audit.ts` | `writeAudit(tx, entry)` appends `audit_log` row inside transaction |
 | `src/core/mail/` | `mailer.ts` (nodemailer SMTP or memory transport), `templates.ts` (uz/ru/en password reset email) |
 | `src/core/revalidate/revalidate.ts` | `createRevalidator({ url, secret, logger })`: posts `{ tags }` to `REVALIDATE_URL` with `x-revalidate-secret` (2 s timeout, 1 retry, logs failure) |
+| `src/core/revalidate/tags.ts` | `revalidationTags(entity, { slug, previousSlug })`: entity to front cache tags (article, video, lecture, cheatsheet, laws, legalTerm, collocation, case, topic, landing, shop, ticker) |
 | `src/core/realtime/` | `socket-server.ts` (`/socket.io`, 4 kB max buffer, 25 s / 20 s ping), `socket-auth.ts` (`Origin` = `APP_URL`, 20/min IP limit, `mhp_access` cookie JWT + active user check, 3 sockets/user, disconnect at token `exp`), `socket-rate-limit.ts` (10 events/s, 3 violations/60 s disconnect); unit tests |
 
 ## Modules
@@ -76,7 +80,13 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/cheatsheets/` | `GET /api/cheatsheet?size` (Redis `mhp:cheatsheet:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/consulting/` | `GET /api/consulting?size` and `GET /api/laws?size` (Redis `mhp:{consulting,laws}:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/legal-english/` | `GET /api/legal-english?size` (terms + collocations, Redis `mhp:legal-english:all` 600 s), `legal-english.questions.ts` (`syncLegalEnglishQuestions()`, 50 `le_<id>` MCQs), `legal-english.kind-policy.ts` (`legal_en`: 15 items, guest-open, no best score update); routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/admin/` | `admin.router.ts` (`createAdminRouter`: `no-store`, `requireAuth`, `requireAdmin`, `Origin` check on writes, 300/min per admin, mounts domains + audit log), `audit-log.{routes,service,repository,schema}.ts` (keyset); DB tests |
+| `src/modules/questions/` | Admin only: CRUD (soft delete), `questions.import.ts` (dry run + all-or-nothing upsert), export, mapper; routes, controller, service, repository, schema, DB tests |
+| `src/modules/lectures/` | Admin only: lecture CRUD + reorder per topic (public `GET /api/lectures` stays in `media`); routes, service, repository, schema, DB tests |
+| `src/modules/site/` | Admin only: landing pages (`landing.schema.ts` block schema, PATCH) and ticker (`ticker.schema.ts`, PUT, reset); repository over `site_settings`; routes, service, DB tests |
 | `src/modules/duels/` | `POST /api/duels`, `GET /api/duels/:slug`, `POST /api/duels/:slug/join`, `GET /api/me/duels` (link + live; 503 `LIVE_UNAVAILABLE`), `duels.kind-policy.ts`, `duels.picker.ts`, `duels.outcome.ts`, `live/` (`live.events.ts`, `live.engine.ts`, `live.state.ts` Redis/memory, `live.timers.ts`, `live.service.ts`, `live.gateway.ts`; `live.gateway.resilience.test.ts`); routes, controller, service, repository, schema, unit + DB + Socket.IO integration tests (gateway rig in `tests/helpers/live-gateway-rig.ts`) |
+
+Admin files per module: `<domain>.admin.{routes,schema,repository,service,controller}.ts` plus `*.admin.db.test.ts`, present in `users` (block/unblock, PRO grant via `pro`), `pro` (`pro.admin.*`, `pro.admin-grant.service.ts`: codes, revoke, grant), `topics`, `articles` (routes), `media` (videos), `cheatsheets`, `consulting` (cases + laws), `legal-english` (terms + collocations), `shop`. Endpoints: [api.md](../architecture/api.md#admin-admin). Test rig: `tests/helpers/admin-content-rig.ts`.
 
 ## Seed and scripts
 
