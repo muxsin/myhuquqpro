@@ -15,7 +15,7 @@
 | `/profil`, `/profil/xatolar`, `/profil/natijalar` | Account | client, noindex |
 | `/sertifikat/[code]` | Certificate check | Dynamic SSR, noindex |
 | `/kirish`, `/royxatdan-otish`, `/parol-tiklash` | Auth | Dynamic SSR, noindex |
-| `/dev` | Owner page frame | Dynamic SSR (Plan 018) |
+| `/dev` | Owner page frame | Dynamic SSR |
 | `/landing/[slug]` | Legacy `.html` rewrite target (uz only, `dynamicParams = false`) | ISR (3600 s, tag `landing:<slug>`) |
 | `/admin/*` | Admin | client, noindex, disallowed |
 | `/[...rest]` | Localized catch-all `notFound()` | Dynamic SSR, noindex |
@@ -33,5 +33,5 @@
 
 - `buildMetadata()` (`front/src/shared/lib/seo/build-metadata.ts`) + `buildPublicPageMetadata()` (`metadata.ts`): title (`<page> — MyHuquqPro.uz`), description, absolute canonical, `alternates.languages` (`uz`, `ru`, `en`, `x-default` → `uz`; landing `.html` `uz` + `x-default`), Open Graph (`og:locale` `uz_UZ`/`ru_RU`/`en_US`, `/logo.png` 512), Twitter `summary`, `robots` (`noindex` on `/test/*`, `/natija/*`, `/duel*`, `/profil*`, `/sertifikat/*`, auth, `/admin/*`, `[...rest]`). Enforced across all `app/**/page.tsx` by `front/app/page-metadata.test.ts`.
 - JSON-LD (`JsonLd` / `serializeJsonLd`, builders in `json-ld-builders.ts`): `WebSite` (`SearchAction` `/?q={search_term_string}`) + `EducationalOrganization` on home; `FAQPage` in `HomeFaq`; `ScholarlyArticle` + `BreadcrumbList` + `citation_*` on articles; `BreadcrumbList` on `/testlar/[topic]`, `/kurs/[topic]`, `/maslahat`, `/landing/[slug]`; `LegalService` on `/maslahat` and `/advokat-va-yuridik-maslahat.html`; `WebPage` on other landing pages.
-- Sitemap (`front/app/sitemap.ts`, revalidate 3600 s, tag `sitemap`): home, 11 public sections, `/testlar/[topic]`, published articles (cap 200, `lastmod` `updatedAt`), 6 `.html` landing URLs (`uz` + `x-default`, `lastmod` `updatedAt`), with language alternates (`/dev` added in Plan 018).
+- Sitemap (`front/app/sitemap.ts`, revalidate 3600 s, tag `sitemap`): home, 12 public sections (incl. `/dev`), `/testlar/[topic]`, published articles (cap 200, `lastmod` `updatedAt`), 6 `.html` landing URLs (`uz` + `x-default`, `lastmod` `updatedAt`), with language alternates.
 - robots.txt (`front/app/robots.ts`): `Allow: /`, `Disallow: /api/` plus `/admin`, `/admin/`, `/profil`, `/profil/`, `/test/`, `/natija`, `/natija/`, `/duel`, `/duel/` across `''`, `/ru`, `/en` (`/testlar` stays allowed); `Sitemap: https://myhuquqpro.uz/sitemap.xml`.

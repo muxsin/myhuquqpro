@@ -20,23 +20,25 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `app/[locale]/layout.tsx` | `await connection()`, `x-nonce` to `Ga4Analytics`, locale check, `setRequestLocale`, Geologica, `getTickerServer`, providers, shell (`SiteHeader`, `NewsTicker`, `SiteFooter`, `MobileTabBar`, `HelpButton`) |
-| `app/[locale]/page.tsx` | Home route: `buildMetadata`, `websiteJsonLd`/`organizationJsonLd`, server `getTopicsServer`/`getLeaderboardServer`, `?q=` to `HomeView` |
-| `app/[locale]/{[...rest]/page.tsx,not-found.tsx,error.tsx}` | Localized catch-all `notFound()` (`noindex`), 404 screen (`EmptyState`), client error boundary (`ErrorState`) |
-| `app/[locale]/{kirish,royxatdan-otish,parol-tiklash}/page.tsx` | Auth routes rendering `LoginView`, `RegisterView`, `PasswordResetView` (`?token`) |
-| `app/[locale]/profil/{page,xatolar/page,natijalar/page}.tsx` | `ProfileView`, `NotebookView` (mistakes/saved), `ResultsHistoryView` |
-| `app/[locale]/testlar/{page,[topic]/page}.tsx` | `TopicsView` (topics + leaderboard) and `TopicDetailView` (start form) |
-| `app/[locale]/imtihon/page.tsx` | National exam intro route rendering `ExamIntroView` |
-| `app/[locale]/{test,natija}/[attemptId]/page.tsx` | Active quiz (`QuizView`, `noindex`) and result/review (`ResultView`, `noindex`) routes |
-| `app/[locale]/kurs/{page,[topic]/page}.tsx` | `CourseListView` and `CourseWorkspaceView` |
-| `app/[locale]/sertifikat/[code]/page.tsx` | `force-dynamic` SSR certificate verify route (`noindex`, forwards client IP) rendering `CertificateVerifyView` |
-| `app/[locale]/pro/page.tsx` | PRO status, code redeem, and coin purchase route rendering `ProView` |
-| `app/[locale]/dokon/page.tsx` | Shop route (ISR `SHOP_REVALIDATE_SECONDS`, `?category` filter) rendering `ShopView` |
-| `app/[locale]/maqolalar/{page,[slug]/page}.tsx` | `ArticlesView` (ISR, `?kategoriya`, SEO meta) and `ArticleView` (ISR, `ScholarlyArticle` + `BreadcrumbList` JSON-LD, `citation_*` tags) |
-| `app/[locale]/duel/{page,[slug]/page}.tsx` | `DuelView` (`?legacy=1`, `noindex`) and `DuelRoomView` (`noindex`) |
-| `app/[locale]/{video,audio,shpargalka,legal-english,maslahat}/page.tsx` | ISR public media/study routes (SEO meta): `VideoView`, `AudioView` (`sp15`), `CheatsheetView`, `LegalEnglishView`, `ConsultingView` (`LegalService` + `BreadcrumbList` JSON-LD) |
-| `app/[locale]/landing/[slug]/page.tsx` | Legacy `.html` rewrite target (ISR `uz` only, `dynamicParams = false`, `WebPage`/`LegalService` + `BreadcrumbList` JSON-LD) rendering `LandingView` |
-| `app/[locale]/admin/**` | `layout.tsx` (`RequireAdmin`, `AdminShell`, noindex), `/admin` redirects to `/admin/users`; one `page.tsx` per section (users, pro-codes, questions, topics, lectures, articles + `new` + `[id]`, videos, cheatsheet, laws, legal-english, consulting, landing-pages, shop, ticker, audit-log) rendering `Admin*View` |
+| `app/[locale]/layout.tsx` | `await connection()`, `x-nonce` to `Ga4Analytics`, locale check, `setRequestLocale`, Geologica |
+| `app/[locale]/(public)/layout.tsx` | `NextIntlClientProvider`, `QueryProvider`, `getTickerServer`, `LocaleShell` (`SiteHeader`, `NewsTicker`, `SiteFooter`, `MobileTabBar`, `HelpButton`) |
+| `app/[locale]/(public)/page.tsx` | Home route: `buildMetadata`, `websiteJsonLd`/`organizationJsonLd`, server `getTopicsServer`/`getLeaderboardServer`, `?q=` to `HomeView` |
+| `app/[locale]/(public)/{[...rest]/page.tsx,not-found.tsx,error.tsx}` | Localized catch-all `notFound()` (`noindex`), 404 screen (`EmptyState`), client error boundary (`ErrorState`) |
+| `app/[locale]/(public)/{kirish,royxatdan-otish,parol-tiklash}/page.tsx` | Auth routes rendering `LoginView`, `RegisterView`, `PasswordResetView` (`?token`) |
+| `app/[locale]/(public)/profil/{page,xatolar/page,natijalar/page}.tsx` | `ProfileView`, `NotebookView` (mistakes/saved), `ResultsHistoryView` |
+| `app/[locale]/(public)/testlar/{page,[topic]/page}.tsx` | `TopicsView` (topics + leaderboard) and `TopicDetailView` (start form) |
+| `app/[locale]/(public)/imtihon/page.tsx` | National exam intro route rendering `ExamIntroView` |
+| `app/[locale]/(public)/{test,natija}/[attemptId]/page.tsx` | Active quiz (`QuizView`, `noindex`) and result/review (`ResultView`, `noindex`) routes |
+| `app/[locale]/(public)/kurs/{page,[topic]/page}.tsx` | `CourseListView` and `CourseWorkspaceView` |
+| `app/[locale]/(public)/sertifikat/[code]/page.tsx` | `force-dynamic` SSR certificate verify route (`noindex`, forwards client IP) rendering `CertificateVerifyView` |
+| `app/[locale]/(public)/pro/page.tsx` | PRO status, code redeem, and coin purchase route rendering `ProView` |
+| `app/[locale]/(public)/dokon/page.tsx` | Shop route (ISR `SHOP_REVALIDATE_SECONDS`, `?category` filter) rendering `ShopView` |
+| `app/[locale]/(public)/maqolalar/{page,[slug]/page}.tsx` | `ArticlesView` (ISR, `?kategoriya`, SEO meta) and `ArticleView` (ISR, `ScholarlyArticle` + `BreadcrumbList` JSON-LD, `citation_*` tags) |
+| `app/[locale]/(public)/duel/{page,[slug]/page}.tsx` | `DuelView` (`?legacy=1`, `noindex`) and `DuelRoomView` (`noindex`) |
+| `app/[locale]/(public)/{video,audio,shpargalka,legal-english,maslahat}/page.tsx` | ISR public media/study routes (SEO meta): `VideoView`, `AudioView` (`sp15`), `CheatsheetView`, `LegalEnglishView`, `ConsultingView` (`LegalService` + `BreadcrumbList` JSON-LD) |
+| `app/[locale]/(public)/landing/[slug]/page.tsx` | Legacy `.html` rewrite target (ISR `uz` only, `dynamicParams = false`, `WebPage`/`LegalService` + `BreadcrumbList` JSON-LD) rendering `LandingView` |
+| `app/[locale]/(public)/admin/**` | `layout.tsx` (`RequireAdmin`, `AdminShell`, noindex), `/admin` redirects to `/admin/users`; one `page.tsx` per section (users, pro-codes, questions, topics, lectures, articles + `new` + `[id]`, videos, cheatsheet, laws, legal-english, consulting, landing-pages, shop, ticker, audit-log) rendering `Admin*View` |
+| `app/[locale]/dev/page.tsx` | Standalone owner route outside `(public)` shell (`buildMetadata`, `DevPage`) |
 | `app/{sitemap,robots,manifest}.ts` | `sitemap.ts` (ISR 3600 s, `sitemap` tag, sections/topics/articles/6 `.html` landings), `robots.ts` (disallows `/api/`, `/admin*`, `/profil*`, `/test/`, `/natija*`, `/duel*`), `manifest.ts` (`/manifest.webmanifest`) |
 | `app/page-metadata.test.ts` | Vitest verifying every `app/**/page.tsx` exports `metadata`/`generateMetadata` (`noindex` on `/admin/`, `[...rest]`) |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
@@ -47,7 +49,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | --- | --- |
 | `src/app/styles/globals.css` | Tokens (`:root` + `@theme inline`), type scale (`text-h1`..`text-reading`), container widths, `.article-prose` |
 | `src/app/fonts/geologica.ts` | `Geologica` via `next/font/google` (`latin`, `latin-ext`, `cyrillic`, 400/500/600, `swap`) |
-| `src/app/providers/` | `QueryProvider` (`QueryClient` defaults + `Toaster`), `HideOnAdmin` (`hide-on-admin.tsx`: hides chrome on `/admin/*`) |
+| `src/app/providers/` | `QueryProvider` (`QueryClient` defaults + `Toaster`), `LocaleShell` (`locale-shell.tsx`: omits shell on `/dev`, hides chrome on `/admin/*`) |
 | `src/app/analytics/` | `Ga4Analytics` (`NEXT_PUBLIC_GA_ID`, nonce-aware script, route-change page views) |
 
 ## Views (`src/views/`)
@@ -66,12 +68,11 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/{course-list,course-workspace,certificate-verify}/` | `CourseListView` (12 topic cards), `CourseWorkspaceView` (`LectureBody`, `MarkLectureReadButton`, `CourseStages`), `CertificateVerifyView` (`CertificateSheet`) |
 | `src/views/{pro,shop}/` | `ProView` (`ProOffer`, `BuyProWithCoinsCard`) and `ShopView` (`?category=`, `ShopItemCard` grid, `OrderDialog`) |
 | `src/views/{articles,article}/` | `ArticlesView` (`ArticleCategoryFilter`, `ArticleCard` grid) and `ArticleView` (`ArticleMeta`, `CopyLinkButton`, `ArticleBody`, TOC, `RelatedArticles`) |
-| `src/views/video/` | `VideoView`: loading/error states + `VideoGrid` |
-| `src/views/audio/` | `AudioView`: 12 lecture cards (`NN`, sample badge, `Tinglash`/`Matni`), `AudioPlayer`, speech synthesis queue, `sp15` channel link |
-| `src/views/cheatsheet/` | `CheatsheetView`: 3-column table / <768 px cards, `SearchInput` over topic/metric/rule, `#cs-<pos>` anchors |
-| `src/views/legal-english/` | `LegalEnglishView`: `LegalFlashcards`, 6 collocations, `LegalGlossary`, `StartLegalEnTestButton` |
+| `src/views/{video,audio}/` | `VideoView` (`VideoGrid`) and `AudioView` (12 lecture cards, `AudioPlayer`, speech queue, `sp15` link) |
+| `src/views/{cheatsheet,legal-english}/` | `CheatsheetView` (table/cards, `SearchInput`, `#cs-<pos>`) and `LegalEnglishView` (`LegalFlashcards`, 6 collocations, `LegalGlossary`, `StartLegalEnTestButton`) |
 | `src/views/consulting/` | `ConsultingView`: hero (`CONTACTS` Telegram/phone), 4 services, cases, 40 laws (`#law-<pos>`) + `lex.uz`; `lib/seo.ts` (`LegalService` + `BreadcrumbList`) |
 | `src/views/landing/` | `LandingView`: legacy landing card, links to `/testlar`/`/maqolalar`/`/maslahat`/Telegram, content blocks, sibling `.html` links |
+| `src/views/dev/` | `DevPage`, `OwnerBar`, `DevFrame`, `useFrameStatus` (`model/use-frame-status.ts`: loading/loaded/fallback after 10 s) |
 | `src/views/admin-{users,pro-codes,questions,topics,lectures,audit-log}/` | Table views with filters and pagination; `admin-questions` (filters in URL, import/export, edit sheet), `admin-topics`/`admin-lectures` (form sheets, delete, lecture reorder), `admin-audit-log` (filters, detail `Sheet`) |
 | `src/views/admin-{articles,videos,cheatsheet,laws,legal-english,consulting,shop,landing-pages,ticker}/` | Articles table + editor; ordered lists (`AdminOrderedList`); `AdminLandingList`, `AdminTickerEditor` |
 
@@ -136,7 +137,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, `api-error-kind.ts`, `is-forbidden-error.ts`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod); `socket-client.ts` (`createLiveSocket`, lazy `socket.io-client` import, cookie auth + 401 refresh retry) |
-| `src/shared/config/` | `constants.ts` (`SOCKET_URL`, `SEARCH_DEBOUNCE_MS`, cache tags, speech/duel constants), `contacts.ts`, `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `site.ts` (`LANDING_SLUGS`, `VERIFICATION_FILE`, `SITEMAP_CACHE_TAG`), `legacy.ts` (`LEGACY_ARTICLE_SLUGS`, `resolveLegacyHashTarget`), `legacy-redirects.ts` (`LEGACY_MAQOLA_REDIRECTS`, `buildLegacyRedirects`), `test-setup.ts` |
+| `src/shared/config/` | `constants.ts` (`SOCKET_URL`, `SEARCH_DEBOUNCE_MS`, cache tags, speech/duel constants), `contacts.ts`, `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `site.ts` (`OWNER_NAME`, `OWNER_SITE_URL`, `DEV_FRAME_URL`, `DEV_FRAME_TIMEOUT_MS`, `LANDING_SLUGS`, `VERIFICATION_FILE`, `SITEMAP_CACHE_TAG`), `legacy.ts` (`LEGACY_ARTICLE_SLUGS`, `resolveLegacyHashTarget`), `legacy-redirects.ts` (`LEGACY_MAQOLA_REDIRECTS`, `buildLegacyRedirects`), `test-setup.ts` |
 | `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity + legacy PRO code check in `messages.test.ts`), `messages/{uz,ru,en}.json` |
 | `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `return-url.ts` (`resolveSafeNextPath`), `route-segment.ts`, `seo/` (`build-metadata.ts`: `buildMetadata`, `buildLocalePath`; `metadata.ts`; `json-ld-builders.ts`; `json-ld.tsx`: `JsonLd`, `serializeJsonLd`), `i18n-draft.ts`, `use-debounced-value.ts`, `speech.ts` |
 | `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`, `locale-tabs`, `move-buttons`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
@@ -146,4 +147,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `google257f225617b7ee27.html`, `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts`, `home.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `admin.spec.ts`, `admin-sections.spec.ts`, `admin-writes.spec.ts` (+ `admin-helpers.ts`), `duel.spec.ts`, `seo.spec.ts`; `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
+| `e2e/` | `shell.spec.ts`, `home.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `admin.spec.ts`, `admin-sections.spec.ts`, `admin-writes.spec.ts` (+ `admin-helpers.ts`), `duel.spec.ts`, `seo.spec.ts`, `dev.spec.ts`; `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
