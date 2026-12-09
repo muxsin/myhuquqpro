@@ -57,7 +57,7 @@ Images and fonts: `next/image` with `sizes` everywhere; no public image > 200 kB
 - [x] `test: add k6 config and auth helpers` (`backend/load/lib/{config,auth}.js`; `BASE_URL` env; logs in pre-seeded users in `setup()`)
 - [x] `feat: add load-test user seed` (`backend/src/seed/load-users.ts`: 1000 users, 100 with PRO; refuses to run unless `ALLOW_LOAD_SEED=true` and `APP_URL` is not `https://myhuquqpro.uz`)
 - [x] `test: add browse, practice, exam finish and link duel scripts`
-- [ ] `test: add 1000-user peak scenario`
+- [x] `test: add 1000-user peak scenario`
 - [ ] `docs: update performance.md and codebase map`
 
 k6 scenarios (`backend/load/`):
