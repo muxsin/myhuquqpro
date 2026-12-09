@@ -13,6 +13,7 @@ import {
 } from '@/entities/attempt';
 import { certificateKeys } from '@/entities/certificate';
 import { courseKeys } from '@/entities/course-progress';
+import { duelKeys } from '@/entities/duel';
 import { sessionKeys } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
@@ -181,5 +182,41 @@ describe('features/finish-attempt', () => {
 
     successSpy.mockRestore();
     infoSpy.mockRestore();
+  });
+
+  it('invalidates duelKeys.all with refetchType none when finishing a duel attempt', async () => {
+    const user = userEvent.setup();
+    const duelAttempt: AttemptView = {
+      ...finishedAttempt,
+      id: '88888888-8888-4888-8888-888888888888',
+      kind: 'duel',
+      mode: 'exam',
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response(JSON.stringify(duelAttempt), { status: 200 })),
+    );
+
+    const client = new QueryClient();
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <FinishAttemptButton attemptId={duelAttempt.id} unansweredCount={0} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: uzMessages.practice.finishButton }));
+    await user.click(
+      await screen.findByRole('button', { name: uzMessages.practice.finishConfirm }),
+    );
+
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/natija/${duelAttempt.id}`));
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: duelKeys.all,
+      refetchType: 'none',
+    });
   });
 });

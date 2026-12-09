@@ -24,15 +24,23 @@ export function useJoinDuel({ slug, onSuccess }: UseJoinDuelOptions) {
     mutationFn: () => joinDuel(slug),
     onSuccess: (data) => {
       setErrorMessage(null);
-      void queryClient.invalidateQueries({ queryKey: duelKeys.detail(slug) });
-      void queryClient.invalidateQueries({ queryKey: duelKeys.mine() });
-      void queryClient.invalidateQueries({ queryKey: attemptKeys.active() });
+      const isNavigating = !onSuccess && data.attemptId !== null;
+      void queryClient.invalidateQueries({
+        queryKey: duelKeys.detail(slug),
+        ...(isNavigating ? { refetchType: 'none' as const } : {}),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: duelKeys.mine(),
+        refetchType: 'none',
+      });
+      void queryClient.invalidateQueries({
+        queryKey: attemptKeys.active(),
+        ...(isNavigating ? { refetchType: 'none' as const } : {}),
+      });
       if (onSuccess) {
         onSuccess(data);
       } else if (data.attemptId) {
         router.push(ROUTES.testAttempt(data.attemptId));
-      } else {
-        void queryClient.refetchQueries({ queryKey: duelKeys.detail(slug) });
       }
     },
     onError: (error) => {

@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { attemptKeys } from '@/entities/attempt';
+import { duelKeys } from '@/entities/duel';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
 import uzMessages from '@/shared/i18n/messages/uz.json';
@@ -45,9 +47,12 @@ describe('features/join-duel', () => {
       ),
     );
 
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
+
     render(
       <NextIntlClientProvider locale="uz" messages={uzMessages}>
-        <QueryClientProvider client={new QueryClient()}>
+        <QueryClientProvider client={client}>
           <JoinDuelButton slug="Abc1234567" />
         </QueryClientProvider>
       </NextIntlClientProvider>,
@@ -58,6 +63,18 @@ describe('features/join-duel', () => {
     await waitFor(() =>
       expect(pushMock).toHaveBeenCalledWith('/test/44444444-4444-4444-8444-444444444444'),
     );
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: duelKeys.detail('Abc1234567'),
+      refetchType: 'none',
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: duelKeys.mine(),
+      refetchType: 'none',
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: attemptKeys.active(),
+      refetchType: 'none',
+    });
   });
 
   it('shows localized messages for 403, 409, and 410 errors', async () => {
@@ -115,6 +132,7 @@ describe('features/join-duel', () => {
     );
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
     const refetchSpy = vi.spyOn(client, 'refetchQueries');
 
     render(
@@ -127,7 +145,18 @@ describe('features/join-duel', () => {
 
     await user.click(screen.getByRole('button', { name: uzMessages.duel.acceptChallenge }));
 
-    await waitFor(() => expect(refetchSpy).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: duelKeys.detail('LiveSlug12') }),
+    );
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: duelKeys.mine(),
+      refetchType: 'none',
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: attemptKeys.active() });
+    const detailRefetches = refetchSpy.mock.calls.filter(
+      ([opts]) => JSON.stringify(opts?.queryKey) === JSON.stringify(duelKeys.detail('LiveSlug12')),
+    );
+    expect(detailRefetches).toHaveLength(1);
     expect(pushMock).not.toHaveBeenCalled();
   });
 });

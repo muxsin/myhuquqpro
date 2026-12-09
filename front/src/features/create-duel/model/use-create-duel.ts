@@ -25,8 +25,15 @@ export function useCreateDuel(options: UseCreateDuelOptions = {}) {
     mutationFn: (requestedMode: DuelMode) => createDuel({ mode: requestedMode }),
     onSuccess: (data) => {
       setErrorMessage(null);
-      void queryClient.invalidateQueries({ queryKey: duelKeys.all });
-      void queryClient.invalidateQueries({ queryKey: attemptKeys.active() });
+      const isNavigating = !options.onSuccess;
+      void queryClient.invalidateQueries({
+        queryKey: duelKeys.all,
+        ...(isNavigating ? { refetchType: 'none' as const } : {}),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: attemptKeys.active(),
+        ...(isNavigating ? { refetchType: 'none' as const } : {}),
+      });
       if (options.onSuccess) {
         options.onSuccess(data);
       } else if (data.attemptId) {

@@ -44,7 +44,10 @@ export function useFinishAttempt({ attemptId, onFinished }: UseFinishAttemptOpti
       void queryClient.invalidateQueries({ queryKey: courseKeys.all });
       void queryClient.invalidateQueries({ queryKey: certificateKeys.all });
       if (finishedAttempt.kind === 'duel') {
-        void queryClient.invalidateQueries({ queryKey: duelKeys.all });
+        void queryClient.invalidateQueries({
+          queryKey: duelKeys.all,
+          ...(!onFinished ? { refetchType: 'none' as const } : {}),
+        });
       }
 
       if (finishedAttempt.kind === 'course_s2') {

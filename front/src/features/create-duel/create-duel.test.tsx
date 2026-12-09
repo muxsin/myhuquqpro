@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { attemptKeys } from '@/entities/attempt';
+import { duelKeys } from '@/entities/duel';
 import { sessionKeys, type SessionUser } from '@/entities/session';
 import { resetAuthRefreshState } from '@/shared/api';
 import type * as I18nModule from '@/shared/i18n';
@@ -94,6 +96,7 @@ describe('features/create-duel', () => {
 
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(sessionKeys.me(), signedInUser);
+    const invalidateSpy = vi.spyOn(client, 'invalidateQueries');
 
     render(
       <NextIntlClientProvider locale="uz" messages={uzMessages}>
@@ -108,6 +111,14 @@ describe('features/create-duel', () => {
     await waitFor(() =>
       expect(pushMock).toHaveBeenCalledWith('/test/33333333-3333-4333-8333-333333333333'),
     );
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: duelKeys.all,
+      refetchType: 'none',
+    });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: attemptKeys.active(),
+      refetchType: 'none',
+    });
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toEqual({ mode: 'link' });
   });
