@@ -72,6 +72,8 @@ export function GlobalSearch({ initialQuery = '', className }: GlobalSearchProps
       <CardContent className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-3">
           <SearchInput
+            id="global-search"
+            name="q"
             value={inputValue}
             debounceMs={SEARCH_DEBOUNCE_MS}
             maxLength={SEARCH_QUERY_MAX}

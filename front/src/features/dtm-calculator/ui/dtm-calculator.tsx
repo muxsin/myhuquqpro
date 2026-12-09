@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { cn } from '@/shared/lib';
 import {
   Card,
@@ -9,8 +9,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Input,
   SelectField,
-  TextField,
 } from '@/shared/ui';
 import {
   calcDtmScore,
@@ -36,6 +36,8 @@ function parseInputScore(raw: string): number {
 
 export function DtmCalculator({ className }: DtmCalculatorProps) {
   const t = useTranslations('dtmCalculator');
+  const secondId = useId();
+  const mandatoryId = useId();
   const [grade, setGrade] = useState<DtmGrade>('A+');
   const [secondInput, setSecondInput] = useState('');
   const [mandatoryInput, setMandatoryInput] = useState('');
@@ -65,7 +67,7 @@ export function DtmCalculator({ className }: DtmCalculatorProps) {
       </CardHeader>
 
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-end">
+        <div className="grid grid-cols-1 gap-4">
           <SelectField
             label={t('gradeLabel')}
             helperText={t('gradeHelper')}
@@ -74,36 +76,56 @@ export function DtmCalculator({ className }: DtmCalculatorProps) {
             onValueChange={handleGradeChange}
           />
 
-          <TextField
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={DTM_SECOND_SUBJECT_MAX}
-            step="0.1"
-            label={t('secondSubjectLabel')}
-            helperText={t('secondSubjectHelper')}
-            value={secondInput}
-            onChange={(event) => setSecondInput(event.target.value)}
-          />
+          <div className="w-full">
+            <label htmlFor={secondId} className="mb-1.5 block text-label-m text-foreground">
+              {t('secondSubjectLabel')}
+            </label>
+            <Input
+              id={secondId}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={DTM_SECOND_SUBJECT_MAX}
+              step="0.1"
+              placeholder="0"
+              aria-describedby={`${secondId}-helper`}
+              className="h-12 tabular-nums"
+              value={secondInput}
+              onChange={(event) => setSecondInput(event.target.value)}
+            />
+            <p id={`${secondId}-helper`} className="mt-1.5 text-label-s text-muted-foreground">
+              {t('secondSubjectHelper')}
+            </p>
+          </div>
 
-          <TextField
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={DTM_MANDATORY_MAX}
-            step="0.1"
-            label={t('mandatoryLabel')}
-            helperText={t('mandatoryHelper')}
-            value={mandatoryInput}
-            onChange={(event) => setMandatoryInput(event.target.value)}
-          />
+          <div className="w-full">
+            <label htmlFor={mandatoryId} className="mb-1.5 block text-label-m text-foreground">
+              {t('mandatoryLabel')}
+            </label>
+            <Input
+              id={mandatoryId}
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={DTM_MANDATORY_MAX}
+              step="0.1"
+              placeholder="0"
+              aria-describedby={`${mandatoryId}-helper`}
+              className="h-12 tabular-nums"
+              value={mandatoryInput}
+              onChange={(event) => setMandatoryInput(event.target.value)}
+            />
+            <p id={`${mandatoryId}-helper`} className="mt-1.5 text-label-s text-muted-foreground">
+              {t('mandatoryHelper')}
+            </p>
+          </div>
         </div>
 
         <div
           aria-live="polite"
-          className="flex flex-col gap-1 rounded-xl border border-border bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 rounded-xl border border-border bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="space-y-0.5">
+          <div className="min-w-0 space-y-0.5">
             <p className="text-label-m text-muted-foreground">{t('totalLabel')}</p>
             <p className="text-body2-s text-muted-foreground tabular-nums">
               {t('breakdown', {
@@ -114,7 +136,7 @@ export function DtmCalculator({ className }: DtmCalculatorProps) {
             </p>
           </div>
 
-          <p className="text-h2 text-primary tabular-nums">
+          <p className="shrink-0 whitespace-nowrap text-h2 text-primary tabular-nums">
             {result.formatted}{' '}
             <span className="text-body2-m text-muted-foreground">{t('maxScore')}</span>
           </p>

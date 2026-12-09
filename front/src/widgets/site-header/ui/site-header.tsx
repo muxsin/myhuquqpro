@@ -264,8 +264,8 @@ export function SiteHeader() {
             <SheetTrigger asChild>
               <Button
                 variant="outline"
-                size="icon-sm"
-                className="lg:hidden"
+                size="icon"
+                className="size-11 lg:hidden"
                 aria-label={t('openMenu')}
               >
                 <Menu className="size-4.5" aria-hidden="true" />
