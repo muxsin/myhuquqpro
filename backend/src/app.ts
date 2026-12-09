@@ -56,6 +56,7 @@ import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.j
 import { createRewardsService } from './modules/progress/rewards.service.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
 import { createShopRouter } from './modules/shop/shop.routes.js';
+import { createLandingRouter } from './modules/site/landing.routes.js';
 import { createTickerRouter } from './modules/site/ticker.routes.js';
 import { createTopicsRouter } from './modules/topics/topics.routes.js';
 import type { OnUserBlocked } from './modules/users/users.admin.service.js';
@@ -215,6 +216,7 @@ export function createApp({
     app.use(`${API_PREFIX}/consulting`, createConsultingRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/articles`, createArticlesRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/search`, createSearchRouter({ db: db.db, redis, logger }));
+    app.use(`${API_PREFIX}/landing`, createLandingRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/ticker`, createTickerRouter({ db: db.db, redis, logger }));
     app.use(
       `${API_PREFIX}/admin`,

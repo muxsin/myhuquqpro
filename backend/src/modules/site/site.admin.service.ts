@@ -9,6 +9,7 @@ import type { Logger } from '../../core/logger/logger.js';
 import type { Revalidator } from '../../core/revalidate/revalidate.js';
 import { revalidationTags } from '../../core/revalidate/tags.js';
 import type { RevalidateEntity } from '../../core/revalidate/tags.js';
+import { invalidateLandingCache } from './landing.service.js';
 import type { UpdateLandingInput } from './landing.schema.js';
 import {
   findLandingPage,
@@ -110,6 +111,7 @@ export function createSiteAdminService({
         });
         return updated;
       });
+      await invalidateLandingCache({ redis, logger, slug });
       await revalidate('landing', slug);
       return row;
     },

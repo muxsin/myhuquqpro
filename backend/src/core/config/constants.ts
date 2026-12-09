@@ -213,3 +213,9 @@ export const SEARCH_LIMITS = {
 
 export const TICKER_CACHE_KEY = 'mhp:site:ticker';
 export const TICKER_CACHE_TTL_SECONDS = 300;
+
+export const LANDING_CACHE_PREFIX = 'mhp:site:landing:';
+export const LANDING_LIST_CACHE_KEY = 'mhp:site:landing:list';
+export const LANDING_CACHE_TTL_SECONDS = 3_600;
+export const LANDING_SLUG_MAX = 80;
+export const LANDING_SLUG_RE = /^[a-z0-9-]+$/;

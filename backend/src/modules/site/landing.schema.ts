@@ -6,6 +6,7 @@ import {
   LANDING_BLOCK_HEADING_MAX,
   LANDING_FIELD_MAX,
 } from '../../core/config/admin-content.js';
+import { LANDING_SLUG_MAX, LANDING_SLUG_RE } from '../../core/config/constants.js';
 import { LANDING_SLUGS } from '../../core/config/site.js';
 
 export const landingSlugSchema = z.enum(LANDING_SLUGS);
@@ -36,6 +37,21 @@ export const landingPageSchema = z.object({
 export type LandingPageDto = z.infer<typeof landingPageSchema>;
 
 export const landingParamsSchema = z.object({ slug: z.string().min(1).max(100) }).strict();
+
+export const publicLandingParamsSchema = z
+  .object({ slug: z.string().min(1).max(LANDING_SLUG_MAX).regex(LANDING_SLUG_RE) })
+  .strict();
+export type PublicLandingParams = z.infer<typeof publicLandingParamsSchema>;
+
+export const publicLandingResponseSchema = z.object({
+  item: landingPageSchema,
+});
+export type PublicLandingResponse = z.infer<typeof publicLandingResponseSchema>;
+
+export const publicLandingListResponseSchema = z.object({
+  items: z.array(landingPageSchema),
+});
+export type PublicLandingListResponse = z.infer<typeof publicLandingListResponseSchema>;
 
 export const updateLandingBodySchema = nonEmptyPatch(
   z
