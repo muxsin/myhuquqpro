@@ -165,6 +165,19 @@ const config = [
       'no-restricted-syntax': ['error', ...HEX_COLOR_RESTRICTIONS],
     },
   },
+  {
+    files: ['app/manifest.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXAttribute[name.name="dangerouslySetInnerHTML"]',
+          message:
+            'dangerouslySetInnerHTML is forbidden outside src/widgets/article-body/ui/article-body.tsx.',
+        },
+      ],
+    },
+  },
 ];
 
 export default config;
