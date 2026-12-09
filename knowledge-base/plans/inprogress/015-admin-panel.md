@@ -1,10 +1,10 @@
 ---
 id: 015
 title: Build the admin panel for users, PRO codes and content
-status: idea
+status: inprogress
 depends: [007, 008, 009, 010, 011, 012, 013, 014]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-09
 ---
 
 # 015 · Admin panel
