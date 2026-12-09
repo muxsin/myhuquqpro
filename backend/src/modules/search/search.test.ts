@@ -281,7 +281,7 @@ describe('GET /api/search route (unit)', () => {
     expect(errorBody(res).error.code).toBe('NOT_FOUND');
   });
 
-  it('returns 422 for missing, empty, 1-char, 101-char q, or invalid locale', async () => {
+  it('returns 422 for missing, empty, 1-char, 101-char q, NUL byte, or invalid locale', async () => {
     const { app } = buildTestApp({
       db: { ...fakeDb(), db: makeSearchDb() },
     });
@@ -292,6 +292,7 @@ describe('GET /api/search route (unit)', () => {
       '/api/search?q=%20%20%20',
       '/api/search?q=a',
       `/api/search?q=${'a'.repeat(SEARCH_QUERY_MAX + 1)}`,
+      '/api/search?q=aa%00',
       '/api/search?q=mehnat&locale=fr',
     ]) {
       const res = await request(app).get(url);

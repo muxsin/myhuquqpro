@@ -9,7 +9,12 @@ import {
 export const searchLocaleSchema = z.enum(APP_LOCALES);
 
 export const searchQuerySchema = z.object({
-  q: z.string().trim().min(SEARCH_QUERY_MIN).max(SEARCH_QUERY_MAX),
+  q: z
+    .string()
+    .trim()
+    .min(SEARCH_QUERY_MIN)
+    .max(SEARCH_QUERY_MAX)
+    .refine((v) => !v.includes('\0'), 'Invalid search query'),
   locale: searchLocaleSchema.optional(),
 });
 export type SearchQuery = z.infer<typeof searchQuerySchema>;
