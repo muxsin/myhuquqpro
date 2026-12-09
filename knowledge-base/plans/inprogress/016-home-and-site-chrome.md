@@ -1,10 +1,10 @@
 ---
 id: 016
 title: Build the home page and site chrome
-status: idea
+status: inprogress
 depends: [007, 011, 012]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-09
 ---
 
 # 016 · Home and site chrome
