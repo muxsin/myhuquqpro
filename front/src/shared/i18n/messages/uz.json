@@ -1684,5 +1684,18 @@
       "qonun-va-konstitutsiya-testlari": "Qonun va Konstitutsiya testlari",
       "huquqiy-maqolalar-va-tahlil": "Huquqiy maqolalar va tahlil"
     }
+  },
+  "dev": {
+    "metaTitle": "Muxsinjon",
+    "metaDescription": "MyHuquqPro.uz platformasi egasi va dasturchisi Muxsinjon sahifasi hamda loyihalar haqida maʼlumot.",
+    "barLabel": "Loyiha egasi maʼlumoti",
+    "role": "Loyiha egasi va dasturchi",
+    "ownerSiteLabel": "muxsinjon.uz",
+    "openNewTab": "Yangi oynada ochish",
+    "frameTitle": "Muxsinjon",
+    "loadingLabel": "Sahifa yuklanmoqda",
+    "fallbackTitle": "Sahifa yuklanmadi",
+    "fallbackDescription": "Tashqi sahifa koʻrsatilmadi. Uni yangi oynada ochishingiz mumkin.",
+    "fallbackAction": "Yangi oynada ochish"
   }
 }

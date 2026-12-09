@@ -1689,5 +1689,18 @@
       "qonun-va-konstitutsiya-testlari": "Тесты по законам и Конституции",
       "huquqiy-maqolalar-va-tahlil": "Правовые статьи и анализ"
     }
+  },
+  "dev": {
+    "metaTitle": "Muxsinjon",
+    "metaDescription": "Страница владельца и разработчика платформы MyHuquqPro.uz — Muxsinjon и его проекты.",
+    "barLabel": "Информация о владельце",
+    "role": "Владелец и разработчик",
+    "ownerSiteLabel": "muxsinjon.uz",
+    "openNewTab": "Открыть в новой вкладке",
+    "frameTitle": "Muxsinjon",
+    "loadingLabel": "Страница загружается",
+    "fallbackTitle": "Страница не загрузилась",
+    "fallbackDescription": "Внешняя страница не отобразилась. Вы можете открыть её в новой вкладке.",
+    "fallbackAction": "Открыть в новой вкладке"
   }
 }

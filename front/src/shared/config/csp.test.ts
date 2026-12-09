@@ -23,9 +23,11 @@ describe('csp', () => {
     );
     expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).toContain("img-src 'self' data: https://i.ytimg.com");
-    expect(csp).toContain(
+    const frameDirective = csp.split('; ').find((part) => part.startsWith('frame-src ')) ?? '';
+    expect(frameDirective).toBe(
       'frame-src https://www.youtube-nocookie.com https://www.muxsinjon.uz https://accounts.google.com',
     );
+    expect(frameDirective).not.toContain('*');
     expect(csp).toContain('https://api.myhuquqpro.uz');
     expect(csp).toContain('wss://api.myhuquqpro.uz');
     expect(csp).toContain("frame-ancestors 'none'");

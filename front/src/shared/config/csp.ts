@@ -1,3 +1,5 @@
+import { DEV_FRAME_URL } from './site';
+
 const GOOGLE_IDENTITY_ORIGIN = 'https://accounts.google.com';
 const GOOGLE_TAG_MANAGER_ORIGIN = 'https://www.googletagmanager.com';
 const GOOGLE_ANALYTICS_ORIGINS = [
@@ -7,7 +9,7 @@ const GOOGLE_ANALYTICS_ORIGINS = [
 ] as const;
 const YOUTUBE_THUMB_ORIGIN = 'https://i.ytimg.com';
 const YOUTUBE_EMBED_ORIGIN = 'https://www.youtube-nocookie.com';
-const DEV_EMBED_ORIGIN = 'https://www.muxsinjon.uz';
+const DEV_EMBED_ORIGIN = new URL(DEV_FRAME_URL).origin;
 
 function resolveConnectOrigins(urlValue: string | undefined): string[] {
   if (!urlValue) {

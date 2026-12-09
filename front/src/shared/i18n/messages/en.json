@@ -1684,5 +1684,18 @@
       "qonun-va-konstitutsiya-testlari": "Law and Constitution tests",
       "huquqiy-maqolalar-va-tahlil": "Legal articles and analysis"
     }
+  },
+  "dev": {
+    "metaTitle": "Muxsinjon",
+    "metaDescription": "Owner and software engineer behind MyHuquqPro.uz — Muxsinjon profile and projects.",
+    "barLabel": "Owner information",
+    "role": "Owner and software engineer",
+    "ownerSiteLabel": "muxsinjon.uz",
+    "openNewTab": "Open in a new tab",
+    "frameTitle": "Muxsinjon",
+    "loadingLabel": "Loading page",
+    "fallbackTitle": "Page did not load",
+    "fallbackDescription": "The embedded page could not be shown here. Open it directly in a new tab.",
+    "fallbackAction": "Open in a new tab"
   }
 }
