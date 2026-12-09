@@ -71,12 +71,12 @@ describe('app/[locale]/page', () => {
     expect(metadata.title).toBe(uzMessages.home.metaTitle);
     expect(metadata.description).toBe(uzMessages.home.metaDescription);
     expect(metadata.alternates).toEqual({
-      canonical: '/',
+      canonical: 'https://myhuquqpro.uz/',
       languages: {
-        uz: '/',
-        ru: '/ru',
-        en: '/en',
-        'x-default': '/',
+        uz: 'https://myhuquqpro.uz/',
+        ru: 'https://myhuquqpro.uz/ru',
+        en: 'https://myhuquqpro.uz/en',
+        'x-default': 'https://myhuquqpro.uz/',
       },
     });
   });

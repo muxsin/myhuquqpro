@@ -53,12 +53,12 @@ describe('app/[locale]/maslahat/page', () => {
 
     expect(metadata.title).toBe(uzMessages.consulting.metaTitle);
     expect(metadata.alternates).toEqual({
-      canonical: '/maslahat',
+      canonical: 'https://myhuquqpro.uz/maslahat',
       languages: {
-        uz: '/maslahat',
-        ru: '/ru/maslahat',
-        en: '/en/maslahat',
-        'x-default': '/maslahat',
+        uz: 'https://myhuquqpro.uz/maslahat',
+        ru: 'https://myhuquqpro.uz/ru/maslahat',
+        en: 'https://myhuquqpro.uz/en/maslahat',
+        'x-default': 'https://myhuquqpro.uz/maslahat',
       },
     });
   });

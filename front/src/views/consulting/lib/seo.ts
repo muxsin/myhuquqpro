@@ -1,6 +1,6 @@
-import { CONTACTS, DEFAULT_SITE_URL, ROUTES, SITE_NAME } from '@/shared/config';
+import { DEFAULT_SITE_URL, ROUTES } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
-import { buildLocalePath } from '@/shared/lib';
+import { breadcrumbJsonLd, buildLocalePath, legalServiceJsonLd } from '@/shared/lib';
 
 export type BuildConsultingJsonLdInput = Readonly<{
   locale: AppLocale;
@@ -9,6 +9,12 @@ export type BuildConsultingJsonLdInput = Readonly<{
   consultingLabel: string;
   siteUrl?: string | undefined;
 }>;
+
+function stripContext<T extends Readonly<Record<string, unknown>>>(node: T): Omit<T, '@context'> {
+  const copy: Record<string, unknown> = { ...node };
+  delete copy['@context'];
+  return copy as Omit<T, '@context'>;
+}
 
 export function buildConsultingJsonLd({
   locale,
@@ -24,43 +30,22 @@ export function buildConsultingJsonLd({
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'LegalService',
-        name: `${CONTACTS.lawyerName} — ${SITE_NAME}`,
-        description,
-        url: pageUrl,
-        telephone: CONTACTS.phoneDisplay,
-        areaServed: {
-          '@type': 'Country',
-          name: 'Uzbekistan',
-        },
-        provider: {
-          '@type': 'Person',
-          name: CONTACTS.lawyerName,
-        },
-        isPartOf: {
-          '@type': 'WebSite',
-          name: SITE_NAME,
-          url: base,
-        },
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          {
-            '@type': 'ListItem',
-            position: 1,
-            name: homeLabel,
-            item: homeUrl,
-          },
-          {
-            '@type': 'ListItem',
-            position: 2,
-            name: consultingLabel,
-            item: pageUrl,
-          },
-        ],
-      },
+      stripContext(
+        legalServiceJsonLd({
+          url: pageUrl,
+          description,
+          siteUrl: base,
+        }),
+      ),
+      stripContext(
+        breadcrumbJsonLd(
+          [
+            { name: homeLabel, url: homeUrl },
+            { name: consultingLabel, url: pageUrl },
+          ],
+          base,
+        ),
+      ),
     ],
   };
 }

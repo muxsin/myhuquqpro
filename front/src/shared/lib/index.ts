@@ -15,12 +15,25 @@ export { useDebouncedValue } from './use-debounced-value';
 export { resolveSafeNextPath } from './return-url';
 export { isSafeRouteSegment } from './route-segment';
 export {
+  breadcrumbJsonLd,
   buildLocalePath,
+  buildMetadata,
   buildPublicPageMetadata,
   JsonLd,
+  legalServiceJsonLd,
+  organizationJsonLd,
   serializeJsonLd,
+  webPageJsonLd,
+  websiteJsonLd,
+  type BreadcrumbItem,
+  type BuildMetadataInput,
   type BuildPublicPageMetadataInput,
   type JsonLdProps,
+  type LegalServiceJsonLdInput,
+  type OpenGraphArticleFields,
+  type OrganizationJsonLdInput,
+  type WebPageJsonLdInput,
+  type WebsiteJsonLdInput,
 } from './seo';
 export {
   createSpeechController,

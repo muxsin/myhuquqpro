@@ -1,6 +1,24 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { buildLocalePath, buildPublicPageMetadata, JsonLd, serializeJsonLd } from './index';
+import {
+  CONTACTS,
+  isLandingSlug,
+  LANDING_SLUGS,
+  SITE_DOMAIN_TITLE,
+  SITE_LOGO_SIZE,
+} from '@/shared/config';
+import {
+  breadcrumbJsonLd,
+  buildLocalePath,
+  buildMetadata,
+  buildPublicPageMetadata,
+  JsonLd,
+  legalServiceJsonLd,
+  organizationJsonLd,
+  serializeJsonLd,
+  webPageJsonLd,
+  websiteJsonLd,
+} from './index';
 
 describe('shared/lib/seo', () => {
   it('builds localized paths with unprefixed uz', () => {
@@ -12,7 +30,7 @@ describe('shared/lib/seo', () => {
     expect(buildLocalePath('/video', 'en')).toBe('/en/video');
   });
 
-  it('builds Metadata with canonical, hreflangs, OpenGraph, and Twitter', () => {
+  it('builds Metadata with absolute canonical, hreflangs, OpenGraph, and Twitter', () => {
     const metadata = buildPublicPageMetadata({
       path: '/video',
       locale: 'ru',
@@ -23,30 +41,186 @@ describe('shared/lib/seo', () => {
     expect(metadata.title).toBe('Видеоуроки — MyHuquqPro');
     expect(metadata.description).toBe('Разборы по темам права.');
     expect(metadata.metadataBase?.toString()).toBe('https://myhuquqpro.uz/');
+    expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(metadata.alternates).toEqual({
-      canonical: '/ru/video',
+      canonical: 'https://myhuquqpro.uz/ru/video',
       languages: {
-        uz: '/video',
-        ru: '/ru/video',
-        en: '/en/video',
-        'x-default': '/video',
+        uz: 'https://myhuquqpro.uz/video',
+        ru: 'https://myhuquqpro.uz/ru/video',
+        en: 'https://myhuquqpro.uz/en/video',
+        'x-default': 'https://myhuquqpro.uz/video',
       },
     });
     expect(metadata.openGraph).toMatchObject({
       type: 'website',
       title: 'Видеоуроки — MyHuquqPro',
       description: 'Разборы по темам права.',
-      url: '/ru/video',
-      siteName: 'MyHuquqPro',
+      url: 'https://myhuquqpro.uz/ru/video',
+      siteName: SITE_DOMAIN_TITLE,
       locale: 'ru_RU',
-      images: ['/logo.png'],
+      images: [
+        {
+          url: 'https://myhuquqpro.uz/logo.png',
+          width: SITE_LOGO_SIZE,
+          height: SITE_LOGO_SIZE,
+          alt: SITE_DOMAIN_TITLE,
+        },
+      ],
     });
     expect(metadata.twitter).toEqual({
       card: 'summary',
       title: 'Видеоуроки — MyHuquqPro',
       description: 'Разборы по темам права.',
-      images: ['/logo.png'],
+      images: ['https://myhuquqpro.uz/logo.png'],
     });
+  });
+
+  it('appends domain title suffix only when title does not mention MyHuquqPro', () => {
+    const withoutBrand = buildMetadata({
+      locale: 'uz',
+      path: '/testlar',
+      title: 'Testlar',
+      description: 'Huquq fanidan mavzu testlari.',
+    });
+    expect(withoutBrand.title).toBe(`Testlar — ${SITE_DOMAIN_TITLE}`);
+
+    const withBrand = buildMetadata({
+      locale: 'en',
+      path: '/',
+      title: 'myhuquqpro Law Platform',
+      description: 'Law prep platform.',
+    });
+    expect(withBrand.title).toBe('myhuquqpro Law Platform');
+  });
+
+  it('handles root .html landing pages with uz-only languages and no locale prefix', () => {
+    const metadata = buildMetadata({
+      locale: 'uz',
+      path: '/huquq-milliy-sertifikat.html',
+      title: 'Huquq milliy sertifikat',
+      description: 'Milliy sertifikatga tayyorgarlik.',
+      languages: ['uz'],
+    });
+
+    expect(metadata.alternates).toEqual({
+      canonical: 'https://myhuquqpro.uz/huquq-milliy-sertifikat.html',
+      languages: {
+        uz: 'https://myhuquqpro.uz/huquq-milliy-sertifikat.html',
+        'x-default': 'https://myhuquqpro.uz/huquq-milliy-sertifikat.html',
+      },
+    });
+    expect(metadata.openGraph).toMatchObject({
+      url: 'https://myhuquqpro.uz/huquq-milliy-sertifikat.html',
+      locale: 'uz_UZ',
+    });
+  });
+
+  it('sets noindex robots and omits alternates.languages when noindex is true', () => {
+    const metadata = buildMetadata({
+      locale: 'en',
+      path: '/profil',
+      title: 'Profile',
+      description: 'User profile page.',
+      noindex: true,
+    });
+
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toEqual({
+      canonical: 'https://myhuquqpro.uz/en/profil',
+    });
+  });
+
+  it('supports article OpenGraph fields, keywords, and other meta tags', () => {
+    const metadata = buildMetadata({
+      locale: 'uz',
+      path: '/maqolalar/konstitutsiya',
+      title: 'Konstitutsiya asoslari',
+      description: 'Qisqa tavsif.',
+      type: 'article',
+      keywords: ['konstitutsiya', 'huquq'],
+      other: { citation_title: 'Konstitutsiya asoslari' },
+      openGraphArticle: {
+        publishedTime: '2026-02-15T10:00:00.000Z',
+        modifiedTime: '2026-02-16T10:00:00.000Z',
+        authors: ['Nodirbek Jalilov'],
+      },
+    });
+
+    expect(metadata.keywords).toEqual(['konstitutsiya', 'huquq']);
+    expect(metadata.other).toEqual({ citation_title: 'Konstitutsiya asoslari' });
+    expect(metadata.openGraph).toMatchObject({
+      type: 'article',
+      publishedTime: '2026-02-15T10:00:00.000Z',
+      modifiedTime: '2026-02-16T10:00:00.000Z',
+      authors: ['Nodirbek Jalilov'],
+    });
+  });
+
+  it('builds schema.org JSON-LD payloads for breadcrumb, website, organization, legalService, and webPage', () => {
+    const breadcrumb = breadcrumbJsonLd([
+      { name: 'Bosh sahifa', url: '/' },
+      { name: 'Video', url: 'https://myhuquqpro.uz/video' },
+    ]);
+    expect(breadcrumb).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Bosh sahifa', item: 'https://myhuquqpro.uz/' },
+        { '@type': 'ListItem', position: 2, name: 'Video', item: 'https://myhuquqpro.uz/video' },
+      ],
+    });
+
+    const website = websiteJsonLd({ locale: 'ru' });
+    expect(website).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      url: 'https://myhuquqpro.uz/ru',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: 'https://myhuquqpro.uz/ru?q={search_term_string}',
+        },
+      },
+    });
+
+    const org = organizationJsonLd();
+    expect(org).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'EducationalOrganization',
+      email: CONTACTS.email,
+      telephone: CONTACTS.phoneDisplay,
+      sameAs: [CONTACTS.telegramUrl, CONTACTS.instagramUrl],
+    });
+
+    const legalService = legalServiceJsonLd({
+      url: '/maslahat',
+      description: 'Yuridik maslahat',
+    });
+    expect(legalService).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'LegalService',
+      url: 'https://myhuquqpro.uz/maslahat',
+      provider: { '@type': 'Person', name: CONTACTS.lawyerName },
+    });
+
+    const webPage = webPageJsonLd({
+      url: '/huquq-milliy-sertifikat.html',
+      name: 'Milliy sertifikat',
+      description: 'Tayyorgarlik',
+    });
+    expect(webPage).toMatchObject({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      url: 'https://myhuquqpro.uz/huquq-milliy-sertifikat.html',
+      inLanguage: 'uz',
+    });
+  });
+
+  it('validates landing slugs', () => {
+    expect(LANDING_SLUGS).toHaveLength(6);
+    expect(isLandingSlug('huquq-milliy-sertifikat')).toBe(true);
+    expect(isLandingSlug('unknown-slug')).toBe(false);
   });
 
   it('escapes < characters in JSON-LD serialization', () => {
