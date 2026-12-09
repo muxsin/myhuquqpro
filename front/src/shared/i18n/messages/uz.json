@@ -51,6 +51,15 @@
     "cardCopyFailed": "Nusxalab boʻlmadi. Karta raqamini qoʻlda koʻchiring.",
     "copyright": "MyHuquqPro"
   },
+  "ticker": {
+    "badge": "Yangiliklar",
+    "regionLabel": "Yangiliklar tasmasi",
+    "pause": "Tasmani toʻxtatish",
+    "play": "Tasmani davom ettirish"
+  },
+  "helpButton": {
+    "label": "Huquqiy yordam"
+  },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar",

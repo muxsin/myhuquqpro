@@ -37,9 +37,9 @@ updated: 2026-12-09
 - [x] `test: search success, 422, rate limit, no answer fields`
 - [ ] `feat: add ticker read endpoint` in `site` module with `parseTickerLine()` shared with admin write (plan 015); Redis `mhp:site:ticker` 300 s, invalidated on write
 - [x] `feat: finish site footer` (contacts only from `shared/config/contacts.ts` of plan 005, add Instagram and card holder there if missing; sources strip: Lex.uz, Huquqiyportal.uz, Regulation.gov.uz, My.gov.uz, Telegram, Instagram; columns: brand + "Huquqiy maslahatchi: Nodirbek Jalilov", contacts, donate card with copy button; "Developed by Muxsinjon" link to `/dev`)
-- [ ] `feat: finish site header` (nav per patterns.md, `LanguageSwitch`, `CoinBalance` + rank chip when signed in, sheet below 1024)
-- [ ] `feat: add news ticker widget with reduced-motion fallback`
-- [ ] `feat: add telegram help button` (bottom-left, 16 px above `MobileTabBar` on < 768, hidden on `/admin/*` and `/dev`)
+- [x] `feat: finish site header` (nav per patterns.md, `LanguageSwitch`, `CoinBalance` + rank chip when signed in, sheet below 1024)
+- [x] `feat: add news ticker widget with reduced-motion fallback`
+- [x] `feat: add telegram help button` (bottom-left, 16 px above `MobileTabBar` on < 768, hidden on `/admin/*` and `/dev`)
 - [ ] `feat: add dtm calculator` (`calcDtmScore()` pure function + unit tests, then UI)
 - [ ] `feat: add home test entry, quick stats and topic grid`
 - [ ] `feat: add global search feature`

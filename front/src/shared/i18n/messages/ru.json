@@ -51,6 +51,15 @@
     "cardCopyFailed": "Не удалось скопировать. Скопируйте номер вручную.",
     "copyright": "MyHuquqPro"
   },
+  "ticker": {
+    "badge": "Новости",
+    "regionLabel": "Лента новостей",
+    "pause": "Остановить ленту",
+    "play": "Продолжить ленту"
+  },
+  "helpButton": {
+    "label": "Юридическая помощь"
+  },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Тесты, экзамен и уроки по праву Узбекистана",

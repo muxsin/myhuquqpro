@@ -5,14 +5,18 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { setRequestLocaleMock, notFoundMock, connectionMock, headersMock } = vi.hoisted(() => ({
-  setRequestLocaleMock: vi.fn(),
-  notFoundMock: vi.fn(() => {
-    throw new Error('NEXT_NOT_FOUND');
-  }),
-  connectionMock: vi.fn().mockResolvedValue(undefined),
-  headersMock: vi.fn(async () => new Headers([['x-nonce', 'test-nonce-123']])),
-}));
+const { setRequestLocaleMock, notFoundMock, connectionMock, headersMock, getTickerServerMock } =
+  vi.hoisted(() => ({
+    setRequestLocaleMock: vi.fn(),
+    notFoundMock: vi.fn(() => {
+      throw new Error('NEXT_NOT_FOUND');
+    }),
+    connectionMock: vi.fn().mockResolvedValue(undefined),
+    headersMock: vi.fn(async () => new Headers([['x-nonce', 'test-nonce-123']])),
+    getTickerServerMock: vi.fn().mockResolvedValue({
+      lines: [{ text: { uz: 'Yangilik' }, url: 'https://lex.uz' }],
+    }),
+  }));
 
 vi.mock('next/font/google', () => ({
   Geologica: () => ({
@@ -60,8 +64,18 @@ vi.mock('@/app/analytics', () => ({
   ),
 }));
 
+vi.mock('@/entities/site', () => ({
+  getTickerServer: getTickerServerMock,
+}));
+
 vi.mock('@/widgets/site-header', () => ({
   SiteHeader: () => <header data-testid="site-header" />,
+}));
+
+vi.mock('@/widgets/news-ticker', () => ({
+  NewsTicker: ({ lines }: { lines: unknown[] }) => (
+    <div data-testid="news-ticker" data-count={String(lines.length)} />
+  ),
 }));
 
 vi.mock('@/widgets/site-footer', () => ({
@@ -70,6 +84,10 @@ vi.mock('@/widgets/site-footer', () => ({
 
 vi.mock('@/widgets/mobile-tab-bar', () => ({
   MobileTabBar: () => <nav data-testid="mobile-tab-bar" />,
+}));
+
+vi.mock('@/widgets/help-button', () => ({
+  HelpButton: () => <div data-testid="help-button" />,
 }));
 
 const { default: LocaleLayout } = await import('./layout');
@@ -91,11 +109,15 @@ describe('LocaleLayout', () => {
 
     expect(connectionMock).toHaveBeenCalledOnce();
     expect(setRequestLocaleMock).toHaveBeenCalledWith('ru');
+    expect(getTickerServerMock).toHaveBeenCalledWith({ locale: 'ru' });
     expect(html).toContain('lang="ru"');
     expect(html).toContain('--font-geologica');
     expect(html).toContain('data-testid="site-header"');
+    expect(html).toContain('data-testid="news-ticker"');
+    expect(html).toContain('data-count="1"');
     expect(html).toContain('data-testid="site-footer"');
     expect(html).toContain('data-testid="mobile-tab-bar"');
+    expect(html).toContain('data-testid="help-button"');
     expect(html).toContain('data-nonce="test-nonce-123"');
     expect(html).toContain('Content');
   });

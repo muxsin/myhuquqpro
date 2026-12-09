@@ -10,8 +10,11 @@ import { geologica } from '@/app/fonts/geologica';
 import { HideOnAdmin, QueryProvider } from '@/app/providers';
 import '@/app/styles/globals.css';
 import { SITE_NAME } from '@/shared/config';
+import { getTickerServer } from '@/entities/site';
 import { routing } from '@/shared/i18n';
+import { HelpButton } from '@/widgets/help-button';
 import { MobileTabBar } from '@/widgets/mobile-tab-bar';
+import { NewsTicker } from '@/widgets/news-ticker';
 import { SiteFooter } from '@/widgets/site-footer';
 import { SiteHeader } from '@/widgets/site-header';
 
@@ -42,6 +45,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
 
   setRequestLocale(locale);
+  const ticker = await getTickerServer({ locale }).catch(() => ({ lines: [] }));
 
   return (
     <html lang={locale} className={geologica.variable}>
@@ -51,6 +55,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             <div className="flex min-h-screen flex-col">
               <HideOnAdmin>
                 <SiteHeader />
+                <NewsTicker lines={ticker.lines} />
               </HideOnAdmin>
               <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8">
                 {children}
@@ -59,6 +64,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 <SiteFooter />
                 <MobileTabBar />
               </HideOnAdmin>
+              <HelpButton />
             </div>
           </QueryProvider>
         </NextIntlClientProvider>

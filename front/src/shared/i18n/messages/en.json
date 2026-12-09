@@ -51,6 +51,15 @@
     "cardCopyFailed": "Could not copy. Copy the card number manually.",
     "copyright": "MyHuquqPro"
   },
+  "ticker": {
+    "badge": "News",
+    "regionLabel": "News ticker",
+    "pause": "Pause ticker",
+    "play": "Play ticker"
+  },
+  "helpButton": {
+    "label": "Legal help"
+  },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Tests, exam simulator, and lessons on Uzbekistan law",
