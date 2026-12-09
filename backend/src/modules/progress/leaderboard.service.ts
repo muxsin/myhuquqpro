@@ -1,15 +1,11 @@
 import type { AuthUser } from '../../core/auth/active-user.js';
-import { readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  LEADERBOARD_CACHE_TTL_SECONDS,
-  LEADERBOARD_TOP_LIMIT,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS, LEADERBOARD_TOP_LIMIT } from '../../core/config/constants.js';
 import { getRankForXp } from '../../core/config/ranks.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { Logger } from '../../core/logger/logger.js';
-import { leaderboardTopCacheKey } from './leaderboard.cache.js';
 import {
   countUsersAheadOf,
   findActiveUserForRank,
@@ -48,29 +44,18 @@ export function createLeaderboardService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: LeaderboardServiceDeps): LeaderboardService {
-  const cacheKey = leaderboardTopCacheKey();
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
 
   async function loadTopEntries(): Promise<LeaderboardEntry[]> {
-    const cached = await readJsonCache({
-      redis,
-      logger,
-      key: cacheKey,
+    return cache.getOrSet({
+      key: CACHE_KEYS.leaderboardTop10,
+      ttlSeconds: CACHE_TTL.leaderboardTop10,
       schema: leaderboardTopListSchema,
-      timeoutMs: cacheTimeoutMs,
+      fn: async () => {
+        const rows = await findTopLeaderboardUsers(db, LEADERBOARD_TOP_LIMIT);
+        return rows.map((row, index) => toLeaderboardEntry(row, index + 1));
+      },
     });
-    if (cached) return cached;
-
-    const rows = await findTopLeaderboardUsers(db, LEADERBOARD_TOP_LIMIT);
-    const items = rows.map((row, index) => toLeaderboardEntry(row, index + 1));
-    await writeJsonCache({
-      redis,
-      logger,
-      key: cacheKey,
-      value: items,
-      ttlSeconds: LEADERBOARD_CACHE_TTL_SECONDS,
-      timeoutMs: cacheTimeoutMs,
-    });
-    return items;
   }
 
   return {

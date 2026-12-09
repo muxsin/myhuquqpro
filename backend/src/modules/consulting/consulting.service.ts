@@ -1,11 +1,7 @@
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  CONSULTING_CACHE_KEY,
-  CONTENT_CACHE_TTL_SECONDS,
-  LAWS_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { Logger } from '../../core/logger/logger.js';
 import { findAllConsultingCases, findAllLaws } from './consulting.repository.js';
@@ -35,12 +31,8 @@ export async function invalidateConsultingCache({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateConsultingCacheDeps): Promise<void> {
-  await invalidateCache({
-    redis,
-    logger,
-    key: CONSULTING_CACHE_KEY,
-    timeoutMs: cacheTimeoutMs,
-  });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await cache.invalidateKey(CACHE_KEYS.consultingAll);
 }
 
 export async function invalidateLawsCache({
@@ -48,12 +40,8 @@ export async function invalidateLawsCache({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateConsultingCacheDeps): Promise<void> {
-  await invalidateCache({
-    redis,
-    logger,
-    key: LAWS_CACHE_KEY,
-    timeoutMs: cacheTimeoutMs,
-  });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await cache.invalidateKey(CACHE_KEYS.lawsAll);
 }
 
 export function createConsultingService({
@@ -62,54 +50,24 @@ export function createConsultingService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: ConsultingServiceDeps): ConsultingService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   async function loadAllCases(): Promise<ConsultingResponse> {
-    const cached = await readJsonCache({
-      redis,
-      logger,
-      key: CONSULTING_CACHE_KEY,
+    return cache.getOrSet({
+      key: CACHE_KEYS.consultingAll,
+      ttlSeconds: CACHE_TTL.content,
       schema: consultingResponseSchema,
-      timeoutMs: cacheTimeoutMs,
+      fn: async () => ({ cases: await findAllConsultingCases(db) }),
     });
-    if (cached) return cached;
-
-    const rows = await findAllConsultingCases(db);
-    const response: ConsultingResponse = { cases: rows };
-
-    await writeJsonCache({
-      redis,
-      logger,
-      key: CONSULTING_CACHE_KEY,
-      value: response,
-      ttlSeconds: CONTENT_CACHE_TTL_SECONDS,
-      timeoutMs: cacheTimeoutMs,
-    });
-
-    return response;
   }
 
   async function loadAllLaws(): Promise<LawsResponse> {
-    const cached = await readJsonCache({
-      redis,
-      logger,
-      key: LAWS_CACHE_KEY,
+    return cache.getOrSet({
+      key: CACHE_KEYS.lawsAll,
+      ttlSeconds: CACHE_TTL.content,
       schema: lawsResponseSchema,
-      timeoutMs: cacheTimeoutMs,
+      fn: async () => ({ items: await findAllLaws(db) }),
     });
-    if (cached) return cached;
-
-    const rows = await findAllLaws(db);
-    const response: LawsResponse = { items: rows };
-
-    await writeJsonCache({
-      redis,
-      logger,
-      key: LAWS_CACHE_KEY,
-      value: response,
-      ttlSeconds: CONTENT_CACHE_TTL_SECONDS,
-      timeoutMs: cacheTimeoutMs,
-    });
-
-    return response;
   }
 
   return {

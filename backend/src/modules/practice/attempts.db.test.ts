@@ -4,11 +4,11 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import type { AttemptPolicy } from '../../core/attempts/policy.js';
 import { signAccessToken, hashToken } from '../../core/auth/tokens.js';
+import { CACHE_KEYS, CACHE_TTL, questionIdsCacheKey } from '../../core/cache/keys.js';
 import {
   ACCESS_COOKIE_NAME,
   DEV_JWT_ACCESS_SECRET,
   GUEST_COOKIE_NAME,
-  LEADERBOARD_TOP_CACHE_KEY,
 } from '../../core/config/constants.js';
 import { users } from '../../core/db/schema/accounts.js';
 import {
@@ -526,7 +526,7 @@ describe('practice attempts engine (postgres)', () => {
     );
 
     const redisClient = new FakeRedisClient();
-    redisClient.values.set(LEADERBOARD_TOP_CACHE_KEY, '[]');
+    redisClient.values.set(CACHE_KEYS.leaderboardTop10, '[]');
     const { app } = buildTestApp({
       db: t.handle,
       redis: fakeRedisHandle(redisClient, true),
@@ -602,7 +602,7 @@ describe('practice attempts engine (postgres)', () => {
     ]);
     expect(f2.coinsAwarded).toBe(80);
     expect(f2.xpAwarded).toBe(80);
-    expect(redisClient.values.has(LEADERBOARD_TOP_CACHE_KEY)).toBe(false);
+    expect(redisClient.values.has(CACHE_KEYS.leaderboardTop10)).toBe(false);
 
     const fin3 = await request(app)
       .post(`/api/attempts/${created.id}/finish`)
@@ -959,5 +959,43 @@ describe('practice attempts engine (postgres)', () => {
       (await request(app).post('/api/attempts').send({ kind: 'demo' })).body,
     );
     expect(guestAttempt.items.every((item) => item.isSaved === false)).toBe(true);
+  });
+
+  it('caches practice and demo question pools ({ id, type }[] only) in Redis and falls back when Redis fails', async () => {
+    const topic = await insertTopic(t.db, { id: 'pool_cache_topic' });
+    await seedTopicQuestions(topic.id, 3);
+    const redisClient = new FakeRedisClient();
+    const { app } = buildTestApp({
+      db: t.handle,
+      redis: fakeRedisHandle(redisClient, true),
+    });
+
+    const practiceKey = questionIdsCacheKey(topic.id, 'practice');
+    const demoKey = questionIdsCacheKey('all', 'practice');
+
+    const p1 = await request(app)
+      .post('/api/attempts')
+      .send({ kind: 'practice', topicId: topic.id });
+    expect(p1.status).toBe(201);
+    expect(redisClient.ttlExArgs.get(practiceKey)).toBe(CACHE_TTL.questionIds);
+    const cachedPractice = JSON.parse(redisClient.values.get(practiceKey)!) as Record<
+      string,
+      unknown
+    >[];
+    expect(cachedPractice).toHaveLength(3);
+    for (const entry of cachedPractice) {
+      expect(Object.keys(entry).sort()).toEqual(['id', 'type']);
+    }
+
+    const d1 = await request(app).post('/api/attempts').send({ kind: 'demo' });
+    expect(d1.status).toBe(201);
+    expect(redisClient.ttlExArgs.get(demoKey)).toBe(CACHE_TTL.questionIds);
+
+    redisClient.mode = 'fail';
+    const fallback = await request(app)
+      .post('/api/attempts')
+      .send({ kind: 'practice', topicId: topic.id });
+    expect(fallback.status).toBe(201);
+    expect(attemptViewSchema.parse(fallback.body).items).toHaveLength(3);
   });
 });

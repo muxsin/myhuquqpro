@@ -6,7 +6,8 @@ import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-re
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { SEARCH_CACHE_TTL_SECONDS, SEARCH_LIMITS } from '../../core/config/constants.js';
+import { CACHE_TTL, searchCacheKey } from '../../core/cache/keys.js';
+import { SEARCH_LIMITS } from '../../core/config/constants.js';
 import {
   articles,
   cheatsheetItems,
@@ -15,7 +16,6 @@ import {
   questions,
 } from '../../core/db/schema/content.js';
 import { searchResponseSchema } from './search.schema.js';
-import { searchCacheKey } from './search.service.js';
 
 const t = useTestDb();
 
@@ -260,7 +260,7 @@ describe('GET /api/search (postgres)', () => {
     }
 
     const cacheKey = searchCacheKey('uz', 'mehnat');
-    expect(redisClient.ttlExArgs.get(cacheKey)).toBe(SEARCH_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(cacheKey)).toBe(CACHE_TTL.search);
 
     // Second request serves from Redis cache
     await t.db.delete(questions);

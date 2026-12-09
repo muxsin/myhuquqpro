@@ -1,7 +1,8 @@
 import { writeAudit } from '../../core/audit/write-audit.js';
-import { invalidateCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, courseLecturesCacheKey } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import { CACHE_OP_TIMEOUT_MS, TOPICS_CACHE_KEY } from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import { PG_ERROR, isPgError } from '../../core/db/errors.js';
 import type { Topic } from '../../core/db/schema/content.js';
 import { withTx } from '../../core/db/tx.js';
@@ -72,8 +73,15 @@ export function createAdminTopicsService({
   revalidator,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: AdminTopicsServiceDeps): AdminTopicsService {
-  async function afterWrite(): Promise<void> {
-    await invalidateCache({ redis, logger, key: TOPICS_CACHE_KEY, timeoutMs: cacheTimeoutMs });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
+  async function afterWrite(topicId: string): Promise<void> {
+    await Promise.all([
+      cache.invalidateKey(CACHE_KEYS.topicsList),
+      cache.invalidateKey(courseLecturesCacheKey(topicId)),
+      cache.invalidateKey(CACHE_KEYS.lecturesAll),
+      cache.invalidateKey(CACHE_KEYS.videosAll),
+    ]);
     if (!revalidator) return;
     const tags = revalidationTags('topic');
     try {
@@ -120,7 +128,7 @@ export function createAdminTopicsService({
           ip: actor.ip,
         });
       });
-      await afterWrite();
+      await afterWrite(body.id);
       return { topic: await loadDto(body.id) };
     },
 
@@ -140,7 +148,7 @@ export function createAdminTopicsService({
           ip: actor.ip,
         });
       });
-      await afterWrite();
+      await afterWrite(id);
       return { topic: await loadDto(id) };
     },
 
@@ -169,7 +177,7 @@ export function createAdminTopicsService({
           ip: actor.ip,
         });
       });
-      await afterWrite();
+      await afterWrite(id);
       return { ok: true };
     },
   };

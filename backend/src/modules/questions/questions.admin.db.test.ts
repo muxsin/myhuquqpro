@@ -5,7 +5,7 @@ import { auditCount, buildAdminRig, ORIGIN } from '../../../tests/helpers/admin-
 import { insertTopic } from '../../../tests/helpers/db-fixtures.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { EXAM_POOL_CACHE_PREFIX, TOPICS_CACHE_KEY } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_PREFIXES, questionIdsCacheKey } from '../../core/cache/keys.js';
 import { auditLog } from '../../core/db/schema/audit.js';
 import { questions, scenarioSets } from '../../core/db/schema/content.js';
 import {
@@ -73,8 +73,10 @@ describe('admin questions crud (postgres)', () => {
       hit(rig.app, method, `/api/admin/questions${path}`)
         .set('Cookie', rig.adminCookie)
         .set('Origin', ORIGIN);
-    rig.redis.values.set(`${EXAM_POOL_CACHE_PREFIX}y1`, '[]');
-    rig.redis.values.set(TOPICS_CACHE_KEY, '{}');
+    rig.redis.values.set(`${CACHE_PREFIXES.examPool}y1`, '[]');
+    rig.redis.values.set(questionIdsCacheKey('mehnat', 'practice'), '[]');
+    rig.redis.values.set(questionIdsCacheKey('all', 'practice'), '[]');
+    rig.redis.values.set(CACHE_KEYS.topicsList, '{}');
 
     const xss = '<script>alert(1)</script>';
     const created = await api('post', '').send(mcq({ text: { uz: xss } }));

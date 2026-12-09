@@ -1,12 +1,7 @@
-import { readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_TTL, searchCacheKey } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  APP_LOCALES,
-  CACHE_OP_TIMEOUT_MS,
-  DEFAULT_LOCALE,
-  SEARCH_CACHE_PREFIX,
-  SEARCH_CACHE_TTL_SECONDS,
-} from '../../core/config/constants.js';
+import { APP_LOCALES, CACHE_OP_TIMEOUT_MS, DEFAULT_LOCALE } from '../../core/config/constants.js';
 import type { AppLocale } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { I18nText } from '../../core/db/types.js';
@@ -31,10 +26,6 @@ export function normalizeSearchText(input: string): string {
     .trim()
     .toLowerCase()
     .replace(/[\u02bb\u02bc\u2018\u2019`]/g, "'");
-}
-
-export function searchCacheKey(locale: AppLocale, q: string): string {
-  return `${SEARCH_CACHE_PREFIX}${locale}:${encodeURIComponent(normalizeSearchText(q))}`;
 }
 
 export function resolveSearchLocale(
@@ -72,66 +63,55 @@ export function createSearchService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: SearchServiceDeps): SearchService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   return {
     async search(q: string, locale: AppLocale): Promise<SearchResponse> {
       const normalized = normalizeSearchText(q);
       const key = searchCacheKey(locale, normalized);
 
-      const cached = await readJsonCache({
-        redis,
-        logger,
+      return cache.getOrSet({
         key,
+        ttlSeconds: CACHE_TTL.search,
         schema: searchResponseSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => {
+          const rows = await searchContent(db, normalized);
+          return {
+            questions: rows.questions.map((row) => ({
+              id: row.id,
+              topicId: row.topicId,
+              title: pickLocalizedText(row.text, locale),
+              link: `/testlar/${row.topicId}`,
+            })),
+            cheatsheet: rows.cheatsheet.map((row) => ({
+              id: row.id,
+              title: `${pickLocalizedText(row.topic, locale)} — ${pickLocalizedText(row.metric, locale)}`,
+              rule: pickLocalizedText(row.rule, locale),
+              link: `/shpargalka#cs-${row.position}`,
+            })),
+            laws: rows.laws.map((row) => ({
+              id: row.id,
+              number: row.number,
+              title: pickLocalizedText(row.title, locale),
+              link: `/maslahat#law-${row.position}`,
+            })),
+            articles: rows.articles.map((row) => ({
+              id: row.id,
+              slug: row.slug,
+              title: pickLocalizedText(row.title, locale),
+              summary: pickLocalizedText(row.summary, locale),
+              link: `/maqolalar/${row.slug}`,
+            })),
+            terms: rows.terms.map((row) => ({
+              id: row.id,
+              title: row.en,
+              translation: pickLocalizedText(row.translation, locale),
+              category: row.category,
+              link: `/legal-english#${row.id}`,
+            })),
+          };
+        },
       });
-      if (cached) return cached;
-
-      const rows = await searchContent(db, normalized);
-      const response: SearchResponse = {
-        questions: rows.questions.map((row) => ({
-          id: row.id,
-          topicId: row.topicId,
-          title: pickLocalizedText(row.text, locale),
-          link: `/testlar/${row.topicId}`,
-        })),
-        cheatsheet: rows.cheatsheet.map((row) => ({
-          id: row.id,
-          title: `${pickLocalizedText(row.topic, locale)} — ${pickLocalizedText(row.metric, locale)}`,
-          rule: pickLocalizedText(row.rule, locale),
-          link: `/shpargalka#cs-${row.position}`,
-        })),
-        laws: rows.laws.map((row) => ({
-          id: row.id,
-          number: row.number,
-          title: pickLocalizedText(row.title, locale),
-          link: `/maslahat#law-${row.position}`,
-        })),
-        articles: rows.articles.map((row) => ({
-          id: row.id,
-          slug: row.slug,
-          title: pickLocalizedText(row.title, locale),
-          summary: pickLocalizedText(row.summary, locale),
-          link: `/maqolalar/${row.slug}`,
-        })),
-        terms: rows.terms.map((row) => ({
-          id: row.id,
-          title: row.en,
-          translation: pickLocalizedText(row.translation, locale),
-          category: row.category,
-          link: `/legal-english#${row.id}`,
-        })),
-      };
-
-      await writeJsonCache({
-        redis,
-        logger,
-        key,
-        value: response,
-        ttlSeconds: SEARCH_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
-      });
-
-      return response;
     },
   };
 }

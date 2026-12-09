@@ -7,12 +7,8 @@ import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import type { AuthUser } from '../../core/auth/active-user.js';
 import { signAccessToken } from '../../core/auth/tokens.js';
-import {
-  ARTICLE_ADMIN_RATE_LIMIT,
-  ARTICLE_BODY_MAX,
-  ARTICLE_LIST_CACHE_PREFIX,
-  ARTICLE_SLUG_CACHE_PREFIX,
-} from '../../core/config/articles.js';
+import { CACHE_PREFIXES } from '../../core/cache/keys.js';
+import { ARTICLE_ADMIN_RATE_LIMIT, ARTICLE_BODY_MAX } from '../../core/config/articles.js';
 import {
   ACCESS_COOKIE_NAME,
   DEFAULT_APP_URL,
@@ -291,8 +287,8 @@ describe('admin article routes auth, origin, limits, and preview (unit)', () => 
 
   it('logs an error and resolves if revalidator throws unexpectedly after write commit', async () => {
     const client = new FakeRedisClient();
-    client.values.set(`${ARTICLE_LIST_CACHE_PREFIX}uz:all:1:20`, '{}');
-    client.values.set(`${ARTICLE_SLUG_CACHE_PREFIX}uz:my-slug`, '{}');
+    client.values.set(`${CACHE_PREFIXES.articlesList}uz:all:1:20`, '{}');
+    client.values.set(`${CACHE_PREFIXES.articlesSlug}uz:my-slug`, '{}');
 
     const now = new Date('2026-03-01T00:00:00.000Z');
     const createdRow = {

@@ -1,5 +1,7 @@
 import { createOrderedService } from '../../core/admin/ordered-content.js';
 import { createOrderedRouter } from '../../core/admin/ordered-router.js';
+import { createCache } from '../../core/cache/cache.js';
+import { questionIdsCacheKey } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
@@ -35,7 +37,8 @@ export function createAdminLegalEnglishRouters({
   logger,
   revalidator,
 }: AdminLegalEnglishRouterDeps): AdminDomainRouter[] {
-  const afterCommit = () => invalidateLegalEnglishCache({ redis, logger });
+  const cache = createCache({ redis, logger });
+  const invalidateList = () => invalidateLegalEnglishCache({ redis, logger });
 
   const terms = createOrderedService({
     db,
@@ -57,7 +60,12 @@ export function createAdminLegalEnglishRouters({
         throw error;
       }
     },
-    afterCommit,
+    afterCommit: async () => {
+      await Promise.all([
+        invalidateList(),
+        cache.invalidateKey(questionIdsCacheKey('all', 'legal_en')),
+      ]);
+    },
   });
   const collocations = createOrderedService({
     db,
@@ -66,7 +74,7 @@ export function createAdminLegalEnglishRouters({
     entity: 'collocation',
     revalidateEntity: 'collocation',
     repository: adminCollocationsRepository,
-    afterCommit,
+    afterCommit: invalidateList,
   });
 
   return [

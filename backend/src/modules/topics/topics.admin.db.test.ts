@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { auditCount, buildAdminRig, ORIGIN } from '../../../tests/helpers/admin-content-rig.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { TOPICS_CACHE_KEY } from '../../core/config/constants.js';
+import { CACHE_KEYS, courseLecturesCacheKey } from '../../core/cache/keys.js';
 import { lectures, questions } from '../../core/db/schema/content.js';
 import { adminTopicListResponseSchema, adminTopicResponseSchema } from './topics.admin.schema.js';
 
@@ -43,13 +43,19 @@ describe('admin topics (postgres)', () => {
       hit(rig.app, method, `/api/admin/topics${path}`)
         .set('Cookie', rig.adminCookie)
         .set('Origin', ORIGIN);
-    rig.redis.values.set(TOPICS_CACHE_KEY, '{}');
+    rig.redis.values.set(CACHE_KEYS.topicsList, '{}');
+    rig.redis.values.set(courseLecturesCacheKey('huquq_asoslari'), '{}');
+    rig.redis.values.set(CACHE_KEYS.lecturesAll, '{}');
+    rig.redis.values.set(CACHE_KEYS.videosAll, '{}');
 
     const xss = '<script>alert(1)</script>';
     const created = await api('post').send(topic({ name: { uz: xss } }));
     expect(created.status).toBe(201);
     expect(adminTopicResponseSchema.parse(created.body).topic.name.uz).toBe(xss);
-    expect(rig.redis.values.has(TOPICS_CACHE_KEY)).toBe(false);
+    expect(rig.redis.values.has(CACHE_KEYS.topicsList)).toBe(false);
+    expect(rig.redis.values.has(courseLecturesCacheKey('huquq_asoslari'))).toBe(false);
+    expect(rig.redis.values.has(CACHE_KEYS.lecturesAll)).toBe(false);
+    expect(rig.redis.values.has(CACHE_KEYS.videosAll)).toBe(false);
     expect(rig.revalidator.revalidateTags).toHaveBeenLastCalledWith(['topics']);
     expect(await auditCount(t.db)).toBe(1);
 

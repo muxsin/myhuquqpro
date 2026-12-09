@@ -5,7 +5,7 @@ import { auditCount, buildAdminRig, ORIGIN } from '../../../tests/helpers/admin-
 import { insertTopic } from '../../../tests/helpers/db-fixtures.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { LECTURES_ALL_CACHE_KEY, LECTURES_CACHE_PREFIX } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_PREFIXES } from '../../core/cache/keys.js';
 import { lectures } from '../../core/db/schema/content.js';
 import { adminLectureListResponseSchema, adminLectureResponseSchema } from './lectures.schema.js';
 
@@ -50,8 +50,8 @@ describe('admin lectures (postgres)', () => {
 
   it('creates, updates, deletes and caches are invalidated, one audit row each', async () => {
     const rig = await setup();
-    rig.redis.values.set(LECTURES_ALL_CACHE_KEY, '{}');
-    rig.redis.values.set(`${LECTURES_CACHE_PREFIX}mehnat`, '{}');
+    rig.redis.values.set(CACHE_KEYS.lecturesAll, '{}');
+    rig.redis.values.set(`${CACHE_PREFIXES.courseLectures}mehnat`, '{}');
 
     const xss = '<img src=x onerror=alert(1)>';
     const first = await rig.api('post').send(lecture({ body: { uz: xss } }));

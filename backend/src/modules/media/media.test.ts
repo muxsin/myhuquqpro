@@ -4,11 +4,7 @@ import { captureLogger, LEVEL } from '../../../tests/helpers/capture-logger.js';
 import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import {
-  CONTENT_CACHE_TTL_SECONDS,
-  LECTURES_ALL_CACHE_KEY,
-  VIDEOS_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { videos } from '../../core/db/schema/content.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { lecturesResponseSchema, videosResponseSchema } from './media.schema.js';
@@ -122,7 +118,7 @@ describe('media service (unit)', () => {
   it('returns cached videos on Redis hit without querying Postgres for videos', async () => {
     const client = new FakeRedisClient();
     const cached = { items: [sampleVideoDto, sampleSecondVideoDto] };
-    client.values.set(VIDEOS_CACHE_KEY, JSON.stringify(cached));
+    client.values.set(CACHE_KEYS.videosAll, JSON.stringify(cached));
 
     const db = makeMediaDb({ topicExists: true });
     const { logger } = captureLogger();
@@ -135,7 +131,7 @@ describe('media service (unit)', () => {
     const result = await service.listVideos({});
     expect(result).toEqual(cached);
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${VIDEOS_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.videosAll}`]);
   });
 
   it('populates videos Redis cache on miss with 600s TTL', async () => {
@@ -150,8 +146,10 @@ describe('media service (unit)', () => {
 
     const result = await service.listVideos({});
     expect(result).toEqual({ items: [sampleVideoDto] });
-    expect(client.ttlExArgs.get(VIDEOS_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
-    expect(client.values.get(VIDEOS_CACHE_KEY)).toBe(JSON.stringify({ items: [sampleVideoDto] }));
+    expect(client.ttlExArgs.get(CACHE_KEYS.videosAll)).toBe(CACHE_TTL.content);
+    expect(client.values.get(CACHE_KEYS.videosAll)).toBe(
+      JSON.stringify({ items: [sampleVideoDto] }),
+    );
   });
 
   it('falls back to Postgres when Redis hangs, fails, or holds corrupt JSON for videos', async () => {
@@ -172,7 +170,7 @@ describe('media service (unit)', () => {
     expect(await service.listVideos({})).toEqual({ items: [sampleVideoDto] });
 
     client.mode = 'ok';
-    client.values.set(VIDEOS_CACHE_KEY, JSON.stringify({ items: [{ bad: true }] }));
+    client.values.set(CACHE_KEYS.videosAll, JSON.stringify({ items: [{ bad: true }] }));
     expect(await service.listVideos({})).toEqual({ items: [sampleVideoDto] });
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
   });
@@ -183,7 +181,7 @@ describe('media service (unit)', () => {
 
     const db = makeMediaDb({ videoRows: [sampleVideoRow] });
     const client = new FakeRedisClient();
-    client.values.set(VIDEOS_CACHE_KEY, JSON.stringify(invalidCached));
+    client.values.set(CACHE_KEYS.videosAll, JSON.stringify(invalidCached));
     const { logger, lines } = captureLogger();
     const service = createMediaService({
       db,
@@ -209,7 +207,7 @@ describe('media service (unit)', () => {
 
     const miss = await service.listLectures({});
     expect(miss).toEqual(expectedLecturesDto);
-    expect(client.ttlExArgs.get(LECTURES_ALL_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(CACHE_KEYS.lecturesAll)).toBe(CACHE_TTL.content);
 
     const hitDb = makeMediaDb({ lectureRows: [] });
     const hitService = createMediaService({
@@ -230,14 +228,14 @@ describe('media service (unit)', () => {
 
   it('invalidates video and lecture cache keys without throwing on Redis failure', async () => {
     const client = new FakeRedisClient();
-    client.values.set(VIDEOS_CACHE_KEY, JSON.stringify({ items: [sampleVideoDto] }));
-    client.values.set(LECTURES_ALL_CACHE_KEY, JSON.stringify(expectedLecturesDto));
+    client.values.set(CACHE_KEYS.videosAll, JSON.stringify({ items: [sampleVideoDto] }));
+    client.values.set(CACHE_KEYS.lecturesAll, JSON.stringify(expectedLecturesDto));
     const { logger, lines } = captureLogger();
 
     await invalidateVideosCache({ redis: fakeRedisHandle(client, true), logger });
     await invalidateLecturesCache({ redis: fakeRedisHandle(client, true), logger });
-    expect(client.values.has(VIDEOS_CACHE_KEY)).toBe(false);
-    expect(client.values.has(LECTURES_ALL_CACHE_KEY)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.videosAll)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.lecturesAll)).toBe(false);
 
     client.mode = 'fail';
     await expect(
@@ -254,7 +252,7 @@ describe('GET /api/videos and /api/lectures routes (unit)', () => {
   it('filters cached videos by topic and slices by size without varying the cache key', async () => {
     const client = new FakeRedisClient();
     client.values.set(
-      VIDEOS_CACHE_KEY,
+      CACHE_KEYS.videosAll,
       JSON.stringify({ items: [sampleVideoDto, sampleSecondVideoDto] }),
     );
     const { app } = buildTestApp({
@@ -266,7 +264,7 @@ describe('GET /api/videos and /api/lectures routes (unit)', () => {
     expect(res.status).toBe(200);
     expect(videosResponseSchema.parse(res.body)).toEqual({ items: [sampleVideoDto] });
     expect(client.calls.filter((call) => !call.startsWith('eval:'))).toEqual([
-      `get:${VIDEOS_CACHE_KEY}`,
+      `get:${CACHE_KEYS.videosAll}`,
     ]);
   });
 
@@ -299,7 +297,7 @@ describe('GET /api/videos and /api/lectures routes (unit)', () => {
 
   it('returns lectures and rejects invalid query params with 422', async () => {
     const client = new FakeRedisClient();
-    client.values.set(LECTURES_ALL_CACHE_KEY, JSON.stringify(expectedLecturesDto));
+    client.values.set(CACHE_KEYS.lecturesAll, JSON.stringify(expectedLecturesDto));
     const { app } = buildTestApp({
       redis: fakeRedisHandle(client, true),
       db: { ...fakeDb(), db: makeMediaDb({}) },

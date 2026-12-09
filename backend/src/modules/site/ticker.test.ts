@@ -5,7 +5,7 @@ import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import { TICKER_CACHE_KEY, TICKER_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { DEFAULT_TICKER_LINES } from '../../core/config/site.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { normalizeTickerSetting, parseTickerLine, sanitizeTickerUrl } from './ticker.lib.js';
@@ -120,7 +120,7 @@ describe('ticker service (unit)', () => {
     const cached = {
       lines: [{ text: { uz: 'Cached line' }, url: 'https://lex.uz' }],
     };
-    client.values.set(TICKER_CACHE_KEY, JSON.stringify(cached));
+    client.values.set(CACHE_KEYS.siteTicker, JSON.stringify(cached));
 
     const db = makeTickerDb(undefined);
     const { logger } = captureLogger();
@@ -133,7 +133,7 @@ describe('ticker service (unit)', () => {
     const result = await service.getTicker();
     expect(result).toEqual(cached);
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${TICKER_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.siteTicker}`]);
   });
 
   it('populates Redis cache on miss with 300s TTL and supports invalidation', async () => {
@@ -152,10 +152,10 @@ describe('ticker service (unit)', () => {
         { text: { uz: 'Http link' }, url: 'http://lex.uz' },
       ],
     });
-    expect(client.ttlExArgs.get(TICKER_CACHE_KEY)).toBe(TICKER_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(CACHE_KEYS.siteTicker)).toBe(CACHE_TTL.siteTicker);
 
     await invalidateTickerCache({ redis, logger });
-    expect(client.values.has(TICKER_CACHE_KEY)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.siteTicker)).toBe(false);
   });
 
   it('falls back to Postgres when Redis hangs, fails, or holds corrupt JSON', async () => {
@@ -179,7 +179,7 @@ describe('ticker service (unit)', () => {
     await expect(service.getTicker()).resolves.toEqual(expected);
 
     client.mode = 'ok';
-    client.values.set(TICKER_CACHE_KEY, JSON.stringify({ lines: 'bad' }));
+    client.values.set(CACHE_KEYS.siteTicker, JSON.stringify({ lines: 'bad' }));
     await expect(service.getTicker()).resolves.toEqual(expected);
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
   });
@@ -189,7 +189,7 @@ describe('GET /api/ticker route (unit)', () => {
   it('returns validated ticker payload and 404 on unknown sub-route', async () => {
     const client = new FakeRedisClient();
     client.values.set(
-      TICKER_CACHE_KEY,
+      CACHE_KEYS.siteTicker,
       JSON.stringify({ lines: [{ text: { uz: 'Line 1' }, url: null }] }),
     );
     const { app } = buildTestApp({

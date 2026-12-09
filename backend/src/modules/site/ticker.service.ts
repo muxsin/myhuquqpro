@@ -1,10 +1,7 @@
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  TICKER_CACHE_KEY,
-  TICKER_CACHE_TTL_SECONDS,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { Logger } from '../../core/logger/logger.js';
 import { findTickerSetting } from './site.repository.js';
@@ -34,12 +31,8 @@ export async function invalidateTickerCache({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateTickerCacheDeps): Promise<void> {
-  await invalidateCache({
-    redis,
-    logger,
-    key: TICKER_CACHE_KEY,
-    timeoutMs: cacheTimeoutMs,
-  });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await cache.invalidateKey(CACHE_KEYS.siteTicker);
 }
 
 export function createTickerService({
@@ -48,30 +41,19 @@ export function createTickerService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: TickerServiceDeps): TickerService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   return {
     async getTicker(): Promise<PublicTickerResponse> {
-      const cached = await readJsonCache({
-        redis,
-        logger,
-        key: TICKER_CACHE_KEY,
+      return cache.getOrSet({
+        key: CACHE_KEYS.siteTicker,
+        ttlSeconds: CACHE_TTL.siteTicker,
         schema: publicTickerResponseSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => {
+          const raw = await findTickerSetting(db);
+          return normalizeTickerSetting(raw, { fallbackWhenEmpty: false });
+        },
       });
-      if (cached) return cached;
-
-      const raw = await findTickerSetting(db);
-      const response = normalizeTickerSetting(raw, { fallbackWhenEmpty: false });
-
-      await writeJsonCache({
-        redis,
-        logger,
-        key: TICKER_CACHE_KEY,
-        value: response,
-        ttlSeconds: TICKER_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
-      });
-
-      return response;
     },
   };
 }

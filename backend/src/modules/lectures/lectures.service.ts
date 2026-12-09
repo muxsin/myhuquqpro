@@ -1,11 +1,8 @@
 import { writeAudit } from '../../core/audit/write-audit.js';
-import { invalidateCache, invalidateCacheByPrefix } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_PREFIXES } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  LECTURES_ALL_CACHE_KEY,
-  LECTURES_CACHE_PREFIX,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import { withTx } from '../../core/db/tx.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
@@ -83,15 +80,12 @@ export function createLecturesService({
   revalidator,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: LecturesServiceDeps): LecturesService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   async function afterWrite(): Promise<void> {
     await Promise.all([
-      invalidateCache({ redis, logger, key: LECTURES_ALL_CACHE_KEY, timeoutMs: cacheTimeoutMs }),
-      invalidateCacheByPrefix({
-        redis,
-        logger,
-        prefix: LECTURES_CACHE_PREFIX,
-        timeoutMs: cacheTimeoutMs,
-      }),
+      cache.invalidateKey(CACHE_KEYS.lecturesAll),
+      cache.invalidate(CACHE_PREFIXES.courseLectures),
     ]);
     if (!revalidator) return;
     const tags = revalidationTags('lecture');

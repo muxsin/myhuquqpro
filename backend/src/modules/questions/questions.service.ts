@@ -1,12 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { writeAudit } from '../../core/audit/write-audit.js';
-import { invalidateCache, invalidateCacheByPrefix } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_PREFIXES } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  EXAM_POOL_CACHE_PREFIX,
-  TOPICS_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import {
   QUESTION_GENERATED_ID_PREFIX,
   QUESTION_READ_ONLY_BANK,
@@ -108,15 +105,13 @@ export function createQuestionsService({
   now = () => new Date(),
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: QuestionsServiceDeps): QuestionsService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   async function afterWrite(): Promise<void> {
     await Promise.all([
-      invalidateCacheByPrefix({
-        redis,
-        logger,
-        prefix: EXAM_POOL_CACHE_PREFIX,
-        timeoutMs: cacheTimeoutMs,
-      }),
-      invalidateCache({ redis, logger, key: TOPICS_CACHE_KEY, timeoutMs: cacheTimeoutMs }),
+      cache.invalidate(CACHE_PREFIXES.examPool),
+      cache.invalidate(CACHE_PREFIXES.questionIds),
+      cache.invalidateKey(CACHE_KEYS.topicsList),
     ]);
     if (!revalidator) return;
     const tags = revalidationTags('topic');

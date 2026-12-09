@@ -4,7 +4,7 @@ import { captureLogger, LEVEL } from '../../../tests/helpers/capture-logger.js';
 import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import { TOPICS_CACHE_KEY, TOPICS_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { topicsResponseSchema } from './topics.schema.js';
 import { createTopicsService } from './topics.service.js';
@@ -33,7 +33,7 @@ describe('topics service (unit)', () => {
         },
       ],
     };
-    client.values.set(TOPICS_CACHE_KEY, JSON.stringify(cached));
+    client.values.set(CACHE_KEYS.topicsList, JSON.stringify(cached));
 
     const db = makeTopicsDb([]);
     const { logger } = captureLogger();
@@ -46,7 +46,7 @@ describe('topics service (unit)', () => {
     const result = await service.listTopics();
     expect(result).toEqual(cached);
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${TOPICS_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.topicsList}`]);
   });
 
   it('populates Redis cache on miss with 3600s TTL', async () => {
@@ -71,7 +71,7 @@ describe('topics service (unit)', () => {
 
     const result = await service.listTopics();
     expect(result).toEqual({ topics: rows });
-    expect(client.ttlExArgs.get(TOPICS_CACHE_KEY)).toBe(TOPICS_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(CACHE_KEYS.topicsList)).toBe(CACHE_TTL.topicsList);
   });
 
   it('falls back to Postgres when Redis hangs, fails, or holds corrupt JSON', async () => {
@@ -104,7 +104,7 @@ describe('topics service (unit)', () => {
     expect(second).toEqual({ topics: rows });
 
     client.mode = 'ok';
-    client.values.set(TOPICS_CACHE_KEY, JSON.stringify({ topics: [{ bad: true }] }));
+    client.values.set(CACHE_KEYS.topicsList, JSON.stringify({ topics: [{ bad: true }] }));
     const third = await service.listTopics();
     expect(third).toEqual({ topics: rows });
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
@@ -114,7 +114,7 @@ describe('topics service (unit)', () => {
 describe('GET /api/topics route (unit)', () => {
   it('returns validated topics payload', async () => {
     const client = new FakeRedisClient();
-    client.values.set(TOPICS_CACHE_KEY, JSON.stringify({ topics: [] }));
+    client.values.set(CACHE_KEYS.topicsList, JSON.stringify({ topics: [] }));
     const { app } = buildTestApp({
       redis: fakeRedisHandle(client, true),
       db: { ...fakeDb(), db: makeTopicsDb([]) },

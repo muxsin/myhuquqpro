@@ -6,10 +6,9 @@ import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import type { AuthUser } from '../../core/auth/active-user.js';
-import { LEADERBOARD_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { getRankForXp } from '../../core/config/ranks.js';
 import type { RootDatabase } from '../../core/db/tx.js';
-import { LEADERBOARD_TOP_CACHE_KEY } from './leaderboard.cache.js';
 import { leaderboardResponseSchema } from './leaderboard.schema.js';
 import { createLeaderboardService } from './leaderboard.service.js';
 
@@ -62,7 +61,7 @@ describe('leaderboard service (unit)', () => {
         bestPercent: 92,
       },
     ];
-    client.values.set(LEADERBOARD_TOP_CACHE_KEY, JSON.stringify(cached));
+    client.values.set(CACHE_KEYS.leaderboardTop10, JSON.stringify(cached));
 
     const db = makeSelectChain([]);
     const { logger } = captureLogger();
@@ -75,7 +74,7 @@ describe('leaderboard service (unit)', () => {
     const result = await service.getLeaderboard(makeAuthUser(userId));
     expect(result).toEqual({ items: cached, myPlace: cached[0] });
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${LEADERBOARD_TOP_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.leaderboardTop10}`]);
   });
 
   it('populates Redis cache on miss with 30s TTL and computes myPlace via count query', async () => {
@@ -106,7 +105,7 @@ describe('leaderboard service (unit)', () => {
       attemptsCount: 1,
       bestPercent: 60,
     });
-    expect(client.ttlExArgs.get(LEADERBOARD_TOP_CACHE_KEY)).toBe(LEADERBOARD_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(CACHE_KEYS.leaderboardTop10)).toBe(CACHE_TTL.leaderboardTop10);
   });
 
   it('falls back to Postgres when Redis fails or times out', async () => {
@@ -149,7 +148,7 @@ describe('leaderboard service (unit)', () => {
 describe('GET /api/leaderboard route (unit)', () => {
   it('ignores unknown query params and returns validated leaderboard payload', async () => {
     const client = new FakeRedisClient();
-    client.values.set(LEADERBOARD_TOP_CACHE_KEY, JSON.stringify([]));
+    client.values.set(CACHE_KEYS.leaderboardTop10, JSON.stringify([]));
     const { app } = buildTestApp({
       redis: fakeRedisHandle(client, true),
       db: { ...fakeDb(), db: makeSelectChain([]) },

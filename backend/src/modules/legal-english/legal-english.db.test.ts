@@ -4,7 +4,7 @@ import { seedContent } from '../../../seed/seed-content.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { CONTENT_CACHE_TTL_SECONDS, LEGAL_ENGLISH_CACHE_KEY } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { legalEnglishResponseSchema } from './legal-english.schema.js';
 
 const t = useTestDb();
@@ -28,7 +28,7 @@ describe('GET /api/legal-english (postgres)', () => {
       Array.from({ length: 50 }, (_, idx) => idx + 1),
     );
     expect(parsed.collocations.map((c) => c.position)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(redisClient.ttlExArgs.get(LEGAL_ENGLISH_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(CACHE_KEYS.legalEnglishAll)).toBe(CACHE_TTL.content);
 
     redisClient.mode = 'fail';
     const sliced = await request(app).get('/api/legal-english?size=10');

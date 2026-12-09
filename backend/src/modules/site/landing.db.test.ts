@@ -4,11 +4,7 @@ import { buildAdminRig, ORIGIN } from '../../../tests/helpers/admin-content-rig.
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import {
-  LANDING_CACHE_PREFIX,
-  LANDING_CACHE_TTL_SECONDS,
-  LANDING_LIST_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_PREFIXES, CACHE_TTL } from '../../core/cache/keys.js';
 import { LANDING_SLUGS } from '../../core/config/site.js';
 import { landingPages } from '../../core/db/schema/content.js';
 import { publicLandingListResponseSchema, publicLandingResponseSchema } from './landing.schema.js';
@@ -57,18 +53,18 @@ describe('GET /api/landing (postgres)', () => {
     await seedLanding();
     const r = await buildAdminRig(t.db, t.handle);
     const slug = LANDING_SLUGS[1];
-    const slugCacheKey = `${LANDING_CACHE_PREFIX}${slug}`;
+    const slugCacheKey = `${CACHE_PREFIXES.landing}${slug}`;
 
     // Warm slug and list caches
     const itemRes = await request(r.app).get(`/api/landing/${slug}`);
     expect(itemRes.status).toBe(200);
     expect(r.redis.values.has(slugCacheKey)).toBe(true);
-    expect(r.redis.ttlExArgs.get(slugCacheKey)).toBe(LANDING_CACHE_TTL_SECONDS);
+    expect(r.redis.ttlExArgs.get(slugCacheKey)).toBe(CACHE_TTL.landing);
 
     const listRes = await request(r.app).get('/api/landing');
     expect(listRes.status).toBe(200);
-    expect(r.redis.values.has(LANDING_LIST_CACHE_KEY)).toBe(true);
-    expect(r.redis.ttlExArgs.get(LANDING_LIST_CACHE_KEY)).toBe(LANDING_CACHE_TTL_SECONDS);
+    expect(r.redis.values.has(CACHE_KEYS.landingList)).toBe(true);
+    expect(r.redis.ttlExArgs.get(CACHE_KEYS.landingList)).toBe(CACHE_TTL.landing);
 
     // Admin PATCH invalidates both slug and list caches
     const patched = await request(r.app)
@@ -78,7 +74,7 @@ describe('GET /api/landing (postgres)', () => {
       .send({ h1: text('Yangi sarlavha') });
     expect(patched.status).toBe(200);
     expect(r.redis.values.has(slugCacheKey)).toBe(false);
-    expect(r.redis.values.has(LANDING_LIST_CACHE_KEY)).toBe(false);
+    expect(r.redis.values.has(CACHE_KEYS.landingList)).toBe(false);
 
     // Subsequent reads reflect the updated value and re-populate cache
     const afterItem = await request(r.app).get(`/api/landing/${slug}`);
@@ -94,6 +90,6 @@ describe('GET /api/landing (postgres)', () => {
       .parse(afterList.body)
       .items.find((item) => item.slug === slug);
     expect(updatedInList?.h1).toEqual({ uz: 'Yangi sarlavha' });
-    expect(r.redis.values.has(LANDING_LIST_CACHE_KEY)).toBe(true);
+    expect(r.redis.values.has(CACHE_KEYS.landingList)).toBe(true);
   });
 });

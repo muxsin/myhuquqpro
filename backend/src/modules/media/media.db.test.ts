@@ -6,11 +6,7 @@ import { captureLogger } from '../../../tests/helpers/capture-logger.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import {
-  CONTENT_CACHE_TTL_SECONDS,
-  LECTURES_ALL_CACHE_KEY,
-  VIDEOS_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { videos } from '../../core/db/schema/content.js';
 import { lecturesResponseSchema, videosResponseSchema } from './media.schema.js';
 import { invalidateVideosCache } from './media.service.js';
@@ -30,7 +26,7 @@ describe('GET /api/videos and /api/lectures (postgres)', () => {
     const videosRes = await request(app).get('/api/videos');
     expect(videosRes.status).toBe(200);
     expect(videosResponseSchema.parse(videosRes.body)).toEqual({ items: [] });
-    expect(redisClient.ttlExArgs.get(VIDEOS_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(CACHE_KEYS.videosAll)).toBe(CACHE_TTL.content);
 
     const lecturesRes = await request(app).get('/api/lectures');
     expect(lecturesRes.status).toBe(200);
@@ -40,7 +36,7 @@ describe('GET /api/videos and /api/lectures (postgres)', () => {
       expect(group.paragraphs).toHaveLength(6);
       expect(group.paragraphs.map((p) => p.position)).toEqual([1, 2, 3, 4, 5, 6]);
     }
-    expect(redisClient.ttlExArgs.get(LECTURES_ALL_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(CACHE_KEYS.lecturesAll)).toBe(CACHE_TTL.content);
 
     redisClient.mode = 'fail';
     const fallbackLectures = await request(app).get('/api/lectures?size=5');

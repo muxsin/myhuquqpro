@@ -5,20 +5,12 @@ import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import {
-  SEARCH_CACHE_TTL_SECONDS,
-  SEARCH_QUERY_MAX,
-  SEARCH_RATE_LIMIT,
-} from '../../core/config/constants.js';
+import { CACHE_TTL, searchCacheKey } from '../../core/cache/keys.js';
+import { SEARCH_QUERY_MAX, SEARCH_RATE_LIMIT } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { escapeLike } from './search.repository.js';
 import { searchResponseSchema } from './search.schema.js';
-import {
-  createSearchService,
-  normalizeSearchText,
-  resolveSearchLocale,
-  searchCacheKey,
-} from './search.service.js';
+import { createSearchService, normalizeSearchText, resolveSearchLocale } from './search.service.js';
 
 function makeSearchDb(
   results: {
@@ -204,7 +196,7 @@ describe('search service (unit)', () => {
     });
 
     const key = searchCacheKey('ru', 'mehnat');
-    expect(client.ttlExArgs.get(key)).toBe(SEARCH_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(key)).toBe(CACHE_TTL.search);
   });
 
   it('falls back to Postgres when Redis hangs, fails, or holds corrupt JSON', async () => {

@@ -7,9 +7,9 @@ import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
 import { signAccessToken } from '../../core/auth/tokens.js';
 import { ACCESS_COOKIE_NAME, DEV_JWT_ACCESS_SECRET } from '../../core/config/constants.js';
+import { CACHE_KEYS } from '../../core/cache/keys.js';
 import { getRankForXp } from '../../core/config/ranks.js';
 import { withTx } from '../../core/db/tx.js';
-import { LEADERBOARD_TOP_CACHE_KEY } from './leaderboard.cache.js';
 import { leaderboardResponseSchema } from './leaderboard.schema.js';
 import { createRewardsService } from './rewards.service.js';
 
@@ -135,7 +135,7 @@ describe('GET /api/leaderboard (postgres)', () => {
       bob.id,
       alice.id,
     ]);
-    expect(redisClient.values.has(LEADERBOARD_TOP_CACHE_KEY)).toBe(true);
+    expect(redisClient.values.has(CACHE_KEYS.leaderboardTop10)).toBe(true);
 
     const attempt = await insertAttempt(t.db, {
       userId: alice.id,
@@ -160,7 +160,7 @@ describe('GET /api/leaderboard (postgres)', () => {
     expect(leaderboardResponseSchema.parse(staleHit.body).items[0]!.userId).toBe(bob.id);
 
     await rewardRes.afterCommit?.();
-    expect(redisClient.values.has(LEADERBOARD_TOP_CACHE_KEY)).toBe(false);
+    expect(redisClient.values.has(CACHE_KEYS.leaderboardTop10)).toBe(false);
 
     const refreshed = await request(app).get('/api/leaderboard');
     const refreshedParsed = leaderboardResponseSchema.parse(refreshed.body);

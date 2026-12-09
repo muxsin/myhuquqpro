@@ -1,5 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import type { AttemptPolicy } from '../../core/attempts/policy.js';
+import { loadCachedQuestionPool } from '../../core/attempts/question-pool.js';
+import type { QuestionPoolCacheDeps } from '../../core/attempts/question-pool.js';
 import { selectUnseenFirst } from '../../core/attempts/select-questions.js';
 import { shuffleOptionOrder } from '../../core/attempts/shuffle.js';
 import { LEGAL_EN_QUESTION_COUNT } from '../../core/config/constants.js';
@@ -7,7 +9,7 @@ import { userQuestionState } from '../../core/db/schema/activity.js';
 import { questions } from '../../core/db/schema/content.js';
 import { AppError } from '../../core/http/app-error.js';
 
-export function createLegalEnglishPolicy(): AttemptPolicy {
+export function createLegalEnglishPolicy(deps: QuestionPoolCacheDeps = {}): AttemptPolicy {
   return {
     kind: 'legal_en',
     mode: 'practice',
@@ -18,17 +20,23 @@ export function createLegalEnglishPolicy(): AttemptPolicy {
       return null;
     },
     async select(ctx) {
-      const pool = await ctx.tx
-        .select({ id: questions.id, type: questions.type })
-        .from(questions)
-        .where(
-          and(
-            eq(questions.bank, 'legal_en'),
-            eq(questions.isActive, true),
-            isNull(questions.deletedAt),
-          ),
-        )
-        .orderBy(asc(questions.id));
+      const pool = await loadCachedQuestionPool({
+        deps,
+        topicId: 'all',
+        bank: 'legal_en',
+        loadFromDb: () =>
+          ctx.tx
+            .select({ id: questions.id, type: questions.type })
+            .from(questions)
+            .where(
+              and(
+                eq(questions.bank, 'legal_en'),
+                eq(questions.isActive, true),
+                isNull(questions.deletedAt),
+              ),
+            )
+            .orderBy(asc(questions.id)),
+      });
 
       if (pool.length === 0) {
         throw new AppError('NOT_FOUND', 'No active Legal English questions available');

@@ -4,7 +4,7 @@ import { captureLogger, LEVEL } from '../../../tests/helpers/capture-logger.js';
 import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import { CONTENT_CACHE_TTL_SECONDS, LEGAL_ENGLISH_CACHE_KEY } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { legalTerms } from '../../core/db/schema/content.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { legalEnglishResponseSchema } from './legal-english.schema.js';
@@ -50,7 +50,7 @@ describe('legal-english service (unit)', () => {
   it('returns cached terms and collocations on Redis hit without querying Postgres', async () => {
     const client = new FakeRedisClient();
     const cached = { terms: [sampleTerm], collocations: [sampleCollocation] };
-    client.values.set(LEGAL_ENGLISH_CACHE_KEY, JSON.stringify(cached));
+    client.values.set(CACHE_KEYS.legalEnglishAll, JSON.stringify(cached));
 
     const db = makeLegalEnglishDb({});
     const { logger } = captureLogger();
@@ -62,7 +62,7 @@ describe('legal-english service (unit)', () => {
 
     expect(await service.listAll({})).toEqual(cached);
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${LEGAL_ENGLISH_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.legalEnglishAll}`]);
   });
 
   it('populates Redis cache on miss with 600s TTL and falls back on Redis failure/hang/corrupt JSON', async () => {
@@ -81,7 +81,7 @@ describe('legal-english service (unit)', () => {
 
     const expected = { terms: [sampleTerm], collocations: [sampleCollocation] };
     expect(await service.listAll({})).toEqual(expected);
-    expect(client.ttlExArgs.get(LEGAL_ENGLISH_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(CACHE_KEYS.legalEnglishAll)).toBe(CACHE_TTL.content);
 
     client.mode = 'hang';
     expect(await service.listAll({})).toEqual(expected);
@@ -90,7 +90,7 @@ describe('legal-english service (unit)', () => {
     expect(await service.listAll({})).toEqual(expected);
 
     client.mode = 'ok';
-    client.values.set(LEGAL_ENGLISH_CACHE_KEY, JSON.stringify({ terms: [{ bad: true }] }));
+    client.values.set(CACHE_KEYS.legalEnglishAll, JSON.stringify({ terms: [{ bad: true }] }));
     expect(await service.listAll({})).toEqual(expected);
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
   });
@@ -98,13 +98,13 @@ describe('legal-english service (unit)', () => {
   it('invalidates legal-english cache key without throwing on Redis failure', async () => {
     const client = new FakeRedisClient();
     client.values.set(
-      LEGAL_ENGLISH_CACHE_KEY,
+      CACHE_KEYS.legalEnglishAll,
       JSON.stringify({ terms: [sampleTerm], collocations: [sampleCollocation] }),
     );
     const { logger, lines } = captureLogger();
 
     await invalidateLegalEnglishCache({ redis: fakeRedisHandle(client, true), logger });
-    expect(client.values.has(LEGAL_ENGLISH_CACHE_KEY)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.legalEnglishAll)).toBe(false);
 
     client.mode = 'fail';
     await expect(
@@ -118,7 +118,7 @@ describe('GET /api/legal-english route (unit)', () => {
   it('slices terms by size while keeping collocations and returns 422 on invalid query params', async () => {
     const client = new FakeRedisClient();
     client.values.set(
-      LEGAL_ENGLISH_CACHE_KEY,
+      CACHE_KEYS.legalEnglishAll,
       JSON.stringify({ terms: [sampleTerm, sampleSecondTerm], collocations: [sampleCollocation] }),
     );
 

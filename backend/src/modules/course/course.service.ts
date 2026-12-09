@@ -1,11 +1,10 @@
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_TTL, courseLecturesCacheKey } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
 import {
   CACHE_OP_TIMEOUT_MS,
   COURSE_S2_PASS_PERCENT,
   COURSE_S3_PASS_PERCENT,
-  LECTURES_CACHE_PREFIX,
-  LECTURES_CACHE_TTL_SECONDS,
 } from '../../core/config/constants.js';
 import type { CourseProgress } from '../../core/db/schema/activity.js';
 import type { RootDatabase } from '../../core/db/tx.js';
@@ -46,10 +45,6 @@ export type CourseService = {
   markRead: (userId: string, topicId: string) => Promise<MarkCourseReadResponse>;
   invalidateLecturesCache: (topicId: string) => Promise<void>;
 };
-
-export function lecturesCacheKey(topicId: string): string {
-  return `${LECTURES_CACHE_PREFIX}${topicId}`;
-}
 
 function emptyProgress(): CourseProgressView {
   return {
@@ -92,6 +87,8 @@ export function createCourseService({
   now: getNow = () => new Date(),
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: CourseServiceDeps): CourseService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   return {
     async listCourse(userId) {
       const topicRows = await findAllTopicsOrdered(db);
@@ -122,34 +119,22 @@ export function createCourseService({
     },
 
     async getWorkspace(topicId, userId) {
-      const key = lecturesCacheKey(topicId);
-      let publicContent = await readJsonCache({
-        redis,
-        logger,
-        key,
+      const publicContent = await cache.getOrSet({
+        key: courseLecturesCacheKey(topicId),
+        ttlSeconds: CACHE_TTL.courseLectures,
         schema: cachedTopicLecturesSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => {
+          const topic = await findTopicById(db, topicId);
+          if (!topic) {
+            throw new AppError('NOT_FOUND', 'Topic not found');
+          }
+          const lectureRows = await findLecturesByTopicId(db, topic.id);
+          return {
+            topic,
+            lectures: lectureRows,
+          };
+        },
       });
-
-      if (!publicContent) {
-        const topic = await findTopicById(db, topicId);
-        if (!topic) {
-          throw new AppError('NOT_FOUND', 'Topic not found');
-        }
-        const lectureRows = await findLecturesByTopicId(db, topic.id);
-        publicContent = {
-          topic,
-          lectures: lectureRows,
-        };
-        await writeJsonCache({
-          redis,
-          logger,
-          key,
-          value: publicContent,
-          ttlSeconds: LECTURES_CACHE_TTL_SECONDS,
-          timeoutMs: cacheTimeoutMs,
-        });
-      }
 
       let progress = emptyProgress();
       let certificateCode: string | null = null;
@@ -181,12 +166,7 @@ export function createCourseService({
     },
 
     async invalidateLecturesCache(topicId) {
-      await invalidateCache({
-        redis,
-        logger,
-        key: lecturesCacheKey(topicId),
-        timeoutMs: cacheTimeoutMs,
-      });
+      await cache.invalidateKey(courseLecturesCacheKey(topicId));
     },
   };
 }

@@ -8,13 +8,13 @@ import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import type { AuthUser } from '../../core/auth/active-user.js';
 import { signAccessToken } from '../../core/auth/tokens.js';
+import { CACHE_TTL, courseLecturesCacheKey } from '../../core/cache/keys.js';
 import {
   ACCESS_COOKIE_NAME,
   COURSE_S2_QUESTION_COUNT,
   COURSE_S3_MINUTES,
   COURSE_S3_QUESTION_COUNT,
   DEV_JWT_ACCESS_SECRET,
-  LECTURES_CACHE_TTL_SECONDS,
 } from '../../core/config/constants.js';
 import { users } from '../../core/db/schema/accounts.js';
 import { courseProgress, userQuestionState } from '../../core/db/schema/activity.js';
@@ -23,7 +23,7 @@ import type { RootDatabase, Tx } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
 import { createCourseS2Policy, createCourseS3Policy } from './course.policies.js';
 import { courseWorkspaceResponseSchema } from './course.schema.js';
-import { createCourseService, lecturesCacheKey } from './course.service.js';
+import { createCourseService } from './course.service.js';
 
 function makeAuthUser(overrides: Partial<AuthUser> = {}): AuthUser {
   return {
@@ -168,7 +168,7 @@ describe('course service & caching (unit)', () => {
       },
     ];
     const client = new FakeRedisClient();
-    const key = lecturesCacheKey('konstitutsiya');
+    const key = courseLecturesCacheKey('konstitutsiya');
     client.values.set(key, JSON.stringify({ topic, lectures }));
 
     const userId = randomUUID();
@@ -234,8 +234,8 @@ describe('course service & caching (unit)', () => {
     const res = await service.getWorkspace('mehnat', null);
     expect(res.lectures).toEqual(lectures);
 
-    const key = lecturesCacheKey('mehnat');
-    expect(client.ttlExArgs.get(key)).toBe(LECTURES_CACHE_TTL_SECONDS);
+    const key = courseLecturesCacheKey('mehnat');
+    expect(client.ttlExArgs.get(key)).toBe(CACHE_TTL.courseLectures);
     const cachedObj = JSON.parse(client.values.get(key) ?? '{}') as Record<string, unknown>;
     expect(Object.keys(cachedObj).sort()).toEqual(['lectures', 'topic']);
     expect(cachedObj).not.toHaveProperty('progress');
@@ -271,7 +271,7 @@ describe('course service & caching (unit)', () => {
     expect((await service.getWorkspace('fuqarolik', null)).topic).toEqual(topic);
 
     client.mode = 'ok';
-    client.values.set(lecturesCacheKey('fuqarolik'), JSON.stringify({ broken: true }));
+    client.values.set(courseLecturesCacheKey('fuqarolik'), JSON.stringify({ broken: true }));
     expect((await service.getWorkspace('fuqarolik', null)).topic).toEqual(topic);
     expect(lines.some((line) => line.level === LEVEL.warn)).toBe(true);
 

@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { auditCount, buildAdminRig, ORIGIN } from '../../../tests/helpers/admin-content-rig.js';
 import { insertTopic } from '../../../tests/helpers/db-fixtures.js';
 import { useTestDb } from '../../../tests/setup/db.js';
+import { CACHE_KEYS, questionIdsCacheKey } from '../../core/cache/keys.js';
 import { LEGAL_EN_TOPIC_ID } from '../../core/config/constants.js';
 import { legalTerms, questions } from '../../core/db/schema/content.js';
 
@@ -38,11 +39,16 @@ describe('admin legal terms (postgres)', () => {
     const send = (method: 'post' | 'patch' | 'delete', url: string, body?: object) =>
       request(r.app)[method](url).set('Cookie', r.adminCookie).set('Origin', ORIGIN).send(body);
 
+    r.redis.values.set(CACHE_KEYS.legalEnglishAll, '{}');
+    r.redis.values.set(questionIdsCacheKey('all', 'legal_en'), '[]');
+
     const created = await send('post', PATH, term("Statute of Limitation's", 'Muddat'));
     expect(created.status).toBe(201);
     const item = (created.body as { item: { id: string; example: null } }).item;
     expect(item.id).toBe('statute-of-limitations');
     expect(item.example).toBeNull();
+    expect(r.redis.values.has(CACHE_KEYS.legalEnglishAll)).toBe(false);
+    expect(r.redis.values.has(questionIdsCacheKey('all', 'legal_en'))).toBe(false);
     expect(r.revalidator.revalidateTags).toHaveBeenLastCalledWith(['legal-english']);
 
     const synced = await t.db

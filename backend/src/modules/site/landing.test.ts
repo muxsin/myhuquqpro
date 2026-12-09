@@ -5,12 +5,8 @@ import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import {
-  LANDING_CACHE_PREFIX,
-  LANDING_CACHE_TTL_SECONDS,
-  LANDING_LIST_CACHE_KEY,
-  LANDING_SLUG_MAX,
-} from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_PREFIXES, CACHE_TTL } from '../../core/cache/keys.js';
+import { LANDING_SLUG_MAX } from '../../core/config/constants.js';
 import { LANDING_SLUGS } from '../../core/config/site.js';
 import type { LandingSlug } from '../../core/config/site.js';
 import type { RootDatabase } from '../../core/db/tx.js';
@@ -60,7 +56,7 @@ describe('landing service (unit)', () => {
     const slug = LANDING_SLUGS[0];
     const client = new FakeRedisClient();
     const cached = { item: toLandingPageDto(makeLandingRow(slug)) };
-    client.values.set(`${LANDING_CACHE_PREFIX}${slug}`, JSON.stringify(cached));
+    client.values.set(`${CACHE_PREFIXES.landing}${slug}`, JSON.stringify(cached));
 
     const db = makeLandingDb([]);
     const { logger } = captureLogger();
@@ -73,7 +69,7 @@ describe('landing service (unit)', () => {
     const result = await service.getBySlug(slug);
     expect(result).toEqual(cached);
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${LANDING_CACHE_PREFIX}${slug}`]);
+    expect(client.calls).toEqual([`get:${CACHE_PREFIXES.landing}${slug}`]);
   });
 
   it('populates Redis cache on miss with 3600s TTL and invalidates both slug and list caches', async () => {
@@ -89,12 +85,12 @@ describe('landing service (unit)', () => {
     expect(publicLandingResponseSchema.parse(result)).toEqual({
       item: toLandingPageDto(row),
     });
-    expect(client.ttlExArgs.get(`${LANDING_CACHE_PREFIX}${slug}`)).toBe(LANDING_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(`${CACHE_PREFIXES.landing}${slug}`)).toBe(CACHE_TTL.landing);
 
-    client.values.set(LANDING_LIST_CACHE_KEY, JSON.stringify({ items: [toLandingPageDto(row)] }));
+    client.values.set(CACHE_KEYS.landingList, JSON.stringify({ items: [toLandingPageDto(row)] }));
     await invalidateLandingCache({ redis, logger, slug });
-    expect(client.values.has(`${LANDING_CACHE_PREFIX}${slug}`)).toBe(false);
-    expect(client.values.has(LANDING_LIST_CACHE_KEY)).toBe(false);
+    expect(client.values.has(`${CACHE_PREFIXES.landing}${slug}`)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.landingList)).toBe(false);
   });
 
   it('falls back to Postgres when Redis hangs, fails, or holds corrupt JSON', async () => {
@@ -118,7 +114,7 @@ describe('landing service (unit)', () => {
     await expect(service.getBySlug(slug)).resolves.toEqual(expected);
 
     client.mode = 'ok';
-    client.values.set(`${LANDING_CACHE_PREFIX}${slug}`, JSON.stringify({ item: 'bad' }));
+    client.values.set(`${CACHE_PREFIXES.landing}${slug}`, JSON.stringify({ item: 'bad' }));
     await expect(service.getBySlug(slug)).resolves.toEqual(expected);
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
   });
@@ -155,7 +151,7 @@ describe('landing service (unit)', () => {
     expect(publicLandingListResponseSchema.parse(result).items.map((i) => i.slug)).toEqual([
       ...LANDING_SLUGS,
     ]);
-    expect(client.ttlExArgs.get(LANDING_LIST_CACHE_KEY)).toBe(LANDING_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(CACHE_KEYS.landingList)).toBe(CACHE_TTL.landing);
 
     const hit = await service.list();
     expect(hit).toEqual(result);
@@ -196,7 +192,7 @@ describe('GET /api/landing routes (unit)', () => {
     const row = makeLandingRow(slug);
     const cached = { item: toLandingPageDto(row) };
     const client = new FakeRedisClient();
-    client.values.set(`${LANDING_CACHE_PREFIX}${slug}`, JSON.stringify(cached));
+    client.values.set(`${CACHE_PREFIXES.landing}${slug}`, JSON.stringify(cached));
 
     const db = makeLandingDb([row]);
     const { app } = buildTestApp({

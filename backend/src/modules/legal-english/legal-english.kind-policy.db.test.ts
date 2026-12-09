@@ -7,11 +7,11 @@ import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
 import { signAccessToken } from '../../core/auth/tokens.js';
+import { CACHE_KEYS, CACHE_TTL, questionIdsCacheKey } from '../../core/cache/keys.js';
 import {
   ACCESS_COOKIE_NAME,
   DEV_JWT_ACCESS_SECRET,
   GUEST_COOKIE_NAME,
-  LEADERBOARD_TOP_CACHE_KEY,
   LEGAL_EN_QUESTION_COUNT,
   LEGAL_EN_QUESTION_PREFIX,
   LEGAL_EN_TOPIC_ID,
@@ -228,7 +228,7 @@ describe('legal_en attempt policy (postgres)', () => {
     );
 
     const redisClient = new FakeRedisClient();
-    redisClient.values.set(LEADERBOARD_TOP_CACHE_KEY, JSON.stringify({ entries: [] }));
+    redisClient.values.set(CACHE_KEYS.leaderboardTop10, JSON.stringify({ entries: [] }));
     const { app } = buildTestApp({
       db: t.handle,
       redis: fakeRedisHandle(redisClient, true),
@@ -275,7 +275,7 @@ describe('legal_en attempt policy (postgres)', () => {
     expect(viewB.coinsAwarded).toBe(170);
     expect(viewB.xpAwarded).toBe(170);
 
-    expect(redisClient.values.has(LEADERBOARD_TOP_CACHE_KEY)).toBe(false);
+    expect(redisClient.values.has(CACHE_KEYS.leaderboardTop10)).toBe(false);
 
     const [updatedUser] = await t.db.select().from(users).where(eq(users.id, userWithBest.id));
     expect(updatedUser!.coins).toBe(270);
@@ -462,5 +462,31 @@ describe('legal_en attempt policy (postgres)', () => {
       .where(eq(questions.bank, 'legal_en'))
       .orderBy(asc(questions.id));
     expect(storedLegalEn).toHaveLength(20);
+  });
+
+  it('caches legal_en question pool ({ id, type }[] only) in Redis and falls back when Redis fails', async () => {
+    await seedLegalEnglishPool(18);
+    const redisClient = new FakeRedisClient();
+    const { app } = buildTestApp({
+      db: t.handle,
+      redis: fakeRedisHandle(redisClient, true),
+    });
+
+    const first = await request(app).post('/api/attempts').send({ kind: 'legal_en' });
+    expect(first.status).toBe(201);
+    expect(attemptViewSchema.parse(first.body).items).toHaveLength(LEGAL_EN_QUESTION_COUNT);
+
+    const lePoolKey = questionIdsCacheKey('all', 'legal_en');
+    expect(redisClient.ttlExArgs.get(lePoolKey)).toBe(CACHE_TTL.questionIds);
+    const cachedLe = JSON.parse(redisClient.values.get(lePoolKey)!) as Record<string, unknown>[];
+    expect(cachedLe).toHaveLength(18);
+    for (const entry of cachedLe) {
+      expect(Object.keys(entry).sort()).toEqual(['id', 'type']);
+    }
+
+    redisClient.mode = 'fail';
+    const fallback = await request(app).post('/api/attempts').send({ kind: 'legal_en' });
+    expect(fallback.status).toBe(201);
+    expect(attemptViewSchema.parse(fallback.body).items).toHaveLength(LEGAL_EN_QUESTION_COUNT);
   });
 });

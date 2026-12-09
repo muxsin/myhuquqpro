@@ -4,7 +4,7 @@ import { insertTopic } from '../../../tests/helpers/db-fixtures.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { TOPICS_CACHE_KEY, TOPICS_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { questions } from '../../core/db/schema/content.js';
 import { topicsResponseSchema } from './topics.schema.js';
 
@@ -139,7 +139,7 @@ describe('GET /api/topics (postgres)', () => {
         practiceCount: 0,
       },
     ]);
-    expect(redisClient.ttlExArgs.get(TOPICS_CACHE_KEY)).toBe(TOPICS_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(CACHE_KEYS.topicsList)).toBe(CACHE_TTL.topicsList);
 
     redisClient.mode = 'fail';
     const fallbackRes = await request(app).get('/api/topics');

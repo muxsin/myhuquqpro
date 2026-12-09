@@ -1,10 +1,7 @@
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  SHOP_CACHE_KEY,
-  SHOP_CACHE_TTL_SECONDS,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { Logger } from '../../core/logger/logger.js';
 import { findActiveShopItems } from './shop.repository.js';
@@ -33,12 +30,8 @@ export async function invalidateShopCache({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateShopCacheDeps): Promise<void> {
-  await invalidateCache({
-    redis,
-    logger,
-    key: SHOP_CACHE_KEY,
-    timeoutMs: cacheTimeoutMs,
-  });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await cache.invalidateKey(CACHE_KEYS.shopList);
 }
 
 export function createShopService({
@@ -47,30 +40,16 @@ export function createShopService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: ShopServiceDeps): ShopService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   return {
     async listItems(): Promise<ShopResponse> {
-      const cached = await readJsonCache({
-        redis,
-        logger,
-        key: SHOP_CACHE_KEY,
+      return cache.getOrSet({
+        key: CACHE_KEYS.shopList,
+        ttlSeconds: CACHE_TTL.shopList,
         schema: shopResponseSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => ({ items: await findActiveShopItems(db) }),
       });
-      if (cached) return cached;
-
-      const rows = await findActiveShopItems(db);
-      const response: ShopResponse = { items: rows };
-
-      await writeJsonCache({
-        redis,
-        logger,
-        key: SHOP_CACHE_KEY,
-        value: response,
-        ttlSeconds: SHOP_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
-      });
-
-      return response;
     },
   };
 }

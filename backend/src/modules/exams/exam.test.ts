@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import type { AuthUser } from '../../core/auth/active-user.js';
-import { EXAM_MINUTES, EXAM_POOL_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_TTL } from '../../core/cache/keys.js';
+import { EXAM_MINUTES } from '../../core/config/constants.js';
 import { userQuestionState } from '../../core/db/schema/activity.js';
 import { questions, scenarioSets } from '../../core/db/schema/content.js';
 import type { RootDatabase, Tx } from '../../core/db/tx.js';
@@ -222,7 +223,7 @@ describe('exam module (unit)', () => {
 
     for (const key of examPoolCacheKeys()) {
       expect(redisClient.values.has(key)).toBe(true);
-      expect(redisClient.ttlExArgs.get(key)).toBe(EXAM_POOL_CACHE_TTL_SECONDS);
+      expect(redisClient.ttlExArgs.get(key)).toBe(CACHE_TTL.examPool);
     }
 
     await service.invalidatePools();

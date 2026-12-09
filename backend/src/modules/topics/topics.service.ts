@@ -1,10 +1,7 @@
-import { readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  TOPICS_CACHE_KEY,
-  TOPICS_CACHE_TTL_SECONDS,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { Logger } from '../../core/logger/logger.js';
 import { findTopicsWithPracticeCount } from './topics.repository.js';
@@ -28,30 +25,16 @@ export function createTopicsService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: TopicsServiceDeps): TopicsService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   return {
     async listTopics(): Promise<TopicsResponse> {
-      const cached = await readJsonCache({
-        redis,
-        logger,
-        key: TOPICS_CACHE_KEY,
+      return cache.getOrSet({
+        key: CACHE_KEYS.topicsList,
+        ttlSeconds: CACHE_TTL.topicsList,
         schema: topicsResponseSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => ({ topics: await findTopicsWithPracticeCount(db) }),
       });
-      if (cached) return cached;
-
-      const rows = await findTopicsWithPracticeCount(db);
-      const response: TopicsResponse = { topics: rows };
-
-      await writeJsonCache({
-        redis,
-        logger,
-        key: TOPICS_CACHE_KEY,
-        value: response,
-        ttlSeconds: TOPICS_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
-      });
-
-      return response;
     },
   };
 }

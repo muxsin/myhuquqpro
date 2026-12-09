@@ -127,10 +127,6 @@ export const ATTEMPT_CREATE_RATE_LIMIT = 20;
 export const ATTEMPT_ANSWER_RATE_LIMIT = 60;
 
 export const LEADERBOARD_TOP_LIMIT = 10;
-export const LEADERBOARD_TOP_CACHE_KEY = 'mhp:progress:leaderboard:top10';
-export const LEADERBOARD_CACHE_TTL_SECONDS = 30;
-export const TOPICS_CACHE_KEY = 'mhp:topics:list';
-export const TOPICS_CACHE_TTL_SECONDS = 3_600;
 export const RESULTS_PAGE_SIZE = 20;
 export const NOTEBOOK_PAGE_SIZE_DEFAULT = 50;
 export const NOTEBOOK_PAGE_SIZE_MAX = 50;
@@ -142,8 +138,6 @@ export const EXAM_Y1 = 32;
 export const EXAM_Y2_SETS = 1;
 export const EXAM_OPEN = 10;
 export const EXAM_MINUTES = 90;
-export const EXAM_POOL_CACHE_PREFIX = 'mhp:exams:pool:';
-export const EXAM_POOL_CACHE_TTL_SECONDS = 3_600;
 export const EXAM_POOL_PARTS = ['y1', 'y2', 'open'] as const;
 export type ExamPoolPart = (typeof EXAM_POOL_PARTS)[number];
 
@@ -155,8 +149,6 @@ export const COURSE_S3_PASS_PERCENT = 90;
 export const CERTIFICATE_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const CERTIFICATE_CODE_RE = /^MHP-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
 export const CERTIFICATE_VERIFY_RATE_LIMIT = 30;
-export const LECTURES_CACHE_PREFIX = 'mhp:course:lectures:';
-export const LECTURES_CACHE_TTL_SECONDS = 3_600;
 
 export const MS_PER_DAY = 86_400_000;
 
@@ -174,22 +166,12 @@ export const PRO_REDEEM_RATE_LIMIT = 5;
 export const PRO_REDEEM_RATE_WINDOW_MS = 15 * 60_000;
 export const PRO_BUY_RATE_LIMIT = 10;
 
-export const SHOP_CACHE_KEY = 'mhp:shop:list';
-export const SHOP_CACHE_TTL_SECONDS = 3_600;
-
 export const REVALIDATE_TIMEOUT_MS = 2_000;
 export const REVALIDATE_MAX_RETRIES = 1;
 export const REVALIDATE_RETRY_DELAY_MS = 200;
 export const REVALIDATE_SECRET_HEADER = 'x-revalidate-secret';
 export const REVALIDATE_SECRET_MIN_LENGTH = 16;
 
-export const CONTENT_CACHE_TTL_SECONDS = 600;
-export const VIDEOS_CACHE_KEY = 'mhp:videos:all';
-export const LECTURES_ALL_CACHE_KEY = 'mhp:lectures:all';
-export const CHEATSHEET_CACHE_KEY = 'mhp:cheatsheet:all';
-export const LAWS_CACHE_KEY = 'mhp:laws:all';
-export const LEGAL_ENGLISH_CACHE_KEY = 'mhp:legal-english:all';
-export const CONSULTING_CACHE_KEY = 'mhp:consulting:all';
 export const CONTENT_LIST_SIZE_MAX = 50;
 
 export const LEGAL_EN_QUESTION_COUNT = 15;
@@ -199,8 +181,6 @@ export const LEGAL_EN_QUESTION_PREFIX = 'le_';
 export const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
 
 export const SEARCH_RATE_LIMIT = 30;
-export const SEARCH_CACHE_PREFIX = 'mhp:search:';
-export const SEARCH_CACHE_TTL_SECONDS = 60;
 export const SEARCH_QUERY_MIN = 2;
 export const SEARCH_QUERY_MAX = 100;
 export const SEARCH_LIMITS = {
@@ -211,11 +191,5 @@ export const SEARCH_LIMITS = {
   terms: 4,
 } as const;
 
-export const TICKER_CACHE_KEY = 'mhp:site:ticker';
-export const TICKER_CACHE_TTL_SECONDS = 300;
-
-export const LANDING_CACHE_PREFIX = 'mhp:site:landing:';
-export const LANDING_LIST_CACHE_KEY = 'mhp:site:landing:list';
-export const LANDING_CACHE_TTL_SECONDS = 3_600;
 export const LANDING_SLUG_MAX = 80;
 export const LANDING_SLUG_RE = /^[a-z0-9-]+$/;

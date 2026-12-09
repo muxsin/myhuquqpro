@@ -4,7 +4,7 @@ import { captureLogger, LEVEL } from '../../../tests/helpers/capture-logger.js';
 import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import { SHOP_CACHE_KEY, SHOP_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { shopResponseSchema } from './shop.schema.js';
 import { createShopService, invalidateShopCache } from './shop.service.js';
@@ -30,7 +30,7 @@ describe('shop service (unit)', () => {
   it('returns cached shop items on Redis hit without querying Postgres', async () => {
     const client = new FakeRedisClient();
     const cached = { items: [sampleItem] };
-    client.values.set(SHOP_CACHE_KEY, JSON.stringify(cached));
+    client.values.set(CACHE_KEYS.shopList, JSON.stringify(cached));
 
     const db = makeShopDb([]);
     const { logger } = captureLogger();
@@ -43,7 +43,7 @@ describe('shop service (unit)', () => {
     const result = await service.listItems();
     expect(result).toEqual(cached);
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${SHOP_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.shopList}`]);
   });
 
   it('populates Redis cache on miss with 3600s TTL', async () => {
@@ -58,8 +58,8 @@ describe('shop service (unit)', () => {
 
     const result = await service.listItems();
     expect(result).toEqual({ items: [sampleItem] });
-    expect(client.ttlExArgs.get(SHOP_CACHE_KEY)).toBe(SHOP_CACHE_TTL_SECONDS);
-    expect(client.values.get(SHOP_CACHE_KEY)).toBe(JSON.stringify({ items: [sampleItem] }));
+    expect(client.ttlExArgs.get(CACHE_KEYS.shopList)).toBe(CACHE_TTL.shopList);
+    expect(client.values.get(CACHE_KEYS.shopList)).toBe(JSON.stringify({ items: [sampleItem] }));
   });
 
   it('falls back to Postgres when Redis hangs, fails, or holds corrupt JSON', async () => {
@@ -82,7 +82,7 @@ describe('shop service (unit)', () => {
     expect(second).toEqual({ items: [sampleItem] });
 
     client.mode = 'ok';
-    client.values.set(SHOP_CACHE_KEY, JSON.stringify({ items: [{ bad: true }] }));
+    client.values.set(CACHE_KEYS.shopList, JSON.stringify({ items: [{ bad: true }] }));
     const third = await service.listItems();
     expect(third).toEqual({ items: [sampleItem] });
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
@@ -90,15 +90,15 @@ describe('shop service (unit)', () => {
 
   it('invalidates shop cache key and logs warning without throwing when Redis fails or hangs', async () => {
     const client = new FakeRedisClient();
-    client.values.set(SHOP_CACHE_KEY, JSON.stringify({ items: [sampleItem] }));
+    client.values.set(CACHE_KEYS.shopList, JSON.stringify({ items: [sampleItem] }));
     const { logger, lines } = captureLogger();
 
     await invalidateShopCache({
       redis: fakeRedisHandle(client, true),
       logger,
     });
-    expect(client.values.has(SHOP_CACHE_KEY)).toBe(false);
-    expect(client.calls).toEqual([`unlink:${SHOP_CACHE_KEY}`]);
+    expect(client.values.has(CACHE_KEYS.shopList)).toBe(false);
+    expect(client.calls).toEqual([`unlink:${CACHE_KEYS.shopList}`]);
 
     client.mode = 'fail';
     await expect(
@@ -124,7 +124,7 @@ describe('shop service (unit)', () => {
 describe('GET /api/shop route (unit)', () => {
   it('returns validated shop payload', async () => {
     const client = new FakeRedisClient();
-    client.values.set(SHOP_CACHE_KEY, JSON.stringify({ items: [sampleItem] }));
+    client.values.set(CACHE_KEYS.shopList, JSON.stringify({ items: [sampleItem] }));
     const { app } = buildTestApp({
       redis: fakeRedisHandle(client, true),
       db: { ...fakeDb(), db: makeShopDb([]) },

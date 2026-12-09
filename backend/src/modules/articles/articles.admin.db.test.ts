@@ -7,10 +7,7 @@ import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
 import { signAccessToken } from '../../core/auth/tokens.js';
-import {
-  ARTICLE_LIST_CACHE_PREFIX,
-  ARTICLE_SLUG_CACHE_PREFIX,
-} from '../../core/config/articles.js';
+import { CACHE_PREFIXES } from '../../core/cache/keys.js';
 import {
   ACCESS_COOKIE_NAME,
   DEFAULT_APP_URL,
@@ -51,8 +48,8 @@ describe('admin article endpoints (postgres)', () => {
       now: () => currentTime,
     });
 
-    redisClient.values.set(`${ARTICLE_LIST_CACHE_PREFIX}uz:all:1:20`, '{}');
-    redisClient.values.set(`${ARTICLE_SLUG_CACHE_PREFIX}uz:draft-slug`, '{}');
+    redisClient.values.set(`${CACHE_PREFIXES.articlesList}uz:all:1:20`, '{}');
+    redisClient.values.set(`${CACHE_PREFIXES.articlesSlug}uz:draft-slug`, '{}');
 
     const createRes = await request(app)
       .post('/api/admin/articles')
@@ -154,7 +151,7 @@ describe('admin article endpoints (postgres)', () => {
     ]);
 
     // Publish
-    redisClient.values.set(`${ARTICLE_LIST_CACHE_PREFIX}uz:all:1:20`, '{}');
+    redisClient.values.set(`${CACHE_PREFIXES.articlesList}uz:all:1:20`, '{}');
     currentTime = new Date('2026-04-02T09:00:00.000Z');
     const publishRes = await request(app)
       .post(`/api/admin/articles/${created.id}/publish`)

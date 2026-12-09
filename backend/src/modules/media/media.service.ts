@@ -1,11 +1,7 @@
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  CONTENT_CACHE_TTL_SECONDS,
-  LECTURES_ALL_CACHE_KEY,
-  VIDEOS_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
 import type { Logger } from '../../core/logger/logger.js';
@@ -45,12 +41,8 @@ export async function invalidateVideosCache({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateMediaCacheDeps): Promise<void> {
-  await invalidateCache({
-    redis,
-    logger,
-    key: VIDEOS_CACHE_KEY,
-    timeoutMs: cacheTimeoutMs,
-  });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await cache.invalidateKey(CACHE_KEYS.videosAll);
 }
 
 export async function invalidateLecturesCache({
@@ -58,12 +50,8 @@ export async function invalidateLecturesCache({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateMediaCacheDeps): Promise<void> {
-  await invalidateCache({
-    redis,
-    logger,
-    key: LECTURES_ALL_CACHE_KEY,
-    timeoutMs: cacheTimeoutMs,
-  });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await cache.invalidateKey(CACHE_KEYS.lecturesAll);
 }
 
 export function createMediaService({
@@ -72,64 +60,37 @@ export function createMediaService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: MediaServiceDeps): MediaService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   async function loadAllVideos(): Promise<VideosResponse> {
-    const cached = await readJsonCache({
-      redis,
-      logger,
-      key: VIDEOS_CACHE_KEY,
+    return cache.getOrSet({
+      key: CACHE_KEYS.videosAll,
+      ttlSeconds: CACHE_TTL.content,
       schema: videosResponseSchema,
-      timeoutMs: cacheTimeoutMs,
+      fn: async () => {
+        const rows = await findActiveVideos(db);
+        return {
+          items: rows.map((row) => ({
+            id: row.id,
+            title: row.title,
+            topicId: row.topicId,
+            topicName: row.topicName,
+            youtubeId: row.youtubeId,
+            position: row.position,
+            createdAt: row.createdAt.toISOString(),
+          })),
+        };
+      },
     });
-    if (cached) return cached;
-
-    const rows = await findActiveVideos(db);
-    const response: VideosResponse = {
-      items: rows.map((row) => ({
-        id: row.id,
-        title: row.title,
-        topicId: row.topicId,
-        topicName: row.topicName,
-        youtubeId: row.youtubeId,
-        position: row.position,
-        createdAt: row.createdAt.toISOString(),
-      })),
-    };
-
-    await writeJsonCache({
-      redis,
-      logger,
-      key: VIDEOS_CACHE_KEY,
-      value: response,
-      ttlSeconds: CONTENT_CACHE_TTL_SECONDS,
-      timeoutMs: cacheTimeoutMs,
-    });
-
-    return response;
   }
 
   async function loadAllLectures(): Promise<LecturesResponse> {
-    const cached = await readJsonCache({
-      redis,
-      logger,
-      key: LECTURES_ALL_CACHE_KEY,
+    return cache.getOrSet({
+      key: CACHE_KEYS.lecturesAll,
+      ttlSeconds: CACHE_TTL.content,
       schema: lecturesResponseSchema,
-      timeoutMs: cacheTimeoutMs,
+      fn: async () => ({ items: await findAllLecturesGroupedByTopic(db) }),
     });
-    if (cached) return cached;
-
-    const groups = await findAllLecturesGroupedByTopic(db);
-    const response: LecturesResponse = { items: groups };
-
-    await writeJsonCache({
-      redis,
-      logger,
-      key: LECTURES_ALL_CACHE_KEY,
-      value: response,
-      ttlSeconds: CONTENT_CACHE_TTL_SECONDS,
-      timeoutMs: cacheTimeoutMs,
-    });
-
-    return response;
   }
 
   return {

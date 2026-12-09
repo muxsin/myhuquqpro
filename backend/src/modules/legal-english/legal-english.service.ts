@@ -1,10 +1,7 @@
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  CONTENT_CACHE_TTL_SECONDS,
-  LEGAL_ENGLISH_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import type { Logger } from '../../core/logger/logger.js';
 import { findAllCollocations, findAllLegalTerms } from './legal-english.repository.js';
@@ -33,12 +30,8 @@ export async function invalidateLegalEnglishCache({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateLegalEnglishCacheDeps): Promise<void> {
-  await invalidateCache({
-    redis,
-    logger,
-    key: LEGAL_ENGLISH_CACHE_KEY,
-    timeoutMs: cacheTimeoutMs,
-  });
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await cache.invalidateKey(CACHE_KEYS.legalEnglishAll);
 }
 
 export function createLegalEnglishService({
@@ -47,32 +40,21 @@ export function createLegalEnglishService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: LegalEnglishServiceDeps): LegalEnglishService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   async function loadAll(): Promise<LegalEnglishResponse> {
-    const cached = await readJsonCache({
-      redis,
-      logger,
-      key: LEGAL_ENGLISH_CACHE_KEY,
+    return cache.getOrSet({
+      key: CACHE_KEYS.legalEnglishAll,
+      ttlSeconds: CACHE_TTL.content,
       schema: legalEnglishResponseSchema,
-      timeoutMs: cacheTimeoutMs,
+      fn: async () => {
+        const [terms, collocations] = await Promise.all([
+          findAllLegalTerms(db),
+          findAllCollocations(db),
+        ]);
+        return { terms, collocations };
+      },
     });
-    if (cached) return cached;
-
-    const [terms, collocations] = await Promise.all([
-      findAllLegalTerms(db),
-      findAllCollocations(db),
-    ]);
-    const response: LegalEnglishResponse = { terms, collocations };
-
-    await writeJsonCache({
-      redis,
-      logger,
-      key: LEGAL_ENGLISH_CACHE_KEY,
-      value: response,
-      ttlSeconds: CONTENT_CACHE_TTL_SECONDS,
-      timeoutMs: cacheTimeoutMs,
-    });
-
-    return response;
   }
 
   return {

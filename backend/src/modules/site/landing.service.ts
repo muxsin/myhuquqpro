@@ -1,11 +1,7 @@
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS, CACHE_TTL, landingCacheKey } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  LANDING_CACHE_PREFIX,
-  LANDING_CACHE_TTL_SECONDS,
-  LANDING_LIST_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS } from '../../core/config/constants.js';
 import { LANDING_SLUGS } from '../../core/config/site.js';
 import type { LandingSlug } from '../../core/config/site.js';
 import type { RootDatabase } from '../../core/db/tx.js';
@@ -48,10 +44,6 @@ function isLandingSlug(slug: string): slug is LandingSlug {
   return (LANDING_SLUGS as readonly string[]).includes(slug);
 }
 
-function landingCacheKey(slug: string): string {
-  return `${LANDING_CACHE_PREFIX}${slug}`;
-}
-
 export function toLandingPageDto(row: LandingRow): LandingPageDto {
   return {
     slug: landingSlugSchema.parse(row.slug),
@@ -72,19 +64,10 @@ export async function invalidateLandingCache({
   slug,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: InvalidateLandingCacheDeps): Promise<void> {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
   await Promise.all([
-    invalidateCache({
-      redis,
-      logger,
-      key: landingCacheKey(slug),
-      timeoutMs: cacheTimeoutMs,
-    }),
-    invalidateCache({
-      redis,
-      logger,
-      key: LANDING_LIST_CACHE_KEY,
-      timeoutMs: cacheTimeoutMs,
-    }),
+    cache.invalidateKey(landingCacheKey(slug)),
+    cache.invalidateKey(CACHE_KEYS.landingList),
   ]);
 }
 
@@ -94,37 +77,24 @@ export function createLandingService({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: LandingServiceDeps): LandingService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   return {
     async list(): Promise<PublicLandingListResponse> {
-      const cached = await readJsonCache({
-        redis,
-        logger,
-        key: LANDING_LIST_CACHE_KEY,
+      return cache.getOrSet({
+        key: CACHE_KEYS.landingList,
+        ttlSeconds: CACHE_TTL.landing,
         schema: publicLandingListResponseSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => {
+          const rows = await findLandingPages(db);
+          const sorted = [...rows].sort(
+            (a, b) =>
+              LANDING_SLUGS.indexOf(a.slug as LandingSlug) -
+              LANDING_SLUGS.indexOf(b.slug as LandingSlug),
+          );
+          return { items: sorted.map(toLandingPageDto) };
+        },
       });
-      if (cached) return cached;
-
-      const rows = await findLandingPages(db);
-      const sorted = [...rows].sort(
-        (a, b) =>
-          LANDING_SLUGS.indexOf(a.slug as LandingSlug) -
-          LANDING_SLUGS.indexOf(b.slug as LandingSlug),
-      );
-      const response: PublicLandingListResponse = {
-        items: sorted.map(toLandingPageDto),
-      };
-
-      await writeJsonCache({
-        redis,
-        logger,
-        key: LANDING_LIST_CACHE_KEY,
-        value: response,
-        ttlSeconds: LANDING_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
-      });
-
-      return response;
     },
 
     async getBySlug(slug: string): Promise<PublicLandingResponse> {
@@ -132,35 +102,18 @@ export function createLandingService({
         throw new AppError('NOT_FOUND', 'Landing page not found');
       }
 
-      const key = landingCacheKey(slug);
-      const cached = await readJsonCache({
-        redis,
-        logger,
-        key,
+      return cache.getOrSet({
+        key: landingCacheKey(slug),
+        ttlSeconds: CACHE_TTL.landing,
         schema: publicLandingResponseSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => {
+          const row = await findLandingPage(db, slug);
+          if (!row) {
+            throw new AppError('NOT_FOUND', 'Landing page not found');
+          }
+          return { item: toLandingPageDto(row) };
+        },
       });
-      if (cached) return cached;
-
-      const row = await findLandingPage(db, slug);
-      if (!row) {
-        throw new AppError('NOT_FOUND', 'Landing page not found');
-      }
-
-      const response: PublicLandingResponse = {
-        item: toLandingPageDto(row),
-      };
-
-      await writeJsonCache({
-        redis,
-        logger,
-        key,
-        value: response,
-        ttlSeconds: LANDING_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
-      });
-
-      return response;
     },
   };
 }

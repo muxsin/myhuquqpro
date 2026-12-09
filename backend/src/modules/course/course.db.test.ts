@@ -7,12 +7,12 @@ import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
 import { signAccessToken } from '../../core/auth/tokens.js';
+import { CACHE_TTL, courseLecturesCacheKey, questionIdsCacheKey } from '../../core/cache/keys.js';
 import {
   ACCESS_COOKIE_NAME,
   CERTIFICATE_CODE_RE,
   COURSE_S3_MINUTES,
   DEV_JWT_ACCESS_SECRET,
-  LECTURES_CACHE_TTL_SECONDS,
 } from '../../core/config/constants.js';
 import type { Database } from '../../core/db/client.js';
 import { users } from '../../core/db/schema/accounts.js';
@@ -36,7 +36,6 @@ import {
   courseWorkspaceResponseSchema,
   markCourseReadResponseSchema,
 } from './course.schema.js';
-import { lecturesCacheKey } from './course.service.js';
 
 const t = useTestDb();
 
@@ -244,8 +243,8 @@ describe('course module (postgres)', () => {
       s3Passed: false,
     });
 
-    const cacheKey = lecturesCacheKey(topic.id);
-    expect(redisClient.ttlExArgs.get(cacheKey)).toBe(LECTURES_CACHE_TTL_SECONDS);
+    const cacheKey = courseLecturesCacheKey(topic.id);
+    expect(redisClient.ttlExArgs.get(cacheKey)).toBe(CACHE_TTL.courseLectures);
     const cachedJson = JSON.parse(redisClient.values.get(cacheKey) ?? '{}') as Record<
       string,
       unknown
@@ -692,5 +691,35 @@ describe('course module (postgres)', () => {
       .send({ kind: 'course_s3', retryOf: s3Attempt.id });
     expect(retryAfterEmptyName.status).toBe(409);
     expect(errorBody(retryAfterEmptyName).error.code).toBe('PROFILE_NAME_REQUIRED');
+  });
+
+  it('caches course question pool ({ id, type }[] across practice + cert_y1) in Redis', async () => {
+    const { topic, activePoolIds } = await seedTopicWithLecturesAndQuestions(
+      t.db,
+      'course_pool_cache',
+      { mcqCount: 2, openCount: 1 },
+    );
+    const user = await insertUser(t.db, { name: 'Course Cache User' });
+    const cookie = await makeAccessCookie(user.id);
+    const redisClient = new FakeRedisClient();
+    const { app } = buildTestApp({
+      db: t.handle,
+      redis: fakeRedisHandle(redisClient, true),
+    });
+
+    await request(app).post(`/api/course/${topic.id}/read`).set('Cookie', cookie);
+    const res = await request(app)
+      .post('/api/attempts')
+      .set('Cookie', cookie)
+      .send({ kind: 'course_s2', topicId: topic.id });
+    expect(res.status).toBe(201);
+
+    const poolKey = questionIdsCacheKey(topic.id, 'practice_cert_y1');
+    expect(redisClient.ttlExArgs.get(poolKey)).toBe(CACHE_TTL.questionIds);
+    const cachedPool = JSON.parse(redisClient.values.get(poolKey)!) as Record<string, unknown>[];
+    expect(cachedPool.map((entry) => entry['id'])).toEqual(activePoolIds);
+    for (const entry of cachedPool) {
+      expect(Object.keys(entry).sort()).toEqual(['id', 'type']);
+    }
   });
 });

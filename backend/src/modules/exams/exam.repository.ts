@@ -1,14 +1,9 @@
 import { and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { invalidateCache, readJsonCache, writeJsonCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_TTL, examPoolCacheKey } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import {
-  CACHE_OP_TIMEOUT_MS,
-  EXAM_POOL_CACHE_PREFIX,
-  EXAM_POOL_CACHE_TTL_SECONDS,
-  EXAM_POOL_PARTS,
-} from '../../core/config/constants.js';
-import type { ExamPoolPart } from '../../core/config/constants.js';
+import { CACHE_OP_TIMEOUT_MS, EXAM_POOL_PARTS } from '../../core/config/constants.js';
 import { userQuestionState } from '../../core/db/schema/activity.js';
 import { questions, scenarioSets } from '../../core/db/schema/content.js';
 import type { Executor } from '../../core/db/tx.js';
@@ -44,10 +39,6 @@ export type ExamPoolCacheDeps = {
   logger: Logger;
   cacheTimeoutMs?: number | undefined;
 };
-
-export function examPoolCacheKey(part: ExamPoolPart): string {
-  return `${EXAM_POOL_CACHE_PREFIX}${part}`;
-}
 
 export function examPoolCacheKeys(): readonly string[] {
   return EXAM_POOL_PARTS.map((part) => examPoolCacheKey(part));
@@ -115,66 +106,33 @@ export async function queryExamOpenPool(executor: Executor): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
-async function loadCachedPool<T>(options: {
-  redis: RedisHandle | null;
-  logger: Logger;
-  key: string;
-  schema: z.ZodType<T>;
-  timeoutMs: number;
-  loadFromDb: () => Promise<T>;
-}): Promise<T> {
-  const cached = await readJsonCache({
-    redis: options.redis,
-    logger: options.logger,
-    key: options.key,
-    schema: options.schema,
-    timeoutMs: options.timeoutMs,
-  });
-  if (cached) return cached;
-
-  const fresh = await options.loadFromDb();
-  await writeJsonCache({
-    redis: options.redis,
-    logger: options.logger,
-    key: options.key,
-    value: fresh,
-    ttlSeconds: EXAM_POOL_CACHE_TTL_SECONDS,
-    timeoutMs: options.timeoutMs,
-  });
-  return fresh;
-}
-
 export async function loadExamPools({
   executor,
   redis,
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: ExamPoolReadDeps): Promise<ExamPools> {
-  const y1 = await loadCachedPool({
-    redis,
-    logger,
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
+  const y1 = await cache.getOrSet({
     key: examPoolCacheKey('y1'),
+    ttlSeconds: CACHE_TTL.examPool,
     schema: y1PoolSchema,
-    timeoutMs: cacheTimeoutMs,
-    loadFromDb: () => queryExamY1Pool(executor),
+    fn: () => queryExamY1Pool(executor),
   });
 
-  const y2 = await loadCachedPool({
-    redis,
-    logger,
+  const y2 = await cache.getOrSet({
     key: examPoolCacheKey('y2'),
+    ttlSeconds: CACHE_TTL.examPool,
     schema: y2PoolSchema,
-    timeoutMs: cacheTimeoutMs,
-    loadFromDb: () => queryExamY2Pool(executor),
+    fn: () => queryExamY2Pool(executor),
   });
 
-  const open = await loadCachedPool({
-    redis,
-    logger,
+  const open = await cache.getOrSet({
     key: examPoolCacheKey('open'),
+    ttlSeconds: CACHE_TTL.examPool,
     schema: openPoolSchema,
-    timeoutMs: cacheTimeoutMs,
-    loadFromDb: () => queryExamOpenPool(executor),
+    fn: () => queryExamOpenPool(executor),
   });
 
   return { y1, y2, open };
@@ -185,14 +143,8 @@ export async function invalidateExamPools({
   logger,
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: ExamPoolCacheDeps): Promise<void> {
-  for (const key of examPoolCacheKeys()) {
-    await invalidateCache({
-      redis,
-      logger,
-      key,
-      timeoutMs: cacheTimeoutMs,
-    });
-  }
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+  await Promise.all(examPoolCacheKeys().map((key) => cache.invalidateKey(key)));
 }
 
 export async function findSeenQuestionIdsInPools(

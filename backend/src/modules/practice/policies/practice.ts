@@ -1,5 +1,7 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { AttemptPolicy } from '../../../core/attempts/policy.js';
+import { loadCachedQuestionPool } from '../../../core/attempts/question-pool.js';
+import type { QuestionPoolCacheDeps } from '../../../core/attempts/question-pool.js';
 import { PRACTICE_SIZE } from '../../../core/config/constants.js';
 import { questions, topics } from '../../../core/db/schema/content.js';
 import { AppError } from '../../../core/http/app-error.js';
@@ -9,7 +11,7 @@ import {
   resolvePracticeDurationSeconds,
 } from './select-helpers.js';
 
-export function createPracticePolicy(): AttemptPolicy {
+export function createPracticePolicy(deps: QuestionPoolCacheDeps = {}): AttemptPolicy {
   return {
     kind: 'practice',
     mode: 'practice',
@@ -33,17 +35,24 @@ export function createPracticePolicy(): AttemptPolicy {
       if (!topicId) {
         throw new AppError('VALIDATION_ERROR', 'topicId is required for topic practice');
       }
-      const pool = await ctx.tx
-        .select({ id: questions.id, type: questions.type })
-        .from(questions)
-        .where(
-          and(
-            eq(questions.topicId, topicId),
-            eq(questions.bank, 'practice'),
-            eq(questions.isActive, true),
-            isNull(questions.deletedAt),
-          ),
-        );
+      const pool = await loadCachedQuestionPool({
+        deps,
+        topicId,
+        bank: 'practice',
+        loadFromDb: () =>
+          ctx.tx
+            .select({ id: questions.id, type: questions.type })
+            .from(questions)
+            .where(
+              and(
+                eq(questions.topicId, topicId),
+                eq(questions.bank, 'practice'),
+                eq(questions.isActive, true),
+                isNull(questions.deletedAt),
+              ),
+            )
+            .orderBy(asc(questions.id)),
+      });
 
       if (pool.length === 0) {
         throw new AppError('NOT_FOUND', 'No active practice questions found for this topic');

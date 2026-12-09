@@ -5,11 +5,10 @@ import { insertTopic } from '../../../tests/helpers/db-fixtures.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { ARTICLE_CACHE_TTL_SECONDS } from '../../core/config/articles.js';
+import { articleListCacheKey, articleSlugCacheKey, CACHE_TTL } from '../../core/cache/keys.js';
 import { articles } from '../../core/db/schema/content.js';
 import type { NewArticle } from '../../core/db/schema/content.js';
 import { articleDetailResponseSchema, articleListResponseSchema } from './articles.schema.js';
-import { articleListCacheKey, articleSlugCacheKey } from './articles.service.js';
 
 const t = useTestDb();
 
@@ -119,7 +118,7 @@ describe('GET /api/articles and GET /api/articles/:slug (postgres)', () => {
     ]);
 
     const cacheKey = articleListCacheKey('uz', 'konstitutsiya', 1, 20);
-    expect(redisClient.ttlExArgs.get(cacheKey)).toBe(ARTICLE_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(cacheKey)).toBe(CACHE_TTL.articles);
 
     redisClient.mode = 'fail';
     const fallbackRes = await request(app).get('/api/articles?category=konstitutsiya');
@@ -197,7 +196,7 @@ describe('GET /api/articles and GET /api/articles/:slug (postgres)', () => {
     expect(parsedUz.related.map((item) => item.id)).toEqual([rel4.id, rel3.id, rel2.id]);
     expect(parsedUz.related.some((item) => item.id === main.id || item.id === rel1.id)).toBe(false);
     expect(redisClient.ttlExArgs.get(articleSlugCacheKey('uz', main.slug))).toBe(
-      ARTICLE_CACHE_TTL_SECONDS,
+      CACHE_TTL.articles,
     );
 
     const resRu = await request(app)

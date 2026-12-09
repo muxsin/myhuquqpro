@@ -1,18 +1,17 @@
 import { writeAudit } from '../../core/audit/write-audit.js';
+import { createCache } from '../../core/cache/cache.js';
 import {
-  invalidateCacheByPrefix,
-  readJsonCache,
-  writeJsonCache,
-} from '../../core/cache/json-cache.js';
+  articleListCacheKey,
+  articleSlugCacheKey,
+  CACHE_PREFIXES,
+  CACHE_TTL,
+} from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
 import { revalidationTags } from '../../core/revalidate/tags.js';
 import {
-  ARTICLE_CACHE_TTL_SECONDS,
   ARTICLE_CATEGORIES,
   ARTICLE_DEFAULT_AUTHOR,
-  ARTICLE_LIST_CACHE_PREFIX,
   ARTICLE_RELATED_LIMIT,
-  ARTICLE_SLUG_CACHE_PREFIX,
   ARTICLE_SLUG_MAX,
   ARTICLE_SLUG_RE,
 } from '../../core/config/articles.js';
@@ -102,19 +101,6 @@ export type ArticlesService = {
   adminUnpublish: (id: string, actor: AdminActorContext) => Promise<AdminArticleResponse>;
   adminDelete: (id: string, actor: AdminActorContext) => Promise<AdminDeleteArticleResponse>;
 };
-
-export function articleListCacheKey(
-  locale: AppLocale,
-  category: ArticleCategoryKey | undefined,
-  page: number,
-  size: number,
-): string {
-  return `${ARTICLE_LIST_CACHE_PREFIX}${locale}:${category ?? 'all'}:${page}:${size}`;
-}
-
-export function articleSlugCacheKey(locale: AppLocale, slug: string): string {
-  return `${ARTICLE_SLUG_CACHE_PREFIX}${locale}:${slug}`;
-}
 
 export function resolveArticleLocale(
   queryLocale: AppLocale | undefined,
@@ -290,20 +276,12 @@ export function createArticlesService({
   now = () => new Date(),
   cacheTimeoutMs = CACHE_OP_TIMEOUT_MS,
 }: ArticlesServiceDeps): ArticlesService {
+  const cache = createCache({ redis, logger, timeoutMs: cacheTimeoutMs });
+
   async function afterWrite(slug: string, oldSlug?: string): Promise<void> {
     await Promise.all([
-      invalidateCacheByPrefix({
-        redis,
-        logger,
-        prefix: ARTICLE_LIST_CACHE_PREFIX,
-        timeoutMs: cacheTimeoutMs,
-      }),
-      invalidateCacheByPrefix({
-        redis,
-        logger,
-        prefix: ARTICLE_SLUG_CACHE_PREFIX,
-        timeoutMs: cacheTimeoutMs,
-      }),
+      cache.invalidate(CACHE_PREFIXES.articlesList),
+      cache.invalidate(CACHE_PREFIXES.articlesSlug),
     ]);
 
     if (!revalidator) return;
@@ -322,32 +300,17 @@ export function createArticlesService({
       size,
       locale,
     }: ListPublishedInput): Promise<ArticleListResponse> {
-      const key = articleListCacheKey(locale, category, page, size);
-      const cached = await readJsonCache({
-        redis,
-        logger,
-        key,
+      return cache.getOrSet({
+        key: articleListCacheKey(locale, category, page, size),
+        ttlSeconds: CACHE_TTL.articles,
         schema: articleListResponseSchema,
-        timeoutMs: cacheTimeoutMs,
+        fn: async () => {
+          const { rows, total } = await findPublishedArticles(db, { category, page, size });
+          const items = rows.map((row) => toPublishedCardFromSummaryRow(row, locale));
+          return { items, page, size, total };
+        },
+        shouldCache: (res) => !(page > 1 && res.items.length === 0),
       });
-      if (cached) return cached;
-
-      const { rows, total } = await findPublishedArticles(db, { category, page, size });
-      const items = rows.map((row) => toPublishedCardFromSummaryRow(row, locale));
-      const response: ArticleListResponse = { items, page, size, total };
-
-      if (!(page > 1 && items.length === 0)) {
-        await writeJsonCache({
-          redis,
-          logger,
-          key,
-          value: response,
-          ttlSeconds: ARTICLE_CACHE_TTL_SECONDS,
-          timeoutMs: cacheTimeoutMs,
-        });
-      }
-
-      return response;
     },
 
     async getPublishedBySlug(slug: string, locale: AppLocale): Promise<ArticleDetailResponse> {
@@ -355,50 +318,38 @@ export function createArticlesService({
         throw new AppError('NOT_FOUND', 'Article not found');
       }
 
-      const key = articleSlugCacheKey(locale, slug);
-      const cached = await readJsonCache({
-        redis,
-        logger,
-        key,
+      return cache.getOrSet({
+        key: articleSlugCacheKey(locale, slug),
+        ttlSeconds: CACHE_TTL.articles,
         schema: articleDetailResponseSchema,
-        timeoutMs: cacheTimeoutMs,
-      });
-      if (cached) return cached;
+        fn: async () => {
+          const row = await findPublishedArticleBySlug(db, slug);
+          if (!row) {
+            throw new AppError('NOT_FOUND', 'Article not found');
+          }
 
-      const row = await findPublishedArticleBySlug(db, slug);
-      if (!row) {
-        throw new AppError('NOT_FOUND', 'Article not found');
-      }
+          const relatedRows = await findRelatedPublishedArticles(db, {
+            category: row.category,
+            excludeId: row.id,
+            limit: ARTICLE_RELATED_LIMIT,
+          });
 
-      const relatedRows = await findRelatedPublishedArticles(db, {
-        category: row.category,
-        excludeId: row.id,
-        limit: ARTICLE_RELATED_LIMIT,
-      });
+          const { card, bodyMarkdown } = toArticleCard(row, locale);
+          const rendered = renderArticleMarkdown(bodyMarkdown);
 
-      const { card, bodyMarkdown } = toArticleCard(row, locale);
-      const rendered = renderArticleMarkdown(bodyMarkdown);
-
-      const response: ArticleDetailResponse = {
-        article: {
-          ...card,
-          readingMinutes: rendered.readingMinutes,
-          html: rendered.html,
-          toc: rendered.toc,
+          return {
+            article: {
+              ...card,
+              readingMinutes: rendered.readingMinutes,
+              html: rendered.html,
+              toc: rendered.toc,
+            },
+            related: relatedRows.map((relatedRow) =>
+              toPublishedCardFromSummaryRow(relatedRow, locale),
+            ),
+          };
         },
-        related: relatedRows.map((relatedRow) => toPublishedCardFromSummaryRow(relatedRow, locale)),
-      };
-
-      await writeJsonCache({
-        redis,
-        logger,
-        key,
-        value: response,
-        ttlSeconds: ARTICLE_CACHE_TTL_SECONDS,
-        timeoutMs: cacheTimeoutMs,
       });
-
-      return response;
     },
 
     async adminList(query: AdminListArticlesQuery): Promise<AdminArticleListResponse> {

@@ -242,13 +242,13 @@ export function createApp({
     );
     const rewardsService = createRewardsService({ redis, logger });
     const attemptPolicies: readonly AttemptPolicy[] = [
-      createDemoPolicy(),
-      createPracticePolicy(),
+      createDemoPolicy({ redis, logger }),
+      createPracticePolicy({ redis, logger }),
       createNotebookPolicy(),
       createExamPolicy({ db: db.db, redis, logger }),
-      createCourseS2Policy(),
-      createCourseS3Policy(),
-      createLegalEnglishPolicy(),
+      createCourseS2Policy({ redis, logger }),
+      createCourseS3Policy({ redis, logger }),
+      createLegalEnglishPolicy({ redis, logger }),
       createDuelPolicy(),
       ...(extraAttemptPolicies ?? []),
     ];

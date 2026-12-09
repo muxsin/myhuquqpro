@@ -5,7 +5,7 @@ import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-re
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
 import { TICKER_SETTING_KEY } from '../../core/config/admin-content.js';
-import { TICKER_CACHE_KEY, TICKER_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { DEFAULT_TICKER_LINES } from '../../core/config/site.js';
 import { siteSettings } from '../../core/db/schema/content.js';
 import { publicTickerResponseSchema } from './ticker.schema.js';
@@ -24,7 +24,7 @@ describe('GET /api/ticker (postgres)', () => {
     expect(res.status).toBe(200);
     const parsed = publicTickerResponseSchema.parse(res.body);
     expect(parsed.lines).toHaveLength(DEFAULT_TICKER_LINES.length);
-    expect(redisClient.ttlExArgs.get(TICKER_CACHE_KEY)).toBe(TICKER_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(CACHE_KEYS.siteTicker)).toBe(CACHE_TTL.siteTicker);
 
     // Cache hit ignores subsequent DB change until invalidated
     await t.db.insert(siteSettings).values({
@@ -34,7 +34,7 @@ describe('GET /api/ticker (postgres)', () => {
     const cachedRes = await request(app).get('/api/ticker');
     expect(cachedRes.status).toBe(200);
     expect(cachedRes.body).toEqual(parsed);
-    expect(redisClient.calls).toContain(`get:${TICKER_CACHE_KEY}`);
+    expect(redisClient.calls).toContain(`get:${CACHE_KEYS.siteTicker}`);
 
     // Redis failure falls back to Postgres
     redisClient.mode = 'fail';
@@ -91,7 +91,7 @@ describe('GET /api/ticker (postgres)', () => {
     // Warm cache with defaults
     const initial = await request(r.app).get('/api/ticker');
     expect(initial.status).toBe(200);
-    expect(r.redis.values.has(TICKER_CACHE_KEY)).toBe(true);
+    expect(r.redis.values.has(CACHE_KEYS.siteTicker)).toBe(true);
 
     // Admin PUT invalidates cache
     const updated = await request(r.app)
@@ -102,14 +102,14 @@ describe('GET /api/ticker (postgres)', () => {
         lines: [{ text: { uz: 'Yangi eʼlon' }, url: 'https://t.me/Nodirbek_Jalilov' }],
       });
     expect(updated.status).toBe(200);
-    expect(r.redis.values.has(TICKER_CACHE_KEY)).toBe(false);
+    expect(r.redis.values.has(CACHE_KEYS.siteTicker)).toBe(false);
 
     const afterPut = await request(r.app).get('/api/ticker');
     expect(afterPut.status).toBe(200);
     expect(publicTickerResponseSchema.parse(afterPut.body)).toEqual({
       lines: [{ text: { uz: 'Yangi eʼlon' }, url: 'https://t.me/Nodirbek_Jalilov' }],
     });
-    expect(r.redis.values.has(TICKER_CACHE_KEY)).toBe(true);
+    expect(r.redis.values.has(CACHE_KEYS.siteTicker)).toBe(true);
 
     // Admin reset invalidates cache
     const reset = await request(r.app)
@@ -117,7 +117,7 @@ describe('GET /api/ticker (postgres)', () => {
       .set('Cookie', r.adminCookie)
       .set('Origin', ORIGIN);
     expect(reset.status).toBe(200);
-    expect(r.redis.values.has(TICKER_CACHE_KEY)).toBe(false);
+    expect(r.redis.values.has(CACHE_KEYS.siteTicker)).toBe(false);
 
     const afterReset = await request(r.app).get('/api/ticker');
     expect(afterReset.status).toBe(200);

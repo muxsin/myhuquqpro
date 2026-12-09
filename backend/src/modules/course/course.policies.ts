@@ -3,6 +3,8 @@ import type {
   AttemptPolicyContext,
   SelectedAttemptItem,
 } from '../../core/attempts/policy.js';
+import { loadCachedQuestionPool } from '../../core/attempts/question-pool.js';
+import type { QuestionPoolCacheDeps } from '../../core/attempts/question-pool.js';
 import { selectUnseenFirst } from '../../core/attempts/select-questions.js';
 import { shuffleOptionOrder } from '../../core/attempts/shuffle.js';
 import type { AuthUser } from '../../core/auth/active-user.js';
@@ -26,7 +28,7 @@ import {
   upsertStage3Progress,
 } from './course.repository.js';
 
-export type CoursePolicyDeps = IssueCertificateDeps;
+export type CoursePolicyDeps = IssueCertificateDeps & QuestionPoolCacheDeps;
 
 async function assertCourseTopicAndProgress(ctx: AttemptPolicyContext): Promise<{
   user: AuthUser;
@@ -50,13 +52,19 @@ async function assertCourseTopicAndProgress(ctx: AttemptPolicyContext): Promise<
 async function selectCourseQuestions(
   ctx: AttemptPolicyContext,
   count: number,
+  deps: QuestionPoolCacheDeps,
 ): Promise<SelectedAttemptItem[]> {
   const topicId = ctx.input.topicId;
   if (!topicId) {
     throw new AppError('VALIDATION_ERROR', 'topicId is required for course stage');
   }
 
-  const pool = await findCourseQuestionPool(ctx.tx, topicId);
+  const pool = await loadCachedQuestionPool({
+    deps,
+    topicId,
+    bank: 'practice_cert_y1',
+    loadFromDb: () => findCourseQuestionPool(ctx.tx, topicId),
+  });
   if (pool.length === 0) {
     throw new AppError('NOT_FOUND', 'No active course questions found for this topic');
   }
@@ -74,7 +82,7 @@ async function selectCourseQuestions(
   }));
 }
 
-export function createCourseS2Policy(): AttemptPolicy {
+export function createCourseS2Policy(deps: QuestionPoolCacheDeps = {}): AttemptPolicy {
   return {
     kind: 'course_s2',
     mode: 'practice',
@@ -88,7 +96,7 @@ export function createCourseS2Policy(): AttemptPolicy {
       return null;
     },
     select(ctx) {
-      return selectCourseQuestions(ctx, COURSE_S2_QUESTION_COUNT);
+      return selectCourseQuestions(ctx, COURSE_S2_QUESTION_COUNT, deps);
     },
     async onFinish(tx, ctx) {
       if (!ctx.userId || !ctx.topicId) return undefined;
@@ -122,7 +130,7 @@ export function createCourseS3Policy(deps: CoursePolicyDeps = {}): AttemptPolicy
       return COURSE_S3_MINUTES * 60;
     },
     select(ctx) {
-      return selectCourseQuestions(ctx, COURSE_S3_QUESTION_COUNT);
+      return selectCourseQuestions(ctx, COURSE_S3_QUESTION_COUNT, deps);
     },
     async onFinish(tx, ctx) {
       if (!ctx.userId || !ctx.topicId) return undefined;

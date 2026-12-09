@@ -6,7 +6,7 @@ import { captureLogger } from '../../../tests/helpers/capture-logger.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { SHOP_CACHE_KEY, SHOP_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { shopItems } from '../../core/db/schema/content.js';
 import { shopResponseSchema } from './shop.schema.js';
 import { invalidateShopCache } from './shop.service.js';
@@ -56,7 +56,7 @@ describe('GET /api/shop (postgres)', () => {
       Audio: 1,
     });
 
-    expect(redisClient.ttlExArgs.get(SHOP_CACHE_KEY)).toBe(SHOP_CACHE_TTL_SECONDS);
+    expect(redisClient.ttlExArgs.get(CACHE_KEYS.shopList)).toBe(CACHE_TTL.shopList);
 
     redisClient.mode = 'fail';
     const fallbackRes = await request(app).get('/api/shop');

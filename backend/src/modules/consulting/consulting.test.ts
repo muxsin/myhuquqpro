@@ -4,11 +4,7 @@ import { captureLogger, LEVEL } from '../../../tests/helpers/capture-logger.js';
 import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import {
-  CONSULTING_CACHE_KEY,
-  CONTENT_CACHE_TTL_SECONDS,
-  LAWS_CACHE_KEY,
-} from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import { consultingCases } from '../../core/db/schema/content.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { consultingResponseSchema, lawsResponseSchema } from './consulting.schema.js';
@@ -63,8 +59,8 @@ const sampleSecondLaw = {
 describe('consulting service (unit)', () => {
   it('returns cached consulting cases and laws on Redis hit without querying Postgres', async () => {
     const client = new FakeRedisClient();
-    client.values.set(CONSULTING_CACHE_KEY, JSON.stringify({ cases: [sampleCase] }));
-    client.values.set(LAWS_CACHE_KEY, JSON.stringify({ items: [sampleLaw] }));
+    client.values.set(CACHE_KEYS.consultingAll, JSON.stringify({ cases: [sampleCase] }));
+    client.values.set(CACHE_KEYS.lawsAll, JSON.stringify({ items: [sampleLaw] }));
 
     const db = makeConsultingDb({});
     const { logger } = captureLogger();
@@ -77,7 +73,7 @@ describe('consulting service (unit)', () => {
     expect(await service.listCases({})).toEqual({ cases: [sampleCase] });
     expect(await service.listLaws({})).toEqual({ items: [sampleLaw] });
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${CONSULTING_CACHE_KEY}`, `get:${LAWS_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.consultingAll}`, `get:${CACHE_KEYS.lawsAll}`]);
   });
 
   it('populates Redis cache on miss with 600s TTL and falls back on Redis failure/hang/corrupt JSON', async () => {
@@ -93,8 +89,8 @@ describe('consulting service (unit)', () => {
 
     expect(await service.listCases({})).toEqual({ cases: [sampleCase] });
     expect(await service.listLaws({})).toEqual({ items: [sampleLaw] });
-    expect(client.ttlExArgs.get(CONSULTING_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
-    expect(client.ttlExArgs.get(LAWS_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(CACHE_KEYS.consultingAll)).toBe(CACHE_TTL.content);
+    expect(client.ttlExArgs.get(CACHE_KEYS.lawsAll)).toBe(CACHE_TTL.content);
 
     client.mode = 'hang';
     expect(await service.listCases({})).toEqual({ cases: [sampleCase] });
@@ -103,21 +99,21 @@ describe('consulting service (unit)', () => {
     expect(await service.listLaws({})).toEqual({ items: [sampleLaw] });
 
     client.mode = 'ok';
-    client.values.set(CONSULTING_CACHE_KEY, JSON.stringify({ cases: [{ bad: true }] }));
+    client.values.set(CACHE_KEYS.consultingAll, JSON.stringify({ cases: [{ bad: true }] }));
     expect(await service.listCases({})).toEqual({ cases: [sampleCase] });
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
   });
 
   it('invalidates consulting and laws caches without throwing on Redis failure', async () => {
     const client = new FakeRedisClient();
-    client.values.set(CONSULTING_CACHE_KEY, JSON.stringify({ cases: [sampleCase] }));
-    client.values.set(LAWS_CACHE_KEY, JSON.stringify({ items: [sampleLaw] }));
+    client.values.set(CACHE_KEYS.consultingAll, JSON.stringify({ cases: [sampleCase] }));
+    client.values.set(CACHE_KEYS.lawsAll, JSON.stringify({ items: [sampleLaw] }));
     const { logger, lines } = captureLogger();
 
     await invalidateConsultingCache({ redis: fakeRedisHandle(client, true), logger });
     await invalidateLawsCache({ redis: fakeRedisHandle(client, true), logger });
-    expect(client.values.has(CONSULTING_CACHE_KEY)).toBe(false);
-    expect(client.values.has(LAWS_CACHE_KEY)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.consultingAll)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.lawsAll)).toBe(false);
 
     client.mode = 'fail';
     await expect(
@@ -134,10 +130,10 @@ describe('GET /api/consulting and /api/laws routes (unit)', () => {
   it('returns validated payloads, slices by size, and returns 422 on invalid query params', async () => {
     const client = new FakeRedisClient();
     client.values.set(
-      CONSULTING_CACHE_KEY,
+      CACHE_KEYS.consultingAll,
       JSON.stringify({ cases: [sampleCase, sampleSecondCase] }),
     );
-    client.values.set(LAWS_CACHE_KEY, JSON.stringify({ items: [sampleLaw, sampleSecondLaw] }));
+    client.values.set(CACHE_KEYS.lawsAll, JSON.stringify({ items: [sampleLaw, sampleSecondLaw] }));
 
     const { app } = buildTestApp({
       redis: fakeRedisHandle(client, true),

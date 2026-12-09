@@ -5,10 +5,10 @@ import { captureLogger } from '../../../tests/helpers/capture-logger.js';
 import { insertAttempt, insertUser } from '../../../tests/helpers/db-fixtures.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { useTestDb } from '../../../tests/setup/db.js';
+import { CACHE_KEYS } from '../../core/cache/keys.js';
 import { users } from '../../core/db/schema/accounts.js';
 import { ledger } from '../../core/db/schema/activity.js';
 import { withTx } from '../../core/db/tx.js';
-import { LEADERBOARD_TOP_CACHE_KEY } from './leaderboard.cache.js';
 import { createRewardsService } from './rewards.service.js';
 
 const t = useTestDb();
@@ -30,7 +30,7 @@ describe('rewards.service (postgres)', () => {
       questionCount: 25,
     });
     const client = new FakeRedisClient();
-    client.values.set(LEADERBOARD_TOP_CACHE_KEY, '[]');
+    client.values.set(CACHE_KEYS.leaderboardTop10, '[]');
     const rewards = makeService(client);
 
     const result = await withTx(t.db, (tx) =>
@@ -45,9 +45,9 @@ describe('rewards.service (postgres)', () => {
 
     expect(result.coinsAwarded).toBe(80);
     expect(result.xpAwarded).toBe(80);
-    expect(client.values.has(LEADERBOARD_TOP_CACHE_KEY)).toBe(true);
+    expect(client.values.has(CACHE_KEYS.leaderboardTop10)).toBe(true);
     await result.afterCommit?.();
-    expect(client.values.has(LEADERBOARD_TOP_CACHE_KEY)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.leaderboardTop10)).toBe(false);
 
     const [updated] = await t.db.select().from(users).where(eq(users.id, user.id));
     expect(updated).toMatchObject({
@@ -76,7 +76,7 @@ describe('rewards.service (postgres)', () => {
     const a3 = await insertAttempt(t.db, { userId: user.id, kind: 'demo', questionCount: 25 });
     const a4 = await insertAttempt(t.db, { userId: user.id, kind: 'demo', questionCount: 25 });
     const client = new FakeRedisClient();
-    client.values.set(LEADERBOARD_TOP_CACHE_KEY, '[]');
+    client.values.set(CACHE_KEYS.leaderboardTop10, '[]');
     const rewards = makeService(client);
 
     const exactBoundary = await withTx(t.db, (tx) =>
@@ -124,7 +124,7 @@ describe('rewards.service (postgres)', () => {
     expect(repeat.coinsAwarded).toBe(0);
     expect(repeat.xpAwarded).toBe(0);
     expect(repeat.afterCommit).toBeUndefined();
-    expect(client.values.has(LEADERBOARD_TOP_CACHE_KEY)).toBe(true);
+    expect(client.values.has(CACHE_KEYS.leaderboardTop10)).toBe(true);
 
     const [updated] = await t.db.select().from(users).where(eq(users.id, user.id));
     expect(updated).toMatchObject({

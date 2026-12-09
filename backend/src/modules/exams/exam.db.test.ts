@@ -2,11 +2,8 @@ import { eq } from 'drizzle-orm';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { signAccessToken } from '../../core/auth/tokens.js';
-import {
-  ACCESS_COOKIE_NAME,
-  DEV_JWT_ACCESS_SECRET,
-  EXAM_POOL_CACHE_TTL_SECONDS,
-} from '../../core/config/constants.js';
+import { CACHE_TTL } from '../../core/cache/keys.js';
+import { ACCESS_COOKIE_NAME, DEV_JWT_ACCESS_SECRET } from '../../core/config/constants.js';
 import type { Database } from '../../core/db/client.js';
 import { users } from '../../core/db/schema/accounts.js';
 import {
@@ -385,7 +382,7 @@ describe('national exam module (postgres)', () => {
 
     for (const key of examPoolCacheKeys()) {
       expect(redisClient.values.has(key)).toBe(true);
-      expect(redisClient.ttlExArgs.get(key)).toBe(EXAM_POOL_CACHE_TTL_SECONDS);
+      expect(redisClient.ttlExArgs.get(key)).toBe(CACHE_TTL.examPool);
     }
 
     redisClient.mode = 'fail';

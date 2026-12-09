@@ -4,7 +4,7 @@ import { captureLogger, LEVEL } from '../../../tests/helpers/capture-logger.js';
 import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import { CHEATSHEET_CACHE_KEY, CONTENT_CACHE_TTL_SECONDS } from '../../core/config/constants.js';
+import { CACHE_KEYS, CACHE_TTL } from '../../core/cache/keys.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { cheatsheetResponseSchema } from './cheatsheets.schema.js';
 import { createCheatsheetsService, invalidateCheatsheetCache } from './cheatsheets.service.js';
@@ -36,7 +36,7 @@ describe('cheatsheets service (unit)', () => {
   it('returns cached cheatsheet items on Redis hit without querying Postgres', async () => {
     const client = new FakeRedisClient();
     const cached = { items: [sampleItem, sampleSecondItem] };
-    client.values.set(CHEATSHEET_CACHE_KEY, JSON.stringify(cached));
+    client.values.set(CACHE_KEYS.cheatsheetAll, JSON.stringify(cached));
 
     const db = makeCheatsheetsDb([]);
     const { logger } = captureLogger();
@@ -49,7 +49,7 @@ describe('cheatsheets service (unit)', () => {
     const result = await service.listItems({});
     expect(result).toEqual(cached);
     expect((db as unknown as { select: ReturnType<typeof vi.fn> }).select).not.toHaveBeenCalled();
-    expect(client.calls).toEqual([`get:${CHEATSHEET_CACHE_KEY}`]);
+    expect(client.calls).toEqual([`get:${CACHE_KEYS.cheatsheetAll}`]);
   });
 
   it('populates Redis cache on miss with 600s TTL', async () => {
@@ -64,8 +64,10 @@ describe('cheatsheets service (unit)', () => {
 
     const result = await service.listItems({});
     expect(result).toEqual({ items: [sampleItem] });
-    expect(client.ttlExArgs.get(CHEATSHEET_CACHE_KEY)).toBe(CONTENT_CACHE_TTL_SECONDS);
-    expect(client.values.get(CHEATSHEET_CACHE_KEY)).toBe(JSON.stringify({ items: [sampleItem] }));
+    expect(client.ttlExArgs.get(CACHE_KEYS.cheatsheetAll)).toBe(CACHE_TTL.content);
+    expect(client.values.get(CACHE_KEYS.cheatsheetAll)).toBe(
+      JSON.stringify({ items: [sampleItem] }),
+    );
   });
 
   it('falls back to Postgres when Redis hangs, fails, or holds corrupt JSON', async () => {
@@ -86,18 +88,18 @@ describe('cheatsheets service (unit)', () => {
     expect(await service.listItems({})).toEqual({ items: [sampleItem] });
 
     client.mode = 'ok';
-    client.values.set(CHEATSHEET_CACHE_KEY, JSON.stringify({ items: [{ bad: true }] }));
+    client.values.set(CACHE_KEYS.cheatsheetAll, JSON.stringify({ items: [{ bad: true }] }));
     expect(await service.listItems({})).toEqual({ items: [sampleItem] });
     expect(lines.some((l) => l.level === LEVEL.warn)).toBe(true);
   });
 
   it('invalidates cheatsheet cache key without throwing when Redis fails', async () => {
     const client = new FakeRedisClient();
-    client.values.set(CHEATSHEET_CACHE_KEY, JSON.stringify({ items: [sampleItem] }));
+    client.values.set(CACHE_KEYS.cheatsheetAll, JSON.stringify({ items: [sampleItem] }));
     const { logger, lines } = captureLogger();
 
     await invalidateCheatsheetCache({ redis: fakeRedisHandle(client, true), logger });
-    expect(client.values.has(CHEATSHEET_CACHE_KEY)).toBe(false);
+    expect(client.values.has(CACHE_KEYS.cheatsheetAll)).toBe(false);
 
     client.mode = 'fail';
     await expect(
@@ -111,7 +113,7 @@ describe('GET /api/cheatsheet route (unit)', () => {
   it('returns validated payload, slices by size, and returns 422 on invalid query', async () => {
     const client = new FakeRedisClient();
     client.values.set(
-      CHEATSHEET_CACHE_KEY,
+      CACHE_KEYS.cheatsheetAll,
       JSON.stringify({ items: [sampleItem, sampleSecondItem] }),
     );
     const { app } = buildTestApp({

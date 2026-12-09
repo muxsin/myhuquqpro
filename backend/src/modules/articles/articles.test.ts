@@ -5,15 +5,11 @@ import { fakeDb } from '../../../tests/helpers/fake-db.js';
 import { FakeRedisClient, fakeRedisHandle } from '../../../tests/helpers/fake-redis.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { buildTestApp } from '../../../tests/helpers/test-app.js';
-import { ARTICLE_CACHE_TTL_SECONDS, ARTICLE_SLUG_MAX } from '../../core/config/articles.js';
+import { articleListCacheKey, articleSlugCacheKey, CACHE_TTL } from '../../core/cache/keys.js';
+import { ARTICLE_SLUG_MAX } from '../../core/config/articles.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { articleDetailResponseSchema, articleListResponseSchema } from './articles.schema.js';
-import {
-  articleListCacheKey,
-  articleSlugCacheKey,
-  createArticlesService,
-  resolveArticleLocale,
-} from './articles.service.js';
+import { createArticlesService, resolveArticleLocale } from './articles.service.js';
 
 const sampleRow = {
   id: '0193a6f4-6c2e-7b3a-9c1d-2f4e5a6b7c8d',
@@ -184,7 +180,7 @@ describe('articles service (unit)', () => {
     });
     expect(result.items[0]).not.toHaveProperty('body');
     expect(result.items[0]).not.toHaveProperty('html');
-    expect(client.ttlExArgs.get(key)).toBe(ARTICLE_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(key)).toBe(CACHE_TTL.articles);
   });
 
   it('falls back to Postgres on list when Redis hangs, fails, or holds corrupt JSON', async () => {
@@ -287,7 +283,7 @@ describe('articles service (unit)', () => {
     expect(detail.article.readingMinutes).toBe(1);
     expect(detail.related).toHaveLength(1);
     expect(detail.related[0]!.slug).toBe(relatedRow.slug);
-    expect(client.ttlExArgs.get(key)).toBe(ARTICLE_CACHE_TTL_SECONDS);
+    expect(client.ttlExArgs.get(key)).toBe(CACHE_TTL.articles);
 
     const hitService = createArticlesService({
       db: makeDetailDb(undefined),

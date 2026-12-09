@@ -6,12 +6,12 @@ import type {
   AttemptRewardsResult,
 } from '../../core/attempts/policy.js';
 import { computeGrade } from '../../core/attempts/policy.js';
-import { invalidateCache } from '../../core/cache/json-cache.js';
+import { createCache } from '../../core/cache/cache.js';
+import { CACHE_KEYS } from '../../core/cache/keys.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
 import {
   BEST_SCORE_KINDS,
   CACHE_OP_TIMEOUT_MS,
-  LEADERBOARD_TOP_CACHE_KEY,
   REWARD_BONUS,
   REWARD_BONUS_MIN_NEW,
   REWARD_BONUS_MIN_PERCENT,
@@ -33,6 +33,8 @@ export type RewardsService = AttemptRewardsHook;
 const BEST_SCORE_KIND_SET: ReadonlySet<AttemptKind> = new Set(BEST_SCORE_KINDS);
 
 export function createRewardsService({ redis, logger }: RewardsServiceDeps): RewardsService {
+  const cache = createCache({ redis, logger, timeoutMs: CACHE_OP_TIMEOUT_MS });
+
   return {
     async awardAttemptRewards(tx: Tx, ctx: AttemptRewardInput): Promise<AttemptRewardsResult> {
       const safeNewCorrect = Math.max(0, Math.floor(ctx.newCorrectCount));
@@ -105,12 +107,7 @@ export function createRewardsService({ redis, logger }: RewardsServiceDeps): Rew
         ...(xpAwarded > 0
           ? {
               afterCommit: async () => {
-                await invalidateCache({
-                  redis,
-                  logger,
-                  key: LEADERBOARD_TOP_CACHE_KEY,
-                  timeoutMs: CACHE_OP_TIMEOUT_MS,
-                });
+                await cache.invalidateKey(CACHE_KEYS.leaderboardTop10);
               },
             }
           : {}),
