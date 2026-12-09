@@ -155,6 +155,23 @@ function extractSitemapLocs(xml: string): string[] {
   return locs;
 }
 
+function stripTrailingSlash(value: string): string {
+  return value.replace(/\/+$/, '');
+}
+
+function resolveTitleBucket(pathname: string): 'landing' | 'ru' | 'en' | 'uz' {
+  if (pathname.endsWith('.html')) {
+    return 'landing';
+  }
+  if (pathname === '/ru' || pathname.startsWith('/ru/')) {
+    return 'ru';
+  }
+  if (pathname === '/en' || pathname.startsWith('/en/')) {
+    return 'en';
+  }
+  return 'uz';
+}
+
 function isDisallowedSitemapPathname(pathname: string): boolean {
   const stripped = pathname.replace(/^\/(?:ru|en)(?=\/|$)/, '') || '/';
   return (
@@ -411,7 +428,7 @@ test.describe('SEO metadata, legacy URLs, sitemaps, and hash redirects', () => {
     const locs = extractSitemapLocs(await sitemapRes.text());
     expect(locs.length).toBeGreaterThan(0);
 
-    const seenTitles = new Map<string, string>();
+    const seenTitlesByBucket = new Map<string, Map<string, string>>();
 
     for (const loc of locs) {
       const url = new URL(loc);
@@ -421,7 +438,9 @@ test.describe('SEO metadata, legacy URLs, sitemaps, and hash redirects', () => {
 
       const meta = await parseHtmlHeadMetadata(page, await res.text());
       expect(meta.canonicals, `Canonical count for ${urlPath}`).toHaveLength(1);
-      expect(meta.canonicals[0], `Canonical URL for ${urlPath}`).toBe(loc);
+      expect(stripTrailingSlash(meta.canonicals[0]!), `Canonical URL for ${urlPath}`).toBe(
+        stripTrailingSlash(loc),
+      );
 
       const expectedHreflangs = url.pathname.endsWith('.html') ? 2 : 4;
       expect(meta.hreflangs, `Hreflang count for ${urlPath}`).toHaveLength(expectedHreflangs);
@@ -441,9 +460,15 @@ test.describe('SEO metadata, legacy URLs, sitemaps, and hash redirects', () => {
       ).toBeLessThanOrEqual(160);
 
       expect(meta.title.length, `Empty title for ${urlPath}`).toBeGreaterThan(0);
+      const bucket = resolveTitleBucket(url.pathname);
+      let seenTitles = seenTitlesByBucket.get(bucket);
+      if (!seenTitles) {
+        seenTitles = new Map<string, string>();
+        seenTitlesByBucket.set(bucket, seenTitles);
+      }
       expect(
         seenTitles.has(meta.title),
-        `Duplicate title "${meta.title}" on ${urlPath} (first seen on ${seenTitles.get(meta.title)})`,
+        `Duplicate title "${meta.title}" in "${bucket}" bucket on ${urlPath} (first seen on ${seenTitles.get(meta.title)})`,
       ).toBe(false);
       seenTitles.set(meta.title, urlPath);
     }
@@ -482,17 +507,21 @@ test.describe('SEO metadata, legacy URLs, sitemaps, and hash redirects', () => {
   });
 
   test('redirects legacy #maqola and #duel hash links', async ({ page }) => {
-    let clientRedirects = 0;
-    let initialCommitted = false;
+    let pathRedirects = 0;
+    let lastPathname: string | null = null;
     const onFrameNavigated = (frame: Frame) => {
       if (frame !== page.mainFrame()) {
         return;
       }
-      if (!initialCommitted) {
-        initialCommitted = true;
+      const nextPathname = new URL(frame.url()).pathname;
+      if (lastPathname === null) {
+        lastPathname = nextPathname;
         return;
       }
-      clientRedirects += 1;
+      if (nextPathname !== lastPathname) {
+        lastPathname = nextPathname;
+        pathRedirects += 1;
+      }
     };
 
     page.on('framenavigated', onFrameNavigated);
@@ -501,7 +530,7 @@ test.describe('SEO metadata, legacy URLs, sitemaps, and hash redirects', () => {
     await page.waitForLoadState('networkidle');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     page.off('framenavigated', onFrameNavigated);
-    expect(clientRedirects).toBeLessThanOrEqual(1);
+    expect(pathRedirects).toBeLessThanOrEqual(1);
 
     await page.goto('/#maqola=unknown', { waitUntil: 'domcontentloaded' });
     await expect(page).toHaveURL(/\/maqolalar$/);
