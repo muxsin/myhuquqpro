@@ -16,3 +16,4 @@ export {
   resolveSocketBaseUrl,
   type LiveSocketOptions,
 } from './socket-client';
+export { getApiErrorKind, type ApiErrorKind } from './api-error-kind';
