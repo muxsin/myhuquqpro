@@ -40,9 +40,9 @@ updated: 2026-12-09
 - [x] `feat: finish site header` (nav per patterns.md, `LanguageSwitch`, `CoinBalance` + rank chip when signed in, sheet below 1024)
 - [x] `feat: add news ticker widget with reduced-motion fallback`
 - [x] `feat: add telegram help button` (bottom-left, 16 px above `MobileTabBar` on < 768, hidden on `/admin/*` and `/dev`)
-- [ ] `feat: add dtm calculator` (`calcDtmScore()` pure function + unit tests, then UI)
+- [x] `feat: add dtm calculator` (`calcDtmScore()` pure function + unit tests, then UI)
 - [ ] `feat: add home test entry, quick stats and topic grid`
-- [ ] `feat: add global search feature`
+- [x] `feat: add global search feature`
 - [ ] `feat: add home leaderboard, faq with FAQPage json-ld, sections hub`
 - [ ] `test: home and chrome states, e2e at 1440/768/390`
 - [ ] `docs: update spec 09, architecture/api.md and codebase map`

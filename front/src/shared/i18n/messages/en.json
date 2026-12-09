@@ -60,6 +60,41 @@
   "helpButton": {
     "label": "Legal help"
   },
+  "dtmCalculator": {
+    "title": "DTM score calculator",
+    "description": "Estimate your combined score from the national certificate and entrance exam subjects.",
+    "gradeLabel": "Law (national certificate grade)",
+    "gradeHelper": "From 51 to 93 points",
+    "secondSubjectLabel": "Second subject score",
+    "secondSubjectHelper": "From 0 to 63 points",
+    "mandatoryLabel": "Mandatory subjects (sum of 3)",
+    "mandatoryHelper": "From 0 to 33 points",
+    "totalLabel": "Total score",
+    "maxScore": "/ 189.0",
+    "breakdown": "Certificate: {cert} · 2nd subject: {second} · Mandatory: {mandatory}",
+    "disclaimer": "This calculator is standalone and not linked to your test results."
+  },
+  "search": {
+    "title": "Search site",
+    "placeholder": "Type a topic, law, article, or term",
+    "inputLabel": "Search site",
+    "clear": "Clear search",
+    "quickLabel": "Quick searches",
+    "minLengthHint": "Enter at least 2 characters to search.",
+    "emptyTitle": "Nothing found",
+    "emptyDescription": "Try a different search term.",
+    "errorTitle": "Search failed",
+    "errorDescription": "Could not complete the search. Try again.",
+    "rateLimitTitle": "Too many requests",
+    "rateLimitDescription": "Wait a moment and try again.",
+    "groups": {
+      "questions": "Questions",
+      "cheatsheet": "Cheatsheet",
+      "laws": "Laws",
+      "articles": "Articles",
+      "terms": "Legal English"
+    }
+  },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Tests, exam simulator, and lessons on Uzbekistan law",

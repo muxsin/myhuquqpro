@@ -60,6 +60,41 @@
   "helpButton": {
     "label": "Huquqiy yordam"
   },
+  "dtmCalculator": {
+    "title": "DTM ball kalkulyatori",
+    "description": "Milliy sertifikat va blok fanlar boʻyicha taxminiy umumiy ballni hisoblang.",
+    "gradeLabel": "Huquqshunoslik (milliy sertifikat darajasi)",
+    "gradeHelper": "51 dan 93 ballgacha",
+    "secondSubjectLabel": "Ikkinchi fan bali",
+    "secondSubjectHelper": "0 dan 63 ballgacha",
+    "mandatoryLabel": "Majburiy fanlar (3 ta fan jami)",
+    "mandatoryHelper": "0 dan 33 ballgacha",
+    "totalLabel": "Umumiy ball",
+    "maxScore": "/ 189.0",
+    "breakdown": "Sertifikat: {cert} · 2-fan: {second} · Majburiy: {mandatory}",
+    "disclaimer": "Kalkulyator mustaqil ishlaydi va test natijalaringizga bogʻlanmagan."
+  },
+  "search": {
+    "title": "Sayt boʻyicha qidiruv",
+    "placeholder": "Mavzu, qonun, maqola yoki atama yozing",
+    "inputLabel": "Sayt boʻyicha qidirish",
+    "clear": "Qidiruvni tozalash",
+    "quickLabel": "Tezkor soʻrovlar",
+    "minLengthHint": "Qidirish uchun kamida 2 ta belgi kiriting.",
+    "emptyTitle": "Hech narsa topilmadi",
+    "emptyDescription": "Soʻrovni oʻzgartirib qayta qidirib koʻring.",
+    "errorTitle": "Qidirib boʻlmadi",
+    "errorDescription": "Soʻrovni bajarishda xatolik yuz berdi. Qayta urinib koʻring.",
+    "rateLimitTitle": "Soʻrovlar juda koʻp",
+    "rateLimitDescription": "Biroz kutib qayta urinib koʻring.",
+    "groups": {
+      "questions": "Savollar",
+      "cheatsheet": "Shpargalka",
+      "laws": "Qonunlar",
+      "articles": "Maqolalar",
+      "terms": "Legal English"
+    }
+  },
   "home": {
     "title": "MyHuquqPro",
     "subtitle": "Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar",
