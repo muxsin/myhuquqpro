@@ -34,6 +34,10 @@ describe('features/play-video', () => {
 
     const thumb = screen.getByRole('img', { name: 'Konstitutsiya sharhi' });
     expect(thumb.getAttribute('src')).toContain('i.ytimg.com');
+    expect(thumb).toHaveAttribute(
+      'sizes',
+      '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
+    );
 
     await user.click(screen.getByRole('button', { name: uzMessages.video.play }));
     expect(onPlay).toHaveBeenCalledWith('vid-1');

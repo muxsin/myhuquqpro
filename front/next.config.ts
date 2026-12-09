@@ -1,3 +1,4 @@
+import createBundleAnalyzer from '@next/bundle-analyzer';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import {
@@ -6,8 +7,20 @@ import {
 } from './src/shared/config/legacy-redirects';
 import { LANDING_SLUGS } from './src/shared/config/site';
 
+const withBundleAnalyzer = createBundleAnalyzer({
+  enabled: process.env['ANALYZE'] === 'true',
+  openAnalyzer: false,
+});
 const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts');
 const LANDING_SLUG_PATTERN = LANDING_SLUGS.join('|');
+const STATIC_ASSET_CACHE_PATHS = [
+  '/logo.png',
+  '/favicon.ico',
+  '/favicon-48x48.png',
+  '/favicon-192x192.png',
+  '/apple-touch-icon.png',
+  '/manifest.webmanifest',
+] as const;
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -57,8 +70,12 @@ const nextConfig: NextConfig = {
           { key: 'X-Frame-Options', value: 'DENY' },
         ],
       },
+      ...STATIC_ASSET_CACHE_PATHS.map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      })),
     ];
   },
 };
 
-export default withNextIntl(nextConfig);
+export default withBundleAnalyzer(withNextIntl(nextConfig));

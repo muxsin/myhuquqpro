@@ -45,6 +45,7 @@ export function VideoCard({ video, isActive, onPlay, onClose, className }: Video
               alt={title}
               width={480}
               height={360}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="size-full object-cover"
             />
             <span className="absolute inset-0 flex items-center justify-center bg-foreground/20 transition-colors duration-300 ease-out group-hover:bg-foreground/30">

@@ -8,7 +8,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "sh -c 'if [ \"$ANALYZE\" = \"true\" ]; then exec next build --webpack; else exec next build; fi'",
+    "analyze": "ANALYZE=true next build --webpack",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint --max-warnings 0 .",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@next/bundle-analyzer": "16.5.0",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "10.4.2",
