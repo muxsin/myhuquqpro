@@ -18,7 +18,7 @@ import {
 import type { Attempt } from '../../core/db/schema/activity.js';
 import type { Question } from '../../core/db/schema/content.js';
 import { withTx } from '../../core/db/tx.js';
-import type { RootDatabase, Tx } from '../../core/db/tx.js';
+import type { Executor, RootDatabase, Tx } from '../../core/db/tx.js';
 import type { I18nText } from '../../core/db/types.js';
 import { AppError } from '../../core/http/app-error.js';
 import { isOpenAnswerMatch } from './lib/normalize-answer.js';
@@ -36,6 +36,7 @@ import {
   findDuelSlugByAttemptId,
   findLatestActiveAttemptByOwner,
   insertAttemptWithItems,
+  isActiveLiveDuelAttempt,
   markAttemptFinished,
   markQuestionsSeen,
   saveExamAnswer,
@@ -173,6 +174,26 @@ export async function createDuelAttemptInTx(
     userIdForSeen: input.userId,
     expirePreviousActive: false,
   });
+}
+
+export function recordDuelAttemptAnswer(
+  executor: Executor,
+  input: {
+    attemptId: string;
+    position: number;
+    choice: number;
+    isCorrect: boolean;
+    answeredAt: Date;
+  },
+): Promise<boolean> {
+  return savePracticeAnswerIfUnanswered(
+    executor,
+    input.attemptId,
+    input.position,
+    { selectedIndex: input.choice },
+    input.isCorrect,
+    input.answeredAt,
+  );
 }
 
 function resolveGuestTokenHash(guestToken: string | null): string | null {
@@ -367,6 +388,184 @@ function assertAttemptOwnership(attempt: Attempt, actor: AttemptActor): void {
   }
 }
 
+async function assertNotActiveLiveDuelAttempt(
+  executor: Executor,
+  attempt: Pick<Attempt, 'id' | 'kind' | 'status'>,
+): Promise<void> {
+  if (attempt.kind === 'duel' && attempt.status === 'active') {
+    if (await isActiveLiveDuelAttempt(executor, attempt.id)) {
+      throw new AppError('FORBIDDEN', 'Live duel attempts cannot be modified outside the match');
+    }
+  }
+}
+
+async function runAfterCommitCallbacks(
+  callbacks: readonly ((() => Promise<void>) | undefined)[],
+): Promise<void> {
+  for (const cb of callbacks) {
+    if (cb) await cb();
+  }
+}
+
+async function finalizeAttemptCoreInTx(
+  tx: Tx,
+  input: {
+    attempt: Attempt;
+    now: Date;
+    rewardsHook: AttemptRewardsHook;
+    policy?: AttemptPolicy | undefined;
+  },
+): Promise<{
+  correctCount: number;
+  afterCommit?: (() => Promise<void>) | undefined;
+  certificateCode?: string | null | undefined;
+}> {
+  const { attempt, now, rewardsHook, policy } = input;
+  const rows = await findAttemptItemsWithQuestions(tx, attempt.id);
+  const setTruePositions: number[] = [];
+  const setFalsePositions: number[] = [];
+  const correctQuestionIds: string[] = [];
+  const wrongQuestionIds: string[] = [];
+
+  for (const row of rows) {
+    const storedAnswer = parseStoredAnswer(row.item.answer);
+    let isCorrect: boolean;
+    if (row.item.answeredAt === null || storedAnswer === null) {
+      isCorrect = false;
+    } else if (row.item.isCorrect !== null) {
+      isCorrect = row.item.isCorrect;
+    } else {
+      isCorrect = evaluateAnswer(row.question, row.item.optionOrder, storedAnswer);
+    }
+
+    if (isCorrect !== row.item.isCorrect) {
+      if (isCorrect) {
+        setTruePositions.push(row.item.position);
+      } else {
+        setFalsePositions.push(row.item.position);
+      }
+    }
+
+    if (isCorrect) {
+      correctQuestionIds.push(row.question.id);
+    } else {
+      wrongQuestionIds.push(row.question.id);
+    }
+  }
+
+  await updateAttemptItemsCorrectness(tx, attempt.id, setTruePositions, true);
+  await updateAttemptItemsCorrectness(tx, attempt.id, setFalsePositions, false);
+
+  const questionCount = rows.length;
+  const correctCount = correctQuestionIds.length;
+  const percent = computePercent(correctCount, questionCount);
+  const grade = computeGrade(percent);
+
+  let coinsAwarded = 0;
+  let xpAwarded = 0;
+  let certificateCode: string | null | undefined;
+  const afterCommitCallbacks: ((() => Promise<void>) | undefined)[] = [];
+  let newCorrectCount = 0;
+
+  if (attempt.userId !== null) {
+    newCorrectCount = await claimFirstTimeSolvedQuestions(
+      tx,
+      attempt.userId,
+      correctQuestionIds,
+      now,
+    );
+    await upsertWrongQuestions(tx, attempt.userId, wrongQuestionIds, now);
+
+    const rewards = await rewardsHook.awardAttemptRewards(tx, {
+      attemptId: attempt.id,
+      userId: attempt.userId,
+      kind: attempt.kind,
+      newCorrectCount,
+      percent,
+    });
+    coinsAwarded = rewards.coinsAwarded;
+    xpAwarded = rewards.xpAwarded;
+    afterCommitCallbacks.push(rewards.afterCommit);
+  }
+
+  if (policy?.onFinish) {
+    const effects = await policy.onFinish(tx, {
+      attemptId: attempt.id,
+      userId: attempt.userId,
+      kind: attempt.kind,
+      source: attempt.source,
+      topicId: attempt.topicId,
+      questionCount,
+      correctCount,
+      newCorrectCount,
+      percent,
+      grade,
+      startedAt: attempt.startedAt,
+      finishedAt: now,
+    });
+    if (effects?.certificateCode !== undefined) {
+      certificateCode = effects.certificateCode;
+    }
+    if (effects?.afterCommit) {
+      afterCommitCallbacks.push(effects.afterCommit);
+    }
+  }
+
+  await markAttemptFinished(tx, attempt.id, {
+    finishedAt: now,
+    correctCount,
+    percent,
+    grade,
+    coinsAwarded,
+    xpAwarded,
+  });
+
+  const activeCallbacks = afterCommitCallbacks.filter(
+    (cb): cb is () => Promise<void> => cb !== undefined,
+  );
+  return {
+    correctCount,
+    ...(activeCallbacks.length > 0
+      ? { afterCommit: () => runAfterCommitCallbacks(activeCallbacks) }
+      : {}),
+    ...(certificateCode !== undefined ? { certificateCode } : {}),
+  };
+}
+
+export async function finalizeDuelAttemptInTx(
+  tx: Tx,
+  input: {
+    attemptId: string;
+    now: Date;
+    rewardsHook: AttemptRewardsHook;
+  },
+): Promise<{
+  attempt: Attempt;
+  correctCount: number;
+  afterCommit?: (() => Promise<void>) | undefined;
+}> {
+  const attempt = await findAttemptByIdForUpdate(tx, input.attemptId);
+  if (!attempt) {
+    throw new AppError('NOT_FOUND', 'Attempt not found');
+  }
+  if (attempt.status === 'finished') {
+    return { attempt, correctCount: attempt.correctCount };
+  }
+  if (attempt.status === 'expired') {
+    throw new AppError('CONFLICT', 'Expired attempt cannot be finished');
+  }
+  const result = await finalizeAttemptCoreInTx(tx, {
+    attempt,
+    now: input.now,
+    rewardsHook: input.rewardsHook,
+  });
+  return {
+    attempt,
+    correctCount: result.correctCount,
+    ...(result.afterCommit !== undefined ? { afterCommit: result.afterCommit } : {}),
+  };
+}
+
 export function createAttemptsService({
   db,
   policies,
@@ -436,14 +635,6 @@ export function createAttemptsService({
     return base;
   }
 
-  async function runAfterCommits(
-    callbacks: readonly ((() => Promise<void>) | undefined)[],
-  ): Promise<void> {
-    for (const cb of callbacks) {
-      if (cb) await cb();
-    }
-  }
-
   async function finalizeAttemptInTx(
     tx: Tx,
     attempt: Attempt,
@@ -452,115 +643,15 @@ export function createAttemptsService({
     afterCommit?: (() => Promise<void>) | undefined;
     certificateCode?: string | null | undefined;
   }> {
-    const rows = await findAttemptItemsWithQuestions(tx, attempt.id);
-    const setTruePositions: number[] = [];
-    const setFalsePositions: number[] = [];
-    const correctQuestionIds: string[] = [];
-    const wrongQuestionIds: string[] = [];
-
-    for (const row of rows) {
-      const storedAnswer = parseStoredAnswer(row.item.answer);
-      let isCorrect: boolean;
-      if (row.item.answeredAt === null || storedAnswer === null) {
-        isCorrect = false;
-      } else if (row.item.isCorrect !== null) {
-        isCorrect = row.item.isCorrect;
-      } else {
-        isCorrect = evaluateAnswer(row.question, row.item.optionOrder, storedAnswer);
-      }
-
-      if (isCorrect !== row.item.isCorrect) {
-        if (isCorrect) {
-          setTruePositions.push(row.item.position);
-        } else {
-          setFalsePositions.push(row.item.position);
-        }
-      }
-
-      if (isCorrect) {
-        correctQuestionIds.push(row.question.id);
-      } else {
-        wrongQuestionIds.push(row.question.id);
-      }
-    }
-
-    await updateAttemptItemsCorrectness(tx, attempt.id, setTruePositions, true);
-    await updateAttemptItemsCorrectness(tx, attempt.id, setFalsePositions, false);
-
-    const questionCount = rows.length;
-    const correctCount = correctQuestionIds.length;
-    const percent = computePercent(correctCount, questionCount);
-    const grade = computeGrade(percent);
-
-    let coinsAwarded = 0;
-    let xpAwarded = 0;
-    let certificateCode: string | null | undefined;
-    const afterCommitCallbacks: ((() => Promise<void>) | undefined)[] = [];
-
-    const policy = policyMap.get(attempt.kind);
-    let newCorrectCount = 0;
-
-    if (attempt.userId !== null) {
-      newCorrectCount = await claimFirstTimeSolvedQuestions(
-        tx,
-        attempt.userId,
-        correctQuestionIds,
-        now,
-      );
-      await upsertWrongQuestions(tx, attempt.userId, wrongQuestionIds, now);
-
-      const rewards = await rewardsHook.awardAttemptRewards(tx, {
-        attemptId: attempt.id,
-        userId: attempt.userId,
-        kind: attempt.kind,
-        newCorrectCount,
-        percent,
-      });
-      coinsAwarded = rewards.coinsAwarded;
-      xpAwarded = rewards.xpAwarded;
-      afterCommitCallbacks.push(rewards.afterCommit);
-    }
-
-    if (policy?.onFinish) {
-      const effects = await policy.onFinish(tx, {
-        attemptId: attempt.id,
-        userId: attempt.userId,
-        kind: attempt.kind,
-        source: attempt.source,
-        topicId: attempt.topicId,
-        questionCount,
-        correctCount,
-        newCorrectCount,
-        percent,
-        grade,
-        startedAt: attempt.startedAt,
-        finishedAt: now,
-      });
-      if (effects?.certificateCode !== undefined) {
-        certificateCode = effects.certificateCode;
-      }
-      if (effects?.afterCommit) {
-        afterCommitCallbacks.push(effects.afterCommit);
-      }
-    }
-
-    await markAttemptFinished(tx, attempt.id, {
-      finishedAt: now,
-      correctCount,
-      percent,
-      grade,
-      coinsAwarded,
-      xpAwarded,
+    const result = await finalizeAttemptCoreInTx(tx, {
+      attempt,
+      now,
+      rewardsHook,
+      policy: policyMap.get(attempt.kind),
     });
-
-    const activeCallbacks = afterCommitCallbacks.filter(
-      (cb): cb is () => Promise<void> => cb !== undefined,
-    );
     return {
-      ...(activeCallbacks.length > 0
-        ? { afterCommit: () => runAfterCommits(activeCallbacks) }
-        : {}),
-      ...(certificateCode !== undefined ? { certificateCode } : {}),
+      ...(result.afterCommit !== undefined ? { afterCommit: result.afterCommit } : {}),
+      ...(result.certificateCode !== undefined ? { certificateCode: result.certificateCode } : {}),
     };
   }
 
@@ -751,6 +842,7 @@ export function createAttemptsService({
         throw new AppError('NOT_FOUND', 'Attempt not found');
       }
       assertAttemptOwnership(attempt, actor);
+      await assertNotActiveLiveDuelAttempt(db, attempt);
 
       await lazyFinalizeIfExpired(attempt, now);
       return loadAttemptViewById(attempt.id, now);
@@ -765,6 +857,7 @@ export function createAttemptsService({
           throw new AppError('NOT_FOUND', 'Attempt not found');
         }
         assertAttemptOwnership(attempt, actor);
+        await assertNotActiveLiveDuelAttempt(tx, attempt);
 
         if (attempt.status !== 'active') {
           return { outcome: 'not_active' as const };
@@ -859,6 +952,7 @@ export function createAttemptsService({
           throw new AppError('NOT_FOUND', 'Attempt not found');
         }
         assertAttemptOwnership(attempt, actor);
+        await assertNotActiveLiveDuelAttempt(tx, attempt);
 
         if (attempt.status !== 'active') {
           return { outcome: 'not_active' as const };
@@ -896,6 +990,7 @@ export function createAttemptsService({
           throw new AppError('NOT_FOUND', 'Attempt not found');
         }
         assertAttemptOwnership(attempt, actor);
+        await assertNotActiveLiveDuelAttempt(tx, attempt);
 
         if (attempt.status === 'finished') {
           return { afterCommit: undefined, certificateCode: undefined };

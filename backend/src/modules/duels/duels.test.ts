@@ -214,6 +214,46 @@ describe('duel kind policy (unit)', () => {
       }),
     ).rejects.toMatchObject({ code: 'VALIDATION_ERROR', status: 422 });
   });
+
+  it('skips duel settlement in policy.onFinish when duel mode is live', async () => {
+    const policy = createDuelPolicy();
+    const attemptId = randomUUID();
+    const userId = randomUUID();
+    const duelId = randomUUID();
+    let call = 0;
+    const tx = {
+      select: () => ({
+        from: () => ({
+          where: () => {
+            const idx = call++;
+            if (idx === 0) {
+              return Promise.resolve([{ duelId, seat: 1, userId, attemptId }]);
+            }
+            return {
+              for: () => Promise.resolve([{ id: duelId, mode: 'live', status: 'in_progress' }]),
+            };
+          },
+        }),
+      }),
+    } as unknown as Parameters<NonNullable<ReturnType<typeof createDuelPolicy>['onFinish']>>[0];
+
+    await expect(
+      policy.onFinish?.(tx, {
+        attemptId,
+        userId,
+        kind: 'duel',
+        source: null,
+        topicId: null,
+        questionCount: 25,
+        correctCount: 20,
+        newCorrectCount: 5,
+        percent: 80,
+        grade: 'A',
+        startedAt: new Date(0),
+        finishedAt: new Date(10_000),
+      }),
+    ).resolves.toBeUndefined();
+  });
 });
 
 describe('duels routes auth, validation, live 503, and rate limit (unit)', () => {

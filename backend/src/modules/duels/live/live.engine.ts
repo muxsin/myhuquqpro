@@ -8,8 +8,7 @@ import {
 } from '../../../core/config/duels.js';
 import { I18N_OPTIONS_COUNT, i18nTextSchema } from '../../../core/db/types.js';
 import { resolveDuelOutcome } from '../duels.outcome.js';
-import { duelResultSchema } from '../duels.schema.js';
-import { formatDuelDisplayName } from '../duels.service.js';
+import { duelResultSchema, formatDuelDisplayName } from '../duels.schema.js';
 import { livePhaseSchema, liveQuestionOptionsSchema, liveSeatNumberSchema } from './live.events.js';
 import type {
   DuelCountdownEvent,

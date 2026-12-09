@@ -1,37 +1,45 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import {
   DUEL_LINK_SECONDS_PER_QUESTION,
   DUEL_LINK_TTL_MS,
-  DUEL_NAME_MAX_LENGTH,
+  DUEL_LIVE_SECONDS_PER_QUESTION,
+  DUEL_LIVE_WAITING_TTL_MS,
   DUEL_SLUG_ALPHABET,
   DUEL_SLUG_LENGTH,
 } from '../../core/config/duels.js';
 import { PG_ERROR, isPgError } from '../../core/db/errors.js';
 import type { Duel } from '../../core/db/schema/activity.js';
 import { withTx } from '../../core/db/tx.js';
-import type { RootDatabase, Tx } from '../../core/db/tx.js';
+import type { Executor, RootDatabase, Tx } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
 import { createDuelAttemptInTx } from '../practice/attempts.service.js';
-import { toSelectedDuelItems } from './duels.kind-policy.js';
+import { toLiveQuestionSnapshots, toSelectedDuelItems } from './duels.kind-policy.js';
 import { pickDuelQuestions } from './duels.picker.js';
 import {
+  acquireLiveUserLock,
   countUserDuels,
   expireWaitingDuelIfPast,
   expireWaitingDuelsByIds,
+  findDuelById,
   findDuelBySlug,
   findDuelBySlugForUpdate,
   findDuelParticipantsForUpdate,
   findDuelParticipantsWithNames,
+  findLiveQuestionsByIds,
   findParticipantsWithNamesForDuels,
+  findUserActiveLiveDuels,
   findUserDuelsPage,
+  findUserNameById,
   insertDuelInSavepoint,
   insertDuelParticipant,
   markDuelInProgress,
 } from './duels.repository.js';
 import type { DuelParticipantWithNameRow } from './duels.repository.js';
+import { formatDuelDisplayName } from './duels.schema.js';
 import type {
   CreateDuelBody,
   CreateDuelResponse,
+  DuelMode,
   DuelSeatView,
   DuelStatus,
   DuelViewResponse,
@@ -40,6 +48,11 @@ import type {
   MyDuelsQuery,
   MyDuelsResponse,
 } from './duels.schema.js';
+import { createInitialLiveState, reduceLiveEvent } from './live/live.engine.js';
+import type { LiveDuelState } from './live/live.engine.js';
+import type { LiveStateStore } from './live/live.state.js';
+
+export { formatDuelDisplayName } from './duels.schema.js';
 
 const MAX_SLUG_RETRIES = 5;
 const DUEL_SLUG_UNIQUE_CONSTRAINT = 'duels_slug_unique';
@@ -47,6 +60,11 @@ const DUEL_SLUG_UNIQUE_CONSTRAINT = 'duels_slug_unique';
 export type DuelsServiceDeps = {
   db: RootDatabase;
   now?: (() => Date) | undefined;
+  liveStateStore?: LiveStateStore | undefined;
+  onLiveDuelCreated?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
+  onLiveSeatJoined?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
+  onLiveDuelExpired?:
+    ((duelId: string, userIds: readonly string[]) => void | Promise<void>) | undefined;
 };
 
 export type DuelsService = {
@@ -55,10 +73,6 @@ export type DuelsService = {
   joinDuel: (userId: string, slug: string) => Promise<JoinDuelResponse>;
   listMyDuels: (userId: string, query: MyDuelsQuery) => Promise<MyDuelsResponse>;
 };
-
-export function formatDuelDisplayName(rawName: string): string {
-  return rawName.trim().slice(0, DUEL_NAME_MAX_LENGTH);
-}
 
 export function generateDuelSlug(): string {
   let slug = '';
@@ -96,9 +110,12 @@ function toDuelSeatView(row: DuelParticipantWithNameRow): DuelSeatView {
 async function insertUniqueDuel(
   tx: Tx,
   values: {
+    id?: string;
+    mode: DuelMode;
     creatorId: string;
     questionIds: string[];
     optionOrders: number[][];
+    secondsPerQuestion: number;
     expiresAt: Date;
   },
 ): Promise<Duel> {
@@ -106,13 +123,14 @@ async function insertUniqueDuel(
     const slug = generateDuelSlug();
     try {
       return await insertDuelInSavepoint(tx, {
+        ...(values.id !== undefined ? { id: values.id } : {}),
         slug,
-        mode: 'link',
+        mode: values.mode,
         status: 'waiting',
         creatorId: values.creatorId,
         questionIds: values.questionIds,
         optionOrders: values.optionOrders,
-        secondsPerQuestion: DUEL_LINK_SECONDS_PER_QUESTION,
+        secondsPerQuestion: values.secondsPerQuestion,
         expiresAt: values.expiresAt,
       });
     } catch (error) {
@@ -127,47 +145,188 @@ async function insertUniqueDuel(
   }
 }
 
+async function claimLiveUserSlot(
+  liveStateStore: LiveStateStore,
+  executor: Executor,
+  userId: string,
+  duelId: string,
+  now: Date,
+): Promise<void> {
+  if (await liveStateStore.claimUserActiveDuel(userId, duelId)) {
+    return;
+  }
+
+  const existingDuelId = await liveStateStore.getUserActiveDuel(userId);
+  if (existingDuelId === duelId) {
+    return;
+  }
+
+  if (existingDuelId !== null) {
+    const existingDuel = await findDuelById(executor, existingDuelId);
+    const isStaleWaiting =
+      existingDuel?.status === 'waiting' && existingDuel.expiresAt.getTime() <= now.getTime();
+    const isTerminal =
+      !existingDuel ||
+      existingDuel.status === 'finished' ||
+      existingDuel.status === 'expired' ||
+      existingDuel.status === 'abandoned' ||
+      isStaleWaiting;
+
+    if (isTerminal) {
+      if (isStaleWaiting) {
+        await expireWaitingDuelIfPast(executor, existingDuel.id, now);
+      }
+      await liveStateStore.releaseUserActiveDuel(userId, existingDuelId);
+      await liveStateStore.delete(existingDuelId);
+      if (await liveStateStore.claimUserActiveDuel(userId, duelId)) {
+        return;
+      }
+    }
+  }
+
+  throw new AppError('CONFLICT', 'User is already in an active live duel');
+}
+
+async function ensureNoActiveLiveDuelInDb(
+  tx: Tx,
+  userId: string,
+  excludeDuelId: string,
+  now: Date,
+): Promise<void> {
+  await acquireLiveUserLock(tx, userId);
+  const activeDuels = await findUserActiveLiveDuels(tx, userId);
+  for (const active of activeDuels) {
+    if (active.id === excludeDuelId) continue;
+    if (active.status === 'waiting' && active.expiresAt.getTime() <= now.getTime()) {
+      await expireWaitingDuelIfPast(tx, active.id, now);
+      continue;
+    }
+    throw new AppError('CONFLICT', 'User is already in an active live duel');
+  }
+}
+
 export function createDuelsService({
   db,
   now: getNow = () => new Date(),
+  liveStateStore,
+  onLiveDuelCreated,
+  onLiveSeatJoined,
+  onLiveDuelExpired,
 }: DuelsServiceDeps): DuelsService {
+  async function cleanupExpiredLiveDuel(duelId: string, userIds: readonly string[]): Promise<void> {
+    if (liveStateStore) {
+      await liveStateStore.delete(duelId);
+      for (const userId of userIds) {
+        await liveStateStore.releaseUserActiveDuel(userId, duelId);
+      }
+    }
+    await onLiveDuelExpired?.(duelId, userIds);
+  }
+
   return {
     async createDuel(userId, input) {
-      if (input.mode === 'live') {
+      const now = getNow();
+      if (input.mode === 'link') {
+        return withTx(db, async (tx) => {
+          const picked = await pickDuelQuestions(tx, userId);
+          const items = toSelectedDuelItems(picked.questionIds, picked.optionOrders);
+          const expiresAt = new Date(now.getTime() + DUEL_LINK_TTL_MS);
+
+          const duel = await insertUniqueDuel(tx, {
+            mode: 'link',
+            creatorId: userId,
+            questionIds: picked.questionIds,
+            optionOrders: picked.optionOrders,
+            secondsPerQuestion: DUEL_LINK_SECONDS_PER_QUESTION,
+            expiresAt,
+          });
+
+          const attempt = await createDuelAttemptInTx(tx, {
+            userId,
+            items,
+            now,
+          });
+
+          await insertDuelParticipant(tx, {
+            duelId: duel.id,
+            seat: 1,
+            userId,
+            attemptId: attempt.id,
+          });
+
+          return {
+            slug: duel.slug,
+            attemptId: attempt.id,
+          };
+        });
+      }
+
+      if (!liveStateStore?.isAvailable()) {
         throw new AppError('LIVE_UNAVAILABLE', 'Live duels are not available');
       }
 
-      const now = getNow();
-      return withTx(db, async (tx) => {
-        const picked = await pickDuelQuestions(tx, userId);
-        const items = toSelectedDuelItems(picked.questionIds, picked.optionOrders);
-        const expiresAt = new Date(now.getTime() + DUEL_LINK_TTL_MS);
+      const duelId = randomUUID();
+      let created: { slug: string; initialState: ReturnType<typeof createInitialLiveState> };
+      try {
+        created = await withTx(db, async (tx) => {
+          await ensureNoActiveLiveDuelInDb(tx, userId, duelId, now);
+          const picked = await pickDuelQuestions(tx, userId);
+          const questionRows = await findLiveQuestionsByIds(tx, picked.questionIds);
+          const snapshots = toLiveQuestionSnapshots(
+            questionRows,
+            picked.questionIds,
+            picked.optionOrders,
+          );
+          const creatorName = await findUserNameById(tx, userId);
+          const expiresAt = new Date(now.getTime() + DUEL_LIVE_WAITING_TTL_MS);
 
-        const duel = await insertUniqueDuel(tx, {
-          creatorId: userId,
-          questionIds: picked.questionIds,
-          optionOrders: picked.optionOrders,
-          expiresAt,
+          const duel = await insertUniqueDuel(tx, {
+            id: duelId,
+            mode: 'live',
+            creatorId: userId,
+            questionIds: picked.questionIds,
+            optionOrders: picked.optionOrders,
+            secondsPerQuestion: DUEL_LIVE_SECONDS_PER_QUESTION,
+            expiresAt,
+          });
+
+          await insertDuelParticipant(tx, {
+            duelId: duel.id,
+            seat: 1,
+            userId,
+            attemptId: null,
+          });
+
+          const initialState = createInitialLiveState({
+            duelId: duel.id,
+            slug: duel.slug,
+            creatorId: userId,
+            creatorName,
+            questions: snapshots,
+            createdAtMs: now.getTime(),
+            expiresAtMs: expiresAt.getTime(),
+          });
+
+          await claimLiveUserSlot(liveStateStore, tx, userId, duelId, now);
+          await liveStateStore.set(initialState);
+
+          return {
+            slug: duel.slug,
+            initialState,
+          };
         });
+      } catch (error) {
+        await liveStateStore.delete(duelId).catch(() => undefined);
+        await liveStateStore.releaseUserActiveDuel(userId, duelId).catch(() => undefined);
+        throw error;
+      }
 
-        const attempt = await createDuelAttemptInTx(tx, {
-          userId,
-          items,
-          now,
-        });
+      await onLiveDuelCreated?.(created.initialState);
 
-        await insertDuelParticipant(tx, {
-          duelId: duel.id,
-          seat: 1,
-          userId,
-          attemptId: attempt.id,
-        });
-
-        return {
-          slug: duel.slug,
-          attemptId: attempt.id,
-        };
-      });
+      return {
+        slug: created.slug,
+        attemptId: null,
+      };
     },
 
     async getDuel(userId, slug) {
@@ -178,16 +337,20 @@ export function createDuelsService({
       }
 
       let status: DuelStatus = duel.status;
-      if (
-        duel.mode === 'link' &&
-        duel.status === 'waiting' &&
-        duel.expiresAt.getTime() <= now.getTime()
-      ) {
-        await expireWaitingDuelIfPast(db, duel.id, now);
+      let expiredNow = false;
+      if (duel.status === 'waiting' && duel.expiresAt.getTime() <= now.getTime()) {
+        expiredNow = await expireWaitingDuelIfPast(db, duel.id, now);
         status = 'expired';
       }
 
       const participantRows = await findDuelParticipantsWithNames(db, duel.id);
+      if (expiredNow && duel.mode === 'live') {
+        await cleanupExpiredLiveDuel(
+          duel.id,
+          participantRows.map((row) => row.participant.userId),
+        );
+      }
+
       const seats = participantRows.map(toDuelSeatView);
       const myRow = participantRows.find((row) => row.participant.userId === userId);
       const me = myRow
@@ -220,16 +383,17 @@ export function createDuelsService({
         if (duel.creatorId === userId) {
           throw new AppError('FORBIDDEN', 'Creator cannot join their own duel');
         }
-        if (duel.mode !== 'link') {
+        if (duel.mode === 'live' && !liveStateStore?.isAvailable()) {
           throw new AppError('LIVE_UNAVAILABLE', 'Live duels are not available');
         }
+        const activeLiveStore = duel.mode === 'live' ? liveStateStore : undefined;
 
         const participants = await findDuelParticipantsForUpdate(tx, duel.id);
         const seat1 = participants.find((p) => p.seat === 1);
         const seat2 = participants.find((p) => p.seat === 2);
 
         if (seat2) {
-          if (seat2.userId === userId && seat2.attemptId !== null) {
+          if (seat2.userId === userId && (duel.mode === 'live' || seat2.attemptId !== null)) {
             return {
               outcome: 'joined' as const,
               data: { slug: duel.slug, attemptId: seat2.attemptId },
@@ -239,16 +403,65 @@ export function createDuelsService({
         }
 
         if (duel.status === 'expired') {
-          return { outcome: 'expired' as const };
+          return {
+            outcome: 'expired' as const,
+            duelId: duel.id,
+            mode: duel.mode,
+            expiredNow: false,
+            userIds: participants.map((p) => p.userId),
+          };
         }
 
         if (duel.status === 'waiting' && duel.expiresAt.getTime() <= now.getTime()) {
-          await expireWaitingDuelIfPast(tx, duel.id, now);
-          return { outcome: 'expired' as const };
+          const expiredNow = await expireWaitingDuelIfPast(tx, duel.id, now);
+          return {
+            outcome: 'expired' as const,
+            duelId: duel.id,
+            mode: duel.mode,
+            expiredNow,
+            userIds: participants.map((p) => p.userId),
+          };
         }
 
         if (duel.status !== 'waiting') {
           throw new AppError('CONFLICT', 'Duel is no longer accepting players');
+        }
+
+        if (duel.mode === 'live') {
+          if (!activeLiveStore) {
+            throw new AppError('LIVE_UNAVAILABLE', 'Live duels are not available');
+          }
+          await ensureNoActiveLiveDuelInDb(tx, userId, duel.id, now);
+          await claimLiveUserSlot(activeLiveStore, tx, userId, duel.id, now);
+
+          try {
+            await insertDuelParticipant(tx, {
+              duelId: duel.id,
+              seat: 2,
+              userId,
+              attemptId: null,
+            });
+          } catch (error) {
+            await activeLiveStore.releaseUserActiveDuel(userId, duel.id).catch(() => undefined);
+            throw error;
+          }
+
+          const opponentName = await findUserNameById(tx, userId);
+          const creatorName = await findUserNameById(tx, duel.creatorId);
+          const questionRows = await findLiveQuestionsByIds(tx, duel.questionIds);
+          const snapshots = toLiveQuestionSnapshots(
+            questionRows,
+            duel.questionIds,
+            duel.optionOrders,
+          );
+
+          return {
+            outcome: 'joined_live' as const,
+            duel,
+            creatorName,
+            opponentName,
+            snapshots,
+          };
         }
 
         if (!seat1 || !isSeatFinished(seat1.correctCount, seat1.durationMs)) {
@@ -278,7 +491,45 @@ export function createDuelsService({
       });
 
       if (outcome.outcome === 'expired') {
+        if (outcome.mode === 'live' && outcome.expiredNow) {
+          await cleanupExpiredLiveDuel(outcome.duelId, outcome.userIds);
+        }
         throw new AppError('GONE', 'Duel link has expired');
+      }
+
+      if (outcome.outcome === 'joined_live') {
+        if (!liveStateStore) {
+          throw new AppError('LIVE_UNAVAILABLE', 'Live duels are not available');
+        }
+        const existingState = await liveStateStore.get(outcome.duel.id);
+        const baseState =
+          existingState ??
+          createInitialLiveState({
+            duelId: outcome.duel.id,
+            slug: outcome.duel.slug,
+            creatorId: outcome.duel.creatorId,
+            creatorName: outcome.creatorName,
+            questions: outcome.snapshots,
+            createdAtMs: outcome.duel.createdAt.getTime(),
+            expiresAtMs: outcome.duel.expiresAt.getTime(),
+          });
+
+        const reduced = reduceLiveEvent(baseState, {
+          type: 'seat_joined',
+          userId,
+          name: outcome.opponentName,
+          nowMs: now.getTime(),
+        });
+
+        if (!reduced.error) {
+          await liveStateStore.set(reduced.state);
+          await onLiveSeatJoined?.(reduced.state);
+        }
+
+        return {
+          slug: outcome.duel.slug,
+          attemptId: null,
+        };
       }
 
       return outcome.data;
@@ -301,10 +552,7 @@ export function createDuelsService({
 
       const expiredCandidateIds = rows
         .filter(
-          (row) =>
-            row.duel.mode === 'link' &&
-            row.duel.status === 'waiting' &&
-            row.duel.expiresAt.getTime() <= now.getTime(),
+          (row) => row.duel.status === 'waiting' && row.duel.expiresAt.getTime() <= now.getTime(),
         )
         .map((row) => row.duel.id);
 
@@ -325,6 +573,15 @@ export function createDuelsService({
           list.push(pRow);
         } else {
           participantsByDuel.set(pRow.participant.duelId, [pRow]);
+        }
+      }
+
+      for (const row of rows) {
+        if (row.duel.mode === 'live' && expiredIdSet.has(row.duel.id)) {
+          const userIds = (participantsByDuel.get(row.duel.id) ?? []).map(
+            (p) => p.participant.userId,
+          );
+          await cleanupExpiredLiveDuel(row.duel.id, userIds);
         }
       }
 

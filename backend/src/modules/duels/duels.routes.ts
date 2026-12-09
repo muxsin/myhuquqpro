@@ -16,6 +16,8 @@ import {
   myDuelsQuerySchema,
 } from './duels.schema.js';
 import { createDuelsService } from './duels.service.js';
+import type { LiveDuelState } from './live/live.engine.js';
+import type { LiveStateStore } from './live/live.state.js';
 
 export type DuelsRouterDeps = {
   db: RootDatabase;
@@ -23,12 +25,20 @@ export type DuelsRouterDeps = {
   logger: Logger;
   guards: AuthGuards;
   now?: (() => Date) | undefined;
+  liveStateStore?: LiveStateStore | undefined;
+  onLiveDuelCreated?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
+  onLiveSeatJoined?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
+  onLiveDuelExpired?:
+    ((duelId: string, userIds: readonly string[]) => void | Promise<void>) | undefined;
 };
 
 export type MyDuelsRouterDeps = {
   db: RootDatabase;
   guards: AuthGuards;
   now?: (() => Date) | undefined;
+  liveStateStore?: LiveStateStore | undefined;
+  onLiveDuelExpired?:
+    ((duelId: string, userIds: readonly string[]) => void | Promise<void>) | undefined;
 };
 
 const noStore: RequestHandler = (_req, res, next) => {
@@ -36,8 +46,25 @@ const noStore: RequestHandler = (_req, res, next) => {
   next();
 };
 
-export function createDuelsRouter({ db, redis, logger, guards, now }: DuelsRouterDeps): Router {
-  const service = createDuelsService({ db, now });
+export function createDuelsRouter({
+  db,
+  redis,
+  logger,
+  guards,
+  now,
+  liveStateStore,
+  onLiveDuelCreated,
+  onLiveSeatJoined,
+  onLiveDuelExpired,
+}: DuelsRouterDeps): Router {
+  const service = createDuelsService({
+    db,
+    now,
+    liveStateStore,
+    onLiveDuelCreated,
+    onLiveSeatJoined,
+    onLiveDuelExpired,
+  });
   const controller = createDuelsController(service);
 
   const createLimiter = createRateLimit({
@@ -64,8 +91,14 @@ export function createDuelsRouter({ db, redis, logger, guards, now }: DuelsRoute
   return router;
 }
 
-export function createMyDuelsRouter({ db, guards, now }: MyDuelsRouterDeps): Router {
-  const service = createDuelsService({ db, now });
+export function createMyDuelsRouter({
+  db,
+  guards,
+  now,
+  liveStateStore,
+  onLiveDuelExpired,
+}: MyDuelsRouterDeps): Router {
+  const service = createDuelsService({ db, now, liveStateStore, onLiveDuelExpired });
   const controller = createDuelsController(service);
 
   const router = Router();

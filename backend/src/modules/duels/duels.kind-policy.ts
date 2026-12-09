@@ -10,7 +10,9 @@ import {
   setDuelParticipantResult,
   updateDuelParticipantScore,
 } from './duels.repository.js';
+import type { LiveQuestionContentRow } from './duels.repository.js';
 import { duelOptionOrdersSchema } from './duels.schema.js';
+import type { LiveQuestionSnapshot } from './live/live.engine.js';
 
 export function toSelectedDuelItems(
   questionIds: readonly string[],
@@ -25,6 +27,45 @@ export function toSelectedDuelItems(
     questionId,
     optionOrder: orders[index] ?? null,
   }));
+}
+
+export function toLiveQuestionSnapshots(
+  rows: readonly LiveQuestionContentRow[],
+  questionIds: readonly string[],
+  rawOptionOrders: unknown,
+): LiveQuestionSnapshot[] {
+  const parsed = duelOptionOrdersSchema.safeParse(rawOptionOrders);
+  if (!parsed.success || parsed.data.length !== questionIds.length) {
+    throw new AppError('INTERNAL', 'Invalid duel option orders');
+  }
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return questionIds.map((questionId, index) => {
+    const row = byId.get(questionId);
+    const order = parsed.data[index];
+    if (!row?.options || row.correctIndex === null || !order) {
+      throw new AppError('INTERNAL', 'Invalid live duel question snapshot');
+    }
+    const [i0, i1, i2, i3] = order;
+    const o0 = i0 !== undefined ? row.options[i0] : undefined;
+    const o1 = i1 !== undefined ? row.options[i1] : undefined;
+    const o2 = i2 !== undefined ? row.options[i2] : undefined;
+    const o3 = i3 !== undefined ? row.options[i3] : undefined;
+    if (!o0 || !o1 || !o2 || !o3) {
+      throw new AppError('INTERNAL', 'Invalid live duel question options');
+    }
+    const displayedCorrectIndex = order.indexOf(row.correctIndex);
+    if (displayedCorrectIndex < 0) {
+      throw new AppError('INTERNAL', 'Invalid live duel question correctIndex');
+    }
+    return {
+      questionId: row.id,
+      topicName: row.topicName,
+      scenarioText: row.scenarioText,
+      text: row.text,
+      options: [o0, o1, o2, o3],
+      correctIndex: displayedCorrectIndex,
+    };
+  });
 }
 
 export function createDuelPolicy(): AttemptPolicy {
@@ -59,7 +100,7 @@ export function createDuelPolicy(): AttemptPolicy {
       if (!currentSeat) return undefined;
 
       const duel = await findDuelByIdForUpdate(tx, currentSeat.duelId);
-      if (!duel) return undefined;
+      if (!duel || duel.mode === 'live') return undefined;
 
       const durationMs = computeDuelDurationMs(ctx.startedAt, ctx.finishedAt);
 

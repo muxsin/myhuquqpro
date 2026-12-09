@@ -200,14 +200,14 @@ export async function findAttemptItemWithQuestion(
 }
 
 export async function savePracticeAnswerIfUnanswered(
-  tx: Tx,
+  executor: Executor,
   attemptId: string,
   position: number,
   answer: AttemptAnswer,
   isCorrect: boolean,
   now: Date,
 ): Promise<boolean> {
-  const updated = await tx
+  const updated = await executor
     .update(attemptItems)
     .set({
       answer,
@@ -390,4 +390,23 @@ export async function findDuelSlugByAttemptId(
     .where(eq(duelParticipants.attemptId, attemptId))
     .limit(1);
   return row ? { slug: row.slug } : null;
+}
+
+export async function isActiveLiveDuelAttempt(
+  executor: Executor,
+  attemptId: string,
+): Promise<boolean> {
+  const [row] = await executor
+    .select({ id: duels.id })
+    .from(duelParticipants)
+    .innerJoin(duels, eq(duelParticipants.duelId, duels.id))
+    .where(
+      and(
+        eq(duelParticipants.attemptId, attemptId),
+        eq(duels.mode, 'live'),
+        inArray(duels.status, ['waiting', 'in_progress']),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
 }

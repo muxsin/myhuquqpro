@@ -27,6 +27,10 @@ export function buildTestApp(
     revalidator?: Revalidator;
     now?: () => Date;
     extraAttemptPolicies?: AppDeps['extraAttemptPolicies'];
+    liveStateStore?: AppDeps['liveStateStore'];
+    onLiveDuelCreated?: AppDeps['onLiveDuelCreated'];
+    onLiveSeatJoined?: AppDeps['onLiveSeatJoined'];
+    onLiveDuelExpired?: AppDeps['onLiveDuelExpired'];
   } = {},
 ): TestApp {
   const captured = captureLogger();
@@ -58,6 +62,10 @@ export function buildTestApp(
     revalidator: options.revalidator,
     now: options.now,
     extraAttemptPolicies: options.extraAttemptPolicies,
+    liveStateStore: options.liveStateStore,
+    onLiveDuelCreated: options.onLiveDuelCreated,
+    onLiveSeatJoined: options.onLiveSeatJoined,
+    onLiveDuelExpired: options.onLiveDuelExpired,
   });
   return { app, ...captured };
 }

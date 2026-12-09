@@ -10,6 +10,10 @@ import { I18N_OPTIONS_COUNT } from '../../core/db/types.js';
 export const duelModeSchema = z.enum(['link', 'live']);
 export type DuelMode = z.infer<typeof duelModeSchema>;
 
+export function formatDuelDisplayName(rawName: string): string {
+  return rawName.trim().slice(0, DUEL_NAME_MAX_LENGTH);
+}
+
 export const duelStatusSchema = z.enum([
   'waiting',
   'in_progress',
@@ -64,13 +68,13 @@ export type MyDuelsQuery = z.infer<typeof myDuelsQuerySchema>;
 
 export const createDuelResponseSchema = z.object({
   slug: z.string().min(1),
-  attemptId: z.uuid(),
+  attemptId: z.uuid().nullable(),
 });
 export type CreateDuelResponse = z.infer<typeof createDuelResponseSchema>;
 
 export const joinDuelResponseSchema = z.object({
   slug: z.string().min(1),
-  attemptId: z.uuid(),
+  attemptId: z.uuid().nullable(),
 });
 export type JoinDuelResponse = z.infer<typeof joinDuelResponseSchema>;
 

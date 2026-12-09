@@ -44,6 +44,8 @@ import { createCourseRouter } from './modules/course/course.routes.js';
 import { createExamPolicy } from './modules/exams/exam.policy.js';
 import { createDuelPolicy } from './modules/duels/duels.kind-policy.js';
 import { createDuelsRouter, createMyDuelsRouter } from './modules/duels/duels.routes.js';
+import type { LiveDuelState } from './modules/duels/live/live.engine.js';
+import type { LiveStateStore } from './modules/duels/live/live.state.js';
 import { createHealthRouter } from './modules/health/health.routes.js';
 import { createLegalEnglishPolicy } from './modules/legal-english/legal-english.kind-policy.js';
 import { createLegalEnglishRouter } from './modules/legal-english/legal-english.routes.js';
@@ -91,6 +93,11 @@ export type AppDeps = {
   revalidator?: Revalidator | undefined;
   now?: (() => Date) | undefined;
   extraAttemptPolicies?: readonly AttemptPolicy[] | undefined;
+  liveStateStore?: LiveStateStore | undefined;
+  onLiveDuelCreated?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
+  onLiveSeatJoined?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
+  onLiveDuelExpired?:
+    ((duelId: string, userIds: readonly string[]) => void | Promise<void>) | undefined;
 };
 
 export function createApp({
@@ -103,6 +110,10 @@ export function createApp({
   revalidator,
   now,
   extraAttemptPolicies,
+  liveStateStore,
+  onLiveDuelCreated,
+  onLiveSeatJoined,
+  onLiveDuelExpired,
 }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -175,10 +186,26 @@ export function createApp({
     app.use(`${API_PREFIX}/course`, createCourseRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/certificates`, createCertificatesRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/me/certificates`, createMyCertificatesRouter({ db: db.db, guards }));
-    app.use(`${API_PREFIX}/me/duels`, createMyDuelsRouter({ db: db.db, guards, now }));
+    app.use(
+      `${API_PREFIX}/me/duels`,
+      createMyDuelsRouter({ db: db.db, guards, now, liveStateStore, onLiveDuelExpired }),
+    );
     app.use(`${API_PREFIX}/me/notebook`, createNotebookRouter({ db: db.db, guards, now }));
     app.use(`${API_PREFIX}/me/results`, createResultsRouter({ db: db.db, guards }));
-    app.use(`${API_PREFIX}/duels`, createDuelsRouter({ db: db.db, redis, logger, guards, now }));
+    app.use(
+      `${API_PREFIX}/duels`,
+      createDuelsRouter({
+        db: db.db,
+        redis,
+        logger,
+        guards,
+        now,
+        liveStateStore,
+        onLiveDuelCreated,
+        onLiveSeatJoined,
+        onLiveDuelExpired,
+      }),
+    );
     app.use(`${API_PREFIX}/pro`, createProRouter({ db: db.db, redis, logger, guards, now }));
     app.use(`${API_PREFIX}/shop`, createShopRouter({ db: db.db, redis, logger }));
     app.use(`${API_PREFIX}/videos`, createVideosRouter({ db: db.db, redis, logger }));

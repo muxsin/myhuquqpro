@@ -320,7 +320,9 @@ describe('link-mode duels (DB)', () => {
       .set('Cookie', cCookie)
       .send({ mode: 'link' });
     expect(createRes.status).toBe(201);
-    const { slug, attemptId: cAttemptId } = createDuelResponseSchema.parse(createRes.body);
+    const { slug, attemptId: rawCAttemptId } = createDuelResponseSchema.parse(createRes.body);
+    expect(rawCAttemptId).not.toBeNull();
+    const cAttemptId = rawCAttemptId!;
 
     const unfinishedView = duelViewResponseSchema.parse(
       (await request(app).get(`/api/duels/${slug}`).set('Cookie', oCookie)).body,
@@ -390,6 +392,7 @@ describe('link-mode duels (DB)', () => {
     expect(joinRes.status).toBe(200);
     const joined = joinDuelResponseSchema.parse(joinRes.body);
     expect(joined.slug).toBe(slug);
+    expect(joined.attemptId).not.toBeNull();
     expect(joined.attemptId).not.toBe(cAttemptId);
 
     const repeatJoinRes = await request(app).post(`/api/duels/${slug}/join`).set('Cookie', oCookie);
@@ -407,13 +410,13 @@ describe('link-mode duels (DB)', () => {
     const oAttemptItems = await t.db
       .select()
       .from(attemptItems)
-      .where(eq(attemptItems.attemptId, joined.attemptId))
+      .where(eq(attemptItems.attemptId, joined.attemptId!))
       .orderBy(asc(attemptItems.position));
     expect(
       oAttemptItems.map((i) => ({ p: i.position, q: i.questionId, o: i.optionOrder })),
     ).toEqual(cAttemptItems.map((i) => ({ p: i.position, q: i.questionId, o: i.optionOrder })));
 
-    await answerDuelAttempt(app, t.db, oCookie, joined.attemptId, 20);
+    await answerDuelAttempt(app, t.db, oCookie, joined.attemptId!, 20);
     now = new Date(now.getTime() + 280_000);
     const oFinishRes = await request(app)
       .post(`/api/attempts/${joined.attemptId}/finish`)
@@ -480,14 +483,14 @@ describe('link-mode duels (DB)', () => {
     const created = createDuelResponseSchema.parse(
       (await request(app).post('/api/duels').set('Cookie', c1).send({ mode: 'link' })).body,
     );
-    await answerDuelAttempt(app, t.db, c1, created.attemptId, 15);
+    await answerDuelAttempt(app, t.db, c1, created.attemptId!, 15);
     now = new Date(now.getTime() + 120_000);
     await request(app).post(`/api/attempts/${created.attemptId}/finish`).set('Cookie', c1);
 
     const joined = joinDuelResponseSchema.parse(
       (await request(app).post(`/api/duels/${created.slug}/join`).set('Cookie', c2)).body,
     );
-    await answerDuelAttempt(app, t.db, c2, joined.attemptId, 15);
+    await answerDuelAttempt(app, t.db, c2, joined.attemptId!, 15);
     now = new Date(now.getTime() + 120_000);
     await request(app).post(`/api/attempts/${joined.attemptId}/finish`).set('Cookie', c2);
 
@@ -780,8 +783,8 @@ describe('link-mode duels (DB)', () => {
       (await request(app).post('/api/duels').set('Cookie', aCookie).send({ mode: 'link' })).body,
     );
 
-    const [a1Row] = await t.db.select().from(attempts).where(eq(attempts.id, d1.attemptId));
-    const [a2Row] = await t.db.select().from(attempts).where(eq(attempts.id, d2.attemptId));
+    const [a1Row] = await t.db.select().from(attempts).where(eq(attempts.id, d1.attemptId!));
+    const [a2Row] = await t.db.select().from(attempts).where(eq(attempts.id, d2.attemptId!));
     expect(a1Row!.status).toBe('active');
     expect(a2Row!.status).toBe('active');
 
@@ -824,7 +827,7 @@ describe('link-mode duels (DB)', () => {
     const [d1BAttemptRow] = await t.db
       .select()
       .from(attempts)
-      .where(eq(attempts.id, joinedD1.attemptId));
+      .where(eq(attempts.id, joinedD1.attemptId!));
     expect(pB1Row!.status).toBe('expired');
     expect(pB2Row!.status).toBe('active');
     expect(d1BAttemptRow!.status).toBe('active');
