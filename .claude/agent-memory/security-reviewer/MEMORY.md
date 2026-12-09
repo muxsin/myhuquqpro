@@ -1,1 +1,1 @@
-- [Review patterns](review-patterns.md) — recurring findings: TRUST_PROXY, 429s unlogged, log redaction, superuser DB role, socket auth and live-attempt guards
+- [Review patterns](review-patterns.md) — recurring findings: TRUST_PROXY, 429s unlogged, log redaction, superuser DB role, socket auth, live-attempt guards, pre-auth body parsers, localized robots

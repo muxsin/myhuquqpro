@@ -25,3 +25,9 @@ Added 2026-12-09, plan 014 live duels (Socket.IO):
 - Socket auth runs only at handshake (`socket.data.user`); blocked users, JWT expiry and logout are not re-checked on later events. Accepted as LOW while sockets can only act on duels seated via REST; re-raise if sockets gain broader actions.
 - Live duel attempts (kind duel, mode live, status waiting/in_progress) must stay unreachable via REST `/attempts/*` (`assertNotActiveLiveDuelAttempt`, `findLatestActiveAttemptByOwner` excludes duel). Check any new attempt route for this guard; otherwise all 25 questions leak early.
 - Socket handshake limit (20/min/IP) uses its own `resolveClientIp`, not Express `req.ip`; keep it in step with TRUST_PROXY semantics.
+
+Added 2026-12-09, plan 015 admin panel:
+
+- Route-specific large JSON parsers (`mountAdminBodyParsers` in app.admin-domains.ts: articles 256kb, questions import 5mb) are mounted app-wide before auth, so guests can make the server parse big bodies; only the global per-IP limiter runs first. Flag any new big-limit parser not placed after requireAuth/requireAdmin.
+- Admin block revokes refresh tokens and guards reload the user (blocked → 401 at once), but open Socket.IO connections are not dropped (see the socket item above).
+- robots.ts disallows `/admin/` only; with next-intl `localePrefix: 'as-needed'` the `/ru/admin` and `/en/admin` paths are not covered (noindex meta still set in admin layout).
