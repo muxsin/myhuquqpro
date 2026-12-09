@@ -1,3 +1,4 @@
+import { createServer } from 'node:http';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
@@ -35,9 +36,16 @@ import { createShutdown } from '../src/core/http/graceful-shutdown.js';
 import type { Closer } from '../src/core/http/graceful-shutdown.js';
 import { createLogger } from '../src/core/logger/logger.js';
 import { createMailer, createMemoryMailTransport } from '../src/core/mail/mailer.js';
+import { createSocketServer } from '../src/core/realtime/socket-server.js';
 import { createRevalidator } from '../src/core/revalidate/revalidate.js';
 import { duelSlugParamsSchema } from '../src/modules/duels/duels.schema.js';
+import { attachLiveDuelGateway } from '../src/modules/duels/live/live.gateway.js';
+import type { LiveDuelGateway } from '../src/modules/duels/live/live.gateway.js';
+import { createLiveDuelService } from '../src/modules/duels/live/live.service.js';
+import { createMemoryLiveStateStore } from '../src/modules/duels/live/live.state.js';
+import { createLiveTimers } from '../src/modules/duels/live/live.timers.js';
 import { createProService } from '../src/modules/pro/pro.service.js';
+import { createRewardsService } from '../src/modules/progress/rewards.service.js';
 import { seedContent } from '../seed/seed-content.js';
 import { seedDev } from '../seed/seed-dev.js';
 import {
@@ -206,6 +214,21 @@ async function start(): Promise<void> {
     logger,
   });
   const proService = createProService({ db: database.db });
+  const rewardsHook = createRewardsService({ redis: null, logger });
+  const liveStateStore = createMemoryLiveStateStore();
+  const liveTimers = createLiveTimers({
+    onError: (error, duelId, key) => {
+      logger.error({ err: error, duelId, timerKey: key }, 'e2e live duel timer failed');
+    },
+  });
+  const liveService = createLiveDuelService({
+    db: database.db,
+    liveStateStore,
+    rewardsHook,
+    logger,
+  });
+
+  const liveGatewayRef: { current?: LiveDuelGateway } = {};
   const innerApp = createApp({
     env,
     logger,
@@ -214,6 +237,16 @@ async function start(): Promise<void> {
     mailer,
     googleVerifier,
     revalidator,
+    liveStateStore,
+    onLiveDuelCreated: (state) => {
+      liveGatewayRef.current?.onDuelCreated(state);
+    },
+    onLiveSeatJoined: async (state) => {
+      await liveGatewayRef.current?.onSeatJoined(state);
+    },
+    onLiveDuelExpired: async (duelId, userIds) => {
+      await liveGatewayRef.current?.onDuelExpired(duelId, userIds);
+    },
   });
 
   const outerApp = express();
@@ -546,15 +579,41 @@ async function start(): Promise<void> {
 
   outerApp.use(innerApp);
 
-  const server = outerApp.listen(E2E_API_PORT, E2E_API_HOST, (error) => {
-    if (error) {
-      logger.fatal({ err: error }, 'e2e api failed to start');
-      process.exit(1);
-    }
+  const server = createServer(outerApp);
+  const socketServer = createSocketServer({
+    httpServer: server,
+    env,
+    redis: null,
+    logger,
+    db: database.db,
+  });
+  const liveGateway = attachLiveDuelGateway({
+    io: socketServer.io,
+    liveService,
+    liveStateStore,
+    timers: liveTimers,
+    logger,
+  });
+  liveGatewayRef.current = liveGateway;
+  await liveGateway.recoverOnBoot();
+
+  server.listen(E2E_API_PORT, E2E_API_HOST, () => {
     process.stdout.write(`e2e-server listening on http://${E2E_API_HOST}:${E2E_API_PORT}\n`);
+  });
+  server.on('error', (error) => {
+    logger.fatal({ err: error }, 'e2e api failed to start');
+    process.exit(1);
   });
 
   const closers: Closer[] = [
+    {
+      name: 'live-gateway',
+      close: () => {
+        liveGateway.close();
+        return Promise.resolve();
+      },
+    },
+    { name: 'socket-io', close: socketServer.close },
     { name: 'postgres', close: database.close },
     {
       name: 'mailer',
