@@ -197,3 +197,16 @@ export const LEGAL_EN_TOPIC_ID = 'xalqaro';
 export const LEGAL_EN_QUESTION_PREFIX = 'le_';
 
 export const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{11}$/;
+
+export const SEARCH_RATE_LIMIT = 30;
+export const SEARCH_CACHE_PREFIX = 'mhp:search:';
+export const SEARCH_CACHE_TTL_SECONDS = 60;
+export const SEARCH_QUERY_MIN = 2;
+export const SEARCH_QUERY_MAX = 100;
+export const SEARCH_LIMITS = {
+  questions: 5,
+  cheatsheet: 4,
+  laws: 4,
+  articles: 3,
+  terms: 4,
+} as const;
