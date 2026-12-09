@@ -1,7 +1,9 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
+import { adminTopicKeys } from '@/entities/admin-topic';
 import { useAdminLectureMutations, type AdminLecture } from '@/entities/admin-lecture';
 import { getApiErrorKind } from '@/shared/api';
 import { toast } from '@/shared/ui';
@@ -21,6 +23,7 @@ type Params = {
 
 export function useLectureForm({ topicId, lecture, onDone }: Params) {
   const t = useTranslations('admin.lectures.form');
+  const queryClient = useQueryClient();
   const { create, update } = useAdminLectureMutations();
   const [draft, setDraft] = useState<LectureDraft>(() =>
     lecture ? lectureToDraft(lecture) : emptyLectureDraft(),
@@ -46,6 +49,7 @@ export function useLectureForm({ topicId, lecture, onDone }: Params) {
     try {
       if (lecture) await update.mutateAsync({ id: lecture.id, input: result.value });
       else await create.mutateAsync({ topicId, ...result.value });
+      await queryClient.invalidateQueries({ queryKey: adminTopicKeys.all });
       toast.success(t('saved'));
       onDone();
     } catch (error) {

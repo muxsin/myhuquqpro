@@ -1,7 +1,9 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { adminTopicKeys } from '@/entities/admin-topic';
 import { useAdminQuestionMutations, type ImportQuestionsResponse } from '@/entities/admin-question';
 import { getApiErrorKind } from '@/shared/api';
 import { toast } from '@/shared/ui';
@@ -9,6 +11,7 @@ import { readImportFile } from './read-import-file';
 
 export function useImportQuestions(onApplied: () => void) {
   const t = useTranslations('admin.questions.import');
+  const queryClient = useQueryClient();
   const { importItems } = useAdminQuestionMutations();
   const [fileName, setFileName] = useState<string | null>(null);
   const [items, setItems] = useState<unknown[] | null>(null);
@@ -61,6 +64,7 @@ export function useImportQuestions(onApplied: () => void) {
       const applied = await importItems.mutateAsync({ items, dryRun: false });
       setResult(applied);
       if (applied.applied) {
+        await queryClient.invalidateQueries({ queryKey: adminTopicKeys.all });
         toast.success(t('done', { create: applied.create, update: applied.update }));
         onApplied();
       }

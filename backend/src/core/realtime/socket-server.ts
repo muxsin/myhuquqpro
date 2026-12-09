@@ -49,6 +49,7 @@ export type RealtimeSocket = Socket<
 export type SocketServerHandle = {
   io: RealtimeServer;
   loadActiveUser: (userId: string) => Promise<AuthUser | undefined>;
+  disconnectUser: (userId: string) => number;
   close: () => Promise<void>;
 };
 
@@ -90,6 +91,16 @@ export function createSocketServer(deps: SocketServerDeps): SocketServerHandle {
   return {
     io,
     loadActiveUser: auth.loadActiveUser,
+    disconnectUser: (userId) => {
+      let closed = 0;
+      for (const socket of [...io.of('/').sockets.values()]) {
+        if (socket.data.user.id === userId) {
+          socket.disconnect(true);
+          closed += 1;
+        }
+      }
+      return closed;
+    },
     close: async () => {
       await io.close();
       auth.close();

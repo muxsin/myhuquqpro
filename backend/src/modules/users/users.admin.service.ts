@@ -3,16 +3,21 @@ import { revokeAllUserSessions } from '../../core/auth/refresh.js';
 import { withTx } from '../../core/db/tx.js';
 import type { RootDatabase, Tx } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
+import type { Logger } from '../../core/logger/logger.js';
 import type { AdminActor } from '../pro/pro.admin.service.js';
 import { listAdminUsers, lockUserForAdmin, setUserBlockedAt } from './users.admin.repository.js';
 import type { AdminUserRow } from './users.admin.repository.js';
 import type { AdminListUsersQuery, AdminUser, AdminUserList } from './users.admin.schema.js';
 import { assertNotOwnerTarget } from './users.service.js';
 
+export type OnUserBlocked = (userId: string) => void | Promise<void>;
+
 export type UsersAdminServiceDeps = {
   db: RootDatabase;
   now?: (() => Date) | undefined;
   onBeforeCommit?: ((tx: Tx) => Promise<void>) | undefined;
+  onUserBlocked?: OnUserBlocked | undefined;
+  logger?: Logger | undefined;
 };
 
 export type UsersAdminService = {
@@ -40,8 +45,19 @@ export function createUsersAdminService({
   db,
   now,
   onBeforeCommit,
+  onUserBlocked,
+  logger,
 }: UsersAdminServiceDeps): UsersAdminService {
   const currentNow = now ?? (() => new Date());
+
+  async function notifyBlocked(userId: string): Promise<void> {
+    if (!onUserBlocked) return;
+    try {
+      await onUserBlocked(userId);
+    } catch (error) {
+      logger?.error({ err: error, userId }, 'blocked user disconnect failed');
+    }
+  }
 
   return {
     async list(query) {
@@ -56,7 +72,7 @@ export function createUsersAdminService({
     },
 
     async block(userId, actor) {
-      return withTx(db, async (tx) => {
+      const blocked = await withTx(db, async (tx) => {
         const nowTime = currentNow();
         const target = await lockUserForAdmin(tx, userId);
         if (!target) {

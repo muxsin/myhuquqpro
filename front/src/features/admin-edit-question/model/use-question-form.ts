@@ -1,7 +1,9 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useState, type FormEvent } from 'react';
+import { adminTopicKeys } from '@/entities/admin-topic';
 import { useAdminQuestionMutations, type AdminQuestion } from '@/entities/admin-question';
 import { getApiErrorKind } from '@/shared/api';
 import { toast } from '@/shared/ui';
@@ -21,6 +23,7 @@ type Params = {
 
 export function useQuestionForm({ question, defaultTopicId, onDone }: Params) {
   const t = useTranslations('admin.questions.form');
+  const queryClient = useQueryClient();
   const { create, update } = useAdminQuestionMutations();
   const [draft, setDraft] = useState<QuestionDraft>(() =>
     question ? questionToDraft(question) : emptyQuestionDraft(defaultTopicId),
@@ -49,6 +52,7 @@ export function useQuestionForm({ question, defaultTopicId, onDone }: Params) {
       } else {
         await create.mutateAsync(result.value);
       }
+      await queryClient.invalidateQueries({ queryKey: adminTopicKeys.all });
       toast.success(t('saved'));
       onDone();
     } catch (error) {
