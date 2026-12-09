@@ -31,6 +31,7 @@ export function buildTestApp(
     onLiveDuelCreated?: AppDeps['onLiveDuelCreated'];
     onLiveSeatJoined?: AppDeps['onLiveSeatJoined'];
     onLiveDuelExpired?: AppDeps['onLiveDuelExpired'];
+    onUserBlocked?: AppDeps['onUserBlocked'];
   } = {},
 ): TestApp {
   const captured = captureLogger();
@@ -66,6 +67,7 @@ export function buildTestApp(
     onLiveDuelCreated: options.onLiveDuelCreated,
     onLiveSeatJoined: options.onLiveSeatJoined,
     onLiveDuelExpired: options.onLiveDuelExpired,
+    onUserBlocked: options.onUserBlocked,
   });
   return { app, ...captured };
 }

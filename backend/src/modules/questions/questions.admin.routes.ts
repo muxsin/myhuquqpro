@@ -1,9 +1,10 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import type { RequestHandler } from 'express';
 import { getAuthUser } from '../../core/auth/guards.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
 import {
   QUESTION_IMPORT_DRY_RUN_RATE_LIMIT,
+  QUESTION_IMPORT_JSON_LIMIT,
   QUESTION_IMPORT_RATE_LIMIT,
   QUESTION_IMPORT_RATE_WINDOW_MS,
 } from '../../core/config/questions.js';
@@ -61,6 +62,7 @@ export function createAdminQuestionsRouter({
     const { dryRun } = req.query as unknown as ImportQuestionsQuery;
     (dryRun ? dryRunLimiter : importLimiter)(req, res, next);
   };
+  const importJsonBody: RequestHandler = express.json({ limit: QUESTION_IMPORT_JSON_LIMIT });
 
   const router = Router();
 
@@ -70,6 +72,7 @@ export function createAdminQuestionsRouter({
     '/import',
     validate({ query: importQuestionsQuerySchema }),
     importLimit,
+    importJsonBody,
     validate({ body: importQuestionsBodySchema }),
     controller.importAll,
   );

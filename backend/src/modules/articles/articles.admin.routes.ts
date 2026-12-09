@@ -1,7 +1,11 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
+import type { RequestHandler } from 'express';
 import { getAuthUser } from '../../core/auth/guards.js';
 import type { RedisHandle } from '../../core/cache/redis.js';
-import { ARTICLE_ADMIN_RATE_LIMIT } from '../../core/config/articles.js';
+import {
+  ARTICLE_ADMIN_JSON_BODY_LIMIT,
+  ARTICLE_ADMIN_RATE_LIMIT,
+} from '../../core/config/articles.js';
 import { RATE_LIMIT_WINDOW_MS } from '../../core/config/constants.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { createRateLimit } from '../../core/http/rate-limit.js';
@@ -43,6 +47,7 @@ export function createAdminArticlesRouter({
     logger,
     keyGenerator: (req) => `admin:${getAuthUser(req).id}`,
   });
+  const jsonBody: RequestHandler = express.json({ limit: ARTICLE_ADMIN_JSON_BODY_LIMIT });
 
   const router = Router();
 
@@ -50,14 +55,22 @@ export function createAdminArticlesRouter({
   router.post(
     '/preview',
     writeLimiter,
+    jsonBody,
     validate({ body: previewArticleBodySchema }),
     controller.preview,
   );
   router.get('/:id', validate({ params: articleIdParamsSchema }), controller.adminGetById);
-  router.post('/', writeLimiter, validate({ body: createArticleBodySchema }), controller.create);
+  router.post(
+    '/',
+    writeLimiter,
+    jsonBody,
+    validate({ body: createArticleBodySchema }),
+    controller.create,
+  );
   router.patch(
     '/:id',
     writeLimiter,
+    jsonBody,
     validate({ params: articleIdParamsSchema, body: updateArticleBodySchema }),
     controller.update,
   );

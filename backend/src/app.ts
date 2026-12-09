@@ -4,18 +4,13 @@ import express from 'express';
 import type { Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
-import { createAdminDomains, mountAdminBodyParsers } from './app.admin-domains.js';
+import { createAdminDomains, createGlobalJsonParser } from './app.admin-domains.js';
 import type { AttemptPolicy } from './core/attempts/policy.js';
 import { createGoogleVerifier } from './core/auth/google.js';
 import type { GoogleVerifier } from './core/auth/google.js';
 import { createAuthGuards } from './core/auth/guards.js';
 import type { RedisHandle } from './core/cache/redis.js';
-import {
-  API_PREFIX,
-  JSON_BODY_LIMIT,
-  RATE_LIMIT_WINDOW_MS,
-  REQUEST_ID_HEADER,
-} from './core/config/constants.js';
+import { API_PREFIX, RATE_LIMIT_WINDOW_MS, REQUEST_ID_HEADER } from './core/config/constants.js';
 import type { Env } from './core/config/env.js';
 import type { DbHandle } from './core/db/client.js';
 import { createErrorHandler } from './core/http/error-handler.js';
@@ -61,6 +56,7 @@ import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.j
 import { createRewardsService } from './modules/progress/rewards.service.js';
 import { createShopRouter } from './modules/shop/shop.routes.js';
 import { createTopicsRouter } from './modules/topics/topics.routes.js';
+import type { OnUserBlocked } from './modules/users/users.admin.service.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 
 export type AppEnv = Pick<
@@ -98,6 +94,7 @@ export type AppDeps = {
   onLiveSeatJoined?: ((state: LiveDuelState) => void | Promise<void>) | undefined;
   onLiveDuelExpired?:
     ((duelId: string, userIds: readonly string[]) => void | Promise<void>) | undefined;
+  onUserBlocked?: OnUserBlocked | undefined;
 };
 
 export function createApp({
@@ -114,6 +111,7 @@ export function createApp({
   onLiveDuelCreated,
   onLiveSeatJoined,
   onLiveDuelExpired,
+  onUserBlocked,
 }: AppDeps): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -145,8 +143,7 @@ export function createApp({
       logger,
     }),
   );
-  mountAdminBodyParsers(app);
-  app.use(express.json({ limit: JSON_BODY_LIMIT }));
+  app.use(createGlobalJsonParser());
   app.use(cookieParser());
 
   app.use(`${API_PREFIX}/health`, createHealthRouter(redis, db));
@@ -229,6 +226,7 @@ export function createApp({
           logger,
           revalidator: resolvedRevalidator,
           now,
+          onUserBlocked,
         }),
       }),
     );

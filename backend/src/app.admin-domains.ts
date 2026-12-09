@@ -1,9 +1,7 @@
 import express from 'express';
-import type { Express } from 'express';
-import { ARTICLE_ADMIN_JSON_BODY_LIMIT } from './core/config/articles.js';
-import { API_PREFIX } from './core/config/constants.js';
-import { QUESTION_IMPORT_JSON_LIMIT } from './core/config/questions.js';
+import type { RequestHandler } from 'express';
 import type { RedisHandle } from './core/cache/redis.js';
+import { API_PREFIX, JSON_BODY_LIMIT } from './core/config/constants.js';
 import type { DbHandle } from './core/db/client.js';
 import type { Logger } from './core/logger/logger.js';
 import type { Revalidator } from './core/revalidate/revalidate.js';
@@ -20,6 +18,7 @@ import { createAdminShopRouter } from './modules/shop/shop.admin.routes.js';
 import { createAdminSiteRouters } from './modules/site/site.admin.routes.js';
 import { createAdminTopicsRouter } from './modules/topics/topics.admin.routes.js';
 import { createAdminUsersRouter } from './modules/users/users.admin.routes.js';
+import type { OnUserBlocked } from './modules/users/users.admin.service.js';
 
 export type AdminDomainsDeps = {
   db: DbHandle['db'];
@@ -27,14 +26,30 @@ export type AdminDomainsDeps = {
   logger: Logger;
   revalidator: Revalidator;
   now: (() => Date) | undefined;
+  onUserBlocked: OnUserBlocked | undefined;
 };
 
-export function mountAdminBodyParsers(app: Express): void {
-  app.use(`${API_PREFIX}/admin/articles`, express.json({ limit: ARTICLE_ADMIN_JSON_BODY_LIMIT }));
-  app.use(
-    `${API_PREFIX}/admin/questions/import`,
-    express.json({ limit: QUESTION_IMPORT_JSON_LIMIT }),
+const ROUTE_PARSED_BODY_PREFIXES = [
+  `${API_PREFIX}/admin/articles`,
+  `${API_PREFIX}/admin/questions/import`,
+].map((prefix) => prefix.toLowerCase());
+
+export function hasRouteParsedBody(path: string): boolean {
+  const lower = path.toLowerCase();
+  return ROUTE_PARSED_BODY_PREFIXES.some(
+    (prefix) => lower === prefix || lower.startsWith(`${prefix}/`),
   );
+}
+
+export function createGlobalJsonParser(): RequestHandler {
+  const parse: RequestHandler = express.json({ limit: JSON_BODY_LIMIT });
+  return (req, res, next) => {
+    if (hasRouteParsedBody(req.path)) {
+      next();
+      return;
+    }
+    parse(req, res, next);
+  };
 }
 
 export function createAdminDomains({
@@ -43,9 +58,10 @@ export function createAdminDomains({
   logger,
   revalidator,
   now,
+  onUserBlocked,
 }: AdminDomainsDeps): AdminDomainRouter[] {
   return [
-    { path: '/users', router: createAdminUsersRouter({ db, now }) },
+    { path: '/users', router: createAdminUsersRouter({ db, logger, now, onUserBlocked }) },
     { path: '/pro-codes', router: createAdminProCodesRouter({ db, now }) },
     {
       path: '/articles',
