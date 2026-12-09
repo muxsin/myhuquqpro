@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEV_FRAME_TIMEOUT_MS } from '@/shared/config';
+import { DEV_FRAME_TIMEOUT_MS } from '@/shared/config/site';
 
 export type FrameStatus = 'loading' | 'loaded' | 'fallback';
 

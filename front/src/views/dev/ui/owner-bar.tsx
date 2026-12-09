@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { DEV_FRAME_URL, OWNER_NAME, OWNER_SITE_URL } from '@/shared/config';
+import { DEV_FRAME_URL, OWNER_NAME, OWNER_SITE_URL } from '@/shared/config/site';
 
 export function OwnerBar() {
   const t = useTranslations('dev');

@@ -2,16 +2,9 @@
 
 import { ExternalLink } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
-import { DEV_FRAME_URL } from '@/shared/config';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Skeleton,
-} from '@/shared/ui';
+import { DEV_FRAME_URL } from '@/shared/config/site';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui/card';
+import { Skeleton } from '@/shared/ui/skeleton';
 import { useFrameStatus } from '../model/use-frame-status';
 
 export type DevFrameLabels = Readonly<{
@@ -71,12 +64,15 @@ export function DevFrame({ labels }: DevFrameProps) {
               <CardDescription>{labels.fallbackDescription}</CardDescription>
             </CardHeader>
             <CardContent>
-              <Button asChild>
-                <a href={DEV_FRAME_URL} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-                  <span>{labels.fallbackAction}</span>
-                </a>
-              </Button>
+              <a
+                href={DEV_FRAME_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-control bg-primary px-4 text-body2-m font-medium whitespace-nowrap text-primary-foreground transition-colors duration-300 ease-out select-none hover:bg-primary-hover active:bg-primary-press focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+                <span>{labels.fallbackAction}</span>
+              </a>
             </CardContent>
           </Card>
         </div>

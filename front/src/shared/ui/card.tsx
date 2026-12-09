@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { cn } from '@/shared/lib';
+import { cn } from '@/shared/lib/cn';
 
 export function Card({ className, ...props }: ComponentProps<'div'>) {
   return (

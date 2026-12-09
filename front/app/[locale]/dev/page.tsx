@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { ROUTES } from '@/shared/config';
-import { routing } from '@/shared/i18n';
-import { buildMetadata } from '@/shared/lib';
+import { ROUTES } from '@/shared/config/routes';
+import { routing } from '@/shared/i18n/routing';
+import { buildMetadata } from '@/shared/lib/seo/build-metadata';
 import { DevPage } from '@/views/dev';
 
 type DevRoutePageProps = Readonly<{

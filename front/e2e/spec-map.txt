@@ -1,5 +1,6 @@
-app/[locale]/ shell.spec.ts
-app/[locale]/page.tsx home.spec.ts shell.spec.ts
+app/[locale]/layout.tsx shell.spec.ts dev.spec.ts
+app/[locale]/(public)/ shell.spec.ts
+app/[locale]/(public)/page.tsx home.spec.ts shell.spec.ts
 src/widgets/site-header/ shell.spec.ts auth.spec.ts pro.spec.ts media.spec.ts
 src/widgets/site-footer/ shell.spec.ts home.spec.ts dev.spec.ts
 src/widgets/mobile-tab-bar/ shell.spec.ts home.spec.ts
@@ -25,10 +26,10 @@ src/views/login/ auth.spec.ts duel.spec.ts
 src/views/register/ auth.spec.ts duel.spec.ts
 src/views/password-reset/ auth.spec.ts
 src/views/profile/ auth.spec.ts practice.spec.ts course.spec.ts pro.spec.ts duel.spec.ts
-app/[locale]/kirish/ auth.spec.ts duel.spec.ts
-app/[locale]/royxatdan-otish/ auth.spec.ts duel.spec.ts
-app/[locale]/parol-tiklash/ auth.spec.ts
-app/[locale]/profil/ auth.spec.ts course.spec.ts duel.spec.ts
+app/[locale]/(public)/kirish/ auth.spec.ts duel.spec.ts
+app/[locale]/(public)/royxatdan-otish/ auth.spec.ts duel.spec.ts
+app/[locale]/(public)/parol-tiklash/ auth.spec.ts
+app/[locale]/(public)/profil/ auth.spec.ts course.spec.ts duel.spec.ts
 src/entities/attempt/ practice.spec.ts exam.spec.ts course.spec.ts duel.spec.ts
 src/entities/certificate/ course.spec.ts
 src/entities/course-progress/ course.spec.ts
@@ -84,21 +85,21 @@ src/views/audio/ media.spec.ts
 src/views/cheatsheet/ media.spec.ts
 src/views/legal-english/ media.spec.ts
 src/views/consulting/ media.spec.ts
-app/[locale]/testlar/ practice.spec.ts
-app/[locale]/kurs/ course.spec.ts
-app/[locale]/sertifikat/ course.spec.ts
-app/[locale]/imtihon/ exam.spec.ts pro.spec.ts
-app/[locale]/pro/ pro.spec.ts
-app/[locale]/dokon/ shop.spec.ts
-app/[locale]/test/ practice.spec.ts course.spec.ts media.spec.ts duel.spec.ts
-app/[locale]/natija/ practice.spec.ts course.spec.ts media.spec.ts duel.spec.ts
-app/[locale]/profil/xatolar/ practice.spec.ts
-app/[locale]/profil/natijalar/ practice.spec.ts
-app/[locale]/video/ media.spec.ts
-app/[locale]/audio/ media.spec.ts
-app/[locale]/shpargalka/ media.spec.ts
-app/[locale]/legal-english/ media.spec.ts
-app/[locale]/maslahat/ media.spec.ts
+app/[locale]/(public)/testlar/ practice.spec.ts
+app/[locale]/(public)/kurs/ course.spec.ts
+app/[locale]/(public)/sertifikat/ course.spec.ts
+app/[locale]/(public)/imtihon/ exam.spec.ts pro.spec.ts
+app/[locale]/(public)/pro/ pro.spec.ts
+app/[locale]/(public)/dokon/ shop.spec.ts
+app/[locale]/(public)/test/ practice.spec.ts course.spec.ts media.spec.ts duel.spec.ts
+app/[locale]/(public)/natija/ practice.spec.ts course.spec.ts media.spec.ts duel.spec.ts
+app/[locale]/(public)/profil/xatolar/ practice.spec.ts
+app/[locale]/(public)/profil/natijalar/ practice.spec.ts
+app/[locale]/(public)/video/ media.spec.ts
+app/[locale]/(public)/audio/ media.spec.ts
+app/[locale]/(public)/shpargalka/ media.spec.ts
+app/[locale]/(public)/legal-english/ media.spec.ts
+app/[locale]/(public)/maslahat/ media.spec.ts
 src/shared/config/article-categories.ts articles.spec.ts
 src/shared/config/constants.ts media.spec.ts duel.spec.ts
 src/shared/config/contacts.ts media.spec.ts home.spec.ts
@@ -111,7 +112,7 @@ src/widgets/article-body/ articles.spec.ts
 src/widgets/related-articles/ articles.spec.ts
 src/views/articles/ articles.spec.ts
 src/views/article/ articles.spec.ts
-app/[locale]/maqolalar/ articles.spec.ts
+app/[locale]/(public)/maqolalar/ articles.spec.ts
 src/shared/lib/return-url.ts duel.spec.ts
 src/shared/api/socket-client.ts duel.spec.ts
 src/entities/duel/ duel.spec.ts
@@ -123,11 +124,11 @@ src/widgets/duel-result/ duel.spec.ts
 src/widgets/my-duels/ duel.spec.ts
 src/views/duel/ duel.spec.ts
 src/views/duel-room/ duel.spec.ts
-app/[locale]/duel/ duel.spec.ts
+app/[locale]/(public)/duel/ duel.spec.ts
 app/robots.ts duel.spec.ts seo.spec.ts
 app/sitemap.ts seo.spec.ts dev.spec.ts
 app/manifest.ts seo.spec.ts
-app/[locale]/landing/ seo.spec.ts
+app/[locale]/(public)/landing/ seo.spec.ts
 src/views/landing/ seo.spec.ts
 src/features/legacy-hash-redirect/ seo.spec.ts
 src/shared/config/legacy seo.spec.ts
@@ -139,7 +140,7 @@ app/[locale]/dev/ dev.spec.ts
 proxy.ts seo.spec.ts
 next.config.ts seo.spec.ts
 src/widgets/admin-shell/ admin.spec.ts admin-sections.spec.ts
-app/[locale]/admin/ admin.spec.ts admin-sections.spec.ts
+app/[locale]/(public)/admin/ admin.spec.ts admin-sections.spec.ts
 src/entities/pro-code/ admin-writes.spec.ts
 src/features/admin-block-user/ admin-writes.spec.ts
 src/features/admin-create-pro-code/ admin-writes.spec.ts
