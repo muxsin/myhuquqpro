@@ -10,7 +10,7 @@ import {
 } from '@/entities/law';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
-import { buildPublicPageMetadata, serializeJsonLd } from '@/shared/lib';
+import { buildMetadata, serializeJsonLd } from '@/shared/lib';
 import { buildConsultingJsonLd, ConsultingView } from '@/views/consulting';
 
 type ConsultingPageProps = Readonly<{
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: ConsultingPageProps): Promise
   }
 
   const t = await getTranslations({ locale, namespace: 'consulting' });
-  return buildPublicPageMetadata({
+  return buildMetadata({
     path: ROUTES.consulting,
     locale,
     title: t('metaTitle'),

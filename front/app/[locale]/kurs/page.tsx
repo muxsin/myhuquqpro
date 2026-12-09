@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getCourseListServer, type CourseListResponse } from '@/entities/course-progress';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { CourseListView } from '@/views/course-list';
 
 type CourseListPageProps = Readonly<{
@@ -18,18 +19,12 @@ export async function generateMetadata({ params }: CourseListPageProps): Promise
   }
 
   const t = await getTranslations({ locale, namespace: 'courseViews.list' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.course,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.course : `/${locale}${ROUTES.course}`,
-      languages: {
-        uz: ROUTES.course,
-        ru: `/ru${ROUTES.course}`,
-        en: `/en${ROUTES.course}`,
-      },
-    },
-  };
+  });
 }
 
 export default async function CourseListPage({ params }: CourseListPageProps) {
@@ -40,12 +35,20 @@ export default async function CourseListPage({ params }: CourseListPageProps) {
 
   setRequestLocale(locale);
 
-  let initialData: CourseListResponse | undefined;
-  try {
-    initialData = await getCourseListServer({ locale });
-  } catch {
-    initialData = undefined;
-  }
+  const [initialData, tNav] = await Promise.all([
+    getCourseListServer({ locale }).catch((): CourseListResponse | undefined => undefined),
+    getTranslations({ locale, namespace: 'nav' }),
+  ]);
 
-  return <CourseListView initialData={initialData} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: tNav('course'), url: buildLocalePath(ROUTES.course, locale) },
+        ])}
+      />
+      <CourseListView initialData={initialData} />
+    </>
+  );
 }

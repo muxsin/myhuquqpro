@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { getCheatsheetServer, type CheatsheetResponse } from '@/entities/cheatsheet';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
-import { buildPublicPageMetadata } from '@/shared/lib';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { CheatsheetView } from '@/views/cheatsheet';
 
 type CheatsheetPageProps = Readonly<{
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: CheatsheetPageProps): Promise
   }
 
   const t = await getTranslations({ locale, namespace: 'cheatsheet' });
-  return buildPublicPageMetadata({
+  return buildMetadata({
     path: ROUTES.cheatsheet,
     locale,
     title: t('metaTitle'),
@@ -35,12 +35,20 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
 
   setRequestLocale(locale);
 
-  let initialData: CheatsheetResponse | undefined;
-  try {
-    initialData = await getCheatsheetServer({ locale });
-  } catch {
-    initialData = undefined;
-  }
+  const [initialData, tNav] = await Promise.all([
+    getCheatsheetServer({ locale }).catch((): CheatsheetResponse | undefined => undefined),
+    getTranslations({ locale, namespace: 'nav' }),
+  ]);
 
-  return <CheatsheetView initialData={initialData} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: tNav('cheatsheet'), url: buildLocalePath(ROUTES.cheatsheet, locale) },
+        ])}
+      />
+      <CheatsheetView initialData={initialData} />
+    </>
+  );
 }

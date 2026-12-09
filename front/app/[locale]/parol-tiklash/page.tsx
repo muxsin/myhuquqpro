@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildMetadata } from '@/shared/lib';
 import { PasswordResetView } from '@/views/password-reset';
 
 type PasswordResetPageProps = Readonly<{
@@ -18,19 +19,13 @@ export async function generateMetadata({ params }: PasswordResetPageProps): Prom
   }
 
   const t = await getTranslations({ locale, namespace: 'authViews.passwordReset' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.passwordReset,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    robots: { index: false, follow: false },
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.passwordReset : `/${locale}${ROUTES.passwordReset}`,
-      languages: {
-        uz: ROUTES.passwordReset,
-        ru: `/ru${ROUTES.passwordReset}`,
-        en: `/en${ROUTES.passwordReset}`,
-      },
-    },
-  };
+    noindex: true,
+  });
 }
 
 export default async function PasswordResetPage({ params, searchParams }: PasswordResetPageProps) {

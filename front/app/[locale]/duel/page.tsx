@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildMetadata } from '@/shared/lib';
 import { DuelView } from '@/views/duel';
 
 type DuelPageProps = Readonly<{
@@ -17,11 +19,13 @@ export async function generateMetadata({ params }: DuelPageProps): Promise<Metad
   }
 
   const t = await getTranslations({ locale, namespace: 'duel' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.duel,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    robots: { index: false, follow: false },
-  };
+    noindex: true,
+  });
 }
 
 export default async function DuelPage({ params, searchParams }: DuelPageProps) {

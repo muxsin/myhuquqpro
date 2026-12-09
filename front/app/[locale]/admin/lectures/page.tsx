@@ -1,12 +1,31 @@
+import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildMetadata } from '@/shared/lib';
 import { AdminLecturesView } from '@/views/admin-lectures';
 
 type AdminLecturesPageProps = Readonly<{
   params: Promise<{ locale: string }>;
 }>;
+
+export async function generateMetadata({ params }: AdminLecturesPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) {
+    return {};
+  }
+
+  const t = await getTranslations({ locale, namespace: 'admin' });
+  return buildMetadata({
+    locale,
+    path: ROUTES.adminSection('lectures'),
+    title: t('metaTitle'),
+    description: t('metaTitle'),
+    noindex: true,
+  });
+}
 
 export default async function AdminLecturesPage({ params }: AdminLecturesPageProps) {
   const { locale } = await params;

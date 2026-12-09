@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildMetadata } from '@/shared/lib';
 import { RegisterView } from '@/views/register';
 
 type RegisterPageProps = Readonly<{
@@ -19,19 +20,13 @@ export async function generateMetadata({ params }: RegisterPageProps): Promise<M
   }
 
   const t = await getTranslations({ locale, namespace: 'authViews.register' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.register,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    robots: { index: false, follow: false },
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.register : `/${locale}${ROUTES.register}`,
-      languages: {
-        uz: ROUTES.register,
-        ru: `/ru${ROUTES.register}`,
-        en: `/en${ROUTES.register}`,
-      },
-    },
-  };
+    noindex: true,
+  });
 }
 
 export default async function RegisterPage({ params, searchParams }: RegisterPageProps) {

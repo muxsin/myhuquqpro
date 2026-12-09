@@ -471,7 +471,8 @@
     },
     "topicDetail": {
       "metaTitle": "Mavzu testi — MyHuquqPro",
-      "metaDescription": "Tanlangan huquq mavzusi boʻyicha mashq testi.",
+      "metaDescription": "Tanlangan Oʻzbekiston huquqi mavzusi boʻyicha amaliy mashq testi.",
+      "topicMetaDescription": "{topic} mavzusi boʻyicha Oʻzbekiston huquqidan amaliy test va tahlil.",
       "backToTopics": "Barcha mavzular",
       "notFoundTitle": "Mavzu topilmadi",
       "notFoundDescription": "Soʻralgan mavzu mavjud emas."
@@ -612,7 +613,8 @@
     },
     "workspace": {
       "metaTitle": "Kurs mavzusi — MyHuquqPro",
-      "metaDescription": "Mavzu maʼruzasi va bosqichli kurs testlari.",
+      "metaDescription": "Tanlangan mavzu boʻyicha maʼruza matni va bosqichli kurs testlari.",
+      "topicMetaDescription": "{topic} kursi: maʼruza, 15 savolli oraliq va 20 savolli yakuniy test.",
       "backToCourse": "Barcha mavzular",
       "notFoundTitle": "Mavzu topilmadi",
       "notFoundDescription": "Soʻralgan kurs mavzusi mavjud emas.",

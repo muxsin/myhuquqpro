@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getShopItemsServer, normalizeShopFilter, type ShopResponse } from '@/entities/shop-item';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { ShopView } from '@/views/shop';
 
 type ShopPageProps = Readonly<{
@@ -19,18 +20,12 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
   }
 
   const t = await getTranslations({ locale, namespace: 'shop' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.shop,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.shop : `/${locale}${ROUTES.shop}`,
-      languages: {
-        uz: ROUTES.shop,
-        ru: `/ru${ROUTES.shop}`,
-        en: `/en${ROUTES.shop}`,
-      },
-    },
-  };
+  });
 }
 
 export default async function ShopPage({ params, searchParams }: ShopPageProps) {
@@ -41,15 +36,22 @@ export default async function ShopPage({ params, searchParams }: ShopPageProps) 
 
   setRequestLocale(locale);
 
-  const resolvedSearchParams = await searchParams;
+  const [resolvedSearchParams, initialData, tNav] = await Promise.all([
+    searchParams,
+    getShopItemsServer({ locale }).catch((): ShopResponse | undefined => undefined),
+    getTranslations({ locale, namespace: 'nav' }),
+  ]);
   const initialCategory = normalizeShopFilter(resolvedSearchParams.category);
 
-  let initialData: ShopResponse | undefined;
-  try {
-    initialData = await getShopItemsServer({ locale });
-  } catch {
-    initialData = undefined;
-  }
-
-  return <ShopView initialData={initialData} initialCategory={initialCategory} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: tNav('shop'), url: buildLocalePath(ROUTES.shop, locale) },
+        ])}
+      />
+      <ShopView initialData={initialData} initialCategory={initialCategory} />
+    </>
+  );
 }

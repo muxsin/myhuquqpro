@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { ExamIntroView } from '@/views/exam-intro';
 
 type ExamIntroPageProps = Readonly<{
@@ -17,18 +18,12 @@ export async function generateMetadata({ params }: ExamIntroPageProps): Promise<
   }
 
   const t = await getTranslations({ locale, namespace: 'testsViews.examIntro' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.exam,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.exam : `/${locale}${ROUTES.exam}`,
-      languages: {
-        uz: ROUTES.exam,
-        ru: `/ru${ROUTES.exam}`,
-        en: `/en${ROUTES.exam}`,
-      },
-    },
-  };
+  });
 }
 
 export default async function ExamIntroPage({ params }: ExamIntroPageProps) {
@@ -38,6 +33,20 @@ export default async function ExamIntroPage({ params }: ExamIntroPageProps) {
   }
 
   setRequestLocale(locale);
+  const [t, tNav] = await Promise.all([
+    getTranslations({ locale, namespace: 'testsViews.examIntro' }),
+    getTranslations({ locale, namespace: 'nav' }),
+  ]);
 
-  return <ExamIntroView />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: t('title'), url: buildLocalePath(ROUTES.exam, locale) },
+        ])}
+      />
+      <ExamIntroView />
+    </>
+  );
 }

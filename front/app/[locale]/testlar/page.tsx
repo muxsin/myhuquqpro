@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { TopicsView } from '@/views/topics';
 
 type TopicsPageProps = Readonly<{
@@ -17,18 +18,12 @@ export async function generateMetadata({ params }: TopicsPageProps): Promise<Met
   }
 
   const t = await getTranslations({ locale, namespace: 'testsViews.topics' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.tests,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.tests : `/${locale}${ROUTES.tests}`,
-      languages: {
-        uz: ROUTES.tests,
-        ru: `/ru${ROUTES.tests}`,
-        en: `/en${ROUTES.tests}`,
-      },
-    },
-  };
+  });
 }
 
 export default async function TopicsPage({ params }: TopicsPageProps) {
@@ -38,6 +33,17 @@ export default async function TopicsPage({ params }: TopicsPageProps) {
   }
 
   setRequestLocale(locale);
+  const tNav = await getTranslations({ locale, namespace: 'nav' });
 
-  return <TopicsView />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: tNav('tests'), url: buildLocalePath(ROUTES.tests, locale) },
+        ])}
+      />
+      <TopicsView />
+    </>
+  );
 }

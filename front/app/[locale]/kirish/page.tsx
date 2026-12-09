@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildMetadata } from '@/shared/lib';
 import { LoginView } from '@/views/login';
 
 type LoginPageProps = Readonly<{
@@ -19,19 +20,13 @@ export async function generateMetadata({ params }: LoginPageProps): Promise<Meta
   }
 
   const t = await getTranslations({ locale, namespace: 'authViews.login' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.login,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    robots: { index: false, follow: false },
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.login : `/${locale}${ROUTES.login}`,
-      languages: {
-        uz: ROUTES.login,
-        ru: `/ru${ROUTES.login}`,
-        en: `/en${ROUTES.login}`,
-      },
-    },
-  };
+    noindex: true,
+  });
 }
 
 export default async function LoginPage({ params, searchParams }: LoginPageProps) {

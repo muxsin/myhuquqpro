@@ -471,7 +471,8 @@
     },
     "topicDetail": {
       "metaTitle": "Topic test — MyHuquqPro",
-      "metaDescription": "Practice test for the selected law topic.",
+      "metaDescription": "Practice test on the selected topic of Uzbekistan law with review.",
+      "topicMetaDescription": "{topic}: practice test on Uzbekistan law with explanations and score.",
       "backToTopics": "All topics",
       "notFoundTitle": "Topic not found",
       "notFoundDescription": "The requested topic was not found."
@@ -612,7 +613,8 @@
     },
     "workspace": {
       "metaTitle": "Course topic — MyHuquqPro",
-      "metaDescription": "Topic lecture and staged course tests.",
+      "metaDescription": "Topic lecture notes and staged practice tests for course completion.",
+      "topicMetaDescription": "{topic} course: lecture notes, 15-question practice, and 20-question final.",
       "backToCourse": "All course topics",
       "notFoundTitle": "Topic not found",
       "notFoundDescription": "The requested course topic was not found.",
@@ -711,7 +713,7 @@
   },
   "audio": {
     "metaTitle": "Audio lectures — MyHuquqPro",
-    "metaDescription": "Audio lectures across 12 Uzbekistan law topics.",
+    "metaDescription": "Audio lectures across 12 Uzbekistan law topics with speed control.",
     "title": "Audio lectures",
     "subtitle": "Listen to topic lectures directly in your browser.",
     "freeSample": "Free sample",

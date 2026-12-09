@@ -4,8 +4,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import {
-  buildArticleCanonicalUrl,
-  buildArticleHreflangs,
   buildArticleJsonLd,
   formatHighwireDate,
   getArticleBySlugServer,
@@ -17,18 +15,12 @@ import {
   ARTICLE_JOURNAL_TITLE,
   ARTICLE_SLUG_MAX,
   ARTICLE_SLUG_RE,
-  DEFAULT_SITE_URL,
+  ROUTES,
   SITE_NAME,
 } from '@/shared/config';
 import { routing, type AppLocale } from '@/shared/i18n';
-import { isSafeRouteSegment } from '@/shared/lib';
+import { buildMetadata, isSafeRouteSegment } from '@/shared/lib';
 import { ArticleView } from '@/views/article';
-
-const OG_LOCALE_MAP: Readonly<Record<AppLocale, string>> = {
-  uz: 'uz_UZ',
-  ru: 'ru_RU',
-  en: 'en_US',
-};
 
 type ArticlePageProps = Readonly<{
   params: Promise<{ locale: string; slug: string }>;
@@ -68,34 +60,18 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 
   const { article } = data;
   const description = truncateMetaDescription(article.summary);
-  const canonicalUrl = buildArticleCanonicalUrl(article.slug, locale);
   const publicationDate = formatHighwireDate(article.publishedAt ?? article.updatedAt);
 
-  return {
-    metadataBase: new URL(DEFAULT_SITE_URL),
+  return buildMetadata({
+    locale,
+    path: ROUTES.articleDetail(article.slug),
     title: `${article.title} — ${SITE_NAME}`,
     description,
-    alternates: {
-      canonical: canonicalUrl,
-      languages: buildArticleHreflangs(article.slug),
-    },
-    openGraph: {
-      type: 'article',
-      title: article.title,
-      description,
-      url: canonicalUrl,
-      siteName: SITE_NAME,
-      locale: OG_LOCALE_MAP[locale],
+    type: 'article',
+    openGraphArticle: {
       ...(article.publishedAt ? { publishedTime: article.publishedAt } : {}),
       modifiedTime: article.updatedAt,
       authors: [article.authorName],
-      images: ['/logo.png'],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: article.title,
-      description,
-      images: ['/logo.png'],
     },
     other: {
       citation_title: article.title,
@@ -104,7 +80,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
       citation_journal_title: ARTICLE_JOURNAL_TITLE,
       citation_language: article.contentLocale,
     },
-  };
+  });
 }
 
 export default async function ArticlePage({ params }: ArticlePageProps) {

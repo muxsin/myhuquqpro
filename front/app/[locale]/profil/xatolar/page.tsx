@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildMetadata } from '@/shared/lib';
 import { NotebookView } from '@/views/notebook';
 
 type NotebookPageProps = Readonly<{
@@ -18,19 +19,13 @@ export async function generateMetadata({ params }: NotebookPageProps): Promise<M
   }
 
   const t = await getTranslations({ locale, namespace: 'testsViews.notebook' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.profileMistakes,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    robots: { index: false, follow: false },
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.profileMistakes : `/${locale}${ROUTES.profileMistakes}`,
-      languages: {
-        uz: ROUTES.profileMistakes,
-        ru: `/ru${ROUTES.profileMistakes}`,
-        en: `/en${ROUTES.profileMistakes}`,
-      },
-    },
-  };
+    noindex: true,
+  });
 }
 
 export default async function NotebookPage({ params, searchParams }: NotebookPageProps) {

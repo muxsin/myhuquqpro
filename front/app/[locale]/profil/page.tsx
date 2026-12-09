@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildMetadata } from '@/shared/lib';
 import { ProfileView } from '@/views/profile';
 
 type ProfilePageProps = Readonly<{
@@ -17,19 +18,13 @@ export async function generateMetadata({ params }: ProfilePageProps): Promise<Me
   }
 
   const t = await getTranslations({ locale, namespace: 'profile' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.profile,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    robots: { index: false, follow: false },
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.profile : `/${locale}${ROUTES.profile}`,
-      languages: {
-        uz: ROUTES.profile,
-        ru: `/ru${ROUTES.profile}`,
-        en: `/en${ROUTES.profile}`,
-      },
-    },
-  };
+    noindex: true,
+  });
 }
 
 export default async function ProfilePage({ params }: ProfilePageProps) {

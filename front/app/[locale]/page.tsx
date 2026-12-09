@@ -6,7 +6,7 @@ import { getLeaderboardServer, type LeaderboardResponse } from '@/entities/attem
 import { getTopicsServer, type TopicsResponse } from '@/entities/topic';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
-import { buildPublicPageMetadata } from '@/shared/lib';
+import { buildMetadata, JsonLd, organizationJsonLd, websiteJsonLd } from '@/shared/lib';
 import { HomeView } from '@/views/home';
 
 type LocaleHomePageProps = Readonly<{
@@ -33,7 +33,7 @@ export async function generateMetadata({
   }
 
   const t = await getTranslations({ locale, namespace: 'home' });
-  return buildPublicPageMetadata({
+  return buildMetadata({
     path: ROUTES.home,
     locale,
     title: t('metaTitle'),
@@ -49,17 +49,24 @@ export default async function LocaleHomePage({ params, searchParams }: LocaleHom
 
   setRequestLocale(locale);
 
-  const [topicsResult, leaderboardResult, resolvedSearchParams] = await Promise.all([
+  const [topicsResult, leaderboardResult, resolvedSearchParams, t] = await Promise.all([
     getTopicsServer({ locale }).catch((): TopicsResponse | undefined => undefined),
     getLeaderboardServer({ locale }).catch((): LeaderboardResponse | undefined => undefined),
     searchParams,
+    getTranslations({ locale, namespace: 'home' }),
   ]);
 
+  const homeDescription = t('metaDescription');
+
   return (
-    <HomeView
-      initialTopics={topicsResult?.topics}
-      initialLeaderboard={leaderboardResult}
-      initialQuery={resolveInitialQuery(resolvedSearchParams.q)}
-    />
+    <>
+      <JsonLd data={websiteJsonLd({ locale, description: homeDescription })} />
+      <JsonLd data={organizationJsonLd({ description: homeDescription })} />
+      <HomeView
+        initialTopics={topicsResult?.topics}
+        initialLeaderboard={leaderboardResult}
+        initialQuery={resolveInitialQuery(resolvedSearchParams.q)}
+      />
+    </>
   );
 }

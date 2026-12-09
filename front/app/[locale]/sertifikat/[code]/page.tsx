@@ -5,8 +5,9 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { verifyCertificateServer } from '@/entities/certificate';
 import { ApiError } from '@/shared/api';
+import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
-import { isSafeRouteSegment } from '@/shared/lib';
+import { buildMetadata, isSafeRouteSegment } from '@/shared/lib';
 import { CertificateVerifyView, type CertificateVerifyResult } from '@/views/certificate-verify';
 
 export const dynamic = 'force-dynamic';
@@ -16,17 +17,19 @@ type CertificateVerifyPageProps = Readonly<{
 }>;
 
 export async function generateMetadata({ params }: CertificateVerifyPageProps): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, code } = await params;
   if (!hasLocale(routing.locales, locale)) {
     return {};
   }
 
   const t = await getTranslations({ locale, namespace: 'certificateViews.verify' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.certificate(code),
     title: t('metaTitle'),
     description: t('metaDescription'),
-    robots: { index: false, follow: false },
-  };
+    noindex: true,
+  });
 }
 
 export default async function CertificateVerifyPage({ params }: CertificateVerifyPageProps) {

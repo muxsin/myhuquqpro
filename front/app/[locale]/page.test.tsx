@@ -109,6 +109,8 @@ describe('app/[locale]/page', () => {
     expect(html).toContain('data-topics="1"');
     expect(html).toContain('data-has-leaderboard="true"');
     expect(html).toContain('data-query="mehnat"');
+    expect(html).toContain('WebSite');
+    expect(html).toContain('EducationalOrganization');
   });
 
   it('falls back to undefined when server fetches reject', async () => {

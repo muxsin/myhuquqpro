@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { getLegalEnglishServer, type LegalEnglishResponse } from '@/entities/legal-term';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
-import { buildPublicPageMetadata } from '@/shared/lib';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { LegalEnglishView } from '@/views/legal-english';
 
 type LegalEnglishPageProps = Readonly<{
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: LegalEnglishPageProps): Promi
   }
 
   const t = await getTranslations({ locale, namespace: 'legalEnglish' });
-  return buildPublicPageMetadata({
+  return buildMetadata({
     path: ROUTES.legalEnglish,
     locale,
     title: t('metaTitle'),
@@ -35,12 +35,20 @@ export default async function LegalEnglishPage({ params }: LegalEnglishPageProps
 
   setRequestLocale(locale);
 
-  let initialData: LegalEnglishResponse | undefined;
-  try {
-    initialData = await getLegalEnglishServer({ locale });
-  } catch {
-    initialData = undefined;
-  }
+  const [initialData, tNav] = await Promise.all([
+    getLegalEnglishServer({ locale }).catch((): LegalEnglishResponse | undefined => undefined),
+    getTranslations({ locale, namespace: 'nav' }),
+  ]);
 
-  return <LegalEnglishView initialData={initialData} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: tNav('legalEnglish'), url: buildLocalePath(ROUTES.legalEnglish, locale) },
+        ])}
+      />
+      <LegalEnglishView initialData={initialData} />
+    </>
+  );
 }

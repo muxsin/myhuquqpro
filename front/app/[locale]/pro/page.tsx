@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { ProView } from '@/views/pro';
 
 type ProPageProps = Readonly<{
@@ -17,18 +18,12 @@ export async function generateMetadata({ params }: ProPageProps): Promise<Metada
   }
 
   const t = await getTranslations({ locale, namespace: 'pro' });
-  return {
+  return buildMetadata({
+    locale,
+    path: ROUTES.pro,
     title: t('metaTitle'),
     description: t('metaDescription'),
-    alternates: {
-      canonical: locale === 'uz' ? ROUTES.pro : `/${locale}${ROUTES.pro}`,
-      languages: {
-        uz: ROUTES.pro,
-        ru: `/ru${ROUTES.pro}`,
-        en: `/en${ROUTES.pro}`,
-      },
-    },
-  };
+  });
 }
 
 export default async function ProPage({ params }: ProPageProps) {
@@ -38,6 +33,17 @@ export default async function ProPage({ params }: ProPageProps) {
   }
 
   setRequestLocale(locale);
+  const tNav = await getTranslations({ locale, namespace: 'nav' });
 
-  return <ProView />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: tNav('pro'), url: buildLocalePath(ROUTES.pro, locale) },
+        ])}
+      />
+      <ProView />
+    </>
+  );
 }

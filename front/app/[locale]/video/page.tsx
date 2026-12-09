@@ -6,7 +6,7 @@ import { getTopicsServer, type TopicsResponse } from '@/entities/topic';
 import { getVideosServer, type VideosResponse } from '@/entities/video';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
-import { buildPublicPageMetadata } from '@/shared/lib';
+import { breadcrumbJsonLd, buildLocalePath, buildMetadata, JsonLd } from '@/shared/lib';
 import { VideoView } from '@/views/video';
 
 type VideoPageProps = Readonly<{
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: VideoPageProps): Promise<Meta
   }
 
   const t = await getTranslations({ locale, namespace: 'video' });
-  return buildPublicPageMetadata({
+  return buildMetadata({
     path: ROUTES.videos,
     locale,
     title: t('metaTitle'),
@@ -36,15 +36,21 @@ export default async function VideoPage({ params }: VideoPageProps) {
 
   setRequestLocale(locale);
 
-  const [videosResult, topicsResult] = await Promise.allSettled([
-    getVideosServer({ locale }),
-    getTopicsServer({ locale }),
+  const [videosResult, topicsResult, tNav] = await Promise.all([
+    getVideosServer({ locale }).catch((): VideosResponse | undefined => undefined),
+    getTopicsServer({ locale }).catch((): TopicsResponse | undefined => undefined),
+    getTranslations({ locale, namespace: 'nav' }),
   ]);
 
-  const initialVideos: VideosResponse | undefined =
-    videosResult.status === 'fulfilled' ? videosResult.value : undefined;
-  const initialTopics: TopicsResponse | undefined =
-    topicsResult.status === 'fulfilled' ? topicsResult.value : undefined;
-
-  return <VideoView initialVideos={initialVideos} initialTopics={initialTopics} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: tNav('home'), url: buildLocalePath(ROUTES.home, locale) },
+          { name: tNav('videos'), url: buildLocalePath(ROUTES.videos, locale) },
+        ])}
+      />
+      <VideoView initialVideos={videosResult} initialTopics={topicsResult} />
+    </>
+  );
 }
