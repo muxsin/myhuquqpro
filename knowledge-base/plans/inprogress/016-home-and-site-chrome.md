@@ -43,8 +43,8 @@ updated: 2026-12-09
 - [x] `feat: add dtm calculator` (`calcDtmScore()` pure function + unit tests, then UI)
 - [x] `feat: add home test entry, quick stats and topic grid`
 - [x] `feat: add global search feature`
-- [ ] `feat: add home leaderboard, faq with FAQPage json-ld, sections hub`
-- [ ] `test: home and chrome states, e2e at 1440/768/390`
+- [x] `feat: add home leaderboard, faq with FAQPage json-ld, sections hub`
+- [x] `test: home and chrome states, e2e at 1440/768/390`
 - [ ] `docs: update spec 09, architecture/api.md and codebase map`
 
 ## 5. Files

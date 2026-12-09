@@ -1,9 +1,20 @@
 app/[locale]/ shell.spec.ts
+app/[locale]/page.tsx home.spec.ts shell.spec.ts
 src/widgets/site-header/ shell.spec.ts auth.spec.ts pro.spec.ts media.spec.ts
-src/widgets/site-footer/ shell.spec.ts
-src/widgets/mobile-tab-bar/ shell.spec.ts
+src/widgets/site-footer/ shell.spec.ts home.spec.ts
+src/widgets/mobile-tab-bar/ shell.spec.ts home.spec.ts
 src/features/language-switch/ shell.spec.ts
-src/views/home/ shell.spec.ts
+src/views/home/ home.spec.ts shell.spec.ts
+src/entities/site/ home.spec.ts shell.spec.ts
+src/features/global-search/ home.spec.ts
+src/features/dtm-calculator/ home.spec.ts
+src/widgets/news-ticker/ home.spec.ts shell.spec.ts
+src/widgets/help-button/ home.spec.ts shell.spec.ts
+src/widgets/home-test-entry/ home.spec.ts
+src/widgets/quick-stats/ home.spec.ts
+src/widgets/topic-grid/ home.spec.ts
+src/widgets/home-faq/ home.spec.ts
+src/widgets/sections-hub/ home.spec.ts
 src/entities/session/ auth.spec.ts
 src/features/auth-by-email/ auth.spec.ts
 src/features/auth-by-google/ auth.spec.ts
@@ -50,7 +61,7 @@ src/widgets/result-summary/ practice.spec.ts exam.spec.ts course.spec.ts media.s
 src/widgets/attempt-review/ practice.spec.ts exam.spec.ts
 src/widgets/course-stages/ course.spec.ts
 src/widgets/certificate-list/ course.spec.ts
-src/widgets/leaderboard/ practice.spec.ts
+src/widgets/leaderboard/ practice.spec.ts home.spec.ts
 src/widgets/notebook-list/ practice.spec.ts
 src/widgets/video-grid/ media.spec.ts
 src/widgets/audio-player/ media.spec.ts
@@ -90,9 +101,9 @@ app/[locale]/legal-english/ media.spec.ts
 app/[locale]/maslahat/ media.spec.ts
 src/shared/config/article-categories.ts articles.spec.ts
 src/shared/config/constants.ts media.spec.ts duel.spec.ts
-src/shared/config/contacts.ts media.spec.ts
+src/shared/config/contacts.ts media.spec.ts home.spec.ts
 src/shared/lib/speech.ts media.spec.ts
-src/shared/lib/seo.ts media.spec.ts articles.spec.ts
+src/shared/lib/seo/ home.spec.ts media.spec.ts articles.spec.ts
 src/entities/article/ articles.spec.ts
 src/features/filter-articles/ articles.spec.ts
 src/features/copy-link/ articles.spec.ts
