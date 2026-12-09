@@ -1,10 +1,10 @@
 ---
 id: 017
 title: Add SEO metadata and keep every legacy URL
-status: idea
+status: inprogress
 depends: [011, 016]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-09
 ---
 
 # 017 · SEO and legacy URLs
