@@ -7,7 +7,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { Ga4Analytics } from '@/app/analytics';
 import { geologica } from '@/app/fonts/geologica';
-import { HideOnAdmin, QueryProvider } from '@/app/providers';
+import { LocaleShell, QueryProvider } from '@/app/providers';
 import '@/app/styles/globals.css';
 import { SITE_NAME } from '@/shared/config';
 import { getTickerServer } from '@/entities/site';
@@ -52,20 +52,23 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <body className="bg-canvas font-sans text-body-s text-foreground antialiased">
         <NextIntlClientProvider>
           <QueryProvider>
-            <div className="flex min-h-screen flex-col">
-              <HideOnAdmin>
-                <SiteHeader />
-                <NewsTicker lines={ticker.lines} />
-              </HideOnAdmin>
-              <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8">
-                {children}
-              </main>
-              <HideOnAdmin>
-                <SiteFooter />
-                <MobileTabBar />
-              </HideOnAdmin>
-              <HelpButton />
-            </div>
+            <LocaleShell
+              header={
+                <>
+                  <SiteHeader />
+                  <NewsTicker lines={ticker.lines} />
+                </>
+              }
+              footer={
+                <>
+                  <SiteFooter />
+                  <MobileTabBar />
+                </>
+              }
+              helpButton={<HelpButton />}
+            >
+              {children}
+            </LocaleShell>
           </QueryProvider>
         </NextIntlClientProvider>
         <Ga4Analytics nonce={nonce} />

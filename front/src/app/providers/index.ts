@@ -1,2 +1,2 @@
-export { HideOnAdmin } from './hide-on-admin';
+export { LocaleShell, type LocaleShellProps } from './locale-shell';
 export { QueryProvider } from './query-provider';

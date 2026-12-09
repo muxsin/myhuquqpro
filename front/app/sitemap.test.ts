@@ -123,6 +123,17 @@ describe('app/sitemap', () => {
     expect(urls).toContain('https://myhuquqpro.uz/');
     expect(urls).toContain('https://myhuquqpro.uz/ru');
     expect(urls).toContain('https://myhuquqpro.uz/en');
+    expect(urls).toContain('https://myhuquqpro.uz/dev');
+    expect(urls).toContain('https://myhuquqpro.uz/ru/dev');
+    expect(urls).toContain('https://myhuquqpro.uz/en/dev');
+
+    const devEntry = entries.find((entry) => entry.url === 'https://myhuquqpro.uz/dev');
+    expect(devEntry?.alternates?.languages).toEqual({
+      uz: 'https://myhuquqpro.uz/dev',
+      ru: 'https://myhuquqpro.uz/ru/dev',
+      en: 'https://myhuquqpro.uz/en/dev',
+      'x-default': 'https://myhuquqpro.uz/dev',
+    });
     expect(urls).toContain('https://myhuquqpro.uz/testlar/konstitutsiya');
     expect(urls).toContain('https://myhuquqpro.uz/ru/testlar/konstitutsiya');
     expect(urls).toContain('https://myhuquqpro.uz/maqolalar/article-1');
@@ -154,7 +165,6 @@ describe('app/sitemap', () => {
     });
 
     for (const forbidden of [
-      '/dev',
       '/admin',
       '/api',
       '/profil',

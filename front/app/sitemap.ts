@@ -30,6 +30,7 @@ const STATIC_PUBLIC_PATHS = [
   ROUTES.consulting,
   ROUTES.shop,
   ROUTES.pro,
+  ROUTES.dev,
 ] as const;
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
