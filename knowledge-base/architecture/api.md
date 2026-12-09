@@ -49,9 +49,9 @@ All endpoints require auth and set `Cache-Control: no-store`.
 
 | Method + path | Who | Does |
 | ------------- | --- | ---- |
-| POST `/duels` | user | `{ mode: 'link' \| 'live' }` (10/h per user) → `201 { slug, attemptId }` (25 unseen-first active `practice` MCQs, 7 d TTL, seat 1 + `duel` attempt); 401 `UNAUTHORIZED`, 422 `VALIDATION_ERROR`, 429 `RATE_LIMITED`, 503 `LIVE_UNAVAILABLE` (`live`) |
-| GET `/duels/:slug` | user | lazily expires past-due `waiting` link duels → `200 { slug, mode, status, questionCount, expiresAt, finishedAt, seats: [{ seat, name, finished, correctCount, durationMs, result }], me: { seat, attemptId } \| null }` (creator stats `null` until finished; no keys); 401, 404, 422 |
-| POST `/duels/:slug/join` | user | inserts seat 2 + `duel` attempt (`status -> 'in_progress'`), repeat join by seat 2 returns existing attempt → `200 { slug, attemptId }`; 401, 403 creator, 404, 409 (seat 1 unfinished / seat 2 taken / not `waiting`), 410 `GONE` (expired), 422, 503 `LIVE_UNAVAILABLE` |
+| POST `/duels` | user | `{ mode: 'link' \| 'live' }` (10/h per user) → `201 { slug, attemptId }` (25 unseen-first active `practice` MCQs; `link`: 7 d TTL, seat 1 + `duel` attempt; `live`: 15 min TTL, `seconds_per_question` 30, `attemptId` `null` until countdown); 401 `UNAUTHORIZED`, 409 `DUEL_ALREADY_ACTIVE` (2nd active `live` duel), 422 `VALIDATION_ERROR`, 429 `RATE_LIMITED`, 503 `LIVE_UNAVAILABLE` (`live`) |
+| GET `/duels/:slug` | user | lazily expires past-due `waiting` duels → `200 { slug, mode, status, questionCount, expiresAt, finishedAt, seats: [{ seat, name, finished, correctCount, durationMs, result }], me: { seat, attemptId } \| null }` (creator stats `null` until finished; no keys); 401, 404, 422 |
+| POST `/duels/:slug/join` | user | reserves seat 2 (`link`: creates `duel` attempt + `status -> 'in_progress'`; `live`: `attemptId` `null`, attempts created at countdown end); repeat join by seat 2 returns existing `{ slug, attemptId }` → `200 { slug, attemptId }`; 401, 403 creator, 404, 409 (seat 1 unfinished / seat 2 taken / not `waiting`; `DUEL_ALREADY_ACTIVE` for a 2nd active `live` duel), 410 `GONE` (expired), 422, 503 `LIVE_UNAVAILABLE` (`live`) |
 
 Link mode plays through `/attempts/:id` (`kind: 'duel'`, `mode: 'exam'`, no timer; `onFinish` settles seat score/duration and winner). Live mode uses Socket.IO ([realtime.md](realtime.md)).
 

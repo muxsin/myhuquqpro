@@ -17,7 +17,7 @@ Order follows dependencies. Each row is one plan in `idea/`, built through the [
 | 011 | Articles | List, reader, categories, Markdown, SEO meta | 004, 005, 006 |
 | 012 | Media and reference | Video, audio, cheatsheet, 40 laws, Legal English, consulting | 004, 005, 007 |
 | 013 | Duel: link mode | Create, share, play, results, expiry | 007 |
-| 014 | Duel: live mode | Socket.IO rooms, rounds, reconnect, results | 013 |
+| 014 | Duel: live mode (done) | Socket.IO rooms, rounds, reconnect, results | 013 |
 | 015 | Admin panel | Shell, users, PRO codes, content CRUD, audit log | 007–014 |
 | 016 | Home and site chrome | Home sections, search, ticker, FAQ, DTM calculator, footer | 007, 011, 012 |
 | 017 | SEO and legacy URLs | Landing pages, sitemap, robots, metadata, hash links | 011, 016 |
@@ -25,3 +25,4 @@ Order follows dependencies. Each row is one plan in `idea/`, built through the [
 | 019 | Performance and load | Caching, budgets, Lighthouse, k6 (staging load test runs after 020-server) | 007–018 |
 | 020 | Deployment | Releases, systemd, nginx, backups, monitoring (+ server plan) | 019 |
 | 021 | Launch | Cutover from the legacy host, checks, announcement (+ server plan) | 020 |
+| 022 | Live duel file split | Split oversized live gateway, duels service, socket auth, use-live-duel | 014 |

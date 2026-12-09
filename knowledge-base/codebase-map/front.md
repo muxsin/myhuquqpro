@@ -6,7 +6,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `package.json` | Next 16.5, React 19, next-intl, TanStack Query, Zod, Tailwind v4, shadcn/Radix, jspdf, @fontsource/geologica; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:watch`, `test:coverage`, `test:e2e` |
+| `package.json` | Next 16.5, React 19, next-intl, TanStack Query, Zod, socket.io-client, Tailwind v4, shadcn/Radix, jspdf, @fontsource/geologica; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:watch`, `test:coverage`, `test:e2e` |
 | `next.config.ts` | `output: 'standalone'`, `poweredByHeader: false`, `images.remotePatterns` (`i.ytimg.com`), security headers, `beforeFiles` `/api/:path*` rewrite (except `/api/revalidate`) -> `API_INTERNAL_URL`, `next-intl` plugin |
 | `proxy.ts` | Next 16 proxy (`proxy.test.ts`): `next-intl` routing and per-request nonce + `Content-Security-Policy` |
 | `tsconfig.json` | Strict TS (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), `@/*` -> `./src/*` |
@@ -14,7 +14,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `postcss.config.mjs` | `@tailwindcss/postcss` |
 | `vitest.config.ts` | jsdom, `test-setup.ts`, coverage 80% lines / 75% branches (`src/`, `app/`, `proxy.ts`) |
 | `playwright.config.ts` | E2E in `e2e/` on `localhost:3000` (`desktop` 1440, `tablet` 768, `mobile` 390); runs `front` production start + `backend` `e2e:server` |
-| `.env.example` | `NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `REVALIDATE_SECRET` |
+| `.env.example` | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `API_INTERNAL_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `REVALIDATE_SECRET` |
 
 ## Routes (`app/`)
 
@@ -59,7 +59,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/exam-intro/` | `ExamIntroView`: national exam format, grading scale, `ProLock` (with `ProOffer`) / guest prompt, active exam resume, start action |
 | `src/views/quiz/` | `QuizView`: active attempt runner (duel `1v1` title, `ExamBar`, `QuestionCard`, keyboard shortcuts, finish) |
 | `src/views/result/` | `ResultView`: `DuelResult` / `ShareDuelBox` (when duel), `ResultSummary`, retry/notebook actions, certificate banner (`course_s3` >= 90%), `AttemptReview` |
-| `src/views/{duel,duel-room}/` | `DuelView` (`?legacy=1`, `DuelInvite`, `MyDuelsList`) and `DuelRoomView` (auth prompt, waiting/share, invite/join, in-progress, `DuelResult`, expired/taken) |
+| `src/views/{duel,duel-room}/` | `DuelView` (`?legacy=1`, `DuelInvite`, `MyDuelsList`) and `DuelRoomView` (auth prompt, waiting/share, invite/join, in-progress, lazy `DuelLiveRoom`, `DuelResult`, expired/abandoned/taken) |
 | `src/views/{notebook,results-history}/` | `NotebookView` (`RequireAuth`, `NotebookList`) and `ResultsHistoryView` (`RequireAuth`, cursor-paginated attempts) |
 | `src/views/{course-list,course-workspace,certificate-verify}/` | `CourseListView` (12 topic cards), `CourseWorkspaceView` (`LectureBody`, `MarkLectureReadButton`, `CourseStages`), `CertificateVerifyView` (`CertificateSheet`) |
 | `src/views/{pro,shop}/` | `ProView` (`ProOffer`, `BuyProWithCoinsCard`) and `ShopView` (`?category=`, `ShopItemCard` grid, `OrderDialog`) |
@@ -79,6 +79,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/widgets/{result-summary,attempt-review}/` | `ResultSummary` (score ring, grade, XP/coins, topic bars) and `AttemptReview` (All/Wrong filter) |
 | `src/widgets/{leaderboard,notebook-list}/` | `LeaderboardList`/`useLeaderboard` (top 10 by XP + current user) and `NotebookList`/`useNotebook` (wrong/saved tabs, remove/clear, notebook practice) |
 | `src/widgets/{duel-result,my-duels}/` | `DuelResult` (2-seat outcome + score/duration comparison) and `MyDuelsList` (paged duel history) |
+| `src/widgets/duel-live/` | `DuelLiveRoom` (`useLiveDuel`, `live-error-key.ts` code to `duel.errors.live*`, session refresh and reconnect on `io server disconnect`, `useCountdown`, `Lobby`, `Countdown`, `LiveQuestion` keyboard 1–4, `DuelScoreboard`, `ReconnectBanner`) |
 | `src/widgets/{course-stages,certificate-list}/` | `CourseStages` (3 stages, locks, profile-name prompt) and `CertificateList` (verify link, `DownloadCertificateButtons`) |
 | `src/widgets/{article-body,related-articles}/` | `ArticleBody` (`.article-prose` sole `dangerouslySetInnerHTML`) and `RelatedArticles` (up to 3 same-category `ArticleCard`s) |
 | `src/widgets/video-grid/` | `VideoGrid`: "Barchasi" + 12 topic filter chips, single open `VideoCard`, empty link to `/testlar` |
@@ -97,7 +98,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/features/{redeem-pro-code,buy-pro-with-coins}/` | `useRedeemProCode`/`ProOffer` (invalidates session), `useBuyProWithCoins`/`BuyProWithCoinsCard` (`ConfirmDialog`, `requestId`) |
 | `src/features/order-shop-item/` | `OrderDialog` (contacts + card details, copies order text + opens Telegram), `order-link.ts` |
 | `src/features/{filter-articles,copy-link,play-video,start-legal-en-test}/` | `ArticleCategoryFilter` (`?kategoriya=`), `CopyLinkButton`, `VideoCard` (`youtube-nocookie.com` embed), `StartLegalEnTestButton` (`legal_en` -> `/test/[attemptId]`) |
-| `src/features/{create-duel,join-duel,share-duel}/` | `DuelInvite`/`useCreateDuel`, `JoinDuelButton`/`useJoinDuel`, `ShareDuelBox` (copy link + Telegram share) |
+| `src/features/{create-duel,join-duel,share-duel}/` | `DuelInvite` (`link`\|`live` selector)/`useCreateDuel`, `JoinDuelButton`/`useJoinDuel`, `ShareDuelBox` (copy link + Telegram share) |
 
 ## Entities (`src/entities/`)
 
@@ -105,7 +106,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | --- | --- |
 | `src/entities/session/` | `session-api.ts`, `schemas.ts` (`SessionUserSchema`), `use-session.ts`, `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
 | `src/entities/attempt/` | `attempt-api.ts`, `schemas.ts` (`AttemptView` incl. `duel`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `clock.ts`, `exam-section.ts`, `use-attempt-position-store.ts` (Zustand `sessionStorage`) |
-| `src/entities/duel/` | `duel-api.ts`, `schemas.ts`, `query-keys.ts`, `use-duel.ts`, `use-my-duels.ts`, `format-duration.ts`, `DuelStatusBadge` |
+| `src/entities/duel/` | `duel-api.ts`, `schemas.ts`, `live-events.ts` (Zod live Socket.IO event schemas), `query-keys.ts`, `use-duel.ts`, `use-my-duels.ts`, `format-duration.ts`, `DuelStatusBadge` |
 | `src/entities/question/` | `AnswerOption` (idle, selected, correct, wrong, disabled) |
 | `src/entities/topic/` | `topic-api.ts`, `schemas.ts`, `use-topics.ts`, `topic-icons.ts`, `TopicCard` |
 | `src/entities/user/` | `isPro` (`model/is-pro.ts`), `ProBadge`, `ProSubscriptionTile`, `ProLock` (`offerContent` slot), `CoinBalance`, `RankBadge` |
@@ -121,8 +122,8 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod) |
-| `src/shared/config/` | `constants.ts` (incl. `MEDIA_REVALIDATE_SECONDS`, cache tags, speech rates, duel constants), `contacts.ts`, `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `test-setup.ts` |
+| `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod); `socket-client.ts` (`createLiveSocket`, lazy `socket.io-client` import, cookie auth + 401 refresh retry) |
+| `src/shared/config/` | `constants.ts` (incl. `SOCKET_URL`, `MEDIA_REVALIDATE_SECONDS`, cache tags, speech rates, link/live duel constants), `contacts.ts`, `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `test-setup.ts` |
 | `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity + legacy PRO code check in `messages.test.ts`), `messages/{uz,ru,en}.json` |
 | `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `return-url.ts` (`resolveSafeNextPath`), `route-segment.ts`, `seo.ts` (`buildLocalePath`, `buildPublicPageMetadata`, `serializeJsonLd`), `speech.ts` (`createSpeechController`, `splitTextIntoChunks`, `hasVoiceForLang`, `isSpeechSupported`) |
 | `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
@@ -132,4 +133,4 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `public/` | `logo.png`, `favicon.ico`, `favicon-48x48.png`, `favicon-192x192.png`, `apple-touch-icon.png` |
-| `e2e/` | `shell.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `duel.spec.ts`; `spec-map.txt` (path-to-spec map for `scripts/gate.sh`) |
+| `e2e/` | `shell.spec.ts`, `auth.spec.ts`, `practice.spec.ts`, `exam.spec.ts`, `course.spec.ts`, `pro.spec.ts`, `shop.spec.ts`, `articles.spec.ts`, `media.spec.ts`, `duel.spec.ts` (link + live duels, public-page JS exclusion); `spec-map.txt` (path-to-spec map for `scripts/gate.sh`, incl. `socket-client.ts` and `widgets/duel-live/`) |

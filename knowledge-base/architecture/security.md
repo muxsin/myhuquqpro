@@ -27,9 +27,9 @@ Security wins over speed and convenience.
 
 ## Web
 
-- Page CSP is set by `front/proxy.ts` (`shared/config/csp.ts`) with a per-request nonce: self, Google Identity, Google Analytics, `img-src i.ytimg.com`, `frame-src www.youtube-nocookie.com www.muxsinjon.uz`. No inline scripts without the nonce.
+- Page CSP is set by `front/proxy.ts` (`shared/config/csp.ts`) with a per-request nonce: self, Google Identity, Google Analytics, `connect-src` with `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_SOCKET_URL` (`http(s)` + `ws(s)`), `img-src i.ytimg.com`, `frame-src www.youtube-nocookie.com www.muxsinjon.uz`. No inline scripts without the nonce.
 - API headers are set by helmet; Next sets baseline security headers in `next.config.ts` (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`). nginx adds no conflicting headers.
-- Cookies `mhp_access` (`Path=/api`) and `mhp_refresh` (`Path=/api/auth`): httpOnly, SameSite=Lax, Secure (`COOKIE_SECURE`, default true in prod). Admin writes require `Origin` = `APP_URL`.
+- Cookies `mhp_access` (`Path=/`, scoped so both `/api` and `/socket.io` receive it), `mhp_refresh` (`Path=/api/auth`), and `mhp_guest` (`Path=/api`): httpOnly, SameSite=Lax, Secure (`COOKIE_SECURE`, default true in prod). Admin writes and Socket.IO handshakes require `Origin` = `APP_URL`. Live sockets are dropped at the access token `exp` and re-check the active user on join and ready.
 - Articles are stored as Markdown. The server renders it (raw HTML off) and sanitizes the HTML with an allowlist before sending it.
 - No uploads in v1 (no article covers). If added: type sniffed, size capped (2 MB), re-encoded, random file names, served without execution.
 

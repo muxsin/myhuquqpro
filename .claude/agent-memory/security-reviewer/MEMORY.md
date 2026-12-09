@@ -1,1 +1,1 @@
-- [Review patterns](review-patterns.md) — recurring backend findings: TRUST_PROXY, 429s unlogged, shallow redaction, DrizzleQueryError params in logs, superuser DB role
+- [Review patterns](review-patterns.md) — recurring findings: TRUST_PROXY, 429s unlogged, log redaction, superuser DB role, socket auth and live-attempt guards

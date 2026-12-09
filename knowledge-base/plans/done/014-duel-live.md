@@ -1,10 +1,10 @@
 ---
 id: 014
 title: Build live duels over Socket.IO in timed rounds
-status: inprogress
+status: done
 depends: [013]
 created: 2026-12-02
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 # 014 · Duel: live mode
@@ -58,18 +58,18 @@ Rejected: a free race over 25 questions (Q12 chose rounds). Postgres-only state 
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: success, unauthenticated handshake rejected, wrong Origin rejected, non-seated user rejected, 422 on bad payload, and abuse (answer for a future or past index, double answer, answer after `endsAt`, 50 events per second, third user joining, 2 active duels per user)
-- [ ] Front: states (lobby, countdown, question, waiting for opponent, reconnecting, finished, expired, signed out), uz/ru/en, 1440/768/390, no console errors
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
-- [ ] A full duel has exactly 25 rounds. Each round closes at most 30 s + 100 ms after `duel:question`, or within 100 ms of the second answer.
-- [ ] No `duel:question` or `duel:progress` payload contains a correct index or answer key, checked over every event in the integration test.
-- [ ] Reconnect at 29 s restores the same question and score. At 31 s the absent player has `lose` and the other `win`.
-- [ ] Tie-break test: 20 correct and 210 000 ms against 20 and 190 000 ms → the second seat wins. Equal totals → draw.
-- [ ] A waiting live duel at 15 min + 1 s has status `expired`, and its Redis key is gone within the TTL.
-- [ ] Rewards equal 007's formula per attempt, paid once, and persisted in one transaction with the outcome.
-- [ ] `socket.io-client` is absent from the first-load JS of every public page.
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests: success, unauthenticated handshake rejected, wrong Origin rejected, non-seated user rejected, 422 on bad payload, and abuse (answer for a future or past index, double answer, answer after `endsAt`, 50 events per second, third user joining, 2 active duels per user)
+- [x] Front: states (lobby, countdown, question, waiting for opponent, reconnecting, finished, expired, signed out), uz/ru/en, 1440/768/390, no console errors
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] knowledge-base and codebase map updated
+- [x] A full duel has exactly 25 rounds. Each round closes at most 30 s + 100 ms after `duel:question`, or within 100 ms of the second answer.
+- [x] No `duel:question` or `duel:progress` payload contains a correct index or answer key, checked over every event in the integration test.
+- [x] Reconnect at 29 s restores the same question and score. At 31 s the absent player has `lose` and the other `win`.
+- [x] Tie-break test: 20 correct and 210 000 ms against 20 and 190 000 ms → the second seat wins. Equal totals → draw.
+- [x] A waiting live duel at 15 min + 1 s has status `expired`, and its Redis key is gone within the TTL.
+- [x] Rewards equal 007's formula per attempt, paid once, and persisted in one transaction with the outcome.
+- [x] `socket.io-client` is absent from the first-load JS of every public page.
 
 ## 7. Risks and notes
 

@@ -6,9 +6,9 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `package.json` | Exact versions, Node >= 22.12; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content`, `seed:owner`, `seed:dev`, `e2e:server` |
+| `package.json` | Exact versions, Node >= 22.12; Express 5, Drizzle, ioredis, socket.io, Zod; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content`, `seed:owner`, `seed:dev`, `e2e:server` |
 | `drizzle.config.ts` | drizzle-kit config for `db:*` scripts |
-| `tsconfig.json` | Strict TS (`src`, `tests`, `scripts`, `seed`); `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
+| `tsconfig.json` | Strict TS (`src`, `tests`, `scripts`, `seed`, `load`); `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
 | `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
 | `vitest.config.ts` | Tests `{src,seed}/**/*.test.ts` (`unit`), `{src,seed}/**/*.db.test.ts` (`db` when Postgres is available); v8 coverage 90% lines / 85% branches (`src/**`, `src/core/**` too); `server.ts` excluded |
 | `.env.example` | Every env var with comments |
@@ -20,7 +20,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | Path | Purpose |
 | ---- | ------- |
 | `src/app.ts` | `createApp({ env, logger, redis, db, googleVerifier, mailer, revalidator })`: helmet, pino-http (`x-request-id`), rate limit, json (100 KB; 256 KB on `/api/admin/articles`), cookies, `health`/`auth`/`users`/`topics`/`course`/`certificates`/`me/certificates`/`me/duels`/`practice`/`duels`/`progress`/`pro`/`shop`/`videos`/`lectures`/`cheatsheet`/`laws`/`legal-english`/`consulting`/`articles`/`admin/articles` routes + attempt policies (`demo`, `practice`, `notebook`, `exam`, `course_s2`, `course_s3`, `legal_en`, `duel`), 404, error handler |
-| `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
+| `src/server.ts` | Parses env (exit 1 with names only), logger, optional Redis, Socket.IO + live duel gateway + boot recovery, listen on `API_HOST:PORT`, graceful shutdown on signals and fatal errors |
 
 ## Core
 
@@ -30,7 +30,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/course/certificate/PRO/shop/content-cache/`legal_en`/YouTube constants, log redact paths (incl. `code`) |
 | `src/core/config/ranks.ts` | `RANKS`, `RANK_KEYS`, `getRankForXp()` (12 Uzbek ranks from 0 to 8000 XP) |
 | `src/core/config/articles.ts` | `ARTICLE_CATEGORY_KEYS` (11), `ARTICLE_CATEGORIES` (default topic + uz/ru/en labels), `ARTICLE_LEGACY_CATEGORY_MAP`, reading speed (120 wpm), field limits, cache/rate/body constants |
-| `src/core/config/duels.ts` | `DUEL_QUESTION_COUNT` (25), `DUEL_LINK_TTL_DAYS` (7), slug length/alphabet/regex, `DUEL_NAME_MAX_LENGTH` (60), create rate limit (10/h), paging (`10`/`50`), reserved live constants (`mhp:duel:`) |
+| `src/core/config/duels.ts` | Duel constants (`DUEL_QUESTION_COUNT` 25, link TTL 7 d, slug regex, name max 60, 10/h create limit, paging `10`/`50`), live duel constants (30 s round, 15 min waiting TTL, 3 s countdown, 1 s inter-round, 30 s reconnect, `mhp:duel:` / `mhp:duel:user:` Redis keys), Socket.IO constants (`/socket.io`, 4 kB buffer, 25 s / 20 s ping, 20/min IP handshakes, 3 sockets/user, 10 events/s, 3 violations/60 s) |
 | `src/core/logger/logger.ts` | pino with explicit redact paths, `serializeRequest` (path without query); pino-pretty in development |
 | `src/core/http/app-error.ts` | `ERROR_STATUS` code-to-status map (incl. `STAGE_LOCKED` 403, `PROFILE_NAME_REQUIRED` 409, `PRO_CODE_ALREADY_USED` 409, `NOT_ENOUGH_COINS` 409, `GONE` 410, `PRO_CODE_INVALID` 422, `SLUG_LOCKED` 422, `LIVE_UNAVAILABLE` 503), `AppError`, `toErrorBody()` |
 | `src/core/http/error-handler.ts` | Maps body-parser errors (413, 400, 415) and AppError; anything else logged 500 with generic message |
@@ -55,6 +55,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/audit/write-audit.ts` | `writeAudit(tx, entry)` appends `audit_log` row inside transaction |
 | `src/core/mail/` | `mailer.ts` (nodemailer SMTP or memory transport), `templates.ts` (uz/ru/en password reset email) |
 | `src/core/revalidate/revalidate.ts` | `createRevalidator({ url, secret, logger })`: posts `{ tags }` to `REVALIDATE_URL` with `x-revalidate-secret` (2 s timeout, 1 retry, logs failure) |
+| `src/core/realtime/` | `socket-server.ts` (`/socket.io`, 4 kB max buffer, 25 s / 20 s ping), `socket-auth.ts` (`Origin` = `APP_URL`, 20/min IP limit, `mhp_access` cookie JWT + active user check, 3 sockets/user, disconnect at token `exp`), `socket-rate-limit.ts` (10 events/s, 3 violations/60 s disconnect); unit tests |
 
 ## Modules
 
@@ -75,15 +76,16 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/cheatsheets/` | `GET /api/cheatsheet?size` (Redis `mhp:cheatsheet:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/consulting/` | `GET /api/consulting?size` and `GET /api/laws?size` (Redis `mhp:{consulting,laws}:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/legal-english/` | `GET /api/legal-english?size` (terms + collocations, Redis `mhp:legal-english:all` 600 s), `legal-english.questions.ts` (`syncLegalEnglishQuestions()`, 50 `le_<id>` MCQs), `legal-english.kind-policy.ts` (`legal_en`: 15 items, guest-open, no best score update); routes, controller, service, repository, schema, unit + DB tests |
-| `src/modules/duels/` | `POST /api/duels`, `GET /api/duels/:slug`, `POST /api/duels/:slug/join`, `GET /api/me/duels` (link mode; 503 `LIVE_UNAVAILABLE` on live), `duels.kind-policy.ts` (`duel`: `exam` mode, no timer, settles in `onFinish`), `duels.picker.ts` (25 unseen-first active `practice` MCQs + shuffled option orders), `duels.outcome.ts`; routes, controller, service, repository, schema, unit + DB tests |
+| `src/modules/duels/` | `POST /api/duels`, `GET /api/duels/:slug`, `POST /api/duels/:slug/join`, `GET /api/me/duels` (link + live; 503 `LIVE_UNAVAILABLE`), `duels.kind-policy.ts`, `duels.picker.ts`, `duels.outcome.ts`, `live/` (`live.events.ts`, `live.engine.ts`, `live.state.ts` Redis/memory, `live.timers.ts`, `live.service.ts`, `live.gateway.ts`; `live.gateway.resilience.test.ts`); routes, controller, service, repository, schema, unit + DB + Socket.IO integration tests (gateway rig in `tests/helpers/live-gateway-rig.ts`) |
 
 ## Seed and scripts
 
 | Path | Purpose |
 | ---- | ------- |
 | `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
-| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, mocked Google verifier, memory mail transport, revalidator (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId,seed-video,videos,expire-duel/:slug}`) |
+| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, live Socket.IO gateway, `E2E_TRUST_PROXY` (0 or 1, local only), mocked Google verifier, memory mail transport, revalidator (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId,seed-video,videos,expire-duel/:slug}`) |
 | `load/link-duel.js` | k6 load test for 50 concurrent link-duel pairs (create, play, join, play, settle) |
+| `load/live-duel.ts` | Socket.IO load test for 50 concurrent live-duel pairs (create, join, ready, 25 rounds, settle) |
 | `seed/schemas.ts` | Zod schemas for all 13 seed files (rejects HTML tags and `<script`) |
 | `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) + `syncLegalEnglishQuestions()` |
 | `seed/seed-owner.ts` | `npm run seed:owner`: upserts `is_owner` admin from `OWNER_EMAIL`/`OWNER_PASSWORD` and promotes `jnbek93@gmail.com` when present |
