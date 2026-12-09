@@ -96,10 +96,39 @@
     }
   },
   "home": {
+    "metaTitle": "MyHuquqPro — Huquq fanidan testlar, milliy sertifikat va darslar",
+    "metaDescription": "Oʻzbekiston huquqi boʻyicha mavzu testlari, milliy sertifikat imtihoni simulyatori, oʻquv kursi, 1v1 duel va maqolalar.",
     "title": "MyHuquqPro",
     "subtitle": "Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar",
     "startTest": "Testni boshlash",
     "openCourse": "Oʻquv kursi"
+  },
+  "homeFaq": {
+    "title": "Koʻp soʻraladigan savollar",
+    "q1": "Milliy sertifikat imtihonida nechta savol bor va formati qanday?",
+    "a1": "Imtihon 45 ta topshiriqdan iborat boʻlib, 90 daqiqa davom etadi: 1–32-savollar yopiq test (Y-1), 33–35-savollar vaziyatli topshiriq (Y-2) va 36–45-savollar qisqa ochiq javobli (O) topshiriqlardir.",
+    "q2": "Oʻquv kursi sertifikatini qanday olish mumkin?",
+    "a2": "Har bir huquq sohasi boʻyicha maʼruzani oʻqib, 15 savolli oraliq testda kamida 80% va 20 savolli yakuniy testda kamida 90% natija toʻplaganingizda sertifikat beriladi.",
+    "q3": "Xato qilgan savollarimni keyinroq qayta yechsam boʻladimi?",
+    "a3": "Ha. Notoʻgʻri javob berilgan savollar avtomatik ravishda xatolar daftariga tushadi, istalgan savolni esa Saqlash tugmasi bilan belgilab qoʻyishingiz mumkin.",
+    "q4": "PRO obunani qanday faollashtirish mumkin?",
+    "a4": "PRO sahifasida {handle} orqali olingan faollashtirish kodini kiriting yoki toʻplangan coinlar evaziga 30 kunlik obunani oching."
+  },
+  "sectionsHub": {
+    "title": "Platforma boʻlimlari",
+    "items": {
+      "course": "3 bosqichli darslar va sertifikat",
+      "duel": "1v1 jonli va havolali bellashuv",
+      "legalEnglish": "Yuridik atamalar va kartochkalar",
+      "shop": "Kitoblar va qoʻllanmalar",
+      "consulting": "Huquqiy xizmatlar va qonunlar",
+      "articles": "Huquqiy tahlillar va maqolalar",
+      "cheatsheet": "Qisqa qoidalar va jadvallar",
+      "videos": "Mavzular boʻyicha video darslar",
+      "audio": "Audio maʼruzalar kutubxonasi",
+      "mistakesTitle": "Xatolar daftari",
+      "mistakes": "Xatolar va saqlangan savollar"
+    }
   },
   "homeTestEntry": {
     "demoButton": "Bepul demo test (25 savol)",

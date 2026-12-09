@@ -1,14 +1,47 @@
+import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { getLeaderboardServer, type LeaderboardResponse } from '@/entities/attempt';
+import { getTopicsServer, type TopicsResponse } from '@/entities/topic';
+import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
+import { buildPublicPageMetadata } from '@/shared/lib';
 import { HomeView } from '@/views/home';
 
 type LocaleHomePageProps = Readonly<{
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ q?: string | string[] }>;
 }>;
 
-export default async function LocaleHomePage({ params }: LocaleHomePageProps) {
+function resolveInitialQuery(raw: string | string[] | undefined): string | undefined {
+  if (typeof raw === 'string') {
+    return raw;
+  }
+  if (Array.isArray(raw)) {
+    return raw[0];
+  }
+  return undefined;
+}
+
+export async function generateMetadata({
+  params,
+}: Pick<LocaleHomePageProps, 'params'>): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) {
+    return {};
+  }
+
+  const t = await getTranslations({ locale, namespace: 'home' });
+  return buildPublicPageMetadata({
+    path: ROUTES.home,
+    locale,
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+  });
+}
+
+export default async function LocaleHomePage({ params, searchParams }: LocaleHomePageProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
@@ -16,5 +49,17 @@ export default async function LocaleHomePage({ params }: LocaleHomePageProps) {
 
   setRequestLocale(locale);
 
-  return <HomeView />;
+  const [topicsResult, leaderboardResult, resolvedSearchParams] = await Promise.all([
+    getTopicsServer({ locale }).catch((): TopicsResponse | undefined => undefined),
+    getLeaderboardServer({ locale }).catch((): LeaderboardResponse | undefined => undefined),
+    searchParams,
+  ]);
+
+  return (
+    <HomeView
+      initialTopics={topicsResult?.topics}
+      initialLeaderboard={leaderboardResult}
+      initialQuery={resolveInitialQuery(resolvedSearchParams.q)}
+    />
+  );
 }

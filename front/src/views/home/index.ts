@@ -1,1 +1,1 @@
-export { HomeView } from './ui/home-view';
+export { HomeView, type HomeViewProps } from './ui/home-view';

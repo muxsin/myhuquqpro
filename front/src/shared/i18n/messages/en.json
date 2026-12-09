@@ -96,10 +96,39 @@
     }
   },
   "home": {
+    "metaTitle": "MyHuquqPro — Uzbekistan law tests, national exam simulator, and course",
+    "metaDescription": "Practice tests on Uzbekistan law, national certificate exam simulator, staged course, 1v1 duels, and legal articles.",
     "title": "MyHuquqPro",
     "subtitle": "Tests, exam simulator, and lessons on Uzbekistan law",
     "startTest": "Start test",
     "openCourse": "Study course"
+  },
+  "homeFaq": {
+    "title": "Frequently asked questions",
+    "q1": "How many questions are in the national certificate exam and what is the format?",
+    "a1": "The exam has 45 tasks and lasts 90 minutes: tasks 1–32 are closed multiple-choice (Y-1), 33–35 are case tasks (Y-2), and 36–45 are short open-answer tasks (O).",
+    "q2": "How do I earn the course certificate?",
+    "a2": "Read the lecture for the topic and score at least 80% on the 15-question midterm and at least 90% on the 20-question final test.",
+    "q3": "Can I practice my mistakes again later?",
+    "a3": "Yes. Wrong answers are added to your mistakes notebook automatically, and you can star any question with the Save button.",
+    "q4": "How do I activate PRO?",
+    "a4": "Enter the activation code obtained from {handle} on the PRO page, or unlock 30 days using your coins."
+  },
+  "sectionsHub": {
+    "title": "Platform sections",
+    "items": {
+      "course": "3-stage course and certificate",
+      "duel": "1v1 live and link-based duels",
+      "legalEnglish": "Legal terms and flashcards",
+      "shop": "Books and study guides",
+      "consulting": "Legal services and laws",
+      "articles": "Legal analysis and articles",
+      "cheatsheet": "Quick rules and tables",
+      "videos": "Video lessons by topic",
+      "audio": "Audio lectures library",
+      "mistakesTitle": "Mistakes notebook",
+      "mistakes": "Mistakes and saved questions"
+    }
   },
   "homeTestEntry": {
     "demoButton": "Free demo test (25 questions)",

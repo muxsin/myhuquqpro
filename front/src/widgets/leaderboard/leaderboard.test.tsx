@@ -139,4 +139,42 @@ describe('widgets/leaderboard', () => {
     await user.click(screen.getByRole('button', { name: uzMessages.common.retry }));
     await waitFor(() => expect(screen.getByText('Nodirbek Jalilov')).toBeInTheDocument());
   });
+
+  it('renders server initialData immediately and shows EmptyState when initialData is empty', () => {
+    const fetchMock = vi.fn(() => new Promise<Response>(() => undefined));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    });
+    client.setQueryData(sessionKeys.me(), null);
+
+    const { unmount } = render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <LeaderboardList initialData={sampleBoard} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('Nodirbek Jalilov')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    unmount();
+
+    const emptyClient = new QueryClient({
+      defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+    });
+    emptyClient.setQueryData(sessionKeys.me(), null);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={emptyClient}>
+          <LeaderboardList initialData={{ items: [], myPlace: null }} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText(uzMessages.practice.leaderboardEmpty)).toBeInTheDocument();
+    expect(screen.queryByText('Nodirbek Jalilov')).not.toBeInTheDocument();
+  });
 });

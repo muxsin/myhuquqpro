@@ -1,27 +1,33 @@
-import { useTranslations } from 'next-intl';
-import { ROUTES } from '@/shared/config';
-import { Link } from '@/shared/i18n';
-import { Button, Card, CardContent, CardHeader } from '@/shared/ui';
+import type { LeaderboardResponse } from '@/entities/attempt';
+import type { TopicSummary } from '@/entities/topic';
+import { DtmCalculator } from '@/features/dtm-calculator';
+import { GlobalSearch } from '@/features/global-search';
+import { HomeFaq } from '@/widgets/home-faq';
+import { LeaderboardList } from '@/widgets/leaderboard';
+import { SectionsHub } from '@/widgets/sections-hub';
+import { HomePracticeSection } from './home-practice-section';
 
-export function HomeView() {
-  const t = useTranslations('home');
+export type HomeViewProps = Readonly<{
+  initialTopics?: readonly TopicSummary[] | undefined;
+  initialLeaderboard?: LeaderboardResponse | undefined;
+  initialQuery?: string | undefined;
+}>;
 
+export function HomeView({ initialTopics, initialLeaderboard, initialQuery }: HomeViewProps) {
   return (
-    <section className="flex flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <h1 className="text-h1 text-foreground">{t('title')}</h1>
-          <p className="max-w-reading text-body-s text-muted-foreground">{t('subtitle')}</p>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 sm:flex-row">
-          <Button asChild size="lg">
-            <Link href={ROUTES.tests}>{t('startTest')}</Link>
-          </Button>
-          <Button asChild variant="soft" size="lg">
-            <Link href={ROUTES.course}>{t('openCourse')}</Link>
-          </Button>
-        </CardContent>
-      </Card>
-    </section>
+    <div className="space-y-10">
+      <HomePracticeSection initialTopics={initialTopics} />
+
+      <GlobalSearch initialQuery={initialQuery} />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+        <DtmCalculator />
+        <LeaderboardList initialData={initialLeaderboard} />
+      </div>
+
+      <SectionsHub />
+
+      <HomeFaq />
+    </div>
   );
 }

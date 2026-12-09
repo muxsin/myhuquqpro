@@ -1,2 +1,2 @@
-export { useLeaderboard } from './model/use-leaderboard';
+export { useLeaderboard, type UseLeaderboardOptions } from './model/use-leaderboard';
 export { LeaderboardList, type LeaderboardListProps } from './ui/leaderboard-list';

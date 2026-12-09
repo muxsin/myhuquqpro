@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { LeaderboardEntry } from '@/entities/attempt';
+import type { LeaderboardEntry, LeaderboardResponse } from '@/entities/attempt';
 import { useSession } from '@/entities/session';
 import { RankBadge } from '@/entities/user';
 import { cn, formatThinSpace } from '@/shared/lib';
@@ -70,14 +70,15 @@ function LeaderboardRow({ entry, highlighted, percentText, xpText }: Leaderboard
 }
 
 export type LeaderboardListProps = Readonly<{
+  initialData?: LeaderboardResponse | undefined;
   className?: string | undefined;
 }>;
 
-export function LeaderboardList({ className }: LeaderboardListProps) {
+export function LeaderboardList({ initialData, className }: LeaderboardListProps) {
   const t = useTranslations('practice');
   const tCommon = useTranslations('common');
   const { user } = useSession();
-  const { data, isLoading, isError, refetch } = useLeaderboard();
+  const { data, isLoading, isError, refetch } = useLeaderboard({ initialData });
 
   if (isLoading) {
     return (

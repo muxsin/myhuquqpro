@@ -1,66 +1,128 @@
-import { render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
-import type * as NextNavigationModule from 'next/navigation';
-import { describe, expect, it, vi } from 'vitest';
-import enMessages from '@/shared/i18n/messages/en.json';
-import ruMessages from '@/shared/i18n/messages/ru.json';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as AttemptEntityModule from '@/entities/attempt';
+import type * as TopicEntityModule from '@/entities/topic';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 
-const setRequestLocaleMock = vi.fn();
-const notFoundMock = vi.fn(() => {
-  throw new Error('NEXT_NOT_FOUND');
-});
+const { getTopicsServerMock, getLeaderboardServerMock, setRequestLocaleMock } = vi.hoisted(() => ({
+  getTopicsServerMock: vi.fn(),
+  getLeaderboardServerMock: vi.fn(),
+  setRequestLocaleMock: vi.fn(),
+}));
 
 vi.mock('next-intl/server', () => ({
   setRequestLocale: setRequestLocaleMock,
+  getTranslations: async ({ namespace }: { namespace: 'home' }) => {
+    const bundle = uzMessages[namespace] as Record<string, unknown>;
+    return (key: string) => {
+      const value = bundle[key];
+      return typeof value === 'string' ? value : key;
+    };
+  },
 }));
 
-vi.mock('next/navigation', async () => {
-  const actual = await vi.importActual<typeof NextNavigationModule>('next/navigation');
+vi.mock('@/entities/topic', async () => {
+  const actual = await vi.importActual<typeof TopicEntityModule>('@/entities/topic');
   return {
     ...actual,
-    notFound: notFoundMock,
+    getTopicsServer: getTopicsServerMock,
   };
 });
 
-const { default: LocaleHomePage } = await import('./page');
+vi.mock('@/entities/attempt', async () => {
+  const actual = await vi.importActual<typeof AttemptEntityModule>('@/entities/attempt');
+  return {
+    ...actual,
+    getLeaderboardServer: getLeaderboardServerMock,
+  };
+});
 
-describe('LocaleHomePage', () => {
-  it('renders Uzbek home view with action links', async () => {
-    render(
-      <NextIntlClientProvider locale="uz" messages={uzMessages}>
-        {await LocaleHomePage({ params: Promise.resolve({ locale: 'uz' }) })}
-      </NextIntlClientProvider>,
-    );
+vi.mock('@/views/home', () => ({
+  HomeView: ({
+    initialTopics,
+    initialLeaderboard,
+    initialQuery,
+  }: {
+    initialTopics?: unknown[];
+    initialLeaderboard?: unknown;
+    initialQuery?: string;
+  }) => (
+    <div
+      data-testid="home-view"
+      data-topics={String(initialTopics?.length ?? 0)}
+      data-has-leaderboard={String(Boolean(initialLeaderboard))}
+      data-query={initialQuery ?? ''}
+    />
+  ),
+}));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'MyHuquqPro' })).toBeInTheDocument();
-    expect(screen.getByText(uzMessages.home.subtitle)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: uzMessages.home.startTest })).toHaveAttribute(
-      'href',
-      '/testlar',
-    );
+import LocaleHomePage, { generateMetadata } from './page';
+
+describe('app/[locale]/page', () => {
+  beforeEach(() => {
+    getTopicsServerMock.mockReset();
+    getLeaderboardServerMock.mockReset();
+    setRequestLocaleMock.mockReset();
   });
 
-  it('renders Russian and English home views', async () => {
-    const { rerender } = render(
-      <NextIntlClientProvider locale="ru" messages={ruMessages}>
-        {await LocaleHomePage({ params: Promise.resolve({ locale: 'ru' }) })}
-      </NextIntlClientProvider>,
-    );
-    expect(screen.getByText(ruMessages.home.subtitle)).toBeInTheDocument();
+  it('builds localized home metadata with canonical and hreflang alternates', async () => {
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'uz' }) });
 
-    rerender(
-      <NextIntlClientProvider locale="en" messages={enMessages}>
-        {await LocaleHomePage({ params: Promise.resolve({ locale: 'en' }) })}
-      </NextIntlClientProvider>,
-    );
-    expect(screen.getByText(enMessages.home.subtitle)).toBeInTheDocument();
+    expect(metadata.title).toBe(uzMessages.home.metaTitle);
+    expect(metadata.description).toBe(uzMessages.home.metaDescription);
+    expect(metadata.alternates).toEqual({
+      canonical: '/',
+      languages: {
+        uz: '/',
+        ru: '/ru',
+        en: '/en',
+        'x-default': '/',
+      },
+    });
   });
 
-  it('calls notFound for an unsupported locale', async () => {
-    await expect(LocaleHomePage({ params: Promise.resolve({ locale: 'fr' }) })).rejects.toThrow(
-      'NEXT_NOT_FOUND',
-    );
-    expect(notFoundMock).toHaveBeenCalledOnce();
+  it('fetches topics and leaderboard in parallel and passes q search param to HomeView', async () => {
+    getTopicsServerMock.mockResolvedValue({
+      topics: [
+        {
+          id: 'konstitutsiya',
+          sort: 1,
+          icon: 'landmark',
+          name: { uz: 'Konstitutsiya' },
+          description: { uz: 'Asosiy qonun' },
+          practiceCount: 40,
+        },
+      ],
+    });
+    getLeaderboardServerMock.mockResolvedValue({ items: [], myPlace: null });
+
+    const element = await LocaleHomePage({
+      params: Promise.resolve({ locale: 'uz' }),
+      searchParams: Promise.resolve({ q: 'mehnat' }),
+    });
+    const html = renderToStaticMarkup(element);
+
+    expect(setRequestLocaleMock).toHaveBeenCalledWith('uz');
+    expect(getTopicsServerMock).toHaveBeenCalledWith({ locale: 'uz' });
+    expect(getLeaderboardServerMock).toHaveBeenCalledWith({ locale: 'uz' });
+    expect(html).toContain('data-testid="home-view"');
+    expect(html).toContain('data-topics="1"');
+    expect(html).toContain('data-has-leaderboard="true"');
+    expect(html).toContain('data-query="mehnat"');
+  });
+
+  it('falls back to undefined when server fetches reject', async () => {
+    getTopicsServerMock.mockRejectedValue(new Error('network'));
+    getLeaderboardServerMock.mockRejectedValue(new Error('network'));
+
+    const element = await LocaleHomePage({
+      params: Promise.resolve({ locale: 'ru' }),
+      searchParams: Promise.resolve({}),
+    });
+    const html = renderToStaticMarkup(element);
+
+    expect(html).toContain('data-topics="0"');
+    expect(html).toContain('data-has-leaderboard="false"');
+    expect(html).toContain('data-query=""');
   });
 });
