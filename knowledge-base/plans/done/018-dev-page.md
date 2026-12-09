@@ -1,7 +1,7 @@
 ---
 id: 018
 title: Add the /dev owner page
-status: inprogress
+status: done
 depends: [005]
 created: 2026-12-02
 updated: 2026-12-09
@@ -69,3 +69,4 @@ updated: 2026-12-09
 - Lighthouse for `/dev` measures a third-party page; plan 019 excludes it from score budgets.
 - Chromium `route.abort()` fires `onLoad` on `chrome-error://`, so `front/e2e/dev.spec.ts` simulates an unresponsive frame by stalling the route (`() => {}`) rather than aborting it.
 - Moving public/auth/admin routes into `app/[locale]/(public)/` and using leaf imports in `views/dev` keeps `/dev` isolated from `NextIntlClientProvider`/`QueryProvider`/`SiteHeader` and keeps `/dev` first-load JS at `148.49 KiB` gzip.
+- Shipped in commits `41d0fbe..0d98368` (CI run `48371770289`).
