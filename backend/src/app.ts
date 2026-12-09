@@ -4,6 +4,7 @@ import express from 'express';
 import type { Express } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
+import { createAdminDomains, mountAdminBodyParsers } from './app.admin-domains.js';
 import type { AttemptPolicy } from './core/attempts/policy.js';
 import { createGoogleVerifier } from './core/auth/google.js';
 import type { GoogleVerifier } from './core/auth/google.js';
@@ -15,8 +16,6 @@ import {
   RATE_LIMIT_WINDOW_MS,
   REQUEST_ID_HEADER,
 } from './core/config/constants.js';
-import { ARTICLE_ADMIN_JSON_BODY_LIMIT } from './core/config/articles.js';
-import { QUESTION_IMPORT_JSON_LIMIT } from './core/config/questions.js';
 import type { Env } from './core/config/env.js';
 import type { DbHandle } from './core/db/client.js';
 import { createErrorHandler } from './core/http/error-handler.js';
@@ -29,15 +28,8 @@ import type { Mailer } from './core/mail/mailer.js';
 import { createRevalidator } from './core/revalidate/revalidate.js';
 import type { Revalidator } from './core/revalidate/revalidate.js';
 import { createAdminRouter } from './modules/admin/admin.router.js';
-import { createAdminArticlesRouter } from './modules/articles/articles.admin.routes.js';
 import { createArticlesRouter } from './modules/articles/articles.routes.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
-import { createAdminCheatsheetRouter } from './modules/cheatsheets/cheatsheets.admin.routes.js';
-import { createAdminConsultingRouters } from './modules/consulting/consulting.admin.routes.js';
-import { createAdminLegalEnglishRouters } from './modules/legal-english/legal-english.admin.routes.js';
-import { createAdminVideosRouter } from './modules/media/media.admin.routes.js';
-import { createAdminShopRouter } from './modules/shop/shop.admin.routes.js';
-import { createAdminSiteRouters } from './modules/site/site.admin.routes.js';
 import { createCheatsheetsRouter } from './modules/cheatsheets/cheatsheets.routes.js';
 import {
   createConsultingRouter,
@@ -64,16 +56,11 @@ import { createDemoPolicy } from './modules/practice/policies/demo.js';
 import { createNotebookPolicy } from './modules/practice/policies/notebook.js';
 import { createPracticePolicy } from './modules/practice/policies/practice.js';
 import { createResultsRouter } from './modules/practice/results.routes.js';
-import { createAdminProCodesRouter } from './modules/pro/pro.admin.routes.js';
 import { createProRouter } from './modules/pro/pro.routes.js';
 import { createLeaderboardRouter } from './modules/progress/leaderboard.routes.js';
 import { createRewardsService } from './modules/progress/rewards.service.js';
 import { createShopRouter } from './modules/shop/shop.routes.js';
-import { createAdminLecturesRouter } from './modules/lectures/lectures.admin.routes.js';
-import { createAdminQuestionsRouter } from './modules/questions/questions.admin.routes.js';
-import { createAdminTopicsRouter } from './modules/topics/topics.admin.routes.js';
 import { createTopicsRouter } from './modules/topics/topics.routes.js';
-import { createAdminUsersRouter } from './modules/users/users.admin.routes.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 
 export type AppEnv = Pick<
@@ -158,11 +145,7 @@ export function createApp({
       logger,
     }),
   );
-  app.use(`${API_PREFIX}/admin/articles`, express.json({ limit: ARTICLE_ADMIN_JSON_BODY_LIMIT }));
-  app.use(
-    `${API_PREFIX}/admin/questions/import`,
-    express.json({ limit: QUESTION_IMPORT_JSON_LIMIT }),
-  );
+  mountAdminBodyParsers(app);
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
 
@@ -240,88 +223,13 @@ export function createApp({
         redis,
         logger,
         guards,
-        domains: [
-          { path: '/users', router: createAdminUsersRouter({ db: db.db, now }) },
-          { path: '/pro-codes', router: createAdminProCodesRouter({ db: db.db, now }) },
-          {
-            path: '/articles',
-            router: createAdminArticlesRouter({
-              db: db.db,
-              redis,
-              logger,
-              revalidator: resolvedRevalidator,
-              now,
-            }),
-          },
-          {
-            path: '/videos',
-            router: createAdminVideosRouter({
-              db: db.db,
-              redis,
-              logger,
-              revalidator: resolvedRevalidator,
-            }),
-          },
-          {
-            path: '/cheatsheet',
-            router: createAdminCheatsheetRouter({
-              db: db.db,
-              redis,
-              logger,
-              revalidator: resolvedRevalidator,
-            }),
-          },
-          ...createAdminConsultingRouters({
-            db: db.db,
-            redis,
-            logger,
-            revalidator: resolvedRevalidator,
-          }),
-          ...createAdminLegalEnglishRouters({
-            db: db.db,
-            redis,
-            logger,
-            revalidator: resolvedRevalidator,
-          }),
-          {
-            path: '/shop',
-            router: createAdminShopRouter({
-              db: db.db,
-              redis,
-              logger,
-              revalidator: resolvedRevalidator,
-            }),
-          },
-          ...createAdminSiteRouters({ db: db.db, logger, revalidator: resolvedRevalidator }),
-          {
-            path: '/questions',
-            router: createAdminQuestionsRouter({
-              db: db.db,
-              redis,
-              logger,
-              revalidator: resolvedRevalidator,
-              now,
-            }),
-          },
-          {
-            path: '/topics',
-            router: createAdminTopicsRouter({
-              db: db.db,
-              redis,
-              logger,
-              revalidator: resolvedRevalidator,
-            }),
-          },
-          {
-            path: '/lectures',
-            router: createAdminLecturesRouter({
-              db: db.db,
-              redis,
-              logger,
-              revalidator: resolvedRevalidator,
-            }),
-          },
-        ],
+        domains: createAdminDomains({
+          db: db.db,
+          redis,
+          logger,
+          revalidator: resolvedRevalidator,
+          now,
+        }),
       }),
     );
     app.use(
