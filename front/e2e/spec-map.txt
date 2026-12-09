@@ -103,7 +103,7 @@ src/shared/config/article-categories.ts articles.spec.ts
 src/shared/config/constants.ts media.spec.ts duel.spec.ts
 src/shared/config/contacts.ts media.spec.ts home.spec.ts
 src/shared/lib/speech.ts media.spec.ts
-src/shared/lib/seo/ home.spec.ts media.spec.ts articles.spec.ts
+src/shared/lib/seo/ home.spec.ts media.spec.ts articles.spec.ts seo.spec.ts
 src/entities/article/ articles.spec.ts
 src/features/filter-articles/ articles.spec.ts
 src/features/copy-link/ articles.spec.ts
@@ -124,7 +124,16 @@ src/widgets/my-duels/ duel.spec.ts
 src/views/duel/ duel.spec.ts
 src/views/duel-room/ duel.spec.ts
 app/[locale]/duel/ duel.spec.ts
-app/robots.ts duel.spec.ts
+app/robots.ts duel.spec.ts seo.spec.ts
+app/sitemap.ts seo.spec.ts
+app/manifest.ts seo.spec.ts
+app/[locale]/landing/ seo.spec.ts
+src/views/landing/ seo.spec.ts
+src/features/legacy-hash-redirect/ seo.spec.ts
+src/shared/config/legacy seo.spec.ts
+src/shared/config/site.ts seo.spec.ts
+proxy.ts seo.spec.ts
+next.config.ts seo.spec.ts
 src/widgets/admin-shell/ admin.spec.ts admin-sections.spec.ts
 app/[locale]/admin/ admin.spec.ts admin-sections.spec.ts
 src/entities/pro-code/ admin-writes.spec.ts
