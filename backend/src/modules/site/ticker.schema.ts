@@ -19,5 +19,17 @@ export const storedTickerSchema = z.object({
   lines: z.array(z.object({ text: i18nTextSchema, url: z.string().nullable().optional() })),
 });
 
+export const tickerQuerySchema = z.object({});
+
+export const publicTickerLineSchema = z.object({
+  text: i18nTextSchema,
+  url: z.string().nullable(),
+});
+
+export const publicTickerResponseSchema = z.object({
+  lines: z.array(publicTickerLineSchema),
+});
+export type PublicTickerResponse = z.infer<typeof publicTickerResponseSchema>;
+
 export type TickerLineDto = { text: z.infer<typeof i18nTextSchema>; url: string | null };
 export type TickerDto = { lines: TickerLineDto[] };

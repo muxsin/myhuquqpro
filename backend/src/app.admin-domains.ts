@@ -75,7 +75,7 @@ export function createAdminDomains({
     ...createAdminConsultingRouters({ db, redis, logger, revalidator }),
     ...createAdminLegalEnglishRouters({ db, redis, logger, revalidator }),
     { path: '/shop', router: createAdminShopRouter({ db, redis, logger, revalidator }) },
-    ...createAdminSiteRouters({ db, logger, revalidator }),
+    ...createAdminSiteRouters({ db, redis, logger, revalidator }),
     {
       path: '/questions',
       router: createAdminQuestionsRouter({ db, redis, logger, revalidator, now }),

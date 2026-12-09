@@ -1,5 +1,6 @@
 import { writeAudit } from '../../core/audit/write-audit.js';
-import { DEFAULT_TICKER_LINES, LANDING_SLUGS } from '../../core/config/site.js';
+import type { RedisHandle } from '../../core/cache/redis.js';
+import { LANDING_SLUGS } from '../../core/config/site.js';
 import type { LandingSlug } from '../../core/config/site.js';
 import { withTx } from '../../core/db/tx.js';
 import type { RootDatabase } from '../../core/db/tx.js';
@@ -17,13 +18,15 @@ import {
   upsertTickerSetting,
 } from './site.repository.js';
 import type { LandingRow } from './site.repository.js';
-import { storedTickerSchema } from './ticker.schema.js';
+import { defaultTickerSetting, normalizeTickerSetting } from './ticker.lib.js';
 import type { TickerDto, TickerLineDto } from './ticker.schema.js';
+import { invalidateTickerCache } from './ticker.service.js';
 
 export type SiteActor = { actorId: string; ip: string | null };
 
 export type SiteAdminServiceDeps = {
   db: RootDatabase;
+  redis?: RedisHandle | null | undefined;
   logger: Logger;
   revalidator?: Revalidator | undefined;
 };
@@ -36,24 +39,13 @@ export type SiteAdminService = {
   resetTicker: (actor: SiteActor) => Promise<TickerDto>;
 };
 
-function defaultTicker(): TickerDto {
-  return { lines: DEFAULT_TICKER_LINES.map((line) => ({ text: { ...line.text }, url: line.url })) };
-}
-
-function normalizeTicker(raw: unknown): TickerDto {
-  const parsed = storedTickerSchema.safeParse(raw);
-  if (!parsed.success || parsed.data.lines.length === 0) return defaultTicker();
-  return {
-    lines: parsed.data.lines.map((line) => ({ text: line.text, url: line.url ?? null })),
-  };
-}
-
 function isLandingSlug(slug: string): slug is LandingSlug {
   return (LANDING_SLUGS as readonly string[]).includes(slug);
 }
 
 export function createSiteAdminService({
   db,
+  redis = null,
   logger,
   revalidator,
 }: SiteAdminServiceDeps): SiteAdminService {
@@ -73,7 +65,7 @@ export function createSiteAdminService({
     actor: SiteActor,
   ): Promise<TickerDto> {
     await withTx(db, async (tx) => {
-      const before = normalizeTicker(await findTickerSetting(tx));
+      const before = normalizeTickerSetting(await findTickerSetting(tx));
       await upsertTickerSetting(tx, ticker, actor.actorId);
       await writeAudit(tx, {
         actorId: actor.actorId,
@@ -85,6 +77,7 @@ export function createSiteAdminService({
         ip: actor.ip,
       });
     });
+    await invalidateTickerCache({ redis, logger });
     await revalidate('ticker');
     return ticker;
   }
@@ -122,11 +115,11 @@ export function createSiteAdminService({
     },
 
     async getTicker() {
-      return normalizeTicker(await findTickerSetting(db));
+      return normalizeTickerSetting(await findTickerSetting(db));
     },
 
     putTicker: (lines, actor) => writeTicker({ lines }, 'ticker.update', actor),
 
-    resetTicker: (actor) => writeTicker(defaultTicker(), 'ticker.reset', actor),
+    resetTicker: (actor) => writeTicker(defaultTickerSetting(), 'ticker.reset', actor),
   };
 }

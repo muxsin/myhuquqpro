@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { Request } from 'express';
 import { getAuthUser } from '../../core/auth/guards.js';
+import type { RedisHandle } from '../../core/cache/redis.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { validate } from '../../core/http/validate.js';
 import type { Logger } from '../../core/logger/logger.js';
@@ -15,6 +16,7 @@ import type { UpdateTickerInput } from './ticker.schema.js';
 
 export type AdminSiteRouterDeps = {
   db: RootDatabase;
+  redis?: RedisHandle | null | undefined;
   logger: Logger;
   revalidator?: Revalidator | undefined;
 };

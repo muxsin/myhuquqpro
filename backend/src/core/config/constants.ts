@@ -210,3 +210,6 @@ export const SEARCH_LIMITS = {
   articles: 3,
   terms: 4,
 } as const;
+
+export const TICKER_CACHE_KEY = 'mhp:site:ticker';
+export const TICKER_CACHE_TTL_SECONDS = 300;
