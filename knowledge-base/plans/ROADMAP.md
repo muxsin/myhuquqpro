@@ -20,7 +20,7 @@ Order follows dependencies. Each row is one plan in `idea/`, built through the [
 | 014 | Duel: live mode (done) | Socket.IO rooms, rounds, reconnect, results | 013 |
 | 015 | Admin panel (done) | Shell, users, PRO codes, content CRUD, audit log | 007–014 |
 | 016 | Home and site chrome (done) | Home sections, search, ticker, FAQ, DTM calculator, footer | 007, 011, 012 |
-| 017 | SEO and legacy URLs | Landing pages, sitemap, robots, metadata, hash links | 011, 016 |
+| 017 | SEO and legacy URLs (done) | Landing pages, sitemap, robots, metadata, hash links | 011, 016 |
 | 018 | Dev page | `/dev` frame, owner credit | 005 |
 | 019 | Performance and load | Caching, budgets, Lighthouse, k6 (staging load test runs after 020-server) | 007–018 |
 | 020 | Deployment | Releases, systemd, nginx, backups, monitoring (+ server plan) | 019 |

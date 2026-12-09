@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Add SEO metadata and keep every legacy URL
-status: inprogress
+status: done
 depends: [011, 016]
 created: 2026-12-02
 updated: 2026-12-09
@@ -78,6 +78,7 @@ Live host check (before plan 021 cutover): list `maqola-*.html` from the Netlify
 
 ## 7. Risks and notes
 
+- Shipped in commits `1cc7575..0651ee4`.
 - Consent notice for GA4 stays out (spec 09 note) unless the owner asks.
 - Search Console checks (`maqola-*.html` live check, HTML-file verification, sitemap resubmit) and Rich Results live test run in Plan 021 at cutover.
 - Add `/dev` to `front/app/sitemap.ts` in Plan 018 when `/dev` is built.
