@@ -1,26 +1,17 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, renderHook, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { NextIntlClientProvider } from 'next-intl';
-import type { ReactNode } from 'react';
+import { QueryClient } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, resetAuthRefreshState } from '@/shared/api';
-import type * as I18nModule from '@/shared/i18n';
-import uzMessages from '@/shared/i18n/messages/uz.json';
 import {
-  beginLogout,
   clearLogout,
   forgotPassword,
   getMe,
   googleLogin,
-  GuestOnly,
   login,
   logout,
   mapAuthApiError,
   register,
   RegisterInputSchema,
-  RequireAdmin,
-  RequireAuth,
   resetPassword,
   sessionKeys,
   SessionUserSchema,
@@ -28,60 +19,14 @@ import {
   UpdateProfileInputSchema,
   useSession,
   type AuthTranslator,
-  type SessionUser,
 } from './index';
-
-const { replaceMock } = vi.hoisted(() => ({
-  replaceMock: vi.fn(),
-}));
-
-vi.mock('@/shared/i18n', async () => {
-  const actual = await vi.importActual<typeof I18nModule>('@/shared/i18n');
-  return {
-    ...actual,
-    useRouter: () => ({ replace: replaceMock }),
-  };
-});
-
-const sampleUser: SessionUser = {
-  id: 'u-1',
-  email: 'ali@example.uz',
-  name: 'Ali Valiyev',
-  role: 'user',
-  isOwner: false,
-  locale: 'uz',
-  proUntil: null,
-  coins: 120,
-  xp: 250,
-  rank: {
-    key: 'stajyor',
-    label: 'Stajyor',
-    icon: 'notebook-pen',
-    minXp: 200,
-    nextMinXp: 500,
-    nextLabel: 'Huquqshunos',
-  },
-  attemptsCount: 4,
-  bestPercent: 85,
-  bestGrade: 'A',
-};
-
-function createTestWrapper(client: QueryClient) {
-  return function Wrapper({ children }: { children: ReactNode }) {
-    return (
-      <NextIntlClientProvider locale="uz" messages={uzMessages}>
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
-      </NextIntlClientProvider>
-    );
-  };
-}
+import { createTestWrapper, sampleUser } from './session-test-utils';
 
 describe('entities/session', () => {
   beforeEach(() => {
     resetAuthRefreshState();
     clearLogout();
     window.history.replaceState({}, '', '/');
-    replaceMock.mockReset();
   });
 
   afterEach(() => {
@@ -217,170 +162,6 @@ describe('entities/session', () => {
 
     await waitFor(() => expect(errResult.current.isError).toBe(true));
     expect(errResult.current.error).toBeInstanceOf(ApiError);
-  });
-
-  it('RequireAuth renders skeleton while loading, redirects guests, and renders children for users', async () => {
-    let resolveMe: ((value: Response) => void) | undefined;
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(
-        () =>
-          new Promise<Response>((resolve) => {
-            resolveMe = resolve;
-          }),
-      ),
-    );
-
-    const loadingClient = new QueryClient();
-    const Wrapper = createTestWrapper(loadingClient);
-    render(
-      <Wrapper>
-        <RequireAuth>
-          <div>Protected</div>
-        </RequireAuth>
-      </Wrapper>,
-    );
-
-    expect(screen.getByRole('status', { name: uzMessages.common.loading })).toBeInTheDocument();
-    resolveMe?.(new Response(JSON.stringify(sampleUser), { status: 200 }));
-    expect(await screen.findByText('Protected')).toBeInTheDocument();
-
-    const guestClient = new QueryClient();
-    guestClient.setQueryData(sessionKeys.me(), null);
-    const GuestWrapper = createTestWrapper(guestClient);
-    render(
-      <GuestWrapper>
-        <RequireAuth>
-          <div>Hidden</div>
-        </RequireAuth>
-      </GuestWrapper>,
-    );
-
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
-    expect(screen.queryByText('Hidden')).not.toBeInTheDocument();
-  });
-
-  it('RequireAuth shows ErrorState with retry when session request fails', async () => {
-    const user = userEvent.setup();
-    let shouldFail = true;
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => {
-        if (shouldFail) {
-          return Promise.resolve(
-            new Response(JSON.stringify({ error: { code: 'INTERNAL', message: 'Fail' } }), {
-              status: 500,
-            }),
-          );
-        }
-        return Promise.resolve(new Response(JSON.stringify(sampleUser), { status: 200 }));
-      }),
-    );
-
-    const client = new QueryClient();
-    const Wrapper = createTestWrapper(client);
-    render(
-      <Wrapper>
-        <RequireAuth>
-          <div>Recovered</div>
-        </RequireAuth>
-      </Wrapper>,
-    );
-
-    expect(await screen.findByText(uzMessages.auth.sessionLoadError)).toBeInTheDocument();
-
-    shouldFail = false;
-    await user.click(screen.getByRole('button', { name: uzMessages.common.retry }));
-    expect(await screen.findByText('Recovered')).toBeInTheDocument();
-  });
-
-  it('RequireAdmin allows admin and redirects non-admin users', async () => {
-    const userClient = new QueryClient();
-    userClient.setQueryData(sessionKeys.me(), sampleUser);
-    const UserWrapper = createTestWrapper(userClient);
-    render(
-      <UserWrapper>
-        <RequireAdmin>
-          <div>Admin Panel</div>
-        </RequireAdmin>
-      </UserWrapper>,
-    );
-
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/'));
-    expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument();
-
-    const adminClient = new QueryClient();
-    adminClient.setQueryData(sessionKeys.me(), { ...sampleUser, role: 'admin' });
-    const AdminWrapper = createTestWrapper(adminClient);
-    render(
-      <AdminWrapper>
-        <RequireAdmin>
-          <div>Admin Panel</div>
-        </RequireAdmin>
-      </AdminWrapper>,
-    );
-
-    expect(screen.getByText('Admin Panel')).toBeInTheDocument();
-  });
-
-  it('GuestOnly renders children for guests and redirects signed-in users', async () => {
-    const guestClient = new QueryClient();
-    guestClient.setQueryData(sessionKeys.me(), null);
-    const GuestWrapper = createTestWrapper(guestClient);
-    render(
-      <GuestWrapper>
-        <GuestOnly>
-          <div>Guest Form</div>
-        </GuestOnly>
-      </GuestWrapper>,
-    );
-    expect(screen.getByText('Guest Form')).toBeInTheDocument();
-
-    const authClient = new QueryClient();
-    authClient.setQueryData(sessionKeys.me(), sampleUser);
-    const AuthWrapper = createTestWrapper(authClient);
-    render(
-      <AuthWrapper>
-        <GuestOnly>
-          <div>Should Hide</div>
-        </GuestOnly>
-      </AuthWrapper>,
-    );
-
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/profil'));
-    expect(screen.queryByText('Should Hide')).not.toBeInTheDocument();
-  });
-
-  it('RequireAuth suppresses login redirect during logout on the same path and resumes on another path', async () => {
-    window.history.replaceState({}, '', '/profil');
-    beginLogout('/profil');
-
-    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
-    client.setQueryData(sessionKeys.me(), null);
-    const Wrapper = createTestWrapper(client);
-
-    const { unmount } = render(
-      <Wrapper>
-        <RequireAuth>
-          <div>Profile</div>
-        </RequireAuth>
-      </Wrapper>,
-    );
-
-    expect(replaceMock).not.toHaveBeenCalled();
-    unmount();
-
-    beginLogout('/');
-    window.history.replaceState({}, '', '/profil');
-    render(
-      <Wrapper>
-        <RequireAuth>
-          <div>Profile</div>
-        </RequireAuth>
-      </Wrapper>,
-    );
-
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/kirish'));
   });
 
   it('mapAuthApiError routes 401/UNAUTHORIZED by context and maps 503 googleUnavailable', () => {

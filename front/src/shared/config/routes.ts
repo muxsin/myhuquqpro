@@ -29,4 +29,6 @@ export const ROUTES = {
   certificate: (code: string) => `/sertifikat/${code}`,
   dev: '/dev',
   admin: '/admin',
+  adminUsers: '/admin/users',
+  adminSection: (slug: string) => `/admin/${slug}`,
 } as const;

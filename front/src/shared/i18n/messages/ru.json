@@ -78,6 +78,9 @@
     "signOut": "Выйти",
     "googleSignInLabel": "Войти через Google",
     "sessionLoadError": "Не удалось проверить сессию. Попробуйте ещё раз.",
+    "forbiddenTitle": "Нет доступа",
+    "forbiddenDescription": "Этот раздел доступен только администраторам.",
+    "forbiddenAction": "На главную",
     "validation": {
       "emailInvalid": "Введите корректный адрес эл. почты.",
       "passwordRequired": "Введите пароль.",
@@ -814,6 +817,34 @@
       "createFailed": "Не удалось создать дуэль. Попробуйте ещё раз.",
       "joinFailed": "Не удалось присоединиться к дуэли. Попробуйте ещё раз.",
       "network": "Нет соединения с сетью. Проверьте интернет и повторите."
+    }
+  },
+  "admin": {
+    "metaTitle": "Админ-панель",
+    "navLabel": "Разделы админ-панели",
+    "openMenu": "Открыть меню админ-панели",
+    "backToSite": "Вернуться на сайт",
+    "sections": {
+      "users": "Пользователи",
+      "proCodes": "PRO-коды",
+      "questions": "Вопросы",
+      "topics": "Темы",
+      "lectures": "Лекции",
+      "articles": "Статьи",
+      "videos": "Видео",
+      "cheatsheet": "Шпаргалка",
+      "laws": "Законы",
+      "legalEnglish": "Legal English",
+      "consulting": "Консультации",
+      "landingPages": "Лендинги",
+      "shop": "Магазин",
+      "ticker": "Бегущая строка",
+      "auditLog": "Журнал действий"
+    },
+    "users": {
+      "title": "Пользователи",
+      "emptyTitle": "Пользователей пока нет",
+      "emptyDescription": "Здесь появятся зарегистрированные пользователи."
     }
   }
 }

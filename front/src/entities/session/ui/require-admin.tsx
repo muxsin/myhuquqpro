@@ -3,8 +3,8 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, type ReactNode } from 'react';
 import { ROUTES } from '@/shared/config';
-import { useRouter } from '@/shared/i18n';
-import { ErrorState } from '@/shared/ui';
+import { Link, useRouter } from '@/shared/i18n';
+import { Button, EmptyState, ErrorState } from '@/shared/ui';
 import { clearLogout, isLoggingOutOnCurrentPath } from '../model/logout-state';
 import { useSession } from '../model/use-session';
 import { AuthGuardSkeleton } from './auth-guard-skeleton';
@@ -19,7 +19,7 @@ export type RequireAdminProps = Readonly<{
 export function RequireAdmin({
   children,
   redirectTo = ROUTES.login,
-  forbiddenRedirectTo = ROUTES.home,
+  forbiddenRedirectTo,
   fallback,
 }: RequireAdminProps) {
   const router = useRouter();
@@ -43,7 +43,7 @@ export function RequireAdmin({
       }
       return;
     }
-    if (user.role !== 'admin') {
+    if (user.role !== 'admin' && forbiddenRedirectTo) {
       router.replace(forbiddenRedirectTo);
     }
   }, [forbiddenRedirectTo, isError, isLoading, redirectTo, router, user]);
@@ -59,6 +59,22 @@ export function RequireAdmin({
           title={tAuth('sessionLoadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}
+        />
+      </div>
+    );
+  }
+
+  if (user && user.role !== 'admin' && !forbiddenRedirectTo) {
+    return (
+      <div className="mx-auto w-full max-w-content py-8">
+        <EmptyState
+          title={tAuth('forbiddenTitle')}
+          description={tAuth('forbiddenDescription')}
+          action={
+            <Button asChild>
+              <Link href={ROUTES.home}>{tAuth('forbiddenAction')}</Link>
+            </Button>
+          }
         />
       </div>
     );

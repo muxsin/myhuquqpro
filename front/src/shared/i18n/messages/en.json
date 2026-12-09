@@ -78,6 +78,9 @@
     "signOut": "Sign out",
     "googleSignInLabel": "Continue with Google",
     "sessionLoadError": "Could not verify session. Try again.",
+    "forbiddenTitle": "No access",
+    "forbiddenDescription": "This section is for administrators only.",
+    "forbiddenAction": "Go to home",
     "validation": {
       "emailInvalid": "Enter a valid email address.",
       "passwordRequired": "Enter your password.",
@@ -814,6 +817,34 @@
       "createFailed": "Could not create duel. Try again.",
       "joinFailed": "Could not join duel. Try again.",
       "network": "Connection lost. Check your internet and try again."
+    }
+  },
+  "admin": {
+    "metaTitle": "Admin panel",
+    "navLabel": "Admin sections",
+    "openMenu": "Open admin menu",
+    "backToSite": "Back to site",
+    "sections": {
+      "users": "Users",
+      "proCodes": "PRO codes",
+      "questions": "Questions",
+      "topics": "Topics",
+      "lectures": "Lectures",
+      "articles": "Articles",
+      "videos": "Videos",
+      "cheatsheet": "Cheatsheet",
+      "laws": "Laws",
+      "legalEnglish": "Legal English",
+      "consulting": "Consulting",
+      "landingPages": "Landing pages",
+      "shop": "Shop",
+      "ticker": "Ticker",
+      "auditLog": "Audit log"
+    },
+    "users": {
+      "title": "Users",
+      "emptyTitle": "No users yet",
+      "emptyDescription": "Registered users will appear here."
     }
   }
 }

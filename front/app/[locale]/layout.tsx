@@ -7,7 +7,7 @@ import { connection } from 'next/server';
 import type { ReactNode } from 'react';
 import { Ga4Analytics } from '@/app/analytics';
 import { geologica } from '@/app/fonts/geologica';
-import { QueryProvider } from '@/app/providers';
+import { HideOnAdmin, QueryProvider } from '@/app/providers';
 import '@/app/styles/globals.css';
 import { SITE_NAME } from '@/shared/config';
 import { routing } from '@/shared/i18n';
@@ -49,12 +49,16 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <NextIntlClientProvider>
           <QueryProvider>
             <div className="flex min-h-screen flex-col">
-              <SiteHeader />
+              <HideOnAdmin>
+                <SiteHeader />
+              </HideOnAdmin>
               <main className="mx-auto w-full max-w-content flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8">
                 {children}
               </main>
-              <SiteFooter />
-              <MobileTabBar />
+              <HideOnAdmin>
+                <SiteFooter />
+                <MobileTabBar />
+              </HideOnAdmin>
             </div>
           </QueryProvider>
         </NextIntlClientProvider>

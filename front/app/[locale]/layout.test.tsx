@@ -1,5 +1,6 @@
 import type * as NextIntlModule from 'next-intl';
 import type * as NextNavigationModule from 'next/navigation';
+import type * as I18nModule from '@/shared/i18n';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,6 +47,11 @@ vi.mock('next/navigation', async () => {
     ...actual,
     notFound: notFoundMock,
   };
+});
+
+vi.mock('@/shared/i18n', async () => {
+  const actual = await vi.importActual<typeof I18nModule>('@/shared/i18n');
+  return { ...actual, usePathname: () => '/' };
 });
 
 vi.mock('@/app/analytics', () => ({

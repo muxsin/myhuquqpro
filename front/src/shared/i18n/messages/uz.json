@@ -78,6 +78,9 @@
     "signOut": "Chiqish",
     "googleSignInLabel": "Google orqali kirish",
     "sessionLoadError": "Sessiyani tekshirib boʻlmadi. Qayta urinib koʻring.",
+    "forbiddenTitle": "Ruxsat yoʻq",
+    "forbiddenDescription": "Bu boʻlim faqat administratorlar uchun.",
+    "forbiddenAction": "Bosh sahifaga",
     "validation": {
       "emailInvalid": "Toʻgʻri email manzilini kiriting.",
       "passwordRequired": "Parolni kiriting.",
@@ -814,6 +817,34 @@
       "createFailed": "Duel yaratib boʻlmadi. Qayta urinib koʻring.",
       "joinFailed": "Duelga qoʻshilib boʻlmadi. Qayta urinib koʻring.",
       "network": "Tarmoqqa ulanib boʻlmadi. Internetni tekshirib qayta urining."
+    }
+  },
+  "admin": {
+    "metaTitle": "Admin panel",
+    "navLabel": "Admin boʻlimlari",
+    "openMenu": "Admin menyusini ochish",
+    "backToSite": "Saytga qaytish",
+    "sections": {
+      "users": "Foydalanuvchilar",
+      "proCodes": "PRO kodlar",
+      "questions": "Savollar",
+      "topics": "Mavzular",
+      "lectures": "Maʻruzalar",
+      "articles": "Maqolalar",
+      "videos": "Videolar",
+      "cheatsheet": "Shpargalka",
+      "laws": "Qonunlar",
+      "legalEnglish": "Legal English",
+      "consulting": "Maslahatlar",
+      "landingPages": "Landing sahifalar",
+      "shop": "Doʻkon",
+      "ticker": "Yugurma qator",
+      "auditLog": "Harakatlar jurnali"
+    },
+    "users": {
+      "title": "Foydalanuvchilar",
+      "emptyTitle": "Hozircha foydalanuvchilar yoʻq",
+      "emptyDescription": "Roʻyxatdan oʻtgan foydalanuvchilar shu yerda koʻrinadi."
     }
   }
 }
