@@ -8,7 +8,7 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 HEADERS_FILE="$TMP_DIR/headers.txt"
-if ! curl -sS -I -L --max-time 15 -o "$HEADERS_FILE" "$TARGET_URL"; then
+if ! EFFECTIVE_URL="$(curl -sS -I -L --max-time 15 -o "$HEADERS_FILE" -w '%{url_effective}' "$TARGET_URL")"; then
   echo "FAIL: Could not fetch headers from $TARGET_URL" >&2
   exit 1
 fi
@@ -19,6 +19,13 @@ const fs = require("node:fs");
 const headersFile = process.argv[1];
 const targetUrl = process.argv[2];
 const allowedOrigin = process.argv[3];
+const effectiveUrl = process.argv[4];
+const targetOrigin = new URL(targetUrl).origin;
+const effectiveOrigin = new URL(effectiveUrl).origin;
+if (effectiveOrigin !== targetOrigin) {
+  console.error("FAIL: Redirected to different origin:", effectiveOrigin, "(expected", targetOrigin + ")");
+  process.exit(1);
+}
 const raw = fs.readFileSync(headersFile, "utf8").replace(/\r\n/g, "\n");
 const blocks = raw.split(/\n\n+/).map((b) => b.trim()).filter(Boolean);
 
@@ -99,4 +106,4 @@ for (const csp of cspHeaders) {
 }
 
 console.log(`OK: ${targetUrl} allows framing by ${allowedOrigin} (HTTP ${statusCode})`);
-' "$HEADERS_FILE" "$TARGET_URL" "$ALLOWED_ORIGIN"
+' "$HEADERS_FILE" "$TARGET_URL" "$ALLOWED_ORIGIN" "$EFFECTIVE_URL"
