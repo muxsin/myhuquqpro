@@ -2,7 +2,7 @@
 # Sourced by release.sh and rollback.sh.
 
 ROOT="${MYHUQUQPRO_ROOT:-/srv/myhuquqpro}"
-BIN="$ROOT/bin"
+BIN="${MYHUQUQPRO_BIN:-/usr/local/lib/myhuquqpro}"
 RELEASES="$ROOT/releases"
 CURRENT="$ROOT/current"
 API_READY_URL="http://127.0.0.1:4000/api/health/ready"

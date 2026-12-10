@@ -94,8 +94,8 @@ jobs:
       - name: systemd-analyze verify
         run: |
           sudo useradd --system --no-create-home myhuquqpro
-          sudo mkdir -p /srv/myhuquqpro/bin /srv/myhuquqpro/current/backend /srv/myhuquqpro/current/front
-          sudo install -m 755 deploy/scripts/*.sh /srv/myhuquqpro/bin/
+          sudo mkdir -p /usr/local/lib/myhuquqpro /srv/myhuquqpro/current/backend /srv/myhuquqpro/current/front
+          sudo install -m 755 deploy/scripts/*.sh /usr/local/lib/myhuquqpro/
           [ -x /usr/bin/node ] || sudo ln -s "$(command -v node)" /usr/bin/node
           sudo cp deploy/systemd/* /etc/systemd/system/
           cd /etc/systemd/system

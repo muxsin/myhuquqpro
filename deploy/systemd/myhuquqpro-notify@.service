@@ -6,7 +6,7 @@ Type=oneshot
 DynamicUser=yes
 EnvironmentFile=/etc/myhuquqpro/ops.env
 Environment=OPS_ENV=/dev/null
-ExecStart=/srv/myhuquqpro/bin/notify-telegram.sh "Unit %i failed. Check: journalctl -u %i"
+ExecStart=/usr/local/lib/myhuquqpro/notify-telegram.sh "Unit %i failed. Check: journalctl -u %i"
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

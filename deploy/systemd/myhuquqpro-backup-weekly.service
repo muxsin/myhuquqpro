@@ -10,7 +10,7 @@ User=postgres
 Group=postgres
 EnvironmentFile=/etc/myhuquqpro/ops.env
 Environment=BACKUP_DIR=/srv/myhuquqpro/backups
-ExecStart=/srv/myhuquqpro/bin/backup-weekly.sh
+ExecStart=/usr/local/lib/myhuquqpro/backup-weekly.sh
 ReadWritePaths=/srv/myhuquqpro/backups
 NoNewPrivileges=yes
 ProtectSystem=strict

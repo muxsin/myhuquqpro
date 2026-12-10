@@ -4,6 +4,7 @@ set -euo pipefail
 umask 027
 
 ROOT="${MYHUQUQPRO_ROOT:-/srv/myhuquqpro}"
+BIN="${MYHUQUQPRO_BIN:-/usr/local/lib/myhuquqpro}"
 MAX_BYTES=$((300 * 1024 * 1024))
 sha="${SSH_ORIGINAL_COMMAND:-}"
 
@@ -27,4 +28,4 @@ if [ "$size" -eq 0 ]; then
   exit 3
 fi
 
-"$ROOT/bin/release.sh" "$sha" "$tarball"
+"$BIN/release.sh" "$sha" "$tarball"

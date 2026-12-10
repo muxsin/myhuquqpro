@@ -42,7 +42,7 @@ Ordered checklist, run top to bottom. Tick each when done.
 - [ ] 12. Node LTS from NodeSource; record `node -v` in the runbook; no global npm packages.
 - [ ] 13. `apt install nginx certbot python3-certbot-nginx zstd age rclone`; remove the default site.
 - [ ] 14. System user `myhuquqpro` (`--system --no-create-home --shell /usr/sbin/nologin`); user `deploy` with the CI public key in `authorized_keys` using the forced command from plan 020.
-- [ ] 15. Folders: `/srv/myhuquqpro/{releases,shared/uploads,backups,bin}` (`deploy:myhuquqpro`, 750; uploads writable by `myhuquqpro`; backups 700 `myhuquqpro`); copy `deploy/scripts/*` to `bin/`.
+- [ ] 15. Folders and owners as in the `deploy/README.md` layout table (`/srv/myhuquqpro` root:deploy 1775, backups 700 `postgres`); install `deploy/scripts/*` to `/usr/local/lib/myhuquqpro/` (root, 755); add `deploy` and `www-data` to group `myhuquqpro`.
 - [ ] 16. `/etc/myhuquqpro/{api,web,ops}.env` from the templates; `APP_URL=https://staging.myhuquqpro.uz` for now; generate secrets with `openssl rand -base64 48`; `COOKIE_SECURE=true`, `TRUST_PROXY=1`, `NODE_ENV=production`.
 - [ ] 17. Install `deploy/sudoers/myhuquqpro-deploy` to `/etc/sudoers.d/` (`visudo -cf` first), journald drop-in, systemd units and timers; `systemctl daemon-reload`; enable `myhuquqpro-api`, `myhuquqpro-web`, both backup timers.
 - [ ] 18. DNS: `staging.myhuquqpro.uz` A (and AAAA if IPv6) → VPS at eskiz.uz, TTL 300.

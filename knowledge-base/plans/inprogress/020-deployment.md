@@ -22,7 +22,7 @@ A push to `main` that passes CI ships a release to the VPS with migrations, heal
 ## 3. Approach
 
 - CI builds everything; the server never runs `npm`. Artifact: `backend/dist` + production `node_modules` (built on `ubuntu-24.04`, same glibc as the VPS, so `argon2` binaries match) and Next `standalone` + `.next/static` + `public`.
-- `deploy.yml` (on push to `main`, `concurrency: deploy`, no cancel) calls `ci.yml` (`workflow_call`), then streams `release.tar.zst` over SSH as user `deploy`. `authorized_keys` forces `command="/srv/myhuquqpro/bin/receive-release",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding`. The script reads the SHA from `SSH_ORIGINAL_COMMAND` (must match `^[0-9a-f]{40}$`) and the tarball from stdin (max 300 MB).
+- `deploy.yml` (on push to `main`, `concurrency: deploy`, no cancel) calls `ci.yml` (`workflow_call`), then streams `release.tar.zst` over SSH as user `deploy`. `authorized_keys` forces `command="/usr/local/lib/myhuquqpro/receive-release.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding`. The script reads the SHA from `SSH_ORIGINAL_COMMAND` (must match `^[0-9a-f]{40}$`) and the tarball from stdin (max 300 MB).
 - `release.sh` (run by `receive-release`): unpack to `releases/<sha>`; link `shared/uploads`; run migrations with `/etc/myhuquqpro/api.env`; `ln -sfn` to a temp link then `mv -T` onto `current`; `sudo systemctl restart myhuquqpro-api myhuquqpro-web`; poll `http://127.0.0.1:4000/api/health/ready` and `http://127.0.0.1:3000/` for 60 s; on failure switch back to the previous release, restart, alert, exit 1; keep the last 5 releases.
 - Migrations are forward-only and must stay compatible with the previous release (expand, then contract in a later release), so a code rollback never needs a schema rollback.
 - Alerts: `notify-telegram.sh` (bot token and chat id from `/etc/myhuquqpro/ops.env`) used by release failure and by `OnFailure=` of the backup unit. Uptime: external monitor on `/api/health/ready` and `/` every 60 s (set up in the server plan).
@@ -74,3 +74,5 @@ A push to `main` that passes CI ships a release to the VPS with migrations, heal
 - Deviation: backups run as `postgres` (peer auth, no password) instead of `myhuquqpro`; the dump file is still mode 600.
 - `nginx -t` and `systemd-analyze verify` run in CI job `deploy-configs`; receive-release tests are `deploy/tests/receive-release.test.sh`.
 - ISR cache moved to `shared/next-cache/<sha>` (linked into each release), so it is removed with the release, not shipped in it.
+- Scripts live in root-owned `/usr/local/lib/myhuquqpro`, not under `/srv`, so a deploy-key holder cannot swap the script `postgres` runs nightly (security review).
+- Open: migrations run as the app role, which owns every table and could disable the `audit_log` trigger. A separate migrator role with DML-only app grants needs an architect decision.

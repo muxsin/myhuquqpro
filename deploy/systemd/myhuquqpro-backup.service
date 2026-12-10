@@ -8,7 +8,7 @@ Type=oneshot
 User=postgres
 Group=postgres
 Environment=PGDATABASE=myhuquqpro BACKUP_DIR=/srv/myhuquqpro/backups
-ExecStart=/srv/myhuquqpro/bin/backup.sh
+ExecStart=/usr/local/lib/myhuquqpro/backup.sh
 ReadWritePaths=/srv/myhuquqpro/backups
 NoNewPrivileges=yes
 ProtectSystem=strict

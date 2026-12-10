@@ -17,7 +17,7 @@ failures=0
 
 run() {
   local cmd="$1"
-  MYHUQUQPRO_ROOT="$root" SSH_ORIGINAL_COMMAND="$cmd" bash "$SCRIPT" 2>/dev/null
+  MYHUQUQPRO_ROOT="$root" MYHUQUQPRO_BIN="$root/bin" SSH_ORIGINAL_COMMAND="$cmd" bash "$SCRIPT" 2>/dev/null
 }
 
 expect() {
@@ -37,7 +37,7 @@ expect "rejects a short sha" 2 "$(code run "abc123" <<<"x")"
 expect "rejects uppercase hex" 2 "$(code run "$(echo "$sha" | tr a-f A-F)" <<<"x")"
 expect "rejects a command after the sha" 2 "$(code run "$sha; id" <<<"x")"
 expect "rejects an empty upload" 3 "$(code run "$sha" </dev/null)"
-expect "rejects more than 300 MB" 3 "$(code bash -c "head -c 314572801 /dev/zero | MYHUQUQPRO_ROOT='$root' SSH_ORIGINAL_COMMAND='$sha' bash '$SCRIPT' 2>/dev/null")"
+expect "rejects more than 300 MB" 3 "$(code bash -c "head -c 314572801 /dev/zero | MYHUQUQPRO_ROOT='$root' MYHUQUQPRO_BIN='$root/bin' SSH_ORIGINAL_COMMAND='$sha' bash '$SCRIPT' 2>/dev/null")"
 expect "accepts a valid release" "release $sha 6" "$(printf 'hello\n' | run "$sha")"
 expect "removes the upload afterwards" 0 "$(find "$root/incoming" -type f | wc -l | tr -d ' ')"
 
