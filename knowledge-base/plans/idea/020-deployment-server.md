@@ -4,7 +4,7 @@ title: Prepare the VPS and run the first deploy
 status: idea
 depends: [020]
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-10
 ---
 
 # 020-server · Deployment (server)
@@ -54,6 +54,7 @@ Ordered checklist, run top to bottom. Tick each when done.
 - [ ] 24. rclone remote and `age` public key for the weekly copy in `ops.env`; run both backup services once by hand.
 - [ ] 25. Uptime monitor (external service with Telegram alerts): `https://staging.myhuquqpro.uz/api/health/ready` and `/`, every 60 s; switch to the apex in plan 021-server.
 - [ ] 26. Restore drill per `deploy/restore-drill.md`; write the result line.
+- [ ] 27. Staging load test (from plan 019): seed load users on staging (`ALLOW_LOAD_SEED=true npm run seed:load-users`), verify nginx cache headers (`curl -sI` `/_next/static/*` `max-age=31536000, immutable`, `/logo.png` `max-age=86400`), run `backend/load/{browse,practice,exam-finish,link-duel,peak-1000}.js` from a machine outside the VPS against `https://staging.myhuquqpro.uz`, save k6 summary JSON, then run `ALLOW_LOAD_SEED=true npm run seed:load-users -- --clean`.
 
 ## 5. Files
 
@@ -76,6 +77,7 @@ Ordered checklist, run top to bottom. Tick each when done.
 - [ ] `https://staging.myhuquqpro.uz/api/health/ready` returns 200 with Postgres and Redis true; SSL Labs grade A or better
 - [ ] One nightly backup file exists after the first night; restore drill line written
 - [ ] Telegram alert received for a test message and for a stopped API (within 3 min)
+- [ ] Staging k6 run passes all 4 scenarios (`p95 < 200 ms`, `failed = 0`) and `peak-1000.js` (`p95 < 500 ms`, `failed = 0`) with VPS CPU < 80% avg, API RSS < 1 GB, Postgres connections < 80% of `max_connections`, Redis `used_memory` < 50% of `maxmemory`; nginx cache headers verified and k6 summary JSON saved
 
 ## 7. Risks and notes
 

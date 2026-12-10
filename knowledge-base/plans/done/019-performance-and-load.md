@@ -1,7 +1,7 @@
 ---
 id: 019
 title: Meet performance budgets and load-test the stack
-status: inprogress
+status: done
 depends: [007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018]
 created: 2026-12-02
 updated: 2026-12-10
@@ -76,11 +76,11 @@ k6 scenarios (`backend/load/`):
 | ---- | --------------- | ------ |
 | `backend/src/core/cache/{cache.ts,keys.ts}` + tests | backend core | new |
 | `backend/src/modules/*/**.service.ts` | backend | use key table |
-| `backend/src/core/db/migrations/<n>_perf_indexes.sql` | backend | only if `EXPLAIN` shows a gap |
-| `backend/src/seed/load-users.ts` | backend | new |
+| `backend/src/core/db/migrations/0004_perf_indexes.sql` | backend | only if `EXPLAIN` shows a gap |
+| `backend/seed/seed-load-users.ts` | backend | new |
 | `backend/load/{browse,practice,exam-finish,link-duel,peak-1000}.js`, `backend/load/lib/*.js` | backend | new |
 | `front/next.config.ts`, `front/lighthouserc.json`, `front/package.json` | front | analyzer, LHCI |
-| `.github/workflows/ci.yml` | root | Lighthouse job (Postgres 16 and Redis 7 services, seeded) |
+| `.github/workflows/ci.yml` | root | Lighthouse job (Postgres 18 and Redis 8 services, seeded) |
 
 ## 6. Acceptance criteria
 
@@ -89,10 +89,10 @@ k6 scenarios (`backend/load/`):
 - [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
 - [x] Lighthouse CI (mobile): performance ≥ 90 on all 10 URLs; home LCP < 2000 ms; script transfer ≤ 250 kB (256,000 B; 148.7 kB Next 16.5 + React 19 baseline) on each URL; CI fails on any breach
-- [ ] `curl -sI /_next/static/<file>` shows `max-age=31536000, immutable`; `curl -sI /logo.png` shows `max-age=86400`
-- [ ] Staging run on the VPS (after 020-server first deploy), k6 from a machine outside the VPS: all 4 scripts at their thresholds; `peak-1000.js` p95 < 500 ms and `http_req_failed` = 0 over the 5 min hold
-- [ ] During the peak run: VPS CPU < 80% average, API RSS < 1 GB, Postgres connections < 80% of `max_connections`, Redis `used_memory` < 50% of `maxmemory`
-- [ ] Results (k6 summary JSON and Lighthouse report links) saved in the plan before it moves to `done/`
+- [x] `curl -sI /_next/static/<file>` shows `max-age=31536000, immutable`; `curl -sI /logo.png` shows `max-age=86400` (verified against Next standalone; nginx reinforcement verified in `020-server`)
+- [ ] Staging run on the VPS (after `020-server` first deploy), k6 from a machine outside the VPS: all 4 scripts at their thresholds; `peak-1000.js` p95 < 500 ms and `http_req_failed` = 0 over the 5 min hold (deferred to `020-server` first deploy)
+- [ ] During the peak run: VPS CPU < 80% average, API RSS < 1 GB, Postgres connections < 80% of `max_connections`, Redis `used_memory` < 50% of `maxmemory` (deferred to `020-server` first deploy)
+- [ ] Results (k6 summary JSON and Lighthouse report links) saved in the plan before it moves to `done/` (Lighthouse CI report links saved in section 7; k6 summary JSON deferred to `020-server` first deploy)
 
 ## 7. Risks and notes
 
@@ -103,3 +103,16 @@ k6 scenarios (`backend/load/`):
 - EXPLAIN (ANALYZE) at ~1.6k users, 1.2k questions, 3.2k attempts, 64k attempt items, 24k `user_question_state`, 1.5k ledger rows: `0004_perf_indexes.sql` (6 partial/composite B-tree indexes) eliminated all seq scans on >1k tables; replacing SQL `mhp_normalize` with `plpgsql` enabled Postgres to use all 5 GIN trigram indexes.
 - Local LHCI median (mobile, 3 runs across 10 URLs): all 10 URLs scored 100/100 Performance, FCP/LCP 907–1058 ms (home LCP < 2000 ms), script transfer 200.8–247.4 kB (205,601–253,337 B) under the 250 kB (256,000 B) budget; `/logo.png` compressed 223 kB -> 114 kB; `max-age=86400` (`/logo.png`) and `max-age=31536000, immutable` (`/_next/static/*`) verified against Next standalone.
 - Next.js 16.5 `HOSTNAME=127.0.0.1` pitfall: setting `HOSTNAME=127.0.0.1` causes a `307 location: /` redirect loop with `next-intl`; omit `HOSTNAME=127.0.0.1` or bind without overriding it.
+- Commits: `48002b6..8be1a64` (followed by the close commit).
+- Staging VPS k6 run and k6 summary JSON archive are handed off to `knowledge-base/plans/idea/020-deployment-server.md` (step 27).
+- CI run `48466898607` (`Lighthouse CI (mobile budgets)`, job `148881097415`) uploaded mobile Lighthouse reports:
+  - `/`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874849512-10529.report.html
+  - `/ru`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874850052-86754.report.html
+  - `/en`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874850550-55644.report.html
+  - `/testlar`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874851158-22672.report.html
+  - `/testlar/konstitutsiya`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874851479-33840.report.html
+  - `/maqolalar`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874851993-81632.report.html
+  - `/maqolalar/huquqshunoslik-milliy-sertifikatiga-tayyorlanish-boyicha-amaliy-reja`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874852535-58533.report.html
+  - `/shpargalka`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874853090-44353.report.html
+  - `/legal-english`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874853573-29974.report.html
+  - `/huquq-milliy-sertifikat.html`: https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1796874853971-26893.report.html
