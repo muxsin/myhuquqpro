@@ -31,3 +31,9 @@ Added 2026-12-09, plan 015 admin panel:
 - Large JSON parsers must run inside the route after auth (fixed cd1f6c2: global parser skips paths listed in `hasRouteParsedBody`, routes parse after guards and limiter). Any new big-limit route must be added to that skip list and parse after requireAdmin.
 - Blocking disconnects that user's sockets via `onUserBlocked` → `disconnectUser` (710b28e). It only reaches local sockets; re-check if a Socket.IO Redis adapter or more instances appear.
 - robots must list locale-prefixed paths too (`localePrefix: 'as-needed'`), e.g. `/ru/admin`, `/en/admin` (fixed 8b11235).
+
+Added 2026-12-10, plan 020 deployment (VPS):
+
+- Privilege boundary deploy -> postgres/root: anything run by a non-deploy unit (backup.sh as postgres, notify@) must live in a path deploy cannot write or rename. deploy needs write on /srv/myhuquqpro (release.lock, current.next), so /srv/myhuquqpro/bin is swappable unless moved out or the parent is sticky. Server plan 020-deployment-server step 15 contradicted README ownership; re-check whenever deploy/ or the server plan changes.
+- Migrations run with the app DATABASE_URL (role myhuquqpro owns the DB, not superuser): audit_log triggers still owner-bypassable; migrator/app role split remains an architect item.
+- Off-site rclone creds sit on the server (postgres-readable): prefer append-only/object-lock credentials so a server compromise cannot delete off-site backups.
