@@ -63,6 +63,6 @@ Translatable text is `jsonb` `{ "uz": "...", "ru"?: "...", "en"?: "..." }` (type
 - `withTx(db, work, { retries })` (`core/db/tx.ts`) takes the root database only, never a `Tx`. It retries on serialization failure and deadlock, at most 2 retries with 20-80 ms jitter.
 - Pool: connect timeout 2 s, idle-in-transaction 10 s, statement 5 s (constants in `core/config/constants.ts`).
 - Migrations: `0000_init.sql` may be edited only until a real database has applied it; after that, new migrations only.
-- Open for deploy: the app DB role must not own the tables (the owner can bypass the audit trigger). Set up in `deploy/`.
+- Roles: `myhuquqpro_owner` owns everything and runs migrations; the app role `myhuquqpro` has DML only, no `TRUNCATE`, `SELECT, INSERT` on `audit_log` ([ADR 0018](../decisions/0018-db-roles.md)).
 - `legal_en` questions are generated from `legal_terms` (one row per term, fixed wrong options) and excluded from practice, duel and search.
 - Questions in a scenario set are ordered by id (`c_y2_<set>_<n>`).

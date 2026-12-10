@@ -21,3 +21,4 @@ One file per durable decision: Context, Decision, Consequences. Closed decisions
 | [0015](0015-start-from-zero.md)        | No Firebase, no data migration                                   |
 | [0016](0016-dynamic-ssr-nonce-csp.md)  | Dynamic SSR HTML with per-request nonce CSP + Data Cache (`revalidateTag`) |
 | [0017](0017-admin-panel.md)            | Admin panel rules: owner/self block 403, import 422, limits, ticker i18n |
+| [0018](0018-db-roles.md)               | DB roles: `myhuquqpro_owner` migrates (peer auth), app role DML only |

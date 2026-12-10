@@ -37,18 +37,24 @@ Ordered checklist, run top to bottom. Tick each when done.
 - [ ] 7. unattended-upgrades: security origin only; `Automatic-Reboot "true"`, time `04:30`.
 - [ ] 8. Swap file 2 GB if RAM ≤ 8 GB; `vm.swappiness=10`.
 - [ ] 9. PostgreSQL 16 from Ubuntu: `listen_addresses = 'localhost'`; `pg_hba.conf` local and `127.0.0.1/32`, `::1/128` with `scram-sha-256` only; `shared_buffers` 25% of RAM; `max_connections 100`; `shared_preload_libraries = 'pg_stat_statements'`.
-- [ ] 10. Create role `myhuquqpro` (login, random 32+ char password, not superuser) and database `myhuquqpro` owned by it; as `postgres` run `CREATE EXTENSION pg_trgm; CREATE EXTENSION pg_stat_statements;` in that database.
+- [ ] 10. Roles per ADR 0018, as `postgres`:
+  - `CREATE ROLE myhuquqpro_owner LOGIN;` (no password); `CREATE ROLE myhuquqpro LOGIN;` then `\password myhuquqpro` (random 32+ chars, never on the command line).
+  - `CREATE DATABASE myhuquqpro OWNER myhuquqpro_owner;` (never owned by the app role: the database owner owns schema `public`).
+  - In that database: `CREATE EXTENSION citext; CREATE EXTENSION pgcrypto; CREATE EXTENSION pg_trgm; CREATE EXTENSION pg_stat_statements;`
+  - `psql -v ON_ERROR_STOP=1 -d myhuquqpro -f deploy/postgres/roles.sql`.
+  - `pg_ident.conf`: `mhp_migrate deploy myhuquqpro_owner`. `pg_hba.conf`, above the generic lines: `local myhuquqpro myhuquqpro_owner peer map=mhp_migrate` and `host all myhuquqpro_owner all reject`; keep `local all postgres peer`. `systemctl reload postgresql`.
+  - Check: `sudo -u deploy psql 'postgresql:///myhuquqpro?host=/var/run/postgresql&user=myhuquqpro_owner' -c 'select current_user'` works; `sudo -u myhuquqpro psql` with the same URL fails.
 - [ ] 11. Redis from Ubuntu: `bind 127.0.0.1 ::1`, `protected-mode yes`, `requirepass` random 32+ chars, `maxmemory 512mb`, `maxmemory-policy noeviction` (live duel state in `mhp:duel:<id>` must not be evicted; the cache helper treats a failed write as a miss).
 - [ ] 12. Node LTS from NodeSource; record `node -v` in the runbook; no global npm packages.
 - [ ] 13. `apt install nginx certbot python3-certbot-nginx zstd age rclone`; remove the default site.
 - [ ] 14. System user `myhuquqpro` (`--system --no-create-home --shell /usr/sbin/nologin`); user `deploy` with the CI public key in `authorized_keys` using the forced command from plan 020.
 - [ ] 15. Folders and owners as in the `deploy/README.md` layout table (`/srv/myhuquqpro` root:deploy 1775, backups 700 `postgres`); install `deploy/scripts/*` to `/usr/local/lib/myhuquqpro/` (root, 755); add `deploy` and `www-data` to group `myhuquqpro`.
-- [ ] 16. `/etc/myhuquqpro/{api,web,ops}.env` from the templates; `APP_URL=https://staging.myhuquqpro.uz` for now; generate secrets with `openssl rand -base64 48`; `COOKIE_SECURE=true`, `TRUST_PROXY=1`, `NODE_ENV=production`.
+- [ ] 16. `/etc/myhuquqpro/migrate.env` from its template, `root:deploy` 640 (no secret). `/etc/myhuquqpro/{api,web,ops}.env` from the templates; `APP_URL=https://staging.myhuquqpro.uz` for now; generate secrets with `openssl rand -base64 48`; `COOKIE_SECURE=true`, `TRUST_PROXY=1`, `NODE_ENV=production`.
 - [ ] 17. Install `deploy/sudoers/myhuquqpro-deploy` to `/etc/sudoers.d/` (`visudo -cf` first), journald drop-in, systemd units and timers; `systemctl daemon-reload`; enable `myhuquqpro-api`, `myhuquqpro-web`, both backup timers.
 - [ ] 18. DNS: `staging.myhuquqpro.uz` A (and AAAA if IPv6) → VPS at eskiz.uz, TTL 300.
 - [ ] 19. nginx: install `deploy/nginx/myhuquqpro.conf` with `server_name staging.myhuquqpro.uz` for now; `nginx -t`; `certbot --nginx -d staging.myhuquqpro.uz`; `certbot renew --dry-run`.
 - [ ] 20. GitHub: secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (new ed25519 key, used nowhere else), `DEPLOY_KNOWN_HOSTS` (from `ssh-keyscan`, checked against step 1 fingerprints); variables `NEXT_PUBLIC_SITE_URL=https://myhuquqpro.uz`, `NEXT_PUBLIC_GA_ID` empty until launch.
-- [ ] 21. First deploy: run the workflow; check `systemctl status` for both units and `curl -s https://staging.myhuquqpro.uz/api/health/ready`.
+- [ ] 21. First deploy: run the workflow; check `systemctl status` for both units and `curl -s https://staging.myhuquqpro.uz/api/health/ready`. Then rerun `roles.sql` as `postgres` (adds the `audit_log` revoke now that the table exists) and check `\dp audit_log` shows `myhuquqpro=ar`.
 - [ ] 22. Seed: `npm run seed:content` equivalent from the release with `api.env`; owner account from `OWNER_EMAIL`/`OWNER_PASSWORD`, then remove `OWNER_PASSWORD` from `api.env` and restart the API.
 - [ ] 23. Telegram bot for ops alerts: create with BotFather, put token and chat id in `ops.env`; `notify-telegram.sh "test"` arrives.
 - [ ] 24. rclone remote and `age` public key for the weekly copy in `ops.env`; run both backup services once by hand.
@@ -63,6 +69,7 @@ Ordered checklist, run top to bottom. Tick each when done.
 | `/etc/ssh/sshd_config.d/10-hardening.conf`, `/etc/fail2ban/jail.d/sshd.local` | server | new |
 | `/etc/postgresql/16/main/{postgresql.conf,pg_hba.conf}`, `/etc/redis/redis.conf` | server | edit |
 | `/etc/myhuquqpro/{api,web,ops}.env` | server | new, secrets |
+| `/etc/myhuquqpro/migrate.env`, `/etc/postgresql/16/main/pg_ident.conf` | server | new, edit (ADR 0018) |
 | `/etc/nginx/sites-available/myhuquqpro.conf`, `/etc/systemd/system/myhuquqpro-*`, `/etc/sudoers.d/myhuquqpro-deploy`, `/etc/systemd/journald.conf.d/myhuquqpro.conf` | server | copied from `deploy/` |
 | `/srv/myhuquqpro/**`, `/home/deploy/.ssh/authorized_keys` | server | new |
 
@@ -73,7 +80,8 @@ Ordered checklist, run top to bottom. Tick each when done.
 - [ ] `ssh -o PreferredAuthentications=password muxsinjon@<ip>` and `ssh root@<ip>` are refused
 - [ ] `fail2ban-client status sshd` active; `unattended-upgrade --dry-run` exits 0
 - [ ] `ssh deploy@<ip>` without the forced command gets no shell
-- [ ] `ls -l /etc/myhuquqpro` shows `root myhuquqpro` and `-rw-r-----` on all 3 files
+- [ ] `ls -l /etc/myhuquqpro` shows `root myhuquqpro` and `-rw-r-----` on `api.env` and `web.env`, `root deploy` on `ops.env` and `migrate.env`
+- [ ] Every table and schema `drizzle` owned by `myhuquqpro_owner`; as `myhuquqpro`, disabling the `audit_log` trigger and `TRUNCATE users` fail with 42501
 - [ ] `https://staging.myhuquqpro.uz/api/health/ready` returns 200 with Postgres and Redis true; SSL Labs grade A or better
 - [ ] One nightly backup file exists after the first night; restore drill line written
 - [ ] Telegram alert received for a test message and for a stopped API (within 3 min)
