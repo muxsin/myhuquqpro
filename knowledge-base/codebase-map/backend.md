@@ -6,7 +6,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `package.json` | Exact versions, Node >= 22.12; Express 5, Drizzle, ioredis, socket.io, Zod; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content`, `seed:owner`, `seed:dev`, `seed:load-users`, `e2e:server` |
+| `package.json` | Exact versions, Node >= 22.12; Express 5, Drizzle, ioredis, socket.io, Zod; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:migrate:prod`, `db:studio`, `seed:content`, `seed:owner`, `seed:dev`, `seed:load-users`, `e2e:server` |
 | `drizzle.config.ts` | drizzle-kit config for `db:*` scripts |
 | `tsconfig.json` | Strict TS (`src`, `tests`, `scripts`, `seed`, `load`); `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
 | `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
@@ -41,6 +41,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/http/require-same-origin.ts` | `createRequireSameOrigin(appUrl)`: enforces `Origin` matching `APP_URL` (403 `FORBIDDEN`) |
 | `src/core/http/graceful-shutdown.ts` | `createShutdown()`: close HTTP then closers (Redis), timeout, exit code |
 | `src/core/db/client.ts` | `createDatabase()`: pg pool with timeouts, Drizzle handle, `ping()`, `close()` |
+| `src/core/db/migrate.ts` | Compiled migrator run by `npm run db:migrate:prod` (`dist/core/db/migrate.js`) during release |
 | `src/core/db/types.ts` | Shared DB types (`I18nText` and column helpers) |
 | `src/core/db/tx.ts` | `withTx()`, `Tx`, `Executor`, `RootDatabase` |
 | `src/core/db/errors.ts` | `PG_ERROR` codes, `isPgError()` |

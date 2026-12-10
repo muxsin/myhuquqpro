@@ -20,17 +20,18 @@ nginx: `/api/` → :4000, `location /socket.io/` → :4000 (`proxy_http_version 
 ## Env
 
 - API: [backend.md](backend.md). Secrets in `/etc/myhuquqpro/{api,web,ops}.env`.
-- Front runtime: `API_INTERNAL_URL` (also used by `next.config.ts` `/api/*` rewrite), `REVALIDATE_SECRET`. Front build-time (GitHub variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+- Front runtime: `API_INTERNAL_URL` (also used by `next.config.ts` `/api/*` rewrite), `REVALIDATE_SECRET`. Front build-time (GitHub variables): `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
 
 ## Releases
 
-1. Push to `main` → GitHub Actions: install, typecheck, lint, test, build both projects.
-2. Upload a release folder to `/srv/myhuquqpro/releases/<sha>` over SSH (forced-command deploy key).
-3. Run migrations, switch `current` symlink, restart both units, check `/api/health/ready`. On failure, switch back.
+1. Push to `main` → `deploy.yml` calls `ci.yml` (checks, plus `deploy-configs`: `nginx -t`, `systemd-analyze verify`, shellcheck, `deploy/tests`).
+2. Only when the production environment variable `DEPLOY_ENABLED` is `true`: build on `ubuntu-24.04` and upload to `/srv/myhuquqpro/releases/<sha>` over SSH (forced-command deploy key).
+3. Run migrations (`db:migrate:prod`), switch `current` symlink, restart both units, check `/api/health/ready`. On failure, switch back.
+4. ISR cache lives in `/srv/myhuquqpro/shared/next-cache/<sha>`, linked as the release's `.next/cache`; removed with the release.
 
 ## Backups
 
-- Nightly `pg_dump -Fc` to `/srv/myhuquqpro/backups`, 14 days kept.
+- Nightly `pg_dump -Fc`, run as `postgres` over peer auth (no password), to `/srv/myhuquqpro/backups`, 14 days kept.
 - Weekly off-server copy: encrypted with an `age` key held only by the owner, uploaded to an rclone remote (pending Q24).
 - Restore tested once before launch and after any schema-heavy change.
 
