@@ -64,6 +64,7 @@ describe('entities/session guards', () => {
     );
 
     expect(screen.getByRole('status', { name: uzMessages.common.loading })).toBeInTheDocument();
+    await waitFor(() => expect(resolveMe).toBeDefined());
     resolveMe?.(new Response(JSON.stringify(sampleUser), { status: 200 }));
     expect(await screen.findByText('Protected')).toBeInTheDocument();
 

@@ -1,15 +1,7 @@
-import { z } from 'zod';
 import type { AppLocale } from '@/shared/i18n';
+import type { I18nText } from './i18n-text-schema';
 
-const localizedStringSchema = z.string().trim().min(1);
-
-export const I18nTextSchema = z.object({
-  uz: localizedStringSchema,
-  ru: localizedStringSchema.optional(),
-  en: localizedStringSchema.optional(),
-});
-
-export type I18nText = z.infer<typeof I18nTextSchema>;
+export type { I18nText };
 
 export function pickI18nText(text: I18nText, locale: AppLocale | string): string {
   if (locale === 'ru' && text.ru) {

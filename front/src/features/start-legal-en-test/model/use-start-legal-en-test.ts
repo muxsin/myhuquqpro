@@ -3,11 +3,11 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-import { toast } from 'sonner';
 import { attemptKeys, createAttempt } from '@/entities/attempt';
 import { ApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
+import { toastError } from '@/shared/lib';
 
 export function useStartLegalEnTest() {
   const router = useRouter();
@@ -30,10 +30,10 @@ export function useStartLegalEnTest() {
     },
     onError: (error) => {
       if (error instanceof ApiError && (error.status === 429 || error.code === 'RATE_LIMITED')) {
-        toast.error(t('rateLimitedError'));
+        void toastError(t('rateLimitedError'));
         return;
       }
-      toast.error(t('startTestError'));
+      void toastError(t('startTestError'));
     },
     onSettled: () => {
       inFlightRef.current = false;

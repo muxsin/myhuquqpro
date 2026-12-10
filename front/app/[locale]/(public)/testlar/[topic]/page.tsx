@@ -81,7 +81,7 @@ export default async function TopicDetailPage({ params }: TopicDetailPageProps) 
           { name: topicName, url: buildLocalePath(ROUTES.topicDetail(topic), locale) },
         ])}
       />
-      <TopicDetailView topicId={topicId} />
+      <TopicDetailView topicId={topicId} initialTopics={topicsResult?.topics} />
     </>
   );
 }

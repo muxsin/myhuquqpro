@@ -1,15 +1,7 @@
 import { z } from 'zod';
+import { SEARCH_LIMITS, SEARCH_QUERY_MAX, SEARCH_QUERY_MIN } from './constants';
 
-export const SEARCH_QUERY_MIN = 2;
-export const SEARCH_QUERY_MAX = 100;
-
-export const SEARCH_LIMITS = {
-  questions: 5,
-  cheatsheet: 4,
-  laws: 4,
-  articles: 3,
-  terms: 4,
-} as const;
+export { SEARCH_LIMITS, SEARCH_QUERY_MAX, SEARCH_QUERY_MIN };
 
 export const SearchQuestionHitSchema = z.object({
   id: z.string().min(1),

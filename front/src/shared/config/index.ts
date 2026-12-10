@@ -69,16 +69,8 @@ export {
 export { CONTACTS, OFFICIAL_SOURCES, type OfficialSource } from './contacts';
 export { buildCspHeader, generateNonce, type BuildCspOptions } from './csp';
 export { LEGACY_ARTICLE_SLUGS, resolveLegacyHashTarget } from './legacy';
-export {
-  getRankIcon,
-  RANK_ICON_KEYS,
-  RANK_ICON_MAP,
-  RANK_KEYS,
-  RankInfoSchema,
-  type RankIconKey,
-  type RankInfo,
-  type RankKey,
-} from './ranks';
+export { RANK_KEYS, RankInfoSchema, type RankInfo, type RankKey } from './rank-schema';
+export { getRankIcon, RANK_ICON_KEYS, RANK_ICON_MAP, type RankIconKey } from './ranks';
 export {
   buildLegacyRedirects,
   LEGACY_MAQOLA_REDIRECTS,

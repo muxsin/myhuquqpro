@@ -3,7 +3,8 @@
 import { Check, Link2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, toast } from '@/shared/ui';
+import { toastError, toastSuccess } from '@/shared/lib';
+import { Button } from '@/shared/ui';
 
 export type CopyLinkButtonProps = Readonly<{
   url: string;
@@ -29,12 +30,12 @@ export function CopyLinkButton({ url, className }: CopyLinkButtonProps) {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(url);
         setCopied(true);
-        toast.success(t('linkCopied'));
+        void toastSuccess(t('linkCopied'));
         return;
       }
-      toast.error(t('copyFailed'));
+      void toastError(t('copyFailed'));
     } catch {
-      toast.error(t('copyFailed'));
+      void toastError(t('copyFailed'));
     }
   };
 

@@ -1,8 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, resetAuthRefreshState } from '@/shared/api';
 import {
+  AuthCookieHintProvider,
   clearLogout,
   forgotPassword,
   getMe,
@@ -162,6 +164,32 @@ describe('entities/session', () => {
 
     await waitFor(() => expect(errResult.current.isError).toBe(true));
     expect(errResult.current.error).toBeInstanceOf(ApiError);
+  });
+
+  it('useSession skips /auth/me when hasAuthCookie is false and reacts to setQueryData', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const BaseWrapper = createTestWrapper(client);
+    const GuestWrapper = ({ children }: Readonly<{ children: ReactNode }>) => (
+      <BaseWrapper>
+        <AuthCookieHintProvider hasAuthCookie={false}>{children}</AuthCookieHintProvider>
+      </BaseWrapper>
+    );
+
+    const { result } = renderHook(() => useSession(), { wrapper: GuestWrapper });
+
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.user).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    act(() => {
+      client.setQueryData(sessionKeys.me(), sampleUser);
+    });
+
+    await waitFor(() => expect(result.current.user).toEqual(sampleUser));
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('mapAuthApiError routes 401/UNAUTHORIZED by context and maps 503 googleUnavailable', () => {

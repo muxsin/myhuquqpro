@@ -3,9 +3,18 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Loader2 } from 'lucide-react';
 import { Slot } from 'radix-ui';
-import type { ComponentProps, MouseEvent, MouseEventHandler } from 'react';
+import {
+  lazy,
+  Suspense,
+  type ComponentProps,
+  type MouseEvent,
+  type MouseEventHandler,
+} from 'react';
 import { cn } from '@/shared/lib';
-import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip';
+
+const ButtonDisabledTooltip = lazy(() =>
+  import('./button-disabled-tooltip').then((mod) => ({ default: mod.ButtonDisabledTooltip })),
+);
 
 export const buttonVariants = cva(
   [
@@ -120,12 +129,11 @@ export function Button({
     </button>
   );
 
-  if (disabled && disabledReason) {
+  if (isDisabled && disabledReason) {
     return (
-      <Tooltip>
-        <TooltipTrigger asChild>{element}</TooltipTrigger>
-        <TooltipContent>{disabledReason}</TooltipContent>
-      </Tooltip>
+      <Suspense fallback={element}>
+        <ButtonDisabledTooltip reason={disabledReason}>{element}</ButtonDisabledTooltip>
+      </Suspense>
     );
   }
 

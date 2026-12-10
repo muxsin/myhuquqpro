@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getSafeHttpUrl, TickerResponseSchema } from './schemas';
+import { getSafeHttpUrl } from '../lib/safe-url';
+import { TickerResponseSchema } from './schemas';
 
 describe('entities/site schemas', () => {
   it('allows only http and https URLs in getSafeHttpUrl', () => {

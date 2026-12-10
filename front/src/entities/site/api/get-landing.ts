@@ -7,12 +7,7 @@ import {
   type LandingSlug,
 } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
-import {
-  LandingListResponseSchema,
-  LandingPageResponseSchema,
-  type LandingListResponse,
-  type LandingPageResponse,
-} from '../model/schemas';
+import type { LandingListResponse, LandingPageResponse } from '../model/schemas';
 
 export type GetLandingOptions = {
   signal?: AbortSignal | undefined;
@@ -30,20 +25,22 @@ export type GetLandingPagesServerOptions = {
   signal?: AbortSignal | undefined;
 };
 
-export function getLandingPage(
+export async function getLandingPage(
   slug: LandingSlug,
   options?: GetLandingOptions,
 ): Promise<LandingPageResponse> {
+  const { LandingPageResponseSchema } = await import('../model/schemas');
   return httpClient.get(`/landing/${encodeURIComponent(slug)}`, {
     schema: LandingPageResponseSchema,
     signal: options?.signal,
   });
 }
 
-export function getLandingPageServer(
+export async function getLandingPageServer(
   slug: LandingSlug,
   options?: GetLandingServerOptions,
 ): Promise<LandingPageResponse> {
+  const { LandingPageResponseSchema } = await import('../model/schemas');
   return serverFetch(`/landing/${encodeURIComponent(slug)}`, {
     revalidate: options?.revalidate ?? LANDING_REVALIDATE_SECONDS,
     tags: [`${LANDING_CACHE_TAG_PREFIX}${slug}`],
@@ -53,9 +50,10 @@ export function getLandingPageServer(
   });
 }
 
-export function getLandingPagesServer(
+export async function getLandingPagesServer(
   options?: GetLandingPagesServerOptions,
 ): Promise<LandingListResponse> {
+  const { LandingListResponseSchema } = await import('../model/schemas');
   return serverFetch('/landing', {
     revalidate: options?.revalidate ?? SITEMAP_REVALIDATE_SECONDS,
     tags: [SITEMAP_CACHE_TAG],

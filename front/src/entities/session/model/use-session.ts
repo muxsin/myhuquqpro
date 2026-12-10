@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { ApiError } from '@/shared/api';
-import { getMe } from '../api/session-api';
+import { useAuthCookieHint } from './auth-cookie-hint';
 import type { SessionUser } from './schemas';
 
 export const sessionKeys = {
@@ -11,10 +11,13 @@ export const sessionKeys = {
 };
 
 export function useSession() {
+  const hasAuthCookie = useAuthCookieHint();
+
   const query = useQuery<SessionUser | null>({
     queryKey: sessionKeys.me(),
     queryFn: async ({ signal }) => {
       try {
+        const { getMe } = await import('../api/session-api');
         return await getMe({ signal });
       } catch (error) {
         if (error instanceof ApiError && error.status === 401) {
@@ -23,6 +26,7 @@ export function useSession() {
         throw error;
       }
     },
+    ...(hasAuthCookie === false ? { initialData: null, enabled: false } : {}),
     retry: false,
   });
 

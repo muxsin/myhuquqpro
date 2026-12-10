@@ -1,5 +1,6 @@
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { LocaleShell, QueryProvider } from '@/app/providers';
@@ -23,11 +24,15 @@ export default async function PublicLayout({ children, params }: PublicLayoutPro
   }
 
   setRequestLocale(locale);
-  const ticker = await getTickerServer({ locale }).catch(() => ({ lines: [] }));
+  const [cookieStore, ticker] = await Promise.all([
+    cookies(),
+    getTickerServer({ locale }).catch(() => ({ lines: [] })),
+  ]);
+  const hasAuthCookie = cookieStore.has('mhp_access') || cookieStore.has('mhp_refresh');
 
   return (
     <NextIntlClientProvider>
-      <QueryProvider>
+      <QueryProvider hasAuthCookie={hasAuthCookie}>
         <LocaleShell
           header={
             <>

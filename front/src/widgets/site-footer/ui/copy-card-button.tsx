@@ -3,7 +3,8 @@
 import { Check, Copy } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { Button, toast } from '@/shared/ui';
+import { toastError, toastSuccess } from '@/shared/lib';
+import { Button } from '@/shared/ui';
 
 export type CopyCardButtonProps = Readonly<{
   cardNumber: string;
@@ -29,12 +30,12 @@ export function CopyCardButton({ cardNumber, className }: CopyCardButtonProps) {
       if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(cardNumber);
         setCopied(true);
-        toast.success(t('cardCopied'));
+        void toastSuccess(t('cardCopied'));
         return;
       }
-      toast.error(t('cardCopyFailed'));
+      void toastError(t('cardCopyFailed'));
     } catch {
-      toast.error(t('cardCopyFailed'));
+      void toastError(t('cardCopyFailed'));
     }
   };
 

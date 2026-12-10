@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { setRequestLocaleMock, notFoundMock, getTickerServerMock } = vi.hoisted(() => ({
+const { setRequestLocaleMock, notFoundMock, getTickerServerMock, cookiesMock } = vi.hoisted(() => ({
   setRequestLocaleMock: vi.fn(),
   notFoundMock: vi.fn(() => {
     throw new Error('NEXT_NOT_FOUND');
@@ -13,6 +13,9 @@ const { setRequestLocaleMock, notFoundMock, getTickerServerMock } = vi.hoisted((
   getTickerServerMock: vi.fn().mockResolvedValue({
     lines: [{ text: { uz: 'Yangilik' }, url: 'https://lex.uz' }],
   }),
+  cookiesMock: vi.fn(async () => ({
+    has: () => false,
+  })),
 }));
 
 vi.mock('next-intl', async () => {
@@ -25,6 +28,10 @@ vi.mock('next-intl', async () => {
 
 vi.mock('next-intl/server', () => ({
   setRequestLocale: setRequestLocaleMock,
+}));
+
+vi.mock('next/headers', () => ({
+  cookies: cookiesMock,
 }));
 
 vi.mock('next/navigation', async () => {
@@ -73,6 +80,8 @@ describe('PublicLayout', () => {
     setRequestLocaleMock.mockReset();
     notFoundMock.mockClear();
     getTickerServerMock.mockClear();
+    cookiesMock.mockClear();
+    cookiesMock.mockResolvedValue({ has: () => false });
     getTickerServerMock.mockResolvedValue({
       lines: [{ text: { uz: 'Yangilik' }, url: 'https://lex.uz' }],
     });

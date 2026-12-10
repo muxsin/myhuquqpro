@@ -37,6 +37,11 @@ export {
   type UpdateProfileInput,
   type UserRole,
 } from './model/schemas';
+export {
+  AuthCookieHintProvider,
+  useAuthCookieHint,
+  type AuthCookieHintProviderProps,
+} from './model/auth-cookie-hint';
 export { beginLogout, clearLogout, isLoggingOutOnCurrentPath } from './model/logout-state';
 export { sessionKeys, useSession } from './model/use-session';
 export {

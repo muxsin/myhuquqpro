@@ -151,4 +151,28 @@ describe('views/topics', () => {
     await user.click(screen.getByRole('button', { name: uzMessages.common.retry }));
     await waitFor(() => expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument());
   });
+
+  it('uses SSR initialTopics/initialLeaderboard and skips activeAttempt fetch when hasAttemptCookie is false', () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(sessionKeys.me(), null);
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <TopicsView
+            initialTopics={[sampleTopic]}
+            initialLeaderboard={{ items: [], myPlace: null }}
+            hasAttemptCookie={false}
+          />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument();
+    expect(screen.getByText(uzMessages.practice.leaderboardEmpty)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

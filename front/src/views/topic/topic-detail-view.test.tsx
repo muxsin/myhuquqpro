@@ -54,6 +54,22 @@ describe('views/topic', () => {
     ).toBeInTheDocument();
   });
 
+  it('renders topic details immediately when initialTopics are provided', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <QueryClientProvider client={client}>
+          <TopicDetailView topicId="constitution" initialTopics={[sampleTopic]} />
+        </QueryClientProvider>
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Konstitutsiyaviy huquq' }),
+    ).toBeInTheDocument();
+  });
+
   it('renders not-found empty state when topicId does not exist', () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(topicKeys.list(), { topics: [sampleTopic] });

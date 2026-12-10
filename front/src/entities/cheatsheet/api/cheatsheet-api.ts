@@ -1,7 +1,7 @@
 import { httpClient, serverFetch } from '@/shared/api';
 import { CHEATSHEET_CACHE_TAG, MEDIA_REVALIDATE_SECONDS } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
-import { CheatsheetResponseSchema, type CheatsheetResponse } from '../model/schemas';
+import type { CheatsheetResponse } from '../model/schemas';
 
 export type GetCheatsheetOptions = {
   signal?: AbortSignal | undefined;
@@ -13,16 +13,18 @@ export type GetCheatsheetServerOptions = {
   signal?: AbortSignal | undefined;
 };
 
-export function getCheatsheet(options?: GetCheatsheetOptions): Promise<CheatsheetResponse> {
+export async function getCheatsheet(options?: GetCheatsheetOptions): Promise<CheatsheetResponse> {
+  const { CheatsheetResponseSchema } = await import('../model/schemas');
   return httpClient.get('/cheatsheet', {
     schema: CheatsheetResponseSchema,
     signal: options?.signal,
   });
 }
 
-export function getCheatsheetServer(
+export async function getCheatsheetServer(
   options?: GetCheatsheetServerOptions,
 ): Promise<CheatsheetResponse> {
+  const { CheatsheetResponseSchema } = await import('../model/schemas');
   return serverFetch('/cheatsheet', {
     revalidate: options?.revalidate ?? MEDIA_REVALIDATE_SECONDS,
     tags: [CHEATSHEET_CACHE_TAG],

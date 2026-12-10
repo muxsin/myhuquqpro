@@ -3,7 +3,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { createElement } from 'react';
-import { getTopicIcon, useTopics } from '@/entities/topic';
+import { getTopicIcon, useTopics, type TopicSummary } from '@/entities/topic';
 import { StartAttemptForm } from '@/features/start-attempt';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
@@ -22,16 +22,19 @@ import {
 
 export type TopicDetailViewProps = Readonly<{
   topicId: string;
+  initialTopics?: readonly TopicSummary[] | undefined;
 }>;
 
-export function TopicDetailView({ topicId }: TopicDetailViewProps) {
+export function TopicDetailView({ topicId, initialTopics }: TopicDetailViewProps) {
   const locale = useLocale();
   const t = useTranslations('testsViews.topicDetail');
   const tTopics = useTranslations('testsViews.topics');
   const tPractice = useTranslations('practice');
   const tCommon = useTranslations('common');
 
-  const { topics, isLoading, isError, refetch } = useTopics();
+  const { topics, isLoading, isError, refetch } = useTopics(
+    initialTopics ? { initialData: { topics: [...initialTopics] } } : undefined,
+  );
   const topic = topics.find((item) => item.id === topicId);
 
   if (isLoading) {

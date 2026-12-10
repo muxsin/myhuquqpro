@@ -1,7 +1,7 @@
 import { httpClient, serverFetch } from '@/shared/api';
 import { LEGAL_ENGLISH_CACHE_TAG, MEDIA_REVALIDATE_SECONDS } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
-import { LegalEnglishResponseSchema, type LegalEnglishResponse } from '../model/schemas';
+import type { LegalEnglishResponse } from '../model/schemas';
 
 export type GetLegalEnglishOptions = {
   signal?: AbortSignal | undefined;
@@ -13,16 +13,20 @@ export type GetLegalEnglishServerOptions = {
   signal?: AbortSignal | undefined;
 };
 
-export function getLegalEnglish(options?: GetLegalEnglishOptions): Promise<LegalEnglishResponse> {
+export async function getLegalEnglish(
+  options?: GetLegalEnglishOptions,
+): Promise<LegalEnglishResponse> {
+  const { LegalEnglishResponseSchema } = await import('../model/schemas');
   return httpClient.get('/legal-english', {
     schema: LegalEnglishResponseSchema,
     signal: options?.signal,
   });
 }
 
-export function getLegalEnglishServer(
+export async function getLegalEnglishServer(
   options?: GetLegalEnglishServerOptions,
 ): Promise<LegalEnglishResponse> {
+  const { LegalEnglishResponseSchema } = await import('../model/schemas');
   return serverFetch('/legal-english', {
     revalidate: options?.revalidate ?? MEDIA_REVALIDATE_SECONDS,
     tags: [LEGAL_ENGLISH_CACHE_TAG],

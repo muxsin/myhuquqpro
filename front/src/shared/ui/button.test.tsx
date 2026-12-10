@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './button';
@@ -49,7 +49,10 @@ describe('Button', () => {
     await user.click(button);
     expect(onClick).not.toHaveBeenCalled();
 
-    await user.hover(button);
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Ochish' })).toHaveAttribute('data-state'),
+    );
+    await user.hover(screen.getByRole('button', { name: 'Ochish' }));
     const tooltips = await screen.findAllByText('PRO obuna kerak');
     expect(tooltips.length).toBeGreaterThan(0);
   });

@@ -1,8 +1,6 @@
 export { searchSite, type SearchSiteOptions } from './api/search-api';
+export { SEARCH_LIMITS, SEARCH_QUERY_MAX, SEARCH_QUERY_MIN } from './model/constants';
 export {
-  SEARCH_LIMITS,
-  SEARCH_QUERY_MAX,
-  SEARCH_QUERY_MIN,
   SearchArticleHitSchema,
   SearchCheatsheetHitSchema,
   SearchLawHitSchema,

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import { API_BASE_URL } from '@/shared/config';
 import { LOCALES, type AppLocale } from '@/shared/i18n';
 
@@ -16,23 +16,24 @@ export class ApiError extends Error {
   }
 }
 
-const apiErrorPayloadSchema = z.object({
-  error: z.object({
-    code: z.string().min(1),
-    message: z.string(),
-    details: z.unknown().optional(),
-  }),
-});
-
 export function parseApiErrorBody(status: number, statusText: string, rawBody: unknown): ApiError {
-  const parsed = apiErrorPayloadSchema.safeParse(rawBody);
-  if (parsed.success) {
-    return new ApiError({
-      status,
-      code: parsed.data.error.code,
-      message: parsed.data.error.message,
-      details: parsed.data.error.details,
-    });
+  if (typeof rawBody === 'object' && rawBody !== null && 'error' in rawBody) {
+    const err = (rawBody as { error?: unknown }).error;
+    if (
+      typeof err === 'object' &&
+      err !== null &&
+      typeof (err as { code?: unknown }).code === 'string' &&
+      (err as { code: string }).code.length > 0 &&
+      typeof (err as { message?: unknown }).message === 'string'
+    ) {
+      const typedErr = err as { code: string; message: string; details?: unknown };
+      return new ApiError({
+        status,
+        code: typedErr.code,
+        message: typedErr.message,
+        details: typedErr.details,
+      });
+    }
   }
 
   return new ApiError({

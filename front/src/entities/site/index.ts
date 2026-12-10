@@ -12,9 +12,9 @@ export {
   type GetTickerOptions,
   type GetTickerServerOptions,
 } from './api/get-ticker';
+export { getSafeHttpUrl } from './lib/safe-url';
 export { landingKeys } from './model/query-keys';
 export {
-  getSafeHttpUrl,
   LandingBlockSchema,
   LandingListResponseSchema,
   LandingPageResponseSchema,

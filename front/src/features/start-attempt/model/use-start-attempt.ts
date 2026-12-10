@@ -3,7 +3,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import {
   attemptKeys,
   createAttempt,
@@ -17,6 +16,7 @@ import {
 import { ApiError } from '@/shared/api';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
+import { toastError } from '@/shared/lib';
 
 export type UseStartAttemptOptions = {
   kind: AttemptKind;
@@ -66,19 +66,19 @@ export function useStartAttempt({
     onError: (error) => {
       if (error instanceof ApiError) {
         if (error.status === 401) {
-          toast.error(t('errors.authRequired'));
+          void toastError(t('errors.authRequired'));
           return;
         }
         if (error.status === 403 || error.code === 'PRO_REQUIRED') {
-          toast.error(t('errors.proRequired'));
+          void toastError(t('errors.proRequired'));
           return;
         }
         if (error.status === 429 || error.code === 'RATE_LIMITED') {
-          toast.error(t('errors.rateLimited'));
+          void toastError(t('errors.rateLimited'));
           return;
         }
       }
-      toast.error(t('errors.startFailed'));
+      void toastError(t('errors.startFailed'));
     },
     onSettled: () => {
       inFlightRef.current = false;

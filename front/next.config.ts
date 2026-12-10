@@ -25,6 +25,9 @@ const STATIC_ASSET_CACHE_PATHS = [
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'radix-ui'],
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/*/hqdefault.jpg' },

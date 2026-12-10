@@ -1,31 +1,21 @@
 import { httpClient, serverFetch } from '@/shared/api';
 import { LEADERBOARD_CACHE_TAG, LEADERBOARD_REVALIDATE_SECONDS } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
-import {
-  ActiveAttemptResponseSchema,
-  AttemptViewSchema,
-  LeaderboardResponseSchema,
-  NotebookClearResponseSchema,
-  NotebookRemoveWrongResponseSchema,
-  NotebookResponseSchema,
-  NotebookSavedResponseSchema,
-  ResultsResponseSchema,
-  SubmitAnswerResponseSchema,
-  ToggleFlagResponseSchema,
-  type ActiveAttemptResponse,
-  type AttemptView,
-  type CreateAttemptBody,
-  type LeaderboardResponse,
-  type NotebookClearResponse,
-  type NotebookRemoveWrongResponse,
-  type NotebookResponse,
-  type NotebookSavedResponse,
-  type NotebookTab,
-  type ResultsResponse,
-  type SubmitAnswerBody,
-  type SubmitAnswerResponse,
-  type ToggleFlagBody,
-  type ToggleFlagResponse,
+import type {
+  ActiveAttemptResponse,
+  AttemptView,
+  CreateAttemptBody,
+  LeaderboardResponse,
+  NotebookClearResponse,
+  NotebookRemoveWrongResponse,
+  NotebookResponse,
+  NotebookSavedResponse,
+  NotebookTab,
+  ResultsResponse,
+  SubmitAnswerBody,
+  SubmitAnswerResponse,
+  ToggleFlagBody,
+  ToggleFlagResponse,
 } from '../model/schemas';
 
 export type SignalOption = {
@@ -37,84 +27,99 @@ export type GetResultsOptions = {
   signal?: AbortSignal | undefined;
 };
 
-export function createAttempt(input: CreateAttemptBody): Promise<AttemptView> {
+export async function createAttempt(input: CreateAttemptBody): Promise<AttemptView> {
+  const { AttemptViewSchema } = await import('../model/schemas');
   return httpClient.post('/attempts', input, {
     schema: AttemptViewSchema,
   });
 }
 
-export function getActiveAttempt(options?: SignalOption): Promise<ActiveAttemptResponse> {
+export async function getActiveAttempt(options?: SignalOption): Promise<ActiveAttemptResponse> {
+  const { ActiveAttemptResponseSchema } = await import('../model/schemas');
   return httpClient.get('/attempts/active', {
     schema: ActiveAttemptResponseSchema,
     signal: options?.signal,
   });
 }
 
-export function getAttempt(id: string, options?: SignalOption): Promise<AttemptView> {
+export async function getAttempt(id: string, options?: SignalOption): Promise<AttemptView> {
+  const { AttemptViewSchema } = await import('../model/schemas');
   return httpClient.get(`/attempts/${encodeURIComponent(id)}`, {
     schema: AttemptViewSchema,
     signal: options?.signal,
   });
 }
 
-export function submitAttemptAnswer(
+export async function submitAttemptAnswer(
   id: string,
   input: SubmitAnswerBody,
 ): Promise<SubmitAnswerResponse> {
+  const { SubmitAnswerResponseSchema } = await import('../model/schemas');
   return httpClient.post(`/attempts/${encodeURIComponent(id)}/answers`, input, {
     schema: SubmitAnswerResponseSchema,
   });
 }
 
-export function toggleAttemptFlag(id: string, input: ToggleFlagBody): Promise<ToggleFlagResponse> {
+export async function toggleAttemptFlag(
+  id: string,
+  input: ToggleFlagBody,
+): Promise<ToggleFlagResponse> {
+  const { ToggleFlagResponseSchema } = await import('../model/schemas');
   return httpClient.post(`/attempts/${encodeURIComponent(id)}/flag`, input, {
     schema: ToggleFlagResponseSchema,
   });
 }
 
-export function finishAttempt(id: string): Promise<AttemptView> {
+export async function finishAttempt(id: string): Promise<AttemptView> {
+  const { AttemptViewSchema } = await import('../model/schemas');
   return httpClient.post(`/attempts/${encodeURIComponent(id)}/finish`, undefined, {
     schema: AttemptViewSchema,
   });
 }
 
-export function getNotebook(
+export async function getNotebook(
   tab: NotebookTab = 'wrong',
   options?: SignalOption,
 ): Promise<NotebookResponse> {
+  const { NotebookResponseSchema } = await import('../model/schemas');
   return httpClient.get(`/me/notebook?tab=${encodeURIComponent(tab)}`, {
     schema: NotebookResponseSchema,
     signal: options?.signal,
   });
 }
 
-export function saveNotebookQuestion(questionId: string): Promise<NotebookSavedResponse> {
+export async function saveNotebookQuestion(questionId: string): Promise<NotebookSavedResponse> {
+  const { NotebookSavedResponseSchema } = await import('../model/schemas');
   return httpClient.put(`/me/notebook/saved/${encodeURIComponent(questionId)}`, undefined, {
     schema: NotebookSavedResponseSchema,
   });
 }
 
-export function unsaveNotebookQuestion(questionId: string): Promise<NotebookSavedResponse> {
+export async function unsaveNotebookQuestion(questionId: string): Promise<NotebookSavedResponse> {
+  const { NotebookSavedResponseSchema } = await import('../model/schemas');
   return httpClient.delete(`/me/notebook/saved/${encodeURIComponent(questionId)}`, {
     schema: NotebookSavedResponseSchema,
   });
 }
 
-export function removeWrongNotebookQuestion(
+export async function removeWrongNotebookQuestion(
   questionId: string,
 ): Promise<NotebookRemoveWrongResponse> {
+  const { NotebookRemoveWrongResponseSchema } = await import('../model/schemas');
   return httpClient.delete(`/me/notebook/wrong/${encodeURIComponent(questionId)}`, {
     schema: NotebookRemoveWrongResponseSchema,
   });
 }
 
-export function clearNotebookTab(tab: NotebookTab): Promise<NotebookClearResponse> {
+export async function clearNotebookTab(tab: NotebookTab): Promise<NotebookClearResponse> {
+  const { NotebookClearResponseSchema } = await import('../model/schemas');
   return httpClient.delete(`/me/notebook?tab=${encodeURIComponent(tab)}`, {
     schema: NotebookClearResponseSchema,
   });
 }
 
-export function getResults(options?: GetResultsOptions): Promise<ResultsResponse> {
+export async function getResults(options?: GetResultsOptions): Promise<ResultsResponse> {
+  const { ResultsResponseSchema } = await import('../model/schemas');
   const path = options?.cursor
     ? `/me/results?cursor=${encodeURIComponent(options.cursor)}`
     : '/me/results';
@@ -130,16 +135,18 @@ export type GetLeaderboardServerOptions = {
   signal?: AbortSignal | undefined;
 };
 
-export function getLeaderboard(options?: SignalOption): Promise<LeaderboardResponse> {
+export async function getLeaderboard(options?: SignalOption): Promise<LeaderboardResponse> {
+  const { LeaderboardResponseSchema } = await import('../model/schemas');
   return httpClient.get('/leaderboard', {
     schema: LeaderboardResponseSchema,
     signal: options?.signal,
   });
 }
 
-export function getLeaderboardServer(
+export async function getLeaderboardServer(
   options?: GetLeaderboardServerOptions,
 ): Promise<LeaderboardResponse> {
+  const { LeaderboardResponseSchema } = await import('../model/schemas');
   return serverFetch('/leaderboard', {
     revalidate: options?.revalidate ?? LEADERBOARD_REVALIDATE_SECONDS,
     tags: [LEADERBOARD_CACHE_TAG],

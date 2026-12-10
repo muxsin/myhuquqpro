@@ -141,7 +141,7 @@ describe('SiteHeader', () => {
 
     renderHeader(client);
 
-    const accountTrigger = screen.getByRole('button', { name: 'Ali' });
+    const accountTrigger = await screen.findByRole('button', { name: 'Ali' });
     expect(screen.getByRole('link', { name: 'Bepul' })).toHaveAttribute('href', '/pro');
     expect(screen.getByText('120').parentElement).toHaveClass('hidden', 'md:inline-flex');
     expect(screen.getByText('Stajyor').parentElement).toHaveClass('hidden', 'xl:inline-flex');
@@ -202,7 +202,7 @@ describe('SiteHeader', () => {
     expect(authDialog).toHaveTextContent(uzMessages.auth.signOut);
   });
 
-  it('shows active PRO badge in header for PRO users', () => {
+  it('shows active PRO badge in header for PRO users', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(sessionKeys.me(), {
       ...sampleUser,
@@ -211,7 +211,7 @@ describe('SiteHeader', () => {
 
     renderHeader(client);
 
-    expect(screen.getByRole('link', { name: 'PRO' })).toHaveAttribute('href', '/pro');
+    expect(await screen.findByRole('link', { name: 'PRO' })).toHaveAttribute('href', '/pro');
   });
 
   it('falls back to email or profile label when user name is empty or whitespace', async () => {
@@ -224,7 +224,7 @@ describe('SiteHeader', () => {
 
     renderHeader(client);
 
-    const accountTrigger = screen.getByRole('button', { name: 'ali@example.uz' });
+    const accountTrigger = await screen.findByRole('button', { name: 'ali@example.uz' });
     await user.click(accountTrigger);
     expect(await screen.findByRole('menuitem', { name: uzMessages.nav.profile })).toBeVisible();
     expect(screen.getAllByText('ali@example.uz')).toHaveLength(2);

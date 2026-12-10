@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import { RankInfoSchema } from '@/shared/config';
 import { I18nTextSchema } from '@/shared/lib';
+import { TIMER_CHOICES, type TimerChoice } from './constants';
 
 export const ATTEMPT_GRADES = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'not_ready'] as const;
 export type AttemptGrade = (typeof ATTEMPT_GRADES)[number];
 
-export const TIMER_CHOICES = [0, 15, 30, 45, 90] as const;
-export type TimerChoice = (typeof TIMER_CHOICES)[number];
+export { TIMER_CHOICES, type TimerChoice };
 
 export const AttemptKindSchema = z.enum([
   'demo',

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -107,7 +107,7 @@ describe('SiteFooter', () => {
     await user.click(screen.getByRole('button', { name: uzMessages.footer.copyCard }));
 
     expect(writeText).toHaveBeenCalledWith(CONTACTS.cardNumber);
-    expect(successSpy).toHaveBeenCalledWith(uzMessages.footer.cardCopied);
+    await waitFor(() => expect(successSpy).toHaveBeenCalledWith(uzMessages.footer.cardCopied));
     expect(
       screen.getByRole('button', { name: uzMessages.footer.cardCopiedButton }),
     ).toBeInTheDocument();
@@ -128,7 +128,7 @@ describe('SiteFooter', () => {
     );
 
     await user.click(screen.getByRole('button', { name: uzMessages.footer.copyCard }));
-    expect(errorSpy).toHaveBeenCalledWith(uzMessages.footer.cardCopyFailed);
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith(uzMessages.footer.cardCopyFailed));
   });
 
   it('renders Russian and English copy', () => {

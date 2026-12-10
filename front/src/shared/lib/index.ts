@@ -10,7 +10,8 @@ export {
   type I18nInput,
   type LocaleDraft,
 } from './i18n-draft';
-export { formatThinSpace, I18nTextSchema, pickI18nText, type I18nText } from './i18n-text';
+export { formatThinSpace, pickI18nText } from './i18n-text';
+export { I18nTextSchema, type I18nText } from './i18n-text-schema';
 export { useDebouncedValue } from './use-debounced-value';
 export { resolveSafeNextPath } from './return-url';
 export { isSafeRouteSegment } from './route-segment';
@@ -47,4 +48,5 @@ export {
   type SpeechControllerOptions,
   type SpeechStatus,
 } from './speech';
+export { subscribeToastRequest, toastError, toastSuccess } from './toast';
 export { useSpeechController, type UseSpeechControllerResult } from './use-speech-controller';

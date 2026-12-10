@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -30,7 +30,7 @@ describe('features/copy-link', () => {
     await user.click(button);
 
     expect(writeText).toHaveBeenCalledWith('https://myhuquqpro.uz/maqolalar/konstitutsiya');
-    expect(successSpy).toHaveBeenCalledWith(uzMessages.articles.linkCopied);
+    await waitFor(() => expect(successSpy).toHaveBeenCalledWith(uzMessages.articles.linkCopied));
     expect(
       screen.getByRole('button', { name: uzMessages.articles.linkCopied }),
     ).toBeInTheDocument();
@@ -51,6 +51,6 @@ describe('features/copy-link', () => {
     );
 
     await user.click(screen.getByRole('button', { name: uzMessages.articles.copyLink }));
-    expect(errorSpy).toHaveBeenCalledWith(uzMessages.articles.copyFailed);
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith(uzMessages.articles.copyFailed));
   });
 });

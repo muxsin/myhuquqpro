@@ -7,12 +7,7 @@ import {
   type ArticleCategoryKey,
 } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
-import {
-  ArticleDetailResponseSchema,
-  ArticleListResponseSchema,
-  type ArticleDetailResponse,
-  type ArticleListResponse,
-} from '../model/schemas';
+import type { ArticleDetailResponse, ArticleListResponse } from '../model/schemas';
 
 export type GetArticlesOptions = {
   locale?: AppLocale | undefined;
@@ -58,7 +53,8 @@ function buildArticlesListPath(params: {
   return `/articles?${query.toString()}`;
 }
 
-export function getArticles(options?: GetArticlesOptions): Promise<ArticleListResponse> {
+export async function getArticles(options?: GetArticlesOptions): Promise<ArticleListResponse> {
+  const { ArticleListResponseSchema } = await import('../model/schemas');
   return httpClient.get(
     buildArticlesListPath({
       locale: options?.locale,
@@ -74,7 +70,10 @@ export function getArticles(options?: GetArticlesOptions): Promise<ArticleListRe
   );
 }
 
-export function getArticlesServer(options: GetArticlesServerOptions): Promise<ArticleListResponse> {
+export async function getArticlesServer(
+  options: GetArticlesServerOptions,
+): Promise<ArticleListResponse> {
+  const { ArticleListResponseSchema } = await import('../model/schemas');
   return serverFetch(
     buildArticlesListPath({
       locale: options.locale,
@@ -92,10 +91,11 @@ export function getArticlesServer(options: GetArticlesServerOptions): Promise<Ar
   );
 }
 
-export function getArticleBySlugServer(
+export async function getArticleBySlugServer(
   slug: string,
   options: GetArticleBySlugServerOptions,
 ): Promise<ArticleDetailResponse> {
+  const { ArticleDetailResponseSchema } = await import('../model/schemas');
   const query = new URLSearchParams({ locale: options.locale });
   return serverFetch(`/articles/${encodeURIComponent(slug)}?${query.toString()}`, {
     revalidate: options.revalidate ?? ARTICLES_REVALIDATE_SECONDS,

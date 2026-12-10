@@ -1,7 +1,8 @@
 import { Award, GraduationCap, Scale } from 'lucide-react';
 import { describe, expect, it } from 'vitest';
 import { getRankIcon, RANK_ICON_KEYS, RANK_ICON_MAP, RANK_KEYS } from '@/shared/config';
-import { formatThinSpace, I18nTextSchema, pickI18nText } from './i18n-text';
+import { formatThinSpace, pickI18nText } from './i18n-text';
+import { I18nTextSchema } from './i18n-text-schema';
 
 describe('shared/lib/i18n-text & shared/config/ranks', () => {
   it('picks localized text with uz fallback', () => {

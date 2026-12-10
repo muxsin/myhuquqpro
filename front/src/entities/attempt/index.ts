@@ -17,6 +17,7 @@ export {
   type GetResultsOptions,
   type SignalOption,
 } from './api/attempt-api';
+export { TIMER_CHOICES, type TimerChoice } from './model/constants';
 export { attemptKeys, leaderboardKeys, notebookKeys, resultsKeys } from './model/query-keys';
 export { computeRemainingSeconds, computeServerClockOffset } from './model/clock';
 export {
@@ -53,7 +54,6 @@ export {
   ResultsResponseSchema,
   SubmitAnswerBodySchema,
   SubmitAnswerResponseSchema,
-  TIMER_CHOICES,
   ToggleFlagBodySchema,
   ToggleFlagResponseSchema,
   TopicBreakdownItemSchema,
@@ -82,7 +82,6 @@ export {
   type ResultsResponse,
   type SubmitAnswerBody,
   type SubmitAnswerResponse,
-  type TimerChoice,
   type ToggleFlagBody,
   type ToggleFlagResponse,
   type TopicBreakdownItem,
