@@ -248,6 +248,43 @@ describe('entities/attempt', () => {
     expect(leaderboardKeys.top()).toEqual(['leaderboard', 'top']);
   });
 
+  it('fast-paths empty getActiveAttempt and getLeaderboard responses and rejects malformed payloads with 502 INVALID_RESPONSE', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        if (url.endsWith('/attempts/active')) {
+          return Promise.resolve(new Response(JSON.stringify({ attempt: null }), { status: 200 }));
+        }
+        return Promise.resolve(
+          new Response(JSON.stringify({ items: [], myPlace: null }), { status: 200 }),
+        );
+      }),
+    );
+
+    await expect(getActiveAttempt()).resolves.toEqual({ attempt: null });
+    await expect(getLeaderboard()).resolves.toEqual({ items: [], myPlace: null });
+
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(() =>
+          Promise.resolve(new Response(JSON.stringify({ invalid: true }), { status: 200 })),
+        ),
+    );
+
+    await expect(getActiveAttempt()).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 502,
+      code: 'INVALID_RESPONSE',
+    });
+    await expect(getLeaderboard()).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 502,
+      code: 'INVALID_RESPONSE',
+    });
+  });
+
   it('manages attempt question position via Zustand store', () => {
     const store = useAttemptPositionStore.getState();
     expect(store.positions).toEqual({});

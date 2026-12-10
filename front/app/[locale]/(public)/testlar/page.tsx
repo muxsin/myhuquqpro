@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { getLeaderboardServer, type LeaderboardResponse } from '@/entities/attempt';
 import { getTopicsServer, type TopicsResponse } from '@/entities/topic';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
@@ -36,14 +34,10 @@ export default async function TopicsPage({ params }: TopicsPageProps) {
   }
 
   setRequestLocale(locale);
-  const [tNav, cookieStore, topicsResult, leaderboardResult] = await Promise.all([
+  const [tNav, topicsResult] = await Promise.all([
     getTranslations({ locale, namespace: 'nav' }),
-    cookies(),
     getTopicsServer({ locale }).catch((): TopicsResponse | undefined => undefined),
-    getLeaderboardServer({ locale }).catch((): LeaderboardResponse | undefined => undefined),
   ]);
-  const hasAttemptCookie =
-    cookieStore.has('mhp_access') || cookieStore.has('mhp_refresh') || cookieStore.has('mhp_guest');
 
   return (
     <>
@@ -53,11 +47,7 @@ export default async function TopicsPage({ params }: TopicsPageProps) {
           { name: tNav('tests'), url: buildLocalePath(ROUTES.tests, locale) },
         ])}
       />
-      <TopicsView
-        initialTopics={topicsResult?.topics}
-        initialLeaderboard={leaderboardResult}
-        hasAttemptCookie={hasAttemptCookie}
-      />
+      <TopicsView initialTopics={topicsResult?.topics} />
     </>
   );
 }

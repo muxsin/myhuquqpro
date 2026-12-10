@@ -2,12 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import {
-  attemptKeys,
-  getActiveAttempt,
-  type ActiveAttemptResponse,
-  type LeaderboardResponse,
-} from '@/entities/attempt';
+import { attemptKeys, getActiveAttempt, type ActiveAttemptResponse } from '@/entities/attempt';
 import { TopicCard, useTopics, type TopicSummary } from '@/entities/topic';
 import { StartAttemptForm } from '@/features/start-attempt';
 import { ROUTES } from '@/shared/config';
@@ -28,15 +23,9 @@ import { LeaderboardList } from '@/widgets/leaderboard';
 
 export type TopicsViewProps = Readonly<{
   initialTopics?: readonly TopicSummary[] | undefined;
-  initialLeaderboard?: LeaderboardResponse | undefined;
-  hasAttemptCookie?: boolean | undefined;
 }>;
 
-export function TopicsView({
-  initialTopics,
-  initialLeaderboard,
-  hasAttemptCookie,
-}: TopicsViewProps) {
+export function TopicsView({ initialTopics }: TopicsViewProps) {
   const t = useTranslations('testsViews.topics');
   const tPractice = useTranslations('practice');
   const tCommon = useTranslations('common');
@@ -47,7 +36,6 @@ export function TopicsView({
   const { data: activeData } = useQuery<ActiveAttemptResponse>({
     queryKey: attemptKeys.active(),
     queryFn: ({ signal }) => getActiveAttempt({ signal }),
-    enabled: hasAttemptCookie !== false,
     retry: false,
   });
 
@@ -145,7 +133,7 @@ export function TopicsView({
         )}
       </section>
 
-      <LeaderboardList initialData={initialLeaderboard} />
+      <LeaderboardList />
     </div>
   );
 }

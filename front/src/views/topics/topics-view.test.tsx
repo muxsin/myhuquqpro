@@ -137,7 +137,9 @@ describe('views/topics', () => {
       }),
     );
 
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+    });
     client.setQueryData(sessionKeys.me(), null);
 
     renderTopicsView(client);
@@ -152,27 +154,38 @@ describe('views/topics', () => {
     await waitFor(() => expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument());
   });
 
-  it('uses SSR initialTopics/initialLeaderboard and skips activeAttempt fetch when hasAttemptCookie is false', () => {
-    const fetchMock = vi.fn();
+  it('renders SSR initialTopics immediately without fetching /topics while still fetching activeAttempt', async () => {
+    const fetchMock = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith('/attempts/active')) {
+        return Promise.resolve(new Response(JSON.stringify({ attempt: null }), { status: 200 }));
+      }
+      if (url.endsWith('/leaderboard')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ items: [], myPlace: null }), { status: 200 }),
+        );
+      }
+      return Promise.reject(new Error(`Unexpected fetch: ${url}`));
+    });
     vi.stubGlobal('fetch', fetchMock);
 
-    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+    });
     client.setQueryData(sessionKeys.me(), null);
 
     render(
       <NextIntlClientProvider locale="uz" messages={uzMessages}>
         <QueryClientProvider client={client}>
-          <TopicsView
-            initialTopics={[sampleTopic]}
-            initialLeaderboard={{ items: [], myPlace: null }}
-            hasAttemptCookie={false}
-          />
+          <TopicsView initialTopics={[sampleTopic]} />
         </QueryClientProvider>
       </NextIntlClientProvider>,
     );
 
     expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument();
-    expect(screen.getByText(uzMessages.practice.leaderboardEmpty)).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByText(uzMessages.practice.leaderboardEmpty)).toBeInTheDocument();
+    const calledUrls = fetchMock.mock.calls.map((call) => String(call[0]));
+    expect(calledUrls.some((url) => url.endsWith('/topics'))).toBe(false);
+    expect(calledUrls.some((url) => url.endsWith('/attempts/active'))).toBe(true);
+    expect(calledUrls.some((url) => url.endsWith('/leaderboard'))).toBe(true);
   });
 });

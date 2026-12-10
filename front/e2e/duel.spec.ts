@@ -81,7 +81,7 @@ async function expectNoHorizontalOverflow(page: Page): Promise<void> {
 }
 
 async function expectNoIndexMeta(page: Page): Promise<void> {
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+  await expect(page.locator('meta[name="robots"]').last()).toHaveAttribute(
     'content',
     /noindex.*nofollow|nofollow.*noindex/,
   );

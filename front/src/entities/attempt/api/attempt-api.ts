@@ -1,4 +1,4 @@
-import { httpClient, serverFetch } from '@/shared/api';
+import { ApiError, httpClient, serverFetch } from '@/shared/api';
 import { LEADERBOARD_CACHE_TAG, LEADERBOARD_REVALIDATE_SECONDS } from '@/shared/config';
 import type { AppLocale } from '@/shared/i18n';
 import type {
@@ -35,11 +35,23 @@ export async function createAttempt(input: CreateAttemptBody): Promise<AttemptVi
 }
 
 export async function getActiveAttempt(options?: SignalOption): Promise<ActiveAttemptResponse> {
-  const { ActiveAttemptResponseSchema } = await import('../model/schemas');
-  return httpClient.get('/attempts/active', {
-    schema: ActiveAttemptResponseSchema,
+  const raw = await httpClient.get<unknown>('/attempts/active', {
     signal: options?.signal,
   });
+  if (typeof raw === 'object' && raw !== null && 'attempt' in raw && raw.attempt === null) {
+    return { attempt: null };
+  }
+  const { ActiveAttemptResponseSchema } = await import('../model/schemas');
+  const parsed = ActiveAttemptResponseSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new ApiError({
+      status: 502,
+      code: 'INVALID_RESPONSE',
+      message: 'Response validation failed',
+      details: parsed.error.flatten(),
+    });
+  }
+  return parsed.data;
 }
 
 export async function getAttempt(id: string, options?: SignalOption): Promise<AttemptView> {
@@ -136,11 +148,31 @@ export type GetLeaderboardServerOptions = {
 };
 
 export async function getLeaderboard(options?: SignalOption): Promise<LeaderboardResponse> {
-  const { LeaderboardResponseSchema } = await import('../model/schemas');
-  return httpClient.get('/leaderboard', {
-    schema: LeaderboardResponseSchema,
+  const raw = await httpClient.get<unknown>('/leaderboard', {
     signal: options?.signal,
   });
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'items' in raw &&
+    'myPlace' in raw &&
+    Array.isArray(raw.items) &&
+    raw.items.length === 0 &&
+    raw.myPlace === null
+  ) {
+    return { items: [], myPlace: null };
+  }
+  const { LeaderboardResponseSchema } = await import('../model/schemas');
+  const parsed = LeaderboardResponseSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new ApiError({
+      status: 502,
+      code: 'INVALID_RESPONSE',
+      message: 'Response validation failed',
+      details: parsed.error.flatten(),
+    });
+  }
+  return parsed.data;
 }
 
 export async function getLeaderboardServer(

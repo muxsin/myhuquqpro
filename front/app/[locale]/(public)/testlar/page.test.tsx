@@ -1,23 +1,12 @@
 import type * as NextNavigationModule from 'next/navigation';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type * as AttemptEntityModule from '@/entities/attempt';
 import type * as TopicEntityModule from '@/entities/topic';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 
-const {
-  getTopicsServerMock,
-  getLeaderboardServerMock,
-  setRequestLocaleMock,
-  cookiesMock,
-  notFoundMock,
-} = vi.hoisted(() => ({
+const { getTopicsServerMock, setRequestLocaleMock, notFoundMock } = vi.hoisted(() => ({
   getTopicsServerMock: vi.fn(),
-  getLeaderboardServerMock: vi.fn(),
   setRequestLocaleMock: vi.fn(),
-  cookiesMock: vi.fn(async (): Promise<{ has: (name: string) => boolean }> => ({
-    has: () => false,
-  })),
   notFoundMock: vi.fn(() => {
     throw new Error('NEXT_NOT_FOUND');
   }),
@@ -37,10 +26,6 @@ vi.mock('next-intl/server', () => ({
   },
 }));
 
-vi.mock('next/headers', () => ({
-  cookies: cookiesMock,
-}));
-
 vi.mock('next/navigation', async () => {
   const actual = await vi.importActual<typeof NextNavigationModule>('next/navigation');
   return {
@@ -57,30 +42,9 @@ vi.mock('@/entities/topic', async () => {
   };
 });
 
-vi.mock('@/entities/attempt', async () => {
-  const actual = await vi.importActual<typeof AttemptEntityModule>('@/entities/attempt');
-  return {
-    ...actual,
-    getLeaderboardServer: getLeaderboardServerMock,
-  };
-});
-
 vi.mock('@/views/topics', () => ({
-  TopicsView: ({
-    initialTopics,
-    initialLeaderboard,
-    hasAttemptCookie,
-  }: {
-    initialTopics?: unknown[];
-    initialLeaderboard?: unknown;
-    hasAttemptCookie?: boolean;
-  }) => (
-    <div
-      data-testid="topics-view"
-      data-topics={String(initialTopics?.length ?? 0)}
-      data-has-leaderboard={String(Boolean(initialLeaderboard))}
-      data-has-attempt-cookie={String(Boolean(hasAttemptCookie))}
-    />
+  TopicsView: ({ initialTopics }: { initialTopics?: unknown[] }) => (
+    <div data-testid="topics-view" data-topics={String(initialTopics?.length ?? 0)} />
   ),
 }));
 
@@ -89,12 +53,8 @@ import TopicsPage, { generateMetadata } from './page';
 describe('app/[locale]/(public)/testlar/page', () => {
   beforeEach(() => {
     getTopicsServerMock.mockReset();
-    getLeaderboardServerMock.mockReset();
     setRequestLocaleMock.mockReset();
     notFoundMock.mockClear();
-    cookiesMock.mockResolvedValue({
-      has: () => false,
-    });
   });
 
   it('builds localized topics metadata and returns empty object for unsupported locales', async () => {
@@ -123,10 +83,7 @@ describe('app/[locale]/(public)/testlar/page', () => {
     expect(notFoundMock).toHaveBeenCalledTimes(1);
   });
 
-  it('fetches topics and leaderboard in parallel and passes initialTopics, initialLeaderboard, and hasAttemptCookie', async () => {
-    cookiesMock.mockResolvedValue({
-      has: (name: string) => name === 'mhp_guest',
-    });
+  it('fetches topics and passes initialTopics', async () => {
     getTopicsServerMock.mockResolvedValue({
       topics: [
         {
@@ -139,30 +96,23 @@ describe('app/[locale]/(public)/testlar/page', () => {
         },
       ],
     });
-    getLeaderboardServerMock.mockResolvedValue({ items: [], myPlace: null });
 
     const element = await TopicsPage({ params: Promise.resolve({ locale: 'uz' }) });
     const html = renderToStaticMarkup(element);
 
     expect(setRequestLocaleMock).toHaveBeenCalledWith('uz');
     expect(getTopicsServerMock).toHaveBeenCalledWith({ locale: 'uz' });
-    expect(getLeaderboardServerMock).toHaveBeenCalledWith({ locale: 'uz' });
     expect(html).toContain('data-testid="topics-view"');
     expect(html).toContain('data-topics="1"');
-    expect(html).toContain('data-has-leaderboard="true"');
-    expect(html).toContain('data-has-attempt-cookie="true"');
     expect(html).toContain('BreadcrumbList');
   });
 
-  it('falls back to undefined props and false hasAttemptCookie when fetches reject and cookies are absent', async () => {
+  it('falls back to undefined initialTopics when topic fetch rejects', async () => {
     getTopicsServerMock.mockRejectedValue(new Error('network'));
-    getLeaderboardServerMock.mockRejectedValue(new Error('network'));
 
     const element = await TopicsPage({ params: Promise.resolve({ locale: 'ru' }) });
     const html = renderToStaticMarkup(element);
 
     expect(html).toContain('data-topics="0"');
-    expect(html).toContain('data-has-leaderboard="false"');
-    expect(html).toContain('data-has-attempt-cookie="false"');
   });
 });
