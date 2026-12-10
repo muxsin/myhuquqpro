@@ -1,0 +1,6 @@
+# /etc/sudoers.d/myhuquqpro-deploy, mode 440. Check with: visudo -cf <file>
+Cmnd_Alias MYHUQUQPRO_UNITS = /usr/bin/systemctl restart myhuquqpro-api, \
+                              /usr/bin/systemctl restart myhuquqpro-web, \
+                              /usr/bin/systemctl is-active myhuquqpro-api myhuquqpro-web
+Defaults!MYHUQUQPRO_UNITS !requiretty
+deploy ALL=(root) NOPASSWD: MYHUQUQPRO_UNITS
