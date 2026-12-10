@@ -1,0 +1,46 @@
+[Unit]
+Description=MyHuquqPro web (Next.js)
+After=network-online.target myhuquqpro-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=myhuquqpro
+Group=myhuquqpro
+WorkingDirectory=/srv/myhuquqpro/current/front
+EnvironmentFile=/etc/myhuquqpro/web.env
+Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3000
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=20
+MemoryMax=768M
+UMask=0027
+
+ReadWritePaths=/srv/myhuquqpro/shared/next-cache
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target
