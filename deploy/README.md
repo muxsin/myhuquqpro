@@ -17,7 +17,7 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
 | `/etc/myhuquqpro/ops.env` | root:deploy, 640 | Telegram, age recipient, rclone remote |
 | `/etc/myhuquqpro/rclone.conf` | postgres, 600 | rclone remote credentials |
 
-`deploy` is a member of group `myhuquqpro` (reads `api.env` for migrations). Node is at `/usr/bin/node`; `zstd`, `curl`, `age`, `rclone` installed.
+`deploy` and `www-data` are members of group `myhuquqpro`: deploy reads `api.env` for migrations, nginx reads `/_next/static/` and `/uploads/` from disk. `/srv/myhuquqpro` is 755. Node is at `/usr/bin/node`; `zstd`, `curl`, `age`, `rclone` installed.
 
 ## First deploy
 
@@ -32,7 +32,8 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
    `command="/srv/myhuquqpro/bin/receive-release.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA...`
 4. GitHub, environment `production`:
    - secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (private key), `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`, checked against the server's own fingerprint);
-   - variables `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, then `DEPLOY_ENABLED=true`.
+   - variables `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`;
+   - repository variable (not environment) `DEPLOY_ENABLED=true`: the job condition is read before the environment loads.
 5. Push to `main` (or re-run the Deploy workflow). After the first release: `systemctl enable myhuquqpro-api myhuquqpro-web myhuquqpro-backup.timer myhuquqpro-backup-weekly.timer`.
 6. Owner account: once, `cd /srv/myhuquqpro/current/backend` and run the owner seed with `OWNER_EMAIL`/`OWNER_PASSWORD` set, then clear them.
 
@@ -40,7 +41,7 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
 
 Push to `main`. CI passes, the release is built and sent; `release.sh` unpacks, migrates, switches `current`, restarts and polls `/api/health/ready` and `/` for 60 s. Failure rolls back to the previous release and sends a Telegram alert. Five releases are kept.
 
-Migrations are forward-only and compatible with the previous release: add first, remove in a later release. A failed migration stops the release before the switch.
+Migrations are forward-only and compatible with the previous release: add first, remove in a later release. After a health-check rollback the old code runs on the new schema, so every migration review checks this. A failed migration stops the release before the switch.
 
 Logs: `journalctl -u myhuquqpro-api -u myhuquqpro-web -f`.
 
