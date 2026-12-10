@@ -70,3 +70,85 @@ jobs:
           npm run lint
           npm run build
           npm audit --omit=dev --audit-level=high
+
+  lighthouse:
+    name: Lighthouse CI (mobile budgets)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: mhp
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: mhp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U mhp -d mhp"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+      redis:
+        image: redis:8-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            front/package-lock.json
+      - name: Install, migrate, seed, and build
+        env:
+          DATABASE_URL: postgres://mhp@127.0.0.1:5432/mhp
+          REDIS_URL: redis://127.0.0.1:6379
+          API_INTERNAL_URL: http://127.0.0.1:4000/api
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api
+        run: |
+          npm --prefix backend ci --no-audit --no-fund
+          npm --prefix front ci --no-audit --no-fund
+          npm --prefix backend run db:migrate
+          npm --prefix backend run seed:content
+          npm --prefix backend run build
+          npm --prefix front run build
+      - name: Run Lighthouse CI against production servers
+        env:
+          NODE_ENV: production
+          PORT: '4000'
+          API_HOST: 127.0.0.1
+          TRUST_PROXY: '0'
+          RATE_LIMIT_PER_MINUTE: '10000'
+          JWT_ACCESS_SECRET: ci-lighthouse-jwt-secret-not-for-production
+          COOKIE_SECURE: 'false'
+          APP_URL: http://127.0.0.1:3000
+          DATABASE_URL: postgres://mhp@127.0.0.1:5432/mhp
+          REDIS_URL: redis://127.0.0.1:6379
+          API_INTERNAL_URL: http://127.0.0.1:4000/api
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:4000/api
+        run: |
+          node backend/dist/server.js >/tmp/lhci-api.log 2>&1 &
+          API_PID=$!
+          PORT=3000 npm --prefix front run start -- --port 3000 >/tmp/lhci-front.log 2>&1 &
+          FRONT_PID=$!
+          trap 'kill "$API_PID" "$FRONT_PID" 2>/dev/null || true' EXIT
+
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4000/api/health/ready >/dev/null \
+              && curl -sf http://127.0.0.1:3000/ >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:4000/api/health/ready >/dev/null
+          curl -sf http://127.0.0.1:3000/ >/dev/null
+          curl -sI http://127.0.0.1:3000/logo.png | grep -qi 'max-age=86400'
+
+          npm --prefix front run lhci
