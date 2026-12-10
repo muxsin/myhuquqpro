@@ -1,15 +1,11 @@
 name: CI
 
-# Runs on every push to main: commit rules for the pushed range, then typecheck, lint, build and
-# audit for each project that exists. Tests and E2E run locally in the pre-push gate.
+# Called by deploy.yml on every push to main: commit rules for the pushed range, typecheck, lint,
+# build and audit for each project, deploy config checks. Tests and E2E run in the pre-push gate.
 
 on:
-  push:
-    branches: [main]
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: false
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -70,6 +66,43 @@ jobs:
           npm run lint
           npm run build
           npm audit --omit=dev --audit-level=high
+
+  deploy-configs:
+    name: Deploy configs - shellcheck, nginx, systemd
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: shellcheck
+        run: shellcheck -x deploy/scripts/*.sh deploy/tests/*.sh
+      - name: receive-release tests
+        run: bash deploy/tests/receive-release.test.sh
+      - name: nginx -t
+        run: |
+          conf="$RUNNER_TEMP/nginx"
+          mkdir -p "$conf/conf.d" "$conf/snippets" "$conf/le/live/myhuquqpro.uz"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=myhuquqpro.uz \
+            -keyout "$conf/le/live/myhuquqpro.uz/privkey.pem" -out "$conf/le/live/myhuquqpro.uz/fullchain.pem"
+          openssl dhparam -dsaparam -out "$conf/le/ssl-dhparams.pem" 2048
+          printf 'ssl_protocols TLSv1.2 TLSv1.3;\n' >"$conf/le/options-ssl-nginx.conf"
+          cp deploy/nginx/myhuquqpro.conf "$conf/conf.d/"
+          cp deploy/nginx/snippets/proxy.conf "$conf/snippets/myhuquqpro-proxy.conf"
+          docker run --rm \
+            -v "$conf/conf.d:/etc/nginx/conf.d:ro" \
+            -v "$conf/snippets:/etc/nginx/snippets:ro" \
+            -v "$conf/le:/etc/letsencrypt:ro" \
+            nginx:1.27-alpine nginx -t
+      - name: systemd-analyze verify
+        run: |
+          sudo useradd --system --no-create-home myhuquqpro
+          sudo mkdir -p /srv/myhuquqpro/bin /srv/myhuquqpro/current/backend /srv/myhuquqpro/current/front
+          sudo install -m 755 deploy/scripts/*.sh /srv/myhuquqpro/bin/
+          [ -x /usr/bin/node ] || sudo ln -s "$(command -v node)" /usr/bin/node
+          sudo cp deploy/systemd/* /etc/systemd/system/
+          cd /etc/systemd/system
+          systemd-analyze verify myhuquqpro-api.service myhuquqpro-web.service \
+            myhuquqpro-backup.service myhuquqpro-backup.timer \
+            myhuquqpro-backup-weekly.service myhuquqpro-backup-weekly.timer \
+            myhuquqpro-notify@test.service
 
   lighthouse:
     name: Lighthouse CI (mobile budgets)

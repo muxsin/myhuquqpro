@@ -1,0 +1,87 @@
+name: Deploy
+
+# Every push to main runs CI. When the production environment variable DEPLOY_ENABLED is true,
+# a passing CI builds the release on ubuntu-24.04 (same glibc as the VPS) and streams it to the
+# server, where receive-release.sh migrates, switches and health-checks it.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Build and ship release
+    needs: ci
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            front/package-lock.json
+
+      - name: Build backend
+        working-directory: backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm prune --omit=dev --no-audit --no-fund
+
+      - name: Build front
+        working-directory: front
+        env:
+          API_INTERNAL_URL: http://127.0.0.1:4000/api
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_SOCKET_URL: ${{ vars.NEXT_PUBLIC_SOCKET_URL }}
+          NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Pack release
+        run: |
+          out="$RUNNER_TEMP/release"
+          mkdir -p "$out/backend" "$out/front/.next"
+          cp -a backend/dist backend/node_modules backend/package.json "$out/backend/"
+          cp -a front/.next/standalone/. "$out/front/"
+          cp -a front/.next/static "$out/front/.next/static"
+          cp -a front/public "$out/front/public"
+          tar --zstd -cf "$RUNNER_TEMP/release.tar.zst" -C "$out" .
+          ls -lh "$RUNNER_TEMP/release.tar.zst"
+
+      - name: Ship release
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          ssh_dir="$RUNNER_TEMP/ssh"
+          mkdir -m 700 "$ssh_dir"
+          printf '%s\n' "$DEPLOY_SSH_KEY" >"$ssh_dir/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" >"$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          ssh -i "$ssh_dir/key" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o ServerAliveInterval=15 \
+            "deploy@$DEPLOY_HOST" "$GITHUB_SHA" <"$RUNNER_TEMP/release.tar.zst"
