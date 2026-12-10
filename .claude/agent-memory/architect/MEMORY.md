@@ -1,0 +1,1 @@
+- [Guard hook quirks](guard-hook-quirks.md) — Bash blocked on destructive SQL text and unfiltered grep -r; use Edit for docs
