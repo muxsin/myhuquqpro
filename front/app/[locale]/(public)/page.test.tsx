@@ -1,14 +1,24 @@
+import type * as NextNavigationModule from 'next/navigation';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as AttemptEntityModule from '@/entities/attempt';
 import type * as TopicEntityModule from '@/entities/topic';
 import uzMessages from '@/shared/i18n/messages/uz.json';
 
-const { getTopicsServerMock, getLeaderboardServerMock, setRequestLocaleMock } = vi.hoisted(() => ({
-  getTopicsServerMock: vi.fn(),
-  getLeaderboardServerMock: vi.fn(),
-  setRequestLocaleMock: vi.fn(),
-}));
+const { getTopicsServerMock, getLeaderboardServerMock, setRequestLocaleMock, notFoundMock } =
+  vi.hoisted(() => ({
+    getTopicsServerMock: vi.fn(),
+    getLeaderboardServerMock: vi.fn(),
+    setRequestLocaleMock: vi.fn(),
+    notFoundMock: vi.fn(() => {
+      throw new Error('NEXT_NOT_FOUND');
+    }),
+  }));
+
+vi.mock('next/navigation', async () => {
+  const actual = await vi.importActual<typeof NextNavigationModule>('next/navigation');
+  return { ...actual, notFound: notFoundMock };
+});
 
 vi.mock('next-intl/server', () => ({
   setRequestLocale: setRequestLocaleMock,
@@ -126,5 +136,21 @@ describe('app/[locale]/page', () => {
     expect(html).toContain('data-topics="0"');
     expect(html).toContain('data-has-leaderboard="false"');
     expect(html).toContain('data-query=""');
+
+    const arrayHtml = renderToStaticMarkup(
+      await LocaleHomePage({
+        params: Promise.resolve({ locale: 'en' }),
+        searchParams: Promise.resolve({ q: ['mehnat', 'other'] }),
+      }),
+    );
+    expect(arrayHtml).toContain('data-query="mehnat"');
+
+    expect(await generateMetadata({ params: Promise.resolve({ locale: 'de' }) })).toEqual({});
+    await expect(
+      LocaleHomePage({
+        params: Promise.resolve({ locale: 'de' }),
+        searchParams: Promise.resolve({}),
+      }),
+    ).rejects.toThrow('NEXT_NOT_FOUND');
   });
 });

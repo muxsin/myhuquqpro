@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import type * as NextNavigationModule from 'next/navigation';
@@ -69,6 +69,7 @@ describe('SiteHeader', () => {
   beforeEach(() => {
     resetAuthRefreshState();
     replaceMock.mockReset();
+    usePathnameMock.mockReturnValue('/testlar');
   });
 
   afterEach(() => {
@@ -228,5 +229,118 @@ describe('SiteHeader', () => {
     await user.click(accountTrigger);
     expect(await screen.findByRole('menuitem', { name: uzMessages.nav.profile })).toBeVisible();
     expect(screen.getAllByText('ali@example.uz')).toHaveLength(2);
+  });
+
+  it('handles HeaderNavMenu toggle, Escape focus return, outside click, menuitem click, and active route highlights', async () => {
+    const user = userEvent.setup();
+    usePathnameMock.mockReturnValue('/video');
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(sessionKeys.me(), null);
+
+    renderHeader(client);
+
+    const mediaTrigger = screen.getByRole('button', { name: uzMessages.nav.media });
+    const moreTrigger = screen.getByRole('button', { name: uzMessages.nav.more });
+    expect(mediaTrigger).toHaveClass('bg-primary-soft');
+    expect(moreTrigger).not.toHaveClass('bg-primary-soft');
+
+    await user.click(mediaTrigger);
+    const videosLink = await screen.findByRole('menuitem', { name: uzMessages.nav.videos });
+    expect(mediaTrigger).toHaveAttribute('aria-expanded', 'true');
+
+    // Inside pointerdown keeps menu open
+    fireEvent.pointerDown(videosLink);
+    expect(screen.getByRole('menu', { name: uzMessages.nav.media })).toBeInTheDocument();
+
+    // Outside pointerdown closes menu
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => {
+      expect(screen.queryByRole('menu', { name: uzMessages.nav.media })).not.toBeInTheDocument();
+    });
+
+    // Escape closes menu and restores focus to trigger
+    await user.click(mediaTrigger);
+    expect(await screen.findByRole('menu', { name: uzMessages.nav.media })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('menu', { name: uzMessages.nav.media })).not.toBeInTheDocument();
+    });
+    expect(mediaTrigger).toHaveFocus();
+
+    // Clicking trigger twice toggles closed
+    await user.click(moreTrigger);
+    expect(await screen.findByRole('menu', { name: uzMessages.nav.more })).toBeInTheDocument();
+    await user.click(moreTrigger);
+    await waitFor(() => {
+      expect(screen.queryByRole('menu', { name: uzMessages.nav.more })).not.toBeInTheDocument();
+    });
+
+    // Clicking a menu item closes the menu
+    await user.click(moreTrigger);
+    await user.click(await screen.findByRole('menuitem', { name: uzMessages.nav.cheatsheet }));
+    await waitFor(() => {
+      expect(screen.queryByRole('menu', { name: uzMessages.nav.more })).not.toBeInTheDocument();
+    });
+  });
+
+  it('covers MobileNavSheet loading state, active nav links, language switcher, and authenticated logout', async () => {
+    const user = userEvent.setup();
+    usePathnameMock.mockReturnValue('/shpargalka');
+
+    // Loading state inside mobile sheet
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => undefined)),
+    );
+    const loadingClient = new QueryClient();
+    const { unmount: unmountLoading } = renderHeader(loadingClient);
+    await user.click(screen.getByRole('button', { name: uzMessages.nav.openMenu }));
+    const loadingDialog = await screen.findByRole('dialog');
+    expect(
+      within(loadingDialog).getByRole('link', { name: uzMessages.nav.cheatsheet }),
+    ).toHaveAttribute('aria-current', 'page');
+    await user.click(within(loadingDialog).getByRole('link', { name: uzMessages.nav.tests }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    unmountLoading();
+
+    // Guest language switch & sign-in close inside mobile sheet
+    const guestClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    guestClient.setQueryData(sessionKeys.me(), null);
+    const { unmount: unmountGuest } = renderHeader(guestClient);
+    await user.click(screen.getByRole('button', { name: uzMessages.nav.openMenu }));
+    const guestDialog = await screen.findByRole('dialog');
+    await user.click(within(guestDialog).getByRole('radio', { name: 'RU' }));
+    expect(replaceMock).toHaveBeenCalledWith('/shpargalka', { locale: 'ru' });
+    await user.click(within(guestDialog).getByRole('link', { name: uzMessages.nav.signIn }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    unmountGuest();
+
+    // Authenticated user links, fallback name, and logout inside mobile sheet
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation((url: string) => {
+        if (url.endsWith('/auth/logout')) {
+          return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+        }
+        return Promise.resolve(new Response(JSON.stringify(sampleUser), { status: 200 }));
+      }),
+    );
+    const authClient = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    authClient.setQueryData(sessionKeys.me(), { ...sampleUser, name: '   ', email: null });
+    renderHeader(authClient);
+
+    await user.click(screen.getByRole('button', { name: uzMessages.nav.openMenu }));
+    const authDialog = await screen.findByRole('dialog');
+    expect(within(authDialog).getAllByText(uzMessages.nav.profile).length).toBeGreaterThanOrEqual(
+      2,
+    );
+    await user.click(within(authDialog).getByRole('link', { name: uzMessages.nav.results }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await user.click(screen.getByRole('button', { name: uzMessages.nav.openMenu }));
+    const reopenedDialog = await screen.findByRole('dialog');
+    await user.click(within(reopenedDialog).getByRole('button', { name: uzMessages.auth.signOut }));
+    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
