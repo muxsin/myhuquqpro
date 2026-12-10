@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the MyHuquqPro off-server backup weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00 Asia/Tashkent
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=MyHuquqPro weekly encrypted off-server backup
+After=network-online.target myhuquqpro-backup.service
+Wants=network-online.target
+OnFailure=myhuquqpro-notify@%n.service
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+EnvironmentFile=/etc/myhuquqpro/ops.env
+Environment=BACKUP_DIR=/srv/myhuquqpro/backups
+ExecStart=/srv/myhuquqpro/bin/backup-weekly.sh
+ReadWritePaths=/srv/myhuquqpro/backups
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
