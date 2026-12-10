@@ -55,8 +55,8 @@ A push to `main` that passes CI ships a release to the VPS with migrations, heal
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes; `shellcheck deploy/scripts/*.sh` 0 findings; `nginx -t` passes in a CI container; `systemd-analyze verify` passes for every unit
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] `bash scripts/verify.sh changed` passes; `shellcheck deploy/scripts/*.sh` 0 findings; `nginx -t` passes in a CI container; `systemd-analyze verify` passes for every unit
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
 - [x] `receive-release` rejects a non-40-hex SHA, an SSH session asking for a shell, and stdin over 300 MB (bats or shell tests)
 - [ ] On staging: a release whose `/api/health/ready` returns 503 is rolled back within 90 s, `current` points to the previous SHA, and a Telegram alert arrives
