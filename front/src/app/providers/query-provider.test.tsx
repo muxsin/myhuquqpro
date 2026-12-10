@@ -5,14 +5,19 @@ import { sessionKeys, useAuthCookieHint } from '@/entities/session';
 import { toastError, toastSuccess } from '@/shared/lib';
 import { QueryProvider } from './query-provider';
 
+const { successMock, errorMock } = vi.hoisted(() => ({
+  successMock: vi.fn(),
+  errorMock: vi.fn(),
+}));
+
 vi.mock('@/shared/ui/toaster', () => ({
   Toaster: () => <div data-testid="toaster" />,
 }));
 
 vi.mock('sonner', () => ({
   toast: {
-    success: vi.fn(),
-    error: vi.fn(),
+    success: successMock,
+    error: errorMock,
   },
 }));
 
@@ -47,7 +52,10 @@ describe('QueryProvider', () => {
     expect(await screen.findByTestId('toaster')).toBeInTheDocument();
   });
 
-  it('mounts deferred Toaster when toastSuccess or toastError is triggered', async () => {
+  it('mounts deferred Toaster before emitting queued toastSuccess or toastError', async () => {
+    successMock.mockReset();
+    errorMock.mockReset();
+
     const first = render(
       <QueryProvider hasAuthCookie={false}>
         <Probe />
@@ -56,7 +64,8 @@ describe('QueryProvider', () => {
 
     expect(screen.queryByTestId('toaster')).not.toBeInTheDocument();
     await toastSuccess('Saqlandi');
-    expect(await screen.findByTestId('toaster')).toBeInTheDocument();
+    expect(screen.getByTestId('toaster')).toBeInTheDocument();
+    expect(successMock).toHaveBeenCalledWith('Saqlandi');
     first.unmount();
 
     render(
@@ -67,7 +76,8 @@ describe('QueryProvider', () => {
 
     expect(screen.queryByTestId('toaster')).not.toBeInTheDocument();
     await toastError('Xatolik');
-    expect(await screen.findByTestId('toaster')).toBeInTheDocument();
+    expect(screen.getByTestId('toaster')).toBeInTheDocument();
+    expect(errorMock).toHaveBeenCalledWith('Xatolik');
   });
 
   it('mounts Toaster immediately when hasAuthCookie is true or undefined without pre-seeding session', async () => {

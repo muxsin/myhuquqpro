@@ -166,8 +166,14 @@ describe('entities/session', () => {
     expect(errResult.current.error).toBeInstanceOf(ApiError);
   });
 
-  it('useSession skips /auth/me when hasAuthCookie is false and reacts to setQueryData', async () => {
-    const fetchMock = vi.fn();
+  it('useSession skips /auth/me when hasAuthCookie is false, reacts to setQueryData, and refetches on invalidateQueries', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ ...sampleUser, coins: 250 }), { status: 200 }),
+        ),
+      );
     vi.stubGlobal('fetch', fetchMock);
 
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -190,6 +196,13 @@ describe('entities/session', () => {
 
     await waitFor(() => expect(result.current.user).toEqual(sampleUser));
     expect(fetchMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: sessionKeys.me() });
+    });
+
+    await waitFor(() => expect(result.current.user?.coins).toBe(250));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('mapAuthApiError routes 401/UNAUTHORIZED by context and maps 503 googleUnavailable', () => {

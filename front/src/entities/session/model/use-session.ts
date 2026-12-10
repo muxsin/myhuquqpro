@@ -26,7 +26,13 @@ export function useSession() {
         throw error;
       }
     },
-    ...(hasAuthCookie === false ? { initialData: null, enabled: false } : {}),
+    ...(hasAuthCookie === false
+      ? {
+          initialData: null,
+          staleTime: (q) =>
+            q.state.data === null || q.state.data === undefined ? Infinity : 60_000,
+        }
+      : {}),
     retry: false,
   });
 

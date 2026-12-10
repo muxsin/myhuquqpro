@@ -67,7 +67,7 @@ export function playPracticeFlow(
   check(finishRes, { 'practice finish 200': (r) => r.status === 200 });
 }
 
-export function playExamFlow(session) {
+export function playExamFlow(session, { thinkMinSeconds = 0, thinkMaxSeconds = 0 } = {}) {
   const createRes = http.post(`${API_BASE_URL}/api/attempts`, JSON.stringify({ kind: 'exam' }), {
     headers: authHeaders(session, { 'Content-Type': 'application/json' }),
   });
@@ -82,7 +82,7 @@ export function playExamFlow(session) {
 
   const attempt = createRes.json();
   const items = Array.isArray(attempt.items) ? attempt.items : [];
-  submitAttemptAnswers(session, attempt.id, items);
+  submitAttemptAnswers(session, attempt.id, items, thinkMinSeconds, thinkMaxSeconds);
 
   const finishRes = http.post(`${API_BASE_URL}/api/attempts/${attempt.id}/finish`, null, {
     headers: authHeaders(session),
@@ -90,7 +90,11 @@ export function playExamFlow(session) {
   check(finishRes, { 'exam finish 200': (r) => r.status === 200 });
 }
 
-export function playDuelAttempt(session, attemptId) {
+export function playDuelAttempt(
+  session,
+  attemptId,
+  { thinkMinSeconds = 0, thinkMaxSeconds = 0 } = {},
+) {
   const getRes = http.get(`${API_BASE_URL}/api/attempts/${attemptId}`, {
     headers: authHeaders(session),
   });
@@ -101,7 +105,7 @@ export function playDuelAttempt(session, attemptId) {
 
   const attempt = getRes.json();
   const items = Array.isArray(attempt.items) ? attempt.items : [];
-  submitAttemptAnswers(session, attemptId, items);
+  submitAttemptAnswers(session, attemptId, items, thinkMinSeconds, thinkMaxSeconds);
 
   const finishRes = http.post(`${API_BASE_URL}/api/attempts/${attemptId}/finish`, null, {
     headers: authHeaders(session),
@@ -109,7 +113,11 @@ export function playDuelAttempt(session, attemptId) {
   check(finishRes, { 'duel finish 200': (r) => r.status === 200 });
 }
 
-export function linkDuelFlow(creatorSession, opponentSession) {
+export function linkDuelFlow(
+  creatorSession,
+  opponentSession,
+  { thinkMinSeconds = 0, thinkMaxSeconds = 0 } = {},
+) {
   const createRes = http.post(`${API_BASE_URL}/api/duels`, JSON.stringify({ mode: 'link' }), {
     headers: authHeaders(creatorSession, { 'Content-Type': 'application/json' }),
   });
@@ -119,7 +127,7 @@ export function linkDuelFlow(creatorSession, opponentSession) {
   }
 
   const created = createRes.json();
-  playDuelAttempt(creatorSession, created.attemptId);
+  playDuelAttempt(creatorSession, created.attemptId, { thinkMinSeconds, thinkMaxSeconds });
 
   const viewRes = http.get(`${API_BASE_URL}/api/duels/${created.slug}`, {
     headers: authHeaders(opponentSession),
@@ -135,7 +143,7 @@ export function linkDuelFlow(creatorSession, opponentSession) {
   }
 
   const joined = joinRes.json();
-  playDuelAttempt(opponentSession, joined.attemptId);
+  playDuelAttempt(opponentSession, joined.attemptId, { thinkMinSeconds, thinkMaxSeconds });
 
   const settledRes = http.get(`${API_BASE_URL}/api/duels/${created.slug}`, {
     headers: authHeaders(creatorSession),

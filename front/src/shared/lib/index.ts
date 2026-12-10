@@ -48,5 +48,11 @@ export {
   type SpeechControllerOptions,
   type SpeechStatus,
 } from './speech';
-export { subscribeToastRequest, toastError, toastSuccess } from './toast';
+export {
+  setToasterMounted,
+  subscribeToastRequest,
+  toastError,
+  toastSuccess,
+  waitForToasterReady,
+} from './toast';
 export { useSpeechController, type UseSpeechControllerResult } from './use-speech-controller';

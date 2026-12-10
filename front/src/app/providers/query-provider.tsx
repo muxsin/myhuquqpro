@@ -6,9 +6,10 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AuthCookieHintProvider, sessionKeys } from '@/entities/session';
 import { subscribeToastRequest } from '@/shared/lib';
 
-const Toaster = dynamic(() => import('@/shared/ui/toaster').then((mod) => mod.Toaster), {
-  ssr: false,
-});
+const MountedToaster = dynamic(
+  () => import('./mounted-toaster').then((mod) => mod.MountedToaster),
+  { ssr: false },
+);
 
 type QueryProviderProps = Readonly<{
   hasAuthCookie?: boolean | undefined;
@@ -28,13 +29,13 @@ export function QueryProvider({ hasAuthCookie, children }: QueryProviderProps) {
       },
     });
     if (hasAuthCookie === false) {
-      client.setQueryData(sessionKeys.me(), null);
+      client.setQueryData(sessionKeys.me(), null, { updatedAt: Date.now() });
     }
     return client;
   });
 
   useEffect(() => {
-    if (showToaster) {
+    if (hasAuthCookie !== false) {
       return;
     }
     const reveal = () => setShowToaster(true);
@@ -48,13 +49,13 @@ export function QueryProvider({ hasAuthCookie, children }: QueryProviderProps) {
       window.removeEventListener('keydown', reveal);
       window.removeEventListener('submit', reveal);
     };
-  }, [showToaster]);
+  }, [hasAuthCookie]);
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthCookieHintProvider hasAuthCookie={hasAuthCookie}>
         {children}
-        {showToaster ? <Toaster /> : null}
+        {showToaster ? <MountedToaster /> : null}
       </AuthCookieHintProvider>
     </QueryClientProvider>
   );

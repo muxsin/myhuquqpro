@@ -1,4 +1,4 @@
-/* global __VU */
+/* global __ITER, __VU */
 import { sleep } from 'k6';
 import { loginBatch } from './lib/auth.js';
 import { API_BASE_URL, BASE_URL, LOAD_USER_PASSWORD, LOGIN_SPREAD_SECONDS } from './lib/config.js';
@@ -6,16 +6,23 @@ import { browseFlow, linkDuelFlow, playExamFlow, playPracticeFlow } from './lib/
 
 const PEAK_VUS = 1000;
 const EXAM_VUS = 50;
-const DUEL_PAIRS = 50;
-const DUEL_USERS = DUEL_PAIRS * 2;
+const DUEL_VUS = 50;
 const PRACTICE_VUS = 300;
+
 const PRO_USER_START = 1;
+const PRO_POOL_SIZE = 100;
+
 const STANDARD_USER_START = 101;
-const STANDARD_USERS = DUEL_USERS + PRACTICE_VUS;
-const TOTAL_LOGINS = EXAM_VUS + STANDARD_USERS;
+const DUEL_PAIR_POOL_SIZE = 200;
+const DUEL_POOL_USERS = DUEL_PAIR_POOL_SIZE * 2;
+const PRACTICE_POOL_SIZE = 500;
+const STANDARD_POOL_SIZE = DUEL_POOL_USERS + PRACTICE_POOL_SIZE;
+const TOTAL_LOGINS = PRO_POOL_SIZE + STANDARD_POOL_SIZE;
+
+const PACED_ANSWER_THINK = { thinkMinSeconds: 1.1, thinkMaxSeconds: 1.5 };
 
 export const options = {
-  setupTimeout: '5m',
+  setupTimeout: '6m',
   scenarios: {
     peak_1000: {
       executor: 'ramping-vus',
@@ -38,7 +45,7 @@ export const options = {
 export function setup() {
   const proSpread =
     LOGIN_SPREAD_SECONDS > 0
-      ? Math.max(1, Math.round((LOGIN_SPREAD_SECONDS * EXAM_VUS) / TOTAL_LOGINS))
+      ? Math.max(1, Math.round((LOGIN_SPREAD_SECONDS * PRO_POOL_SIZE) / TOTAL_LOGINS))
       : 0;
   const standardSpread =
     LOGIN_SPREAD_SECONDS > 0 ? Math.max(1, LOGIN_SPREAD_SECONDS - proSpread) : 0;
@@ -47,7 +54,7 @@ export function setup() {
     API_BASE_URL,
     BASE_URL,
     PRO_USER_START,
-    EXAM_VUS,
+    PRO_POOL_SIZE,
     LOAD_USER_PASSWORD,
     proSpread,
   );
@@ -55,7 +62,7 @@ export function setup() {
     API_BASE_URL,
     BASE_URL,
     STANDARD_USER_START,
-    STANDARD_USERS,
+    STANDARD_POOL_SIZE,
     LOAD_USER_PASSWORD,
     standardSpread,
   );
@@ -69,22 +76,23 @@ export default function (data) {
   const groupIndex = Math.floor(slot / 20);
 
   if (bucket === 0) {
-    const proSession = data.proSessions[groupIndex % data.proSessions.length];
-    playExamFlow(proSession);
+    const proIndex = (groupIndex + __ITER * EXAM_VUS) % PRO_POOL_SIZE;
+    playExamFlow(data.proSessions[proIndex], PACED_ANSWER_THINK);
     return;
   }
 
   if (bucket === 1) {
-    const pairIndex = groupIndex % DUEL_PAIRS;
+    const pairIndex = (groupIndex + __ITER * DUEL_VUS) % DUEL_PAIR_POOL_SIZE;
     const creator = data.standardSessions[pairIndex * 2];
     const opponent = data.standardSessions[pairIndex * 2 + 1];
-    linkDuelFlow(creator, opponent);
+    linkDuelFlow(creator, opponent, PACED_ANSWER_THINK);
     return;
   }
 
   if (bucket <= 7) {
-    const practiceIndex = (groupIndex * 6 + (bucket - 2)) % PRACTICE_VUS;
-    const session = data.standardSessions[DUEL_USERS + practiceIndex];
+    const practiceSlot = groupIndex * 6 + (bucket - 2);
+    const practiceIndex = (practiceSlot + __ITER * PRACTICE_VUS) % PRACTICE_POOL_SIZE;
+    const session = data.standardSessions[DUEL_POOL_USERS + practiceIndex];
     playPracticeFlow(session);
     return;
   }
