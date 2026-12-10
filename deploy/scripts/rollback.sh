@@ -17,8 +17,10 @@ if [ -z "$target" ]; then
       | grep -vx "${live:-none}" | head -n 1 || true
   )"
 fi
-[[ "$target" =~ ^[0-9a-f]{40}$ ]] && [ -d "$RELEASES/$target" ] \
-  || { log "no release to roll back to"; exit 2; }
+if [[ ! "$target" =~ ^[0-9a-f]{40}$ ]] || [ ! -d "$RELEASES/$target" ]; then
+  log "no release to roll back to"
+  exit 2
+fi
 
 switch_to "$target"
 restart_units

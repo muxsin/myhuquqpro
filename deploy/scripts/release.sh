@@ -25,8 +25,11 @@ staging="$RELEASES/.staging-$sha"
 rm -rf "$staging" "$release"
 mkdir -p "$staging"
 tar --zstd -xf "$tarball" -C "$staging" --no-same-owner
-[ -f "$staging/backend/dist/server.js" ] && [ -f "$staging/front/server.js" ] \
-  || { log "release is missing backend/dist/server.js or front/server.js"; rm -rf "$staging"; exit 5; }
+if [ ! -f "$staging/backend/dist/server.js" ] || [ ! -f "$staging/front/server.js" ]; then
+  log "release is missing backend/dist/server.js or front/server.js"
+  rm -rf "$staging"
+  exit 5
+fi
 
 ln -sfn "$ROOT/shared/uploads" "$staging/uploads"
 mkdir -p "$ROOT/shared/next-cache/$sha"
