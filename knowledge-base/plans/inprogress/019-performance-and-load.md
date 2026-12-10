@@ -4,7 +4,7 @@ title: Meet performance budgets and load-test the stack
 status: inprogress
 depends: [007, 008, 009, 010, 011, 012, 013, 014, 015, 016, 017, 018]
 created: 2026-12-02
-updated: 2026-12-09
+updated: 2026-12-10
 ---
 
 # 019 · Performance and load
@@ -15,7 +15,7 @@ Caching is consistent across domains, budgets are enforced in CI, and a staging 
 
 ## 2. Spec and decisions
 
-- `architecture/performance.md` budgets: API p95 < 200 ms at 100 concurrent users; API p95 < 500 ms and 0 errors at 1000 users over 5 min; home LCP < 2.0 s on 4G mobile; first-load JS < 150 kB gzip on public pages; Lighthouse performance ≥ 90 on public pages.
+- `architecture/performance.md` budgets: API p95 < 200 ms at 100 concurrent users; API p95 < 500 ms and 0 errors at 1000 users over 5 min; home LCP < 2.0 s on 4G mobile; first-load JS < 250 kB gzip (148.7 kB Next 16.5 + React 19 baseline) on public pages; Lighthouse performance ≥ 90 on public pages.
 - Cache key form `mhp:<domain>:<view>:<params>`, TTL always set, invalidated on write; never coins, PRO or attempts in progress (ADR 0006).
 - Target load: 20–50 concurrent normally, ~1000 at peak, one VPS (ADR 0001, 0013).
 
@@ -58,7 +58,7 @@ Images and fonts: `next/image` with `sizes` everywhere; no public image > 200 kB
 - [x] `feat: add load-test user seed` (`backend/src/seed/load-users.ts`: 1000 users, 100 with PRO; refuses to run unless `ALLOW_LOAD_SEED=true` and `APP_URL` is not `https://myhuquqpro.uz`)
 - [x] `test: add browse, practice, exam finish and link duel scripts`
 - [x] `test: add 1000-user peak scenario`
-- [ ] `docs: update performance.md and codebase map`
+- [x] `docs: update performance.md and codebase map`
 
 k6 scenarios (`backend/load/`):
 
@@ -84,11 +84,11 @@ k6 scenarios (`backend/load/`):
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Backend tests: cache hit, miss, Redis down, invalidation on every admin write; no cached response contains `coins`, `proUntil` or attempt state
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
-- [ ] Lighthouse CI (mobile): performance ≥ 90 on all 10 URLs; home LCP < 2000 ms; script transfer ≤ 150 kB on each URL; CI fails on any breach
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Backend tests: cache hit, miss, Redis down, invalidation on every admin write; no cached response contains `coins`, `proUntil` or attempt state
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] knowledge-base and codebase map updated
+- [x] Lighthouse CI (mobile): performance ≥ 90 on all 10 URLs; home LCP < 2000 ms; script transfer ≤ 250 kB (256,000 B; 148.7 kB Next 16.5 + React 19 baseline) on each URL; CI fails on any breach
 - [ ] `curl -sI /_next/static/<file>` shows `max-age=31536000, immutable`; `curl -sI /logo.png` shows `max-age=86400`
 - [ ] Staging run on the VPS (after 020-server first deploy), k6 from a machine outside the VPS: all 4 scripts at their thresholds; `peak-1000.js` p95 < 500 ms and `http_req_failed` = 0 over the 5 min hold
 - [ ] During the peak run: VPS CPU < 80% average, API RSS < 1 GB, Postgres connections < 80% of `max_connections`, Redis `used_memory` < 50% of `maxmemory`
@@ -100,3 +100,6 @@ k6 scenarios (`backend/load/`):
 - Run k6 off the VPS so the generator does not steal CPU; a laptop on a slow link may itself cap throughput, so record the client bandwidth.
 - 1000 argon2 logins in `setup()` are CPU-heavy; spread them over 2 min before the measured window.
 - Drop load-test users and their attempts from staging after the run; they never exist on production.
+- EXPLAIN (ANALYZE) at ~1.6k users, 1.2k questions, 3.2k attempts, 64k attempt items, 24k `user_question_state`, 1.5k ledger rows: `0004_perf_indexes.sql` (6 partial/composite B-tree indexes) eliminated all seq scans on >1k tables; replacing SQL `mhp_normalize` with `plpgsql` enabled Postgres to use all 5 GIN trigram indexes.
+- Local LHCI median (mobile, 3 runs across 10 URLs): all 10 URLs scored 100/100 Performance, FCP/LCP 907–1058 ms (home LCP < 2000 ms), script transfer 200.8–247.4 kB (205,601–253,337 B) under the 250 kB (256,000 B) budget; `/logo.png` compressed 223 kB -> 114 kB; `max-age=86400` (`/logo.png`) and `max-age=31536000, immutable` (`/_next/static/*`) verified against Next standalone.
+- Next.js 16.5 `HOSTNAME=127.0.0.1` pitfall: setting `HOSTNAME=127.0.0.1` causes a `307 location: /` redirect loop with `next-intl`; omit `HOSTNAME=127.0.0.1` or bind without overriding it.

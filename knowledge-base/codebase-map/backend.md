@@ -6,7 +6,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 
 | Path | Purpose |
 | ---- | ------- |
-| `package.json` | Exact versions, Node >= 22.12; Express 5, Drizzle, ioredis, socket.io, Zod; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content`, `seed:owner`, `seed:dev`, `e2e:server` |
+| `package.json` | Exact versions, Node >= 22.12; Express 5, Drizzle, ioredis, socket.io, Zod; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:unit`, `test:db`, `test:watch`, `test:coverage`, `db:generate`, `db:migrate`, `db:studio`, `seed:content`, `seed:owner`, `seed:dev`, `seed:load-users`, `e2e:server` |
 | `drizzle.config.ts` | drizzle-kit config for `db:*` scripts |
 | `tsconfig.json` | Strict TS (`src`, `tests`, `scripts`, `seed`, `load`); `tsconfig.build.json` extends it for `build` to `dist/` (gitignored) |
 | `eslint.config.js` | Flat config: typed rules, import-x, module and test overrides |
@@ -45,12 +45,14 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/db/tx.ts` | `withTx()`, `Tx`, `Executor`, `RootDatabase` |
 | `src/core/db/errors.ts` | `PG_ERROR` codes, `isPgError()` |
 | `src/core/db/schema/` | `accounts.ts`, `content.ts`, `activity.ts`, `pro.ts`, `audit.ts`; see [database](../architecture/database.md) |
-| `src/core/db/migrations/` | `0000_init.sql`, `0001_audit_log_append_only.sql`, `0002_complete_thor_girl.sql`, `0003_search_trgm.sql` (`pg_trgm`, `mhp_normalize()`, 5 GIN trigram indexes), drizzle `meta/` |
+| `src/core/db/migrations/` | `0000_init.sql`, `0001_audit_log_append_only.sql`, `0002_complete_thor_girl.sql`, `0003_search_trgm.sql` (`pg_trgm`, 5 GIN trigram indexes), `0004_perf_indexes.sql` (6 partial/composite B-tree indexes + `plpgsql` `mhp_normalize()`), drizzle `meta/` |
 | `src/core/cache/redis.ts` | `createRedis()`: optional ioredis handle, background reconnect with backoff, `ping()` with timeout, `close()` |
-| `src/core/cache/json-cache.ts` | `readJsonCache()`, `writeJsonCache()`, `invalidateCache()`, `invalidateCacheByPrefix()` (SCAN + DEL) with Zod validation and timeout |
+| `src/core/cache/cache.ts` | `createCache()`: `getOrSet()`, `invalidateKey()`, `invalidate()` with protected `mhp:duel:` prefix guard; unit tests |
+| `src/core/cache/keys.ts` | `CACHE_KEYS`, `CACHE_PREFIXES`, `CACHE_TTL`, key builders (`questionIdsCacheKey`, `examPoolCacheKey`, `articleListCacheKey`, `articleSlugCacheKey`, `courseLecturesCacheKey`, `landingCacheKey`, `searchCacheKey`); unit tests |
+| `src/core/cache/json-cache.ts` | `readJsonCache()`, `writeJsonCache()`, `invalidateCache()`, `invalidateCacheByPrefix()` (SCAN + UNLINK) with Zod validation and timeout |
 | `src/core/cache/rate-limit-store.ts` | `FallbackRateLimitStore`: Redis Lua counter, memory fallback on missing, not ready or 300 ms timeout |
 | `src/core/cache/with-timeout.ts` | `withTimeout()`, `TimeoutError` |
-| `src/core/attempts/` | `policy.ts` (`AttemptPolicy`, `AttemptRewardsHook`, `computePercent()`, `computeGrade()`, `ATTEMPT_GRADES`), `shuffle.ts` (`shuffle()`, `shuffleOptionOrder()`), `select-questions.ts` (`selectUnseenFirst()`) |
+| `src/core/attempts/` | `policy.ts` (`AttemptPolicy`, `AttemptRewardsHook`, `computePercent()`, `computeGrade()`, `ATTEMPT_GRADES`), `shuffle.ts` (`shuffle()`, `shuffleOptionOrder()`), `select-questions.ts` (`selectUnseenFirst()`), `question-pool.ts` (`loadCachedQuestionPool`) |
 | `src/core/pro/is-pro-active.ts` | `isProActive(user, now)`: active PRO check (`role === 'admin'` or `proUntil > now`) |
 | `src/core/auth/` | `password.ts` (argon2id), `tokens.ts` (HS256 JWT + SHA-256 opaque hash), `cookies.ts` (`mhp_access`/`mhp_refresh`), `refresh.ts` (rotation + reuse revoke), `google.ts`, `active-user.ts`, `session-user.ts` (`sessionUserSchema`, `toSessionUser`), `guards.ts` (`requireAuth`, `requireAdmin`, `optionalAuth`) |
 | `src/core/admin/` | Shared admin content kit: `content-schema.ts` (reorder body, uuid params, bounded i18n), `ordered-content.ts` (`OrderedService`: list, create, patch, remove, reorder in one transaction with audit, revalidate, advisory lock), `ordered-router.ts` (`createOrderedRouter`); used by cheatsheet, laws, legal terms, collocations, consulting cases, videos, shop |
@@ -80,10 +82,10 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/modules/cheatsheets/` | `GET /api/cheatsheet?size` (Redis `mhp:cheatsheet:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/consulting/` | `GET /api/consulting?size` and `GET /api/laws?size` (Redis `mhp:{consulting,laws}:all` 600 s); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/legal-english/` | `GET /api/legal-english?size` (terms + collocations, Redis `mhp:legal-english:all` 600 s), `legal-english.questions.ts` (`syncLegalEnglishQuestions()`, 50 `le_<id>` MCQs), `legal-english.kind-policy.ts` (`legal_en`: 15 items, guest-open, no best score update); routes, controller, service, repository, schema, unit + DB tests |
-| `src/modules/admin/` | `admin.router.ts` (`createAdminRouter`: `no-store`, `requireAuth`, `requireAdmin`, `Origin` check on writes, 300/min per admin, mounts domains + audit log), `audit-log.{routes,service,repository,schema}.ts` (keyset); DB tests |
+| `src/modules/admin/` | `admin.router.ts` (`createAdminRouter`: `no-store`, `requireAuth`, `requireAdmin`, `Origin` check on writes, 300/min per admin, mounts domains + audit log), `audit-log.{routes,service,repository,schema}.ts` (keyset), `cache-invalidation.db.test.ts`; DB tests |
 | `src/modules/questions/` | Admin only: CRUD (soft delete), `questions.import.ts` (dry run + all-or-nothing upsert), export, mapper; routes, controller, service, repository, schema, DB tests |
 | `src/modules/lectures/` | Admin only: lecture CRUD + reorder per topic (public `GET /api/lectures` stays in `media`); routes, service, repository, schema, DB tests |
-| `src/modules/site/` | Public `GET /api/landing{,/:slug}` (`landing.{routes,service,schema}.ts`, Redis `mhp:site:landing:*` 1 h, `invalidateLandingCache`) and `GET /api/ticker` (`ticker.{routes,service,schema,lib}.ts`, Redis `mhp:site:ticker` 300 s, `parseTickerLine()`/`sanitizeTickerUrl()`) + admin landing pages (PATCH, invalidates cache) and ticker (PUT, reset) over `site_settings`; unit + DB tests |
+| `src/modules/site/` | Public `GET /api/landing{,/:slug}` (`landing.{routes,service,schema}.ts`, Redis `mhp:landing:{list,<slug>}` 1 h, `invalidateLandingCache`) and `GET /api/ticker` (`ticker.{routes,service,schema,lib}.ts`, Redis `mhp:site:ticker` 300 s, `parseTickerLine()`/`sanitizeTickerUrl()`) + admin landing pages (PATCH, invalidates cache) and ticker (PUT, reset) over `site_settings`; unit + DB tests |
 | `src/modules/search/` | `GET /api/search?q&locale` (30/min per IP, Redis `mhp:search:*` 60 s, `pg_trgm` over `questions`/`cheatsheet_items`/`laws`/`articles`/`legal_terms`, IDs/titles/links only); routes, controller, service, repository, schema, unit + DB tests |
 | `src/modules/duels/` | `POST /api/duels`, `GET /api/duels/:slug`, `POST /api/duels/:slug/join`, `GET /api/me/duels` (link + live; 503 `LIVE_UNAVAILABLE`), `duels.kind-policy.ts`, `duels.picker.ts`, `duels.outcome.ts`, `live/` (`live.events.ts`, `live.engine.ts`, `live.state.ts` Redis/memory, `live.timers.ts`, `live.service.ts`, `live.gateway.ts`; `live.gateway.resilience.test.ts`); routes, controller, service, repository, schema, unit + DB + Socket.IO integration tests (gateway rig in `tests/helpers/live-gateway-rig.ts`) |
 
@@ -95,12 +97,14 @@ Admin files per module: `<domain>.admin.{routes,schema,repository,service,contro
 | ---- | ------- |
 | `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
 | `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, live Socket.IO gateway, `E2E_TRUST_PROXY` (0 or 1, local only), mocked Google verifier, memory mail transport, revalidator (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId,seed-video,videos,expire-duel/:slug}`) |
-| `load/link-duel.js` | k6 load test for 50 concurrent link-duel pairs (create, play, join, play, settle) |
+| `load/lib/{config,auth,flows}.js` | Shared k6 config, spread batch login helper, and browse/practice/exam/link-duel flow helpers |
+| `load/{browse,practice,exam-finish,link-duel,peak-1000}.js` | k6 load scenarios (100 VU browse/practice, 50 PRO exam, 50 link-duel pairs, 1000 VU mixed peak) |
 | `load/live-duel.ts` | Socket.IO load test for 50 concurrent live-duel pairs (create, join, ready, 25 rounds, settle) |
 | `seed/schemas.ts` | Zod schemas for all 13 seed files (rejects HTML tags and `<script`) |
 | `seed/seed-content.ts` | `npm run seed:content`: validates JSONs, idempotent per-entity transactional upserts (deterministic UUID v5 for UUID-PK tables) + `syncLegalEnglishQuestions()` |
 | `seed/seed-owner.ts` | `npm run seed:owner`: upserts `is_owner` admin from `OWNER_EMAIL`/`OWNER_PASSWORD` and promotes `jnbek93@gmail.com` when present |
 | `seed/seed-dev.ts` | `npm run seed:dev`: non-prod only; seeds `user@example.uz`, `pro@example.uz`, and owner if configured |
+| `seed/seed-load-users.ts` | `npm run seed:load-users` (`--clean`): seeds 1000 load users (100 PRO); requires `ALLOW_LOAD_SEED=true` and non-prod `APP_URL`; unit + DB tests |
 | `seed/content/*.json` | 13 extracted legacy content files (1101 extracted + 50 synced `legal_en` questions = 1151 seeded rows; denied to agent reads) |
 | `seed/seed-content.test.ts` | Unit tests for seed schemas, counts, question keys, no-HTML and legacy PRO code checks |
 | `seed/seed-content.db.test.ts` | DB tests verifying 1151 seeded rows and 0 changes on second run |

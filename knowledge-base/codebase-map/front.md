@@ -6,12 +6,12 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `package.json` | Next 16.5, React 19, next-intl, TanStack Query, Zod, socket.io-client, Tailwind v4, shadcn/Radix, jspdf, @fontsource/geologica; scripts `dev`, `build`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:watch`, `test:coverage`, `test:e2e` |
-| `next.config.ts` | `output: 'standalone'`, `poweredByHeader: false`, `images.remotePatterns` (`i.ytimg.com`), security headers, `beforeFiles` `/api/:path*` rewrite -> `API_INTERNAL_URL`, `afterFiles` `/:slug.html` -> `/uz/landing/:slug`, `redirects()` (`LEGACY_MAQOLA_REDIRECTS`), `next-intl` plugin |
+| `package.json` | Next 16.5, React 19, next-intl, TanStack Query, Zod, socket.io-client, Tailwind v4, shadcn/Radix, jspdf, @fontsource/geologica; scripts `dev`, `build`, `analyze`, `start`, `typecheck`, `lint`, `lint:files`, `test`, `test:watch`, `test:coverage`, `test:e2e`, `lhci` |
+| `next.config.ts` | `output: 'standalone'`, `poweredByHeader: false`, `optimizePackageImports`, `@next/bundle-analyzer`, `images.remotePatterns` (`i.ytimg.com`), security headers + `max-age=86400` on static public assets, `beforeFiles` `/api/:path*` rewrite -> `API_INTERNAL_URL`, `afterFiles` `/:slug.html` -> `/uz/landing/:slug`, `redirects()`, `next-intl` plugin |
 | `proxy.ts` | Next 16 proxy (`proxy.test.ts`): `next-intl` routing (skipped for `*.html`, matcher skips static/metadata files) and per-request nonce + `Content-Security-Policy` |
-| `tsconfig.json` | Strict TS (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), `@/*` -> `./src/*` |
+| `tsconfig.json` / `postcss.config.mjs` | Strict TS (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `@/*` -> `./src/*`); `@tailwindcss/postcss` |
 | `eslint.config.js` | Next core-web-vitals + TS, `boundaries` FSD layer/index rules, raw-hex ban outside `globals.css`/`app/manifest.ts`, `dangerouslySetInnerHTML` ban outside `widgets/article-body/ui/article-body.tsx` |
-| `postcss.config.mjs` | `@tailwindcss/postcss` |
+| `lighthouserc.json` | LHCI mobile config: 3 runs median across 10 URLs, Perf >= 0.9, script <= 256,000 B, home LCP <= 2000 ms |
 | `vitest.config.ts` | jsdom, `test-setup.ts`, coverage 80% lines / 75% branches (`src/`, `app/`, `proxy.ts`) |
 | `playwright.config.ts` | E2E in `e2e/` on `localhost:3000` (`desktop` 1440, `tablet` 768, `mobile` 390); runs `front` production start + `backend` `e2e:server` |
 | `.env.example` | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `API_INTERNAL_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `REVALIDATE_SECRET` |
@@ -48,8 +48,8 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/app/styles/globals.css` | Tokens (`:root` + `@theme inline`), type scale (`text-h1`..`text-reading`), container widths, `.article-prose` |
-| `src/app/fonts/geologica.ts` | `Geologica` via `next/font/google` (`latin`, `latin-ext`, `cyrillic`, 400/500/600, `swap`) |
-| `src/app/providers/` | `QueryProvider` (`QueryClient` defaults + `Toaster`), `LocaleShell` (`locale-shell.tsx`: omits shell on `/dev`, hides chrome on `/admin/*`) |
+| `src/app/fonts/geologica.ts` | `Geologica` via `next/font/google` (`latin`, `cyrillic`, 400/500/600, `swap`) |
+| `src/app/providers/` | `QueryProvider` (`QueryClient`, `AuthCookieHintProvider`, deferred `MountedToaster` via `mounted-toaster.tsx`), `LocaleShell` (`locale-shell.tsx`: omits shell on `/dev`, hides chrome on `/admin/*`) |
 | `src/app/analytics/` | `Ga4Analytics` (`NEXT_PUBLIC_GA_ID`, nonce-aware script, route-change page views) |
 
 ## Views (`src/views/`)
@@ -80,7 +80,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `src/widgets/{site-header,site-footer,mobile-tab-bar}/` | `SiteHeader` (`Logo`, nav + Media/More dropdowns, `LanguageSwitch`, `ProBadge`, `CoinBalance`, `RankBadge`, auth/Sheet), `SiteFooter` (`OFFICIAL_SOURCES` strip, `CONTACTS`, `CopyCardButton`, `/dev`), `MobileTabBar` (4 bottom tabs `< md`) |
+| `src/widgets/{site-header,site-footer,mobile-tab-bar}/` | `SiteHeader` (`Logo`, `nav-items.ts`, `HeaderNavMenu`, lazy `HeaderUserMenu` & `MobileNavSheet`, `LanguageSwitch`), `SiteFooter` (`OFFICIAL_SOURCES`, `CONTACTS`, `CopyCardButton`, `/dev`), `MobileTabBar` (4 bottom tabs `< md`) |
 | `src/widgets/{news-ticker,help-button}/` | `NewsTicker` (40 px/s CSS marquee, pause, reduced-motion, safe `http(s)://` links) and `HelpButton` (floating Telegram bottom-left, hidden on `/admin`/`/dev`) |
 | `src/widgets/{home-test-entry,quick-stats,topic-grid,home-faq,sections-hub}/` | `HomeTestEntry` (0/15/30/45/90 min timer, demo, lazy `HomeExamProLock`), `QuickStats`, `TopicGrid` (`TopicCard` + `TopicPracticeButton`), `HomeFaq` (4 items + `FAQPage` JSON-LD via `buildFaqJsonLd`), `SectionsHub` (10 cards) |
 | `src/widgets/{question-card,exam-bar}/` | `QuestionCard` (scenario, MCQ/open, explanation, flag/save), `ExamBar`, `ExamTimer` (server-synced, warning < 5 min), `QuestionMap` (28px squares) |
@@ -116,9 +116,9 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 
 | Path | Purpose |
 | --- | --- |
-| `src/entities/session/` | `session-api.ts`, `schemas.ts` (`SessionUserSchema`), `use-session.ts`, `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
-| `src/entities/attempt/` | `attempt-api.ts` (incl. `getLeaderboardServer`), `schemas.ts` (`AttemptView` incl. `duel`, `ResultItem`, `NotebookItem`), `query-keys.ts`, `clock.ts`, `exam-section.ts`, `use-attempt-position-store.ts` (Zustand `sessionStorage`) |
-| `src/entities/site/` | `get-ticker.ts` (`getTicker`, `getTickerServer` with `ticker` tag), `get-landing.ts` (`getLandingPage`, `getLandingPageServer` `landing:<slug>` tag, `getLandingPagesServer` `sitemap` tag), `use-landing.ts`, `query-keys.ts`, `schemas.ts` (`getSafeHttpUrl`, `Ticker*`, `Landing*`) |
+| `src/entities/session/` | `session-api.ts`, `schemas.ts` (`SessionUserSchema`), `use-session.ts`, `auth-cookie-hint.tsx`, `logout-state.ts`, `auth-errors.ts`, `guards.tsx` (`RequireAuth`, `RequireAdmin`, `GuestOnly`, `AuthGuardSkeleton`) |
+| `src/entities/attempt/` | `attempt-api.ts` (incl. `getLeaderboardServer`), `schemas.ts`, `constants.ts`, `query-keys.ts`, `clock.ts`, `exam-section.ts`, `use-attempt-position-store.ts` (Zustand `sessionStorage`) |
+| `src/entities/site/` | `get-ticker.ts` (`getTickerServer` `ticker` tag), `get-landing.ts` (`landing:<slug>`/`sitemap` tags), `safe-url.ts` (`getSafeHttpUrl`), `use-landing.ts`, `query-keys.ts`, `schemas.ts` |
 | `src/entities/duel/` | `duel-api.ts`, `schemas.ts`, `live-events.ts` (Zod live Socket.IO event schemas), `query-keys.ts`, `use-duel.ts`, `use-my-duels.ts`, `format-duration.ts`, `DuelStatusBadge` |
 | `src/entities/question/` | `AnswerOption` (idle, selected, correct, wrong, disabled) |
 | `src/entities/topic/` | `topic-api.ts`, `schemas.ts`, `use-topics.ts`, `topic-icons.ts`, `TopicCard` |
@@ -137,10 +137,10 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/shared/api/` | `http-client.ts` (`apiFetch`, `ApiError`, `api-error-kind.ts`, `is-forbidden-error.ts`, credentials include, `Accept-Language`, single refresh on 401, Zod); `server-fetch.ts` (`serverFetch` with `API_INTERNAL_URL`, `revalidate`/`tags`, Zod); `socket-client.ts` (`createLiveSocket`, lazy `socket.io-client` import, cookie auth + 401 refresh retry) |
-| `src/shared/config/` | `constants.ts` (`SOCKET_URL`, `SEARCH_DEBOUNCE_MS`, cache tags, speech/duel constants), `contacts.ts`, `routes.ts`, `ranks.ts`, `article-categories.ts`, `csp.ts`, `site.ts` (`OWNER_NAME`, `OWNER_SITE_URL`, `DEV_FRAME_URL`, `DEV_FRAME_TIMEOUT_MS`, `LANDING_SLUGS`, `VERIFICATION_FILE`, `SITEMAP_CACHE_TAG`), `legacy.ts` (`LEGACY_ARTICLE_SLUGS`, `resolveLegacyHashTarget`), `legacy-redirects.ts` (`LEGACY_MAQOLA_REDIRECTS`, `buildLegacyRedirects`), `test-setup.ts` |
+| `src/shared/config/` | `constants.ts`, `contacts.ts`, `routes.ts`, `ranks.ts`, `rank-schema.ts`, `article-categories.ts`, `csp.ts`, `site.ts` (`OWNER_NAME`, `OWNER_SITE_URL`, `DEV_FRAME_URL`, `LANDING_SLUGS`, `VERIFICATION_FILE`, `SITEMAP_CACHE_TAG`), `legacy.ts`, `legacy-redirects.ts`, `test-setup.ts` |
 | `src/shared/i18n/` | `routing.ts` (`uz` `as-needed`, `ru`, `en`, `localeDetection: false`), `navigation.ts`, `request.ts`, `messages.ts` (key parity + legacy PRO code check in `messages.test.ts`), `messages/{uz,ru,en}.json` |
-| `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `return-url.ts` (`resolveSafeNextPath`), `route-segment.ts`, `seo/` (`build-metadata.ts`: `buildMetadata`, `buildLocalePath`; `metadata.ts`; `json-ld-builders.ts`; `json-ld.tsx`: `JsonLd`, `serializeJsonLd`), `i18n-draft.ts`, `use-debounced-value.ts`, `speech.ts` |
-| `src/shared/ui/` | Actions (`button`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`, `locale-tabs`, `move-buttons`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
+| `src/shared/lib/` | `cn.ts`, `date.ts`, `i18n-text.ts`, `i18n-text-schema.ts`, `toast.ts` (`toastSuccess`/`toastError` lazy `sonner`), `return-url.ts`, `route-segment.ts`, `seo/` (`build-metadata.ts`, `metadata.ts`, `json-ld-builders.ts`, `json-ld.tsx`), `i18n-draft.ts`, `use-debounced-value.ts`, `speech.ts` |
+| `src/shared/ui/` | Actions (`button`, `button-disabled-tooltip`), Fields (`input`, `text-field`, `password-field`, `text-area-field`, `select`, `select-field`, `checkbox`, `search-input`), Switching (`tabs`, `segmented-control`, `dropdown-menu`, `popover`, `tooltip`, `sheet`, `locale-tabs`, `move-buttons`), Data (`card`, `badge`, `progress`, `data-table`, `data-table-pagination`, `truncated-text`, `detail-list`, `avatar`, `separator`), Feedback (`toaster`, `dialog`, `alert-dialog`, `confirm-dialog`, `form-error`, `empty-state`, `error-state`, `skeleton`), Brand (`logo`) |
 
 ## Public and E2E
 
