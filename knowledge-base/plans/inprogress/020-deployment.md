@@ -95,4 +95,4 @@ One-time move of a database created by the old server step 10 (as `postgres`; th
 - ISR cache moved to `shared/next-cache/<sha>` (linked into each release), so it is removed with the release, not shipped in it.
 - Scripts live in root-owned `/usr/local/lib/myhuquqpro`, not under `/srv`, so a deploy-key holder cannot swap the script `postgres` runs nightly (security review).
 - Resolved by ADR 0018: migrations run as `myhuquqpro_owner` over peer auth; the app role owns nothing and cannot disable the `audit_log` trigger.
-- Tests and dev compose run Postgres 18, the VPS runs 16. Role and default-privilege rules are the same in both; open owner question whether to pin tests to 16.
+- Tests, dev compose and the VPS all run Postgres 18 (PGDG on the VPS; the schema needs `uuidv7()`).

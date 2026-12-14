@@ -3,7 +3,7 @@
 Paste the block below into an AI agent running on the VPS as the admin user `mxsn` (sudo).
 
 ```text
-You are setting up a fresh Ubuntu 24.04 VPS for MyHuquqPro (Next.js + Express + Postgres 16 + Redis + nginx, systemd, no Docker). You run on the server as mxsn with sudo. Do not log in as root over SSH.
+You are setting up a fresh Ubuntu 24.04 VPS for MyHuquqPro (Next.js + Express + Postgres 18 + Redis + nginx, systemd, no Docker). You run on the server as mxsn with sudo. Do not log in as root over SSH.
 
 Source of truth (read these first, follow them exactly, do not improvise):
 1. git clone https://github.com/muxsin/myhuquqpro.git ~/myhuquqpro-src (public, no credentials)

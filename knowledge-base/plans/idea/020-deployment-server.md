@@ -22,7 +22,7 @@ The Contabo VPS is hardened, runs Postgres, Redis, Node and nginx, holds the sec
 
 ## 3. Approach
 
-Ubuntu 24.04 LTS, packages from Ubuntu except Node (NodeSource, current LTS major) and nothing else from third parties. Users: `mxsn` (admin, sudo, SSH), `deploy` (forced-command key, no shell use), `myhuquqpro` (system, no login, runs services). Secrets live in `/etc/myhuquqpro/*.env`, `root:myhuquqpro`, mode 640.
+Ubuntu 24.04 LTS, packages from Ubuntu except Node (NodeSource, current LTS major) and Postgres 18 (PGDG) and nothing else from third parties. Users: `mxsn` (admin, sudo, SSH), `deploy` (forced-command key, no shell use), `myhuquqpro` (system, no login, runs services). Secrets live in `/etc/myhuquqpro/*.env`, `root:myhuquqpro`, mode 640.
 
 ## 4. Steps
 
@@ -36,7 +36,7 @@ Ordered checklist, run top to bottom. Tick each when done.
 - [ ] 6. fail2ban: `sshd` jail, `maxretry 5`, `findtime 10m`, `bantime 1h`.
 - [ ] 7. unattended-upgrades: security origin only; `Automatic-Reboot "true"`, time `04:30`.
 - [ ] 8. Swap file 2 GB if RAM ≤ 8 GB; `vm.swappiness=10`.
-- [ ] 9. PostgreSQL 16 from Ubuntu: `listen_addresses = 'localhost'`; `pg_hba.conf` local and `127.0.0.1/32`, `::1/128` with `scram-sha-256` only; `shared_buffers` 25% of RAM; `max_connections 100`; `shared_preload_libraries = 'pg_stat_statements'`.
+- [ ] 9. PostgreSQL 18 from the PGDG apt repo (`/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y`; the schema uses `uuidv7()`, PG 18+, same as CI): `listen_addresses = 'localhost'`; `pg_hba.conf` local and `127.0.0.1/32`, `::1/128` with `scram-sha-256` only; `shared_buffers` 25% of RAM; `max_connections 100`; `shared_preload_libraries = 'pg_stat_statements'`.
 - [ ] 10. Roles per ADR 0018, as `postgres`:
   - `CREATE ROLE myhuquqpro_owner LOGIN;` (no password); `CREATE ROLE myhuquqpro LOGIN;` then `\password myhuquqpro` (random 32+ chars, never on the command line).
   - `CREATE DATABASE myhuquqpro OWNER myhuquqpro_owner;` (never owned by the app role: the database owner owns schema `public`).
@@ -67,9 +67,9 @@ Ordered checklist, run top to bottom. Tick each when done.
 | File | Project / layer | Change |
 | ---- | --------------- | ------ |
 | `/etc/ssh/sshd_config.d/10-hardening.conf`, `/etc/fail2ban/jail.d/sshd.local` | server | new |
-| `/etc/postgresql/16/main/{postgresql.conf,pg_hba.conf}`, `/etc/redis/redis.conf` | server | edit |
+| `/etc/postgresql/18/main/{postgresql.conf,pg_hba.conf}`, `/etc/redis/redis.conf` | server | edit |
 | `/etc/myhuquqpro/{api,web,ops}.env` | server | new, secrets |
-| `/etc/myhuquqpro/migrate.env`, `/etc/postgresql/16/main/pg_ident.conf` | server | new, edit (ADR 0018) |
+| `/etc/myhuquqpro/migrate.env`, `/etc/postgresql/18/main/pg_ident.conf` | server | new, edit (ADR 0018) |
 | `/etc/nginx/sites-available/myhuquqpro.conf`, `/etc/systemd/system/myhuquqpro-*`, `/etc/sudoers.d/myhuquqpro-deploy`, `/etc/systemd/journald.conf.d/myhuquqpro.conf` | server | copied from `deploy/` |
 | `/srv/myhuquqpro/**`, `/home/deploy/.ssh/authorized_keys` | server | new |
 
