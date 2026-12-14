@@ -34,10 +34,10 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
    `command="/usr/local/lib/myhuquqpro/receive-release.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA...`
 4. GitHub, environment `production`:
    - secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (private key), `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`, checked against the server's own fingerprint);
-   - variables `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`;
+   - variables `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL` (all `https://staging.myhuquqpro.uz` until launch), `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`;
    - repository variable (not environment) `DEPLOY_ENABLED=true`: the job condition is read before the environment loads.
-5. Push to `main` (or re-run the Deploy workflow). After the first release: `systemctl enable myhuquqpro-api myhuquqpro-web myhuquqpro-backup.timer myhuquqpro-backup-weekly.timer`.
-6. Owner account: once, `cd /srv/myhuquqpro/current/backend` and run the owner seed with `OWNER_EMAIL`/`OWNER_PASSWORD` set, then clear them.
+5. Push to `main` (or re-run the Deploy workflow). After the first release: `systemctl enable --now myhuquqpro-api myhuquqpro-web`; the backup timers are enabled at install.
+6. Seeds: the release ships no seeds or `tsx`. From a source checkout at the released sha, `cd backend && npm ci --ignore-scripts`, then as `myhuquqpro`: `node --env-file=/etc/myhuquqpro/api.env node_modules/.bin/tsx seed/seed-content.ts`. Owner account: once, the same with `seed/seed-owner.ts` and `OWNER_EMAIL`/`OWNER_PASSWORD` in `api.env`; then remove both and restart the API.
 
 ## Routine release
 
