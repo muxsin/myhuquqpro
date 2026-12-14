@@ -19,7 +19,7 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
 | `/etc/myhuquqpro/migrate.env` | root:deploy, 640 | migrator socket URL as `myhuquqpro_owner`, no secret |
 | `/etc/myhuquqpro/rclone.conf` | postgres, 600 | rclone remote credentials |
 
-`deploy` and `www-data` are members of group `myhuquqpro`: deploy needs it for `shared/next-cache` and no longer uses `api.env` (migrations read `migrate.env`), nginx reads `/_next/static/` and `/uploads/` from disk. Node is at `/usr/bin/node`; `zstd`, `curl`, `age`, `rclone` installed.
+`deploy` and `www-data` are members of group `myhuquqpro`: deploy needs it for `shared/next-cache` and no longer uses `api.env` (migrations read `migrate.env`), nginx reads `/_next/static/` and `/uploads/` from disk. The web unit binds `0.0.0.0:3000` (on `127.0.0.1` Next 16 turns the default-locale rewrite into an absolute `localhost` URL and loops) and only takes localhost traffic (`IPAddressAllow=localhost`, ufw). Node is at `/usr/bin/node`; `zstd`, `curl`, `age`, `rclone` installed.
 
 ## First deploy
 

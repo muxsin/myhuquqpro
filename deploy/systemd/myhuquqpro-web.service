@@ -9,7 +9,9 @@ User=myhuquqpro
 Group=myhuquqpro
 WorkingDirectory=/srv/myhuquqpro/current/front
 EnvironmentFile=/etc/myhuquqpro/web.env
-Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3000
+Environment=NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
+IPAddressDeny=any
+IPAddressAllow=localhost
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=2
