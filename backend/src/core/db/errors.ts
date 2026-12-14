@@ -8,6 +8,7 @@ export const PG_ERROR = {
   serializationFailure: '40001',
   deadlockDetected: '40P01',
   objectInUse: '55006',
+  insufficientPrivilege: '42501',
   raiseException: 'P0001',
 } as const;
 
