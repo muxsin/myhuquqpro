@@ -32,7 +32,7 @@ if [ ! -f "$staging/backend/dist/server.js" ] || [ ! -f "$staging/front/server.j
 fi
 
 ln -sfn "$ROOT/shared/uploads" "$staging/uploads"
-mkdir -p "$ROOT/shared/next-cache/$sha"
+mkdir -p -m 2770 "$ROOT/shared/next-cache/$sha"
 rm -rf "$staging/front/.next/cache"
 ln -sfn "$ROOT/shared/next-cache/$sha" "$staging/front/.next/cache"
 mv -T "$staging" "$release"
