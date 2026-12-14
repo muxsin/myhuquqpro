@@ -54,7 +54,7 @@ Ordered checklist, run top to bottom. Tick each when done.
 - [ ] 18. DNS: `staging.myhuquqpro.uz` A (and AAAA if IPv6) → VPS at eskiz.uz, TTL 300.
 - [ ] 19. nginx: install `deploy/nginx/myhuquqpro.conf` with `server_name staging.myhuquqpro.uz` for now; `nginx -t`; `certbot --nginx -d staging.myhuquqpro.uz`; `certbot renew --dry-run`.
 - [ ] 20. GitHub: secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (new ed25519 key, used nowhere else), `DEPLOY_KNOWN_HOSTS` (from `ssh-keyscan`, checked against step 1 fingerprints); variables `NEXT_PUBLIC_SITE_URL=https://myhuquqpro.uz`, `NEXT_PUBLIC_GA_ID` empty until launch.
-- [ ] 21. First deploy: run the workflow; check `systemctl status` for both units and `curl -s https://staging.myhuquqpro.uz/api/health/ready`. Then rerun `roles.sql` as `postgres` (adds the `audit_log` revoke now that the table exists) and check `\dp audit_log` shows `myhuquqpro=ar`.
+- [ ] 21. First deploy: run the workflow; check `systemctl status` for both units and `curl -s https://staging.myhuquqpro.uz/api/health/ready`. Then, before any traffic, rerun `roles.sql` as `postgres` (adds the `audit_log` revoke now that the table exists; until then the app role can `TRUNCATE audit_log`) and check `\dp audit_log` shows `myhuquqpro=ar`. Hard gate: do not go on until it does.
 - [ ] 22. Seed: `npm run seed:content` equivalent from the release with `api.env`; owner account from `OWNER_EMAIL`/`OWNER_PASSWORD`, then remove `OWNER_PASSWORD` from `api.env` and restart the API.
 - [ ] 23. Telegram bot for ops alerts: create with BotFather, put token and chat id in `ops.env`; `notify-telegram.sh "test"` arrives.
 - [ ] 24. rclone remote and `age` public key for the weekly copy in `ops.env`; run both backup services once by hand.

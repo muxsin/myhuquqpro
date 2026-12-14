@@ -33,7 +33,7 @@ One table per area. One row per file or folder, one short line of purpose. Group
 | `scripts/lib/verify-common.sh` | Lock, tree hash, stamps, changed files since the last pass |
 | `.github/workflows/ci.yml` | `workflow_call` (called by `deploy.yml`) and PRs: commitlint on the pushed range; typecheck, lint, build, audit per existing project; `deploy-configs` job (`nginx -t`, `systemd-analyze verify`, shellcheck, `deploy/tests`); `lighthouse` job (Postgres 18 + Redis 8, seeded, LHCI mobile budgets) |
 | `.github/workflows/deploy.yml` | On push to `main`: runs `ci.yml`, then, if production variable `DEPLOY_ENABLED` is `true`, builds the release on `ubuntu-24.04` and streams it over SSH. See [deployment](../architecture/deployment.md) |
-| `deploy/` | VPS configs and runbook: `README.md`, `restore-drill.md`, `nginx/` (site + `snippets/proxy.conf`), `systemd/` (api, web, backup and weekly units and timers, `notify@`), `env/{api,web,ops}.env.example`, `scripts/` (`receive-release`, `release`, `rollback`, `backup`, `backup-weekly`, `notify-telegram`, `lib`), `sudoers/`, `journald/`, `tests/receive-release.test.sh` |
+| `deploy/` | VPS configs and runbook: `README.md`, `restore-drill.md`, `nginx/` (site + `snippets/proxy.conf`), `systemd/` (api, web, backup and weekly units and timers, `notify@`), `env/{api,web,ops,migrate}.env.example`, `postgres/roles.sql` (role grants, ADR 0018), `scripts/` (`receive-release`, `release`, `rollback`, `backup`, `backup-weekly`, `notify-telegram`, `lib`), `sudoers/`, `journald/`, `tests/receive-release.test.sh` |
 | `legacy/` | Old static site, frozen; denied to agents |
 
 Each project provides the npm scripts `typecheck`, `lint`, `lint:files`, `test:coverage`, `build`.

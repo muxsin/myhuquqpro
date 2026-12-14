@@ -28,6 +28,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | Path | Purpose |
 | ---- | ------- |
 | `src/core/config/env.ts` | Zod env schema, `parseEnv()`, `EnvError` lists variable names only |
+| `src/core/config/migrate-env.ts` | Migrator-only env: `parseMigrateEnv()`, `MIGRATION_DATABASE_URL` (required in production) else `DATABASE_URL` (ADR 0018) |
 | `src/core/config/constants.ts` | API prefix, body limit, rate limit, Redis, health, shutdown, quiz/reward/guest/course/certificate/PRO/shop/content-cache/`legal_en`/YouTube/search/ticker/landing constants, log redact paths (incl. `code`) |
 | `src/core/config/ranks.ts` | `RANKS`, `RANK_KEYS`, `getRankForXp()` (12 Uzbek ranks from 0 to 8000 XP) |
 | `src/core/config/articles.ts` | `ARTICLE_CATEGORY_KEYS` (11), `ARTICLE_CATEGORIES` (default topic + uz/ru/en labels), `ARTICLE_LEGACY_CATEGORY_MAP`, reading speed (120 wpm), field limits, cache/rate/body constants |
@@ -41,7 +42,8 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/http/require-same-origin.ts` | `createRequireSameOrigin(appUrl)`: enforces `Origin` matching `APP_URL` (403 `FORBIDDEN`) |
 | `src/core/http/graceful-shutdown.ts` | `createShutdown()`: close HTTP then closers (Redis), timeout, exit code |
 | `src/core/db/client.ts` | `createDatabase()`: pg pool with timeouts, Drizzle handle, `ping()`, `close()` |
-| `src/core/db/migrate.ts` | Compiled migrator run by `npm run db:migrate:prod` (`dist/core/db/migrate.js`) during release |
+| `src/core/db/migrate.ts` | Compiled migrator run by `npm run db:migrate:prod` (`dist/core/db/migrate.js`) during release, as `myhuquqpro_owner` via `migrate-env.ts` |
+| `src/core/db/roles.db.test.ts` | Runs `deploy/postgres/roles.sql` on a fresh db; app role gets 42501 on schema changes and `audit_log` tampering |
 | `src/core/db/types.ts` | Shared DB types (`I18nText` and column helpers) |
 | `src/core/db/tx.ts` | `withTx()`, `Tx`, `Executor`, `RootDatabase` |
 | `src/core/db/errors.ts` | `PG_ERROR` codes, `isPgError()` |

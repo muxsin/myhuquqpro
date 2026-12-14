@@ -35,5 +35,6 @@ Added 2026-12-09, plan 015 admin panel:
 Added 2026-12-10, plan 020 deployment (VPS):
 
 - Privilege boundary deploy -> postgres/root: anything run by a non-deploy unit (backup.sh as postgres, notify@) must live in a path deploy cannot write or rename. deploy needs write on /srv/myhuquqpro (release.lock, current.next), so /srv/myhuquqpro/bin is swappable unless moved out or the parent is sticky. Server plan 020-deployment-server step 15 contradicted README ownership; re-check whenever deploy/ or the server plan changes.
-- Migrations run with the app DATABASE_URL (role myhuquqpro owns the DB, not superuser): audit_log triggers still owner-bypassable; migrator/app role split remains an architect item.
+- Role split done (ADR 0018, reviewed 2026-12-14): myhuquqpro_owner migrates via peer map from OS user deploy; app role DML only, no TEMP. Re-check on every migration: no SECURITY DEFINER functions (PUBLIC keeps EXECUTE by default), new append-only tables need their REVOKE (roles.sql is a manual rerun), extensions created by postgres beforehand.
+- Single-DB pg_dump does not carry database ACL or DB owner: a real restore must createdb -O myhuquqpro_owner and rerun roles.sql, else PUBLIC regains CONNECT/TEMP.
 - Off-site rclone creds sit on the server (postgres-readable): prefer append-only/object-lock credentials so a server compromise cannot delete off-site backups.

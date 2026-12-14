@@ -16,9 +16,10 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
 | `/srv/myhuquqpro/backups/` | postgres, 700 | nightly dumps |
 | `/etc/myhuquqpro/{api,web}.env` | root:myhuquqpro, 640 | runtime secrets (`deploy/env/*.example`) |
 | `/etc/myhuquqpro/ops.env` | root:deploy, 640 | Telegram, age recipient, rclone remote |
+| `/etc/myhuquqpro/migrate.env` | root:deploy, 640 | migrator socket URL as `myhuquqpro_owner`, no secret |
 | `/etc/myhuquqpro/rclone.conf` | postgres, 600 | rclone remote credentials |
 
-`deploy` and `www-data` are members of group `myhuquqpro`: deploy reads `api.env` for migrations, nginx reads `/_next/static/` and `/uploads/` from disk. Node is at `/usr/bin/node`; `zstd`, `curl`, `age`, `rclone` installed.
+`deploy` and `www-data` are members of group `myhuquqpro`: deploy needs it for `shared/next-cache` and no longer uses `api.env` (migrations read `migrate.env`), nginx reads `/_next/static/` and `/uploads/` from disk. Node is at `/usr/bin/node`; `zstd`, `curl`, `age`, `rclone` installed.
 
 ## First deploy
 
@@ -28,7 +29,7 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
    - `cp deploy/nginx/myhuquqpro.conf /etc/nginx/sites-available/` and link it into `sites-enabled`; `cp deploy/nginx/snippets/proxy.conf /etc/nginx/snippets/myhuquqpro-proxy.conf`; `nginx -t && systemctl reload nginx`. For staging, replace `myhuquqpro.uz` with `staging.myhuquqpro.uz` and drop the `www` server.
    - `install -m 440 deploy/sudoers/myhuquqpro-deploy /etc/sudoers.d/ && visudo -c`.
    - `cp deploy/journald/myhuquqpro.conf /etc/systemd/journald.conf.d/ && systemctl restart systemd-journald`.
-2. Fill `/etc/myhuquqpro/*.env` from `deploy/env/*.example`.
+2. Fill `/etc/myhuquqpro/*.env` from `deploy/env/*.example`. Create the database roles first (section Database roles).
 3. Deploy key: `ssh-keygen -t ed25519 -N '' -f deploy_key`. Append to `~deploy/.ssh/authorized_keys`:
    `command="/usr/local/lib/myhuquqpro/receive-release.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA...`
 4. GitHub, environment `production`:
@@ -64,3 +65,17 @@ As deploy: `/usr/local/lib/myhuquqpro/rollback.sh` (newest release that is not l
 - rclone credentials: upload-only (no delete) or a bucket with object lock, so a compromised server cannot erase the off-site copies.
 - Run by hand: `systemctl start myhuquqpro-backup` (or `-backup-weekly`). Failures alert Telegram through `myhuquqpro-notify@`.
 - Restore drill: [restore-drill.md](restore-drill.md).
+
+## Database roles
+
+ADR 0018. `myhuquqpro_owner` owns the database, schema and every table and runs migrations over peer auth (`pg_ident` maps OS user `deploy` to it). `myhuquqpro` is the app role with DML only; it cannot alter tables, disable the `audit_log` trigger, or change `audit_log` rows.
+
+- `deploy/postgres/roles.sql` holds the grants. Run it as `postgres` in the database after creating the roles, and again after the first release (it adds the `audit_log` revoke once the table exists): `sudo -u postgres psql -v ON_ERROR_STOP=1 -d myhuquqpro -f roles.sql`.
+- Real restore: `createdb -O myhuquqpro_owner myhuquqpro`, extensions as `postgres`, `pg_restore` without `--no-owner`, then rerun `roles.sql` (a single-database dump does not carry the database ACL).
+
+One-time move of a database created with the app role as owner (as `postgres`; the API may keep running):
+
+1. `CREATE ROLE myhuquqpro_owner LOGIN;` (no password).
+2. `psql -1 -v ON_ERROR_STOP=1 -d myhuquqpro -c 'REASSIGN OWNED BY myhuquqpro TO myhuquqpro_owner' -f roles.sql`.
+3. Add the `pg_hba`/`pg_ident` lines from plan 020-server step 10, `systemctl reload postgresql`, create `migrate.env`.
+4. Check: `\dt` and `\dn` show `myhuquqpro_owner`; `\dp audit_log` shows `myhuquqpro=ar`; `/api/health/ready` is 200.
