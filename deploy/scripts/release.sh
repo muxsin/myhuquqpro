@@ -38,7 +38,13 @@ ln -sfn "$ROOT/shared/next-cache/$sha" "$staging/front/.next/cache"
 mv -T "$staging" "$release"
 log "unpacked $sha"
 
-if ! (cd "$release/backend" && node --env-file=/etc/myhuquqpro/api.env dist/core/db/migrate.js); then
+MIGRATE_ENV=/etc/myhuquqpro/migrate.env
+if [ ! -r "$MIGRATE_ENV" ]; then
+  log "missing or unreadable $MIGRATE_ENV, $previous keeps serving"
+  notify "Release ${sha:0:12} failed: $MIGRATE_ENV missing. ${previous:0:12} keeps serving."
+  exit 1
+fi
+if ! (cd "$release/backend" && node --env-file="$MIGRATE_ENV" dist/core/db/migrate.js); then
   log "migrations failed, $previous keeps serving"
   notify "Release ${sha:0:12} failed: migrations. ${previous:0:12} keeps serving."
   exit 1
