@@ -2,15 +2,16 @@ import path from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
-import { EnvError, parseEnv } from '../config/env.js';
-import type { Env } from '../config/env.js';
+import { EnvError } from '../config/env.js';
+import { parseMigrateEnv } from '../config/migrate-env.js';
+import type { MigrateEnv } from '../config/migrate-env.js';
 import { createLogger } from '../logger/logger.js';
 
 export const MIGRATIONS_FOLDER = path.join(import.meta.dirname, 'migrations');
 
-function loadEnv(): Env {
+function loadEnv(): MigrateEnv {
   try {
-    return parseEnv(process.env);
+    return parseMigrateEnv(process.env);
   } catch (error) {
     const message = error instanceof EnvError ? error.message : 'Invalid environment';
     process.stderr.write(`${message}\n`);
@@ -21,7 +22,7 @@ function loadEnv(): Env {
 async function main(): Promise<void> {
   const env = loadEnv();
   const logger = createLogger({ level: env.LOG_LEVEL, pretty: false });
-  const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 1 });
+  const pool = new pg.Pool({ connectionString: env.url, max: 1 });
   try {
     await migrate(drizzle(pool, { casing: 'snake_case' }), {
       migrationsFolder: MIGRATIONS_FOLDER,
