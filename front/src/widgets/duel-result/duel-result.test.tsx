@@ -52,6 +52,18 @@ describe('widgets/duel-result', () => {
     expect(screen.getByText('04:40')).toBeInTheDocument();
   });
 
+  it('uses the requested heading level for the outcome title', () => {
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <DuelResult duel={finishedDuel} titleAs="h1" />
+      </NextIntlClientProvider>,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.duel.outcomeWinTitle }),
+    ).toBeInTheDocument();
+  });
+
   it('renders XSS <script> names strictly as React text nodes', () => {
     const xssName = '<script>alert("xss")</script>';
     const { container } = render(

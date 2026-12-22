@@ -23,7 +23,7 @@ export function Countdown({ startsAt, clockOffsetMs, seats, mySeat, className }:
   return (
     <Card className={cn('w-full text-center', className)}>
       <CardHeader className="space-y-2 pb-2">
-        <CardTitle>{t('countdownTitle')}</CardTitle>
+        <CardTitle as="h1">{t('countdownTitle')}</CardTitle>
         <CardDescription>{t('countdownSubtitle')}</CardDescription>
       </CardHeader>
 

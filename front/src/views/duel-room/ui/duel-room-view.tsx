@@ -183,7 +183,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
     return (
       <section className="mx-auto w-full max-w-3xl space-y-6">
         {backLink}
-        <DuelResult duel={duel} />
+        <DuelResult duel={duel} titleAs="h1" />
         <div className="flex flex-col gap-2 sm:flex-row">
           {duel.me?.attemptId ? (
             <Button asChild variant="outline" className="w-full sm:w-auto">
@@ -233,7 +233,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
       return (
         <DuelLiveRoom
           duel={duel}
-          renderResult={(finishedDuel) => <DuelResult duel={finishedDuel} />}
+          renderResult={(finishedDuel) => <DuelResult duel={finishedDuel} titleAs="h1" />}
         />
       );
     }

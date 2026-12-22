@@ -207,7 +207,9 @@ describe('views/result', () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText(uzMessages.practice.examResultTitle)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.practice.examResultTitle }),
+    ).toBeInTheDocument();
     expect(screen.getByText(uzMessages.practice.examSections.y1)).toBeInTheDocument();
     expect(screen.getByText(uzMessages.practice.examSections.y2)).toBeInTheDocument();
 
@@ -428,7 +430,10 @@ describe('views/result', () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText(uzMessages.duel.outcomeWinTitle)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: uzMessages.duel.outcomeWinTitle }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByText('Vali (Siz)')).toBeInTheDocument();
     expect(screen.getByText('20 / 25')).toBeInTheDocument();
     expect(screen.getAllByText('22 / 25')).toHaveLength(2);

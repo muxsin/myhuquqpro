@@ -60,7 +60,7 @@ export function Lobby({
     <Card className={cn('w-full', className)}>
       <CardHeader className="space-y-2 border-b border-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>{t('liveLobbyTitle')}</CardTitle>
+          <CardTitle as="h1">{t('liveLobbyTitle')}</CardTitle>
           <DuelStatusBadge status="waiting" />
         </div>
         <CardDescription>

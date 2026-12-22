@@ -20,9 +20,10 @@ const RESULT_VARIANTS: Readonly<Record<DuelResultType, BadgeProps['variant']>> =
 export type DuelResultProps = Readonly<{
   duel: DuelViewResponse;
   className?: string | undefined;
+  titleAs?: 'h1' | 'h3' | undefined;
 }>;
 
-export function DuelResult({ duel, className }: DuelResultProps) {
+export function DuelResult({ duel, className, titleAs = 'h3' }: DuelResultProps) {
   const t = useTranslations('duel');
 
   const sortedSeats = [...duel.seats].sort((a, b) => a.seat - b.seat);
@@ -48,7 +49,7 @@ export function DuelResult({ duel, className }: DuelResultProps) {
             {myResult === 'win' ? (
               <Trophy className="size-5 shrink-0 text-accent" aria-hidden="true" />
             ) : null}
-            <CardTitle>{headerTitle}</CardTitle>
+            <CardTitle as={titleAs}>{headerTitle}</CardTitle>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {finishedDate ? (

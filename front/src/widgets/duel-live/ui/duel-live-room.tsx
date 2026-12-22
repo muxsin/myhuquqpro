@@ -107,7 +107,7 @@ export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProp
           <Card>
             <CardHeader className="space-y-2 border-b border-border pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>{t('outcomeFinishedTitle')}</CardTitle>
+                <CardTitle as="h1">{t('outcomeFinishedTitle')}</CardTitle>
                 <DuelStatusBadge status={finishedDuel.status} />
               </div>
             </CardHeader>
@@ -155,7 +155,7 @@ export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProp
         <Card>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{isAbandoned ? t('abandonedTitle') : t('expiredTitle')}</CardTitle>
+              <CardTitle as="h1">{isAbandoned ? t('abandonedTitle') : t('expiredTitle')}</CardTitle>
               <DuelStatusBadge status={live.phase} />
             </div>
             <CardDescription>
@@ -176,6 +176,7 @@ export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProp
     if (live.connectionState === 'auth_error') {
       return (
         <section className={cn('mx-auto w-full max-w-3xl space-y-4', className)}>
+          <h1 className="sr-only">{t('title')}</h1>
           {backLink}
           <ReconnectBanner
             slug={duel.slug}
@@ -216,6 +217,9 @@ export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProp
 
   return (
     <section className={cn('mx-auto w-full max-w-3xl space-y-4', className)}>
+      {live.phase === 'lobby' || live.phase === 'countdown' ? null : (
+        <h1 className="sr-only">{t('title')}</h1>
+      )}
       {live.phase === 'lobby' ? backLink : null}
 
       <ReconnectBanner

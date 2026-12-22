@@ -522,6 +522,7 @@
       "loadError": "Could not load exam data. Try again."
     },
     "quiz": {
+      "title": "Test",
       "metaTitle": "Test — MyHuquqPro",
       "metaDescription": "Test attempt screen.",
       "loadError": "Could not load this attempt. Try again.",

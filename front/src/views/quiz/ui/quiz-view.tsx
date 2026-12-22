@@ -148,7 +148,9 @@ export function QuizView({ attemptId }: QuizViewProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-20 md:pb-4">
-      {duelTitle ? <h1 className="text-subtitle-l text-foreground">{duelTitle}</h1> : null}
+      <h1 className={duelTitle ? 'text-subtitle-l text-foreground' : 'sr-only'}>
+        {duelTitle ?? t('title')}
+      </h1>
 
       <ExamBar
         attemptId={attempt.id}

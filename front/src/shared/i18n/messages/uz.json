@@ -522,6 +522,7 @@
       "loadError": "Maʼlumotlarni yuklab boʻlmadi. Qayta urinib koʻring."
     },
     "quiz": {
+      "title": "Test",
       "metaTitle": "Test — MyHuquqPro",
       "metaDescription": "Test savollarini yechish sahifasi.",
       "loadError": "Testni yuklab boʻlmadi. Qayta urinib koʻring.",

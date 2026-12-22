@@ -112,6 +112,9 @@ describe('views/quiz', () => {
       </NextIntlClientProvider>,
     );
 
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.testsViews.quiz.title }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Birinchi savol')).toBeInTheDocument();
     expect(screen.getByText('1 / 2')).toBeInTheDocument();
 
@@ -352,6 +355,7 @@ describe('views/quiz', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: `1v1: Ali vs ${xssOpponent}` }),
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(container.querySelector('script')).toBeNull();
   });
 });

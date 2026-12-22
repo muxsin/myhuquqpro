@@ -32,7 +32,9 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
     <Card className={cn('w-full', className)}>
       <CardHeader className="border-b border-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>{attempt.kind === 'exam' ? t('examResultTitle') : t('scoreLabel')}</CardTitle>
+          <CardTitle as="h1">
+            {attempt.kind === 'exam' ? t('examResultTitle') : t('scoreLabel')}
+          </CardTitle>
           <Badge variant={gradeVariant}>
             {t('gradeLabel')}: {gradeLabel}
           </Badge>

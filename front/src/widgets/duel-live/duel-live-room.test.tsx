@@ -111,7 +111,18 @@ function renderLiveRoom(state: UseLiveDuelResult, withResultSlot = true) {
   );
 }
 
+function expectSoleHeading(name: string) {
+  expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+}
+
 describe('widgets/duel-live/DuelLiveRoom', () => {
+  it('keeps a level 1 heading when the socket rejects the session', () => {
+    renderLiveRoom(makeState({ phase: null, connectionState: 'auth_error' }));
+
+    expectSoleHeading(uzMessages.duel.title);
+  });
+
   beforeEach(() => {
     useLiveDuelMock.mockReset();
   });
@@ -133,7 +144,7 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
     });
     renderLiveRoom(state);
 
-    expect(screen.getByText(uzMessages.duel.liveLobbyTitle)).toBeInTheDocument();
+    expectSoleHeading(uzMessages.duel.liveLobbyTitle);
     expect(screen.getByText('Ali (Siz)')).toBeInTheDocument();
     expect(screen.getByLabelText(uzMessages.duel.shareLinkLabel)).toBeInTheDocument();
     const readyButton = screen.getByRole('button', { name: uzMessages.duel.readyButton });
@@ -160,7 +171,7 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
       }),
     );
 
-    expect(screen.getByText(uzMessages.duel.countdownTitle)).toBeInTheDocument();
+    expectSoleHeading(uzMessages.duel.countdownTitle);
     expect(screen.getByRole('timer')).toBeInTheDocument();
     expect(screen.getByText('Ali (Siz)')).toBeInTheDocument();
     expect(screen.getByText('Vali')).toBeInTheDocument();
@@ -195,6 +206,8 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
         leaveDuel,
       }),
     );
+
+    expectSoleHeading(uzMessages.duel.title);
 
     await user.keyboard('2');
     expect(submitAnswer).toHaveBeenCalledWith(1);
@@ -329,7 +342,7 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
       false,
     );
 
-    expect(screen.getByText(uzMessages.duel.outcomeFinishedTitle)).toBeInTheDocument();
+    expectSoleHeading(uzMessages.duel.outcomeFinishedTitle);
     expect(screen.getByText('20 / 25')).toBeInTheDocument();
   });
 
@@ -488,7 +501,7 @@ describe('widgets/duel-live/DuelLiveRoom', () => {
       }),
     );
 
-    expect(screen.getByText(uzMessages.duel.abandonedTitle)).toBeInTheDocument();
+    expectSoleHeading(uzMessages.duel.abandonedTitle);
     expect(screen.getByText(uzMessages.duel.abandonedDescription)).toBeInTheDocument();
     expect(screen.queryByText(uzMessages.duel.outcomeFinishedTitle)).not.toBeInTheDocument();
   });
