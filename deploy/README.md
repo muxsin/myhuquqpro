@@ -26,7 +26,7 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
 1. Install configs as root:
    - `install -m 755 deploy/scripts/*.sh /usr/local/lib/myhuquqpro/` (lib.sh too).
    - `cp deploy/systemd/* /etc/systemd/system/ && systemd-analyze verify /etc/systemd/system/myhuquqpro-* && systemctl daemon-reload`.
-   - `cp deploy/nginx/myhuquqpro.conf /etc/nginx/sites-available/` and link it into `sites-enabled`; `cp deploy/nginx/snippets/proxy.conf /etc/nginx/snippets/myhuquqpro-proxy.conf`; `cp deploy/nginx/conf.d/myhuquqpro-limits.conf /etc/nginx/conf.d/` (per-IP page limits); `nginx -t && systemctl reload nginx`. For staging, replace `myhuquqpro.uz` with `staging.myhuquqpro.uz` and drop the `www` server.
+   - `cp deploy/nginx/myhuquqpro.conf /etc/nginx/sites-available/` and link it into `sites-enabled`; `cp deploy/nginx/snippets/proxy.conf /etc/nginx/snippets/myhuquqpro-proxy.conf`; `cp deploy/nginx/conf.d/myhuquqpro-limits.conf /etc/nginx/conf.d/` (per-IP limits); `cp deploy/fail2ban/myhuquqpro-flood.local /etc/fail2ban/jail.d/ && fail2ban-client reload` (flood ban; unban: `fail2ban-client set myhuquqpro-flood unbanip <ip>`); `nginx -t && systemctl reload nginx`. For staging, replace `myhuquqpro.uz` with `staging.myhuquqpro.uz` and drop the `www` server.
    - `install -m 440 deploy/sudoers/myhuquqpro-deploy /etc/sudoers.d/ && visudo -c`.
    - `cp deploy/journald/myhuquqpro.conf /etc/systemd/journald.conf.d/ && systemctl restart systemd-journald`.
 2. Fill `/etc/myhuquqpro/*.env` from `deploy/env/*.example`. Create the database roles first (section Database roles).

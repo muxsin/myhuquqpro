@@ -13,7 +13,8 @@ Security wins over speed and convenience.
 
 - argon2id passwords, min 8 chars. Generic "wrong email or password".
 - Global API limit: `RATE_LIMIT_PER_MINUTE` per IP (600 in production, key `ip:<address>`; the prefix stops a forged address from equalling another key). Server rendering has its own bucket (key `ssr`, 12 000/min): `TRUST_PROXY > 0`, GET or HEAD, loopback socket, no `X-Forwarded-For`. So every nginx `proxy_pass` must set `X-Forwarded-For $remote_addr`.
-- nginx page limits per IP (IPv6 per /64): pages 10 r/s, prefetches 20 r/s, burst 200, then 429 (`deploy/nginx/conf.d/myhuquqpro-limits.conf`).
+- nginx page limits per IP (IPv6 per /64): pages 10 r/s, prefetches 20 r/s, burst 200, then 429 (`deploy/nginx/conf.d/myhuquqpro-limits.conf`). `/api/`, `/socket.io/` and redirects: 30 r/s, burst 200.
+- Flood ban: 1000 rejected requests in 1 min from one IP drops ports 80 and 443 for that IP for 1 h, longer on repeat, up to 1 week (`deploy/fail2ban/myhuquqpro-flood.local`; the server's own addresses are in `ignoreip`). Needs `limit_req_log_level error`; has no effect on visitors that come through a Cloudflare proxy.
 - Login rate limit: 10 failures per 15 min per IP + email. Password reset: 3 per hour per email, same response whether the email exists or not.
 - Sessions per [ADR 0003](../decisions/0003-sessions.md). Logout revokes the refresh family.
 - Google ID token verified for audience, issuer, expiry, `email_verified`. Linking Google onto a matching verified email clears `passwordHash`, invalidates unused resets, and revokes existing refresh sessions ([ADR 0011](../decisions/0011-auth-providers.md)).
