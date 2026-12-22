@@ -12,7 +12,7 @@ Security wins over speed and convenience.
 ## Auth
 
 - argon2id passwords, min 8 chars. Generic "wrong email or password".
-- Global API limit: `RATE_LIMIT_PER_MINUTE` per IP (key `ip:<address>`; the prefix stops a forged address from equalling another key). Server rendering has its own bucket (key `ssr`, 12 000/min): `TRUST_PROXY > 0`, GET or HEAD, loopback socket, no `X-Forwarded-For`. So every nginx `proxy_pass` must set `X-Forwarded-For $remote_addr`.
+- Global API limit: `RATE_LIMIT_PER_MINUTE` per IP (600 in production, key `ip:<address>`; the prefix stops a forged address from equalling another key). Server rendering has its own bucket (key `ssr`, 12 000/min): `TRUST_PROXY > 0`, GET or HEAD, loopback socket, no `X-Forwarded-For`. So every nginx `proxy_pass` must set `X-Forwarded-For $remote_addr`.
 - nginx page limits per IP (IPv6 per /64): pages 10 r/s, prefetches 20 r/s, burst 200, then 429 (`deploy/nginx/conf.d/myhuquqpro-limits.conf`).
 - Login rate limit: 10 failures per 15 min per IP + email. Password reset: 3 per hour per email, same response whether the email exists or not.
 - Sessions per [ADR 0003](../decisions/0003-sessions.md). Logout revokes the refresh family.

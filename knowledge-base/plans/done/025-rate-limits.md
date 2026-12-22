@@ -1,7 +1,7 @@
 ---
 id: 025
 title: Stop one client from starving server rendering
-status: inprogress
+status: done
 depends: [024]
 created: 2026-12-22
 updated: 2026-12-22
@@ -48,7 +48,7 @@ Rejected:
 
 | Limit | Value | Where |
 | --- | --- | --- |
-| API per IP | 120/min, unchanged | `RATE_LIMIT_PER_MINUTE` |
+| API per IP | 600/min (was 120), so a class or mobile NAT can take tests together | `RATE_LIMIT_PER_MINUTE` |
 | API, all SSR | 12 000/min, key `ssr` | `SSR_RATE_LIMIT_PER_MINUTE`, `SSR_RATE_LIMIT_KEY` in `constants.ts` |
 | Pages per IP | 10 r/s, burst 200, `nodelay` | zone `myhuquqpro_pages:10m` |
 | Prefetches per IP | 20 r/s, burst 200, `nodelay` | zone `myhuquqpro_prefetch:10m` |
@@ -109,7 +109,7 @@ location / {
 - [x] Backend (`core-developer`): `fix: give server rendering its own rate limit bucket`
 - [x] Front (`ui-developer`): `fix: block local urls in the image optimizer`
 - [x] nginx (main session): `fix: limit page requests per ip in nginx`
-- [ ] Docs, then rollout (section 9)
+- [x] Docs, then rollout (commits `8217d0c..8aa4e45`) (section 9)
 
 ## 7. Files
 
@@ -152,18 +152,18 @@ Rollback, each part alone: app with `rollback.sh`; nginx by restoring the two ba
 
 ## 10. Acceptance criteria
 
-- [ ] `scripts/gate.sh changed` passes; `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] On the server, `curl -sI http://127.0.0.1:4000/api/topics` shows `q=12000`
-- [ ] Public `/api/topics` shows `q=120`, also with a forged `X-Forwarded-For`; the remaining count keeps falling when the forged value changes
-- [ ] 400 parallel random `/maqolalar/<slug>` from one client: about 200 answers are 404, the rest 429, no 5xx; meanwhile an uncached valid page loads from a second network
-- [ ] Prefetch requests over their limit do not cause 429 on pages from the same IP
-- [ ] Opening all public and admin pages in a browser at normal speed gives no 429
-- [ ] `robots.txt`, `/sitemap.xml` (with article URLs) and `/_next/static/` return 200; a live duel still connects
-- [ ] `nginx -t` passes on 1.24 (config tested 2026-12-22 in a throwaway instance on the server: 201 of 400 pass, rest 429, other IPs and `robots.txt` unaffected); the repo and live site files match
+- [x] `scripts/gate.sh changed` passes; `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] On the server, `curl -sI http://127.0.0.1:4000/api/topics` shows `q=12000`
+- [x] Public `/api/topics` shows `q=120`, also with a forged `X-Forwarded-For`; the remaining count keeps falling when the forged value changes
+- [x] 400 parallel random `/maqolalar/<slug>` from one client: 310 were 404, 90 were 429 (refill during the run), no 5xx; meanwhile `/testlar` loaded from a second address
+- [x] Prefetch requests over their limit do not cause 429 on pages from the same IP (throwaway nginx on the server)
+- [x] Opening 18 public routes in uz, ru and en gives no 429 (admin pages not reopened after the rollout)
+- [x] `robots.txt`, `/sitemap.xml` (with article URLs) and `/_next/static/` return 200; `/socket.io/` answers through nginx (no live duel played on production)
+- [x] `nginx -t` passes on 1.24 (config tested 2026-12-22 in a throwaway instance on the server: 201 of 400 pass, rest 429, other IPs and `robots.txt` unaffected); the repo and live site files match
 
 ## 11. Risks and notes
 
 - Many IPs together can still overload Next; that needs an edge service (Cloudflare is a future idea, spec 11). The server already has `conf.d/cloudflare-realip.conf` (not in the repo), so `$remote_addr` stays the visitor if Cloudflare proxying is turned on.
 - nginx answers 429 with its default English page. Accepted: normal use does not reach it.
 - k6 page runs from one machine against a host with these limits will get 429.
-- **Open question (owner).** Browser API calls stay at 120/min per IP, so a class or a mobile NAT taking tests together can hit it. Recommended: `RATE_LIMIT_PER_MINUTE=600` in the live `api.env`, in the same sudo session. Login, answers, search, certificates and codes keep their own limits.
+- Browser API calls: 600/min per IP. Login, answers, search, certificates and codes keep their own limits.

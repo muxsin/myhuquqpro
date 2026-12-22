@@ -1,7 +1,7 @@
 ---
 id: 024
 title: Fix issues found on the live domain
-status: inprogress
+status: done
 depends: [020]
 created: 2026-12-22
 updated: 2026-12-22
