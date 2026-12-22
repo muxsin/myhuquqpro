@@ -110,11 +110,39 @@ describe('entities/session guards', () => {
       </Wrapper>,
     );
 
-    expect(await screen.findByText(uzMessages.auth.sessionLoadError)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: uzMessages.auth.sessionLoadError }),
+    ).toBeInTheDocument();
 
     shouldFail = false;
     await user.click(screen.getByRole('button', { name: uzMessages.common.retry }));
     expect(await screen.findByText('Recovered')).toBeInTheDocument();
+  });
+
+  it('RequireAdmin titles the session error with a level 1 heading', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(JSON.stringify({ error: { code: 'INTERNAL', message: 'Fail' } }), {
+            status: 500,
+          }),
+        ),
+      ),
+    );
+
+    const Wrapper = createTestWrapper(new QueryClient());
+    render(
+      <Wrapper>
+        <RequireAdmin>
+          <div>Admin Panel</div>
+        </RequireAdmin>
+      </Wrapper>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: uzMessages.auth.sessionLoadError }),
+    ).toBeInTheDocument();
   });
 
   it('RequireAdmin allows admin and shows the forbidden state to non-admin users', () => {
@@ -129,7 +157,9 @@ describe('entities/session guards', () => {
       </UserWrapper>,
     );
 
-    expect(screen.getByText(uzMessages.auth.forbiddenTitle)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.auth.forbiddenTitle }),
+    ).toBeInTheDocument();
     expect(screen.queryByText('Admin Panel')).not.toBeInTheDocument();
 
     const adminClient = new QueryClient();

@@ -68,11 +68,55 @@ function renderRoom(slug: string, user: SessionUser | null, duel?: DuelViewRespo
   );
 }
 
+function expectSoleHeading(name: string) {
+  expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+}
+
 describe('views/duel-room', () => {
+  it.each([
+    { finished: false, status: 'waiting' as const, title: uzMessages.duel.creatorPlayingTitle },
+    {
+      finished: true,
+      status: 'in_progress' as const,
+      title: uzMessages.duel.opponentPlayingTitle.replace('{name}', 'Vali'),
+    },
+  ])('titles the creator $status screen with a level 1 heading', ({ finished, status, title }) => {
+    renderRoom('Abc1234567', signedInUser, {
+      slug: 'Abc1234567',
+      mode: 'link',
+      status,
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: null,
+      seats: [
+        {
+          seat: 1,
+          name: 'Ali Valiyev',
+          finished,
+          correctCount: finished ? 20 : null,
+          durationMs: finished ? 255_000 : null,
+          result: null,
+        },
+        {
+          seat: 2,
+          name: 'Vali',
+          finished: false,
+          correctCount: null,
+          durationMs: null,
+          result: null,
+        },
+      ],
+      me: { seat: 1, attemptId: '11111111-1111-4111-8111-111111111111' },
+    });
+
+    expectSoleHeading(title);
+  });
+
   it('shows sign-in prompt with returnUrl for signed-out visitors', () => {
     renderRoom('Abc1234567', null);
 
-    expect(screen.getByText(uzMessages.duel.authPromptTitle)).toBeInTheDocument();
+    expectSoleHeading(uzMessages.duel.authPromptTitle);
     expect(screen.getByRole('link', { name: uzMessages.auth.signIn })).toHaveAttribute(
       'href',
       '/kirish?next=%2Fduel%2FAbc1234567',
@@ -107,6 +151,7 @@ describe('views/duel-room', () => {
       },
     });
 
+    expectSoleHeading(uzMessages.duel.title);
     expect(screen.getByLabelText(uzMessages.duel.shareLinkLabel)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: uzMessages.duel.copyLink })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: uzMessages.duel.shareTelegram })).toHaveAttribute(
@@ -137,7 +182,7 @@ describe('views/duel-room', () => {
       me: null,
     });
 
-    expect(screen.getByText(`${xssName} sizni duelga chorladi`)).toBeInTheDocument();
+    expectSoleHeading(`${xssName} sizni duelga chorladi`);
     expect(container.querySelector('script')).toBeNull();
     expect(screen.getByText('21 / 25')).toBeInTheDocument();
     expect(screen.getByText('04:15')).toBeInTheDocument();
@@ -167,7 +212,7 @@ describe('views/duel-room', () => {
       me: null,
     });
 
-    expect(screen.getByText('Dilshod hali testni yakunlamagan')).toBeInTheDocument();
+    expectSoleHeading('Dilshod hali testni yakunlamagan');
     expect(screen.getByRole('button', { name: uzMessages.duel.refreshButton })).toBeInTheDocument();
   });
 
@@ -203,7 +248,7 @@ describe('views/duel-room', () => {
       },
     });
 
-    expect(screen.getByText(uzMessages.duel.inProgressTitle)).toBeInTheDocument();
+    expectSoleHeading(uzMessages.duel.inProgressTitle);
     expect(screen.getByRole('link', { name: uzMessages.duel.continuePlaying })).toHaveAttribute(
       'href',
       '/test/22222222-2222-4222-8222-222222222222',
@@ -239,7 +284,28 @@ describe('views/duel-room', () => {
       me: null,
     });
 
-    expect(screen.getByText(uzMessages.duel.seatTakenTitle)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.duel.seatTakenTitle }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('shows seat taken heading for a live duel visitor', () => {
+    renderRoom('LiveSlug12', signedInUser, {
+      slug: 'LiveSlug12',
+      mode: 'live',
+      status: 'in_progress',
+      questionCount: 25,
+      expiresAt: '2026-12-15T12:00:00.000Z',
+      finishedAt: null,
+      seats: [],
+      me: null,
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.duel.seatTakenTitle }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
   it('shows expired state when duel is expired', () => {
@@ -254,7 +320,10 @@ describe('views/duel-room', () => {
       me: null,
     });
 
-    expect(screen.getByText(uzMessages.duel.expiredTitle)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.duel.expiredTitle }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
   it('shows DuelResult when duel is finished', () => {
@@ -306,7 +375,10 @@ describe('views/duel-room', () => {
       me: null,
     });
 
-    expect(screen.getByText(uzMessages.duel.abandonedTitle)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: uzMessages.duel.abandonedTitle }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByText(uzMessages.duel.abandonedDescription)).toBeInTheDocument();
   });
 
@@ -331,7 +403,7 @@ describe('views/duel-room', () => {
       me: null,
     });
 
-    expect(screen.getByText('Dilshod sizni duelga chorladi')).toBeInTheDocument();
+    expectSoleHeading('Dilshod sizni duelga chorladi');
     expect(
       screen.getByRole('button', { name: uzMessages.duel.acceptChallenge }),
     ).toBeInTheDocument();

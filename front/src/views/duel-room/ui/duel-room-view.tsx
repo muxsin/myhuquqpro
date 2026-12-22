@@ -98,7 +98,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
 
         <Card>
           <CardHeader>
-            <CardTitle>{t('authPromptTitle')}</CardTitle>
+            <CardTitle as="h1">{t('authPromptTitle')}</CardTitle>
             <CardDescription>{t('authPromptDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2 sm:flex-row">
@@ -206,7 +206,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
         <Card>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{isAbandoned ? t('abandonedTitle') : t('expiredTitle')}</CardTitle>
+              <CardTitle as="h1">{isAbandoned ? t('abandonedTitle') : t('expiredTitle')}</CardTitle>
               <DuelStatusBadge status={duel.status} />
             </div>
             <CardDescription>
@@ -245,7 +245,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
           <Card>
             <CardHeader className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>{t('seatTakenTitle')}</CardTitle>
+                <CardTitle as="h1">{t('seatTakenTitle')}</CardTitle>
                 <DuelStatusBadge status={duel.status} />
               </div>
               <CardDescription>{t('seatTakenDescription')}</CardDescription>
@@ -267,7 +267,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
         <Card>
           <CardHeader className="space-y-2 border-b border-border pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{t('inviteTitle', { name: creatorName })}</CardTitle>
+              <CardTitle as="h1">{t('inviteTitle', { name: creatorName })}</CardTitle>
               <DuelStatusBadge status="waiting" />
             </div>
             <CardDescription>
@@ -300,7 +300,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
           <Card>
             <CardHeader className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>{t('creatorPlayingTitle')}</CardTitle>
+                <CardTitle as="h1">{t('creatorPlayingTitle')}</CardTitle>
                 <DuelStatusBadge status={duel.status} />
               </div>
               <CardDescription>{t('creatorPlayingDescription')}</CardDescription>
@@ -324,7 +324,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
           <Card>
             <CardHeader className="space-y-2 border-b border-border pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>{t('title')}</CardTitle>
+                <CardTitle as="h1">{t('title')}</CardTitle>
                 <DuelStatusBadge status="waiting" />
               </div>
               <div className="flex flex-wrap items-center gap-4 text-body2-s text-muted-foreground tabular-nums">
@@ -363,7 +363,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
         <Card>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{t('opponentPlayingTitle', { name: opponentName })}</CardTitle>
+              <CardTitle as="h1">{t('opponentPlayingTitle', { name: opponentName })}</CardTitle>
               <DuelStatusBadge status="in_progress" />
             </div>
             <CardDescription>{t('opponentPlayingDescription')}</CardDescription>
@@ -407,7 +407,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
         <Card>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{t('inProgressTitle')}</CardTitle>
+              <CardTitle as="h1">{t('inProgressTitle')}</CardTitle>
               <DuelStatusBadge status={duel.status} />
             </div>
             <CardDescription>{t('inProgressDescription')}</CardDescription>
@@ -445,7 +445,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
         <Card>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{t('seatTakenTitle')}</CardTitle>
+              <CardTitle as="h1">{t('seatTakenTitle')}</CardTitle>
               <DuelStatusBadge status={duel.status} />
             </div>
             <CardDescription>{t('seatTakenDescription')}</CardDescription>
@@ -469,7 +469,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
         <Card>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>{t('waitingCreatorTitle', { name: creatorName })}</CardTitle>
+              <CardTitle as="h1">{t('waitingCreatorTitle', { name: creatorName })}</CardTitle>
               <DuelStatusBadge status="waiting" />
             </div>
             <CardDescription>{t('waitingCreatorDescription')}</CardDescription>
@@ -496,7 +496,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
       <Card>
         <CardHeader className="space-y-2 border-b border-border pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>{t('inviteTitle', { name: creatorName })}</CardTitle>
+            <CardTitle as="h1">{t('inviteTitle', { name: creatorName })}</CardTitle>
             <DuelStatusBadge status="waiting" />
           </div>
           <CardDescription>{t('inviteDescription', { count: duel.questionCount })}</CardDescription>

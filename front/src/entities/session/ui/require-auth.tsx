@@ -41,6 +41,7 @@ export function RequireAuth({ children, redirectTo = ROUTES.login, fallback }: R
     return (
       <div className="mx-auto w-full max-w-content py-8">
         <ErrorState
+          titleAs="h1"
           title={tAuth('sessionLoadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}

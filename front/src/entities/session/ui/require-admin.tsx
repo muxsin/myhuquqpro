@@ -56,6 +56,7 @@ export function RequireAdmin({
     return (
       <div className="mx-auto w-full max-w-content py-8">
         <ErrorState
+          titleAs="h1"
           title={tAuth('sessionLoadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}
@@ -68,6 +69,7 @@ export function RequireAdmin({
     return (
       <div className="mx-auto w-full max-w-content py-8">
         <EmptyState
+          titleAs="h1"
           title={tAuth('forbiddenTitle')}
           description={tAuth('forbiddenDescription')}
           action={
