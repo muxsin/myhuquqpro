@@ -16,7 +16,7 @@ function LegalEnglishSkeleton({ loadingLabel }: { loadingLabel: string }) {
   return (
     <div role="status" aria-busy="true" aria-label={loadingLabel} className="space-y-6">
       <Skeleton className="h-56 w-full rounded-card" />
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-24 w-full rounded-card" />
         ))}
@@ -70,7 +70,7 @@ export function LegalEnglishView({ initialData }: LegalEnglishViewProps) {
               <h2 id="collocations-heading" className="text-h3 text-foreground">
                 {t('collocationsTitle')}
               </h2>
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {sortedCollocations.map((item) => (
                   <Card key={item.id}>
                     <CardContent className="space-y-1.5 p-4">

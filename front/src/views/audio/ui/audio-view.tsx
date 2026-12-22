@@ -37,7 +37,7 @@ function AudioGridSkeleton({ loadingLabel }: { loadingLabel: string }) {
   return (
     <div role="status" aria-busy="true" aria-label={loadingLabel} className="space-y-6">
       <Skeleton className="h-20 w-full rounded-card" />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-44 w-full rounded-card" />
         ))}
@@ -149,7 +149,7 @@ export function AudioView({ initialData, audioChannelItem }: AudioViewProps) {
             onStop={stop}
           />
 
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {lectures.map((lecture, index) => {
               const isCurrent = activeTopicId === lecture.topicId;
               const isPlayingCurrent = isCurrent && (status === 'playing' || status === 'paused');

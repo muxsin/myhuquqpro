@@ -28,15 +28,18 @@ export function HelpButton() {
       href={CONTACTS.telegramUrl}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={t('label')}
+      title={t('label')}
       className={cn(
         'fixed bottom-20 left-4 z-30 md:bottom-6 md:left-6',
-        'inline-flex items-center gap-2 rounded-pill bg-primary px-4 py-2.5 text-body2-m text-primary-foreground',
+        'inline-flex size-11 items-center justify-center rounded-pill bg-primary text-body2-m text-primary-foreground',
+        'wide:size-auto wide:gap-2 wide:px-4 wide:py-2.5',
         'transition-colors duration-300 ease-out hover:bg-primary-hover active:bg-primary-press',
         'focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring',
       )}
     >
-      <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
-      <span>{t('label')}</span>
+      <MessageCircle className="size-5 shrink-0 wide:size-4" aria-hidden="true" />
+      <span className="hidden wide:inline">{t('label')}</span>
     </a>
   );
 }

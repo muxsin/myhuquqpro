@@ -92,6 +92,7 @@ export function ResultView({ attemptId }: ResultViewProps) {
     return (
       <div className="mx-auto w-full max-w-3xl">
         <ErrorState
+          titleAs="h1"
           title={t('loadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}

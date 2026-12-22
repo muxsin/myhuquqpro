@@ -71,8 +71,10 @@
   --shadow-popover: 0 2px 10px rgb(0 0 0 / 0.1);
   --shadow-toast: 0 4px 20px rgb(0 0 0 / 0.08);
 
-  --container-content: 75rem;
+  --container-content: 95rem;
   --container-reading: 45rem;
+
+  --breakpoint-wide: 120rem;
 }
 
 @theme inline {

@@ -55,6 +55,7 @@ export function TopicDetailView({ topicId, initialTopics }: TopicDetailViewProps
     return (
       <div className="mx-auto w-full max-w-2xl">
         <ErrorState
+          titleAs="h1"
           title={tTopics('topicsLoadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}
@@ -67,6 +68,7 @@ export function TopicDetailView({ topicId, initialTopics }: TopicDetailViewProps
     return (
       <div className="mx-auto w-full max-w-2xl">
         <EmptyState
+          titleAs="h1"
           title={t('notFoundTitle')}
           description={t('notFoundDescription')}
           action={

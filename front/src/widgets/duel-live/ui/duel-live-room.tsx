@@ -192,6 +192,7 @@ export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProp
         <section className={cn('mx-auto w-full max-w-3xl space-y-4', className)}>
           {backLink}
           <ErrorState
+            titleAs="h1"
             title={t(liveErrorKey(live.errorCode))}
             retryLabel={tCommon('retry')}
             onRetry={live.reconnect}

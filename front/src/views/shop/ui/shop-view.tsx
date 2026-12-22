@@ -29,7 +29,7 @@ function ShopGridSkeleton({ loadingLabel }: { loadingLabel: string }) {
       role="status"
       aria-busy="true"
       aria-label={loadingLabel}
-      className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+      className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
     >
       {Array.from({ length: 6 }, (_, index) => (
         <Skeleton key={index} className="h-56 w-full rounded-card" />
@@ -110,7 +110,7 @@ function ShopCatalog({ initialData, initialCategory = 'all' }: ShopViewProps) {
             : {})}
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filteredItems.map((item) => (
             <ShopItemCard key={item.id} item={item} onOrder={setSelectedItem} />
           ))}

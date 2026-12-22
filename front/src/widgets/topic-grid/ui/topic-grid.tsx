@@ -38,7 +38,7 @@ export function TopicGrid({ initialTopics, timerMinutes = 30, className }: Topic
           role="status"
           aria-busy="true"
           aria-label={tCommon('loading')}
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
         >
           {Array.from({ length: 6 }, (_, index) => (
             <Skeleton key={index} className="h-48 w-full rounded-card" />
@@ -53,7 +53,7 @@ export function TopicGrid({ initialTopics, timerMinutes = 30, className }: Topic
       ) : topics.length === 0 ? (
         <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {topics.map((topic) => (
             <TopicCard
               key={topic.id}

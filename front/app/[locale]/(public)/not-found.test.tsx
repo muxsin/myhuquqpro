@@ -12,7 +12,7 @@ describe('LocaleNotFoundPage', () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByRole('heading', { name: 'Sahifa topilmadi' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Sahifa topilmadi' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bosh sahifaga qaytish' })).toHaveAttribute(
       'href',
       '/',

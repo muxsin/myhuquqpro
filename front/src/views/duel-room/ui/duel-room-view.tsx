@@ -55,6 +55,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
       <section className="mx-auto w-full max-w-3xl">
         <EmptyState
           icon={<Swords className="size-5" aria-hidden="true" />}
+          titleAs="h1"
           title={t('notFoundTitle')}
           description={t('notFoundDescription')}
           action={
@@ -120,6 +121,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
         <section className="mx-auto w-full max-w-3xl">
           <EmptyState
             icon={<Swords className="size-5" aria-hidden="true" />}
+            titleAs="h1"
             title={t('notFoundTitle')}
             description={t('notFoundDescription')}
             action={
@@ -135,6 +137,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
     return (
       <section className="mx-auto w-full max-w-3xl">
         <ErrorState
+          titleAs="h1"
           title={t('loadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void duelQuery.refetch()}
@@ -149,6 +152,7 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
       <section className="mx-auto w-full max-w-3xl">
         <EmptyState
           icon={<Swords className="size-5" aria-hidden="true" />}
+          titleAs="h1"
           title={t('notFoundTitle')}
           description={t('notFoundDescription')}
           action={

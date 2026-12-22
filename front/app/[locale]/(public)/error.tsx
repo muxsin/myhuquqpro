@@ -19,6 +19,7 @@ export default function LocaleErrorPage({ error, reset }: LocaleErrorPageProps) 
   return (
     <section className="mx-auto max-w-reading py-8">
       <ErrorState
+        titleAs="h1"
         title={t('title')}
         description={t('description')}
         retryLabel={t('retry')}

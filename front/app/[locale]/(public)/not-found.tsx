@@ -10,6 +10,7 @@ export default function LocaleNotFoundPage() {
   return (
     <section className="mx-auto max-w-reading py-8">
       <EmptyState
+        titleAs="h1"
         icon={<SearchX className="size-5" aria-hidden="true" />}
         title={t('title')}
         description={t('description')}

@@ -19,7 +19,7 @@ function VideoGridSkeleton({ loadingLabel }: { loadingLabel: string }) {
           <Skeleton key={index} className="h-8 w-24 rounded-pill" />
         ))}
       </div>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-72 w-full rounded-card" />
         ))}

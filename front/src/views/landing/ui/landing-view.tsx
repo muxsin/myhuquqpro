@@ -49,6 +49,7 @@ export function LandingView({ slug, initialLanding }: LandingViewProps) {
     return (
       <div className="mx-auto w-full max-w-reading">
         <ErrorState
+          titleAs="h1"
           title={t('loadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void query.refetch()}
@@ -62,6 +63,7 @@ export function LandingView({ slug, initialLanding }: LandingViewProps) {
     return (
       <div className="mx-auto w-full max-w-reading">
         <EmptyState
+          titleAs="h1"
           title={t('emptyTitle')}
           action={
             <Button asChild variant="outline">

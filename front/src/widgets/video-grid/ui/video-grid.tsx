@@ -74,7 +74,7 @@ export function VideoGrid({ videos, topics, className }: VideoGridProps) {
           }
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filteredVideos.map((video) => (
             <VideoCard
               key={video.id}

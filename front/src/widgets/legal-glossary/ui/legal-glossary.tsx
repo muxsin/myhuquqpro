@@ -51,7 +51,7 @@ export function LegalGlossary({ terms, className }: LegalGlossaryProps) {
       {filteredTerms.length === 0 ? (
         <EmptyState title={t('noMatch')} />
       ) : (
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {filteredTerms.map((term) => (
             <Card key={term.id} id={term.id} className="scroll-mt-24">
               <CardContent className="flex items-start justify-between gap-3 p-4">

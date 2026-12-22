@@ -87,6 +87,7 @@ export function QuizView({ attemptId }: QuizViewProps) {
     return (
       <div className="mx-auto w-full max-w-3xl">
         <ErrorState
+          titleAs="h1"
           title={t('loadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}
@@ -118,6 +119,7 @@ export function QuizView({ attemptId }: QuizViewProps) {
     return (
       <div className="mx-auto w-full max-w-3xl">
         <ErrorState
+          titleAs="h1"
           title={t('loadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}

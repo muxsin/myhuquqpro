@@ -75,6 +75,7 @@ export function CourseWorkspaceView({ topicId, initialData }: CourseWorkspaceVie
       return (
         <div className="mx-auto w-full max-w-4xl">
           <EmptyState
+            titleAs="h1"
             title={t('notFoundTitle')}
             description={t('notFoundDescription')}
             action={
@@ -90,6 +91,7 @@ export function CourseWorkspaceView({ topicId, initialData }: CourseWorkspaceVie
     return (
       <div className="mx-auto w-full max-w-4xl">
         <ErrorState
+          titleAs="h1"
           title={t('loadError')}
           retryLabel={tCommon('retry')}
           onRetry={() => void refetch()}

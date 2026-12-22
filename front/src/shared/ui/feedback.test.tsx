@@ -27,6 +27,20 @@ describe('Feedback components', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Kod notoʻgʻri. Qayta tekshiring.');
   });
 
+  it('renders state titles as h3 unless titleAs is set', () => {
+    render(
+      <div>
+        <EmptyState title="Boʻsh" />
+        <EmptyState titleAs="h1" title="Topilmadi" />
+        <ErrorState titleAs="h2" title="Xatolik" />
+      </div>,
+    );
+
+    expect(screen.getByRole('heading', { level: 3, name: 'Boʻsh' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Topilmadi' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Xatolik' })).toBeInTheDocument();
+  });
+
   it('renders EmptyState and ErrorState with retry action', async () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();

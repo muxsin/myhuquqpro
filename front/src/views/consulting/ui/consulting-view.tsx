@@ -30,7 +30,7 @@ function CasesSkeleton({ loadingLabel }: { loadingLabel: string }) {
       role="status"
       aria-busy="true"
       aria-label={loadingLabel}
-      className="grid gap-4 md:grid-cols-2"
+      className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3"
     >
       {Array.from({ length: 4 }, (_, index) => (
         <Skeleton key={index} className="h-36 w-full rounded-card" />
@@ -97,7 +97,7 @@ export function ConsultingView({ initialConsulting, initialLaws }: ConsultingVie
         <h2 id="services-heading" className="text-h3 text-foreground">
           {t('servicesTitle')}
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
           {SERVICE_KEYS.map((key) => (
             <Card key={key}>
               <CardContent className="flex items-start gap-3 p-4">
@@ -124,7 +124,7 @@ export function ConsultingView({ initialConsulting, initialLaws }: ConsultingVie
         ) : cases.length === 0 ? (
           <EmptyState title={t('emptyTitle')} />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {cases.map((item) => (
               <Card key={item.id}>
                 <CardHeader className="space-y-2 pb-3">

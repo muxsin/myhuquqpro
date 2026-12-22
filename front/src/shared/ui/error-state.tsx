@@ -10,6 +10,7 @@ export type ErrorStateProps = {
   retryLabel?: string | undefined;
   onRetry?: (() => void) | undefined;
   className?: string | undefined;
+  titleAs?: 'h1' | 'h2' | 'h3' | undefined;
 };
 
 export function ErrorState({
@@ -18,6 +19,7 @@ export function ErrorState({
   retryLabel = 'Try again',
   onRetry,
   className,
+  titleAs: Title = 'h3',
 }: ErrorStateProps) {
   return (
     <div
@@ -30,7 +32,7 @@ export function ErrorState({
       <div className="mb-3 inline-flex size-11 items-center justify-center rounded-xl bg-destructive-soft text-destructive-soft-foreground">
         <AlertTriangle className="size-5" aria-hidden="true" />
       </div>
-      <h3 className="text-subtitle-m text-foreground">{title}</h3>
+      <Title className="text-subtitle-m text-foreground">{title}</Title>
       {description ? (
         <p className="mt-1.5 max-w-md text-body2-s text-muted-foreground">{description}</p>
       ) : null}

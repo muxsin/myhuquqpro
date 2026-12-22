@@ -35,6 +35,8 @@ describe('HelpButton', () => {
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     expect(link).toHaveClass('fixed', 'bottom-20', 'left-4', 'z-30', 'md:bottom-6', 'md:left-6');
+    expect(link).toHaveAttribute('aria-label', uzMessages.helpButton.label);
+    expect(link).toHaveAttribute('title', uzMessages.helpButton.label);
   });
 
   it('renders Russian and English labels', () => {

@@ -47,7 +47,7 @@ export function CourseListView({ initialData }: CourseListViewProps) {
           role="status"
           aria-busy="true"
           aria-label={tCommon('loading')}
-          className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+          className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
         >
           {Array.from({ length: 6 }, (_, idx) => (
             <Skeleton key={idx} className="h-48 w-full rounded-card" />
@@ -62,7 +62,7 @@ export function CourseListView({ initialData }: CourseListViewProps) {
       ) : topics.length === 0 ? (
         <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {topics.map((topic) => {
             const title = pickI18nText(topic.name, locale);
             const description = pickI18nText(topic.description, locale);

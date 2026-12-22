@@ -48,16 +48,25 @@ export function CertificateVerifyView({ result }: CertificateVerifyViewProps) {
         </div>
       ) : result.status === 'not_found' ? (
         <EmptyState
+          titleAs="h1"
           title={t('notFoundTitle')}
           description={t('notFoundDescription', { code: result.code })}
           action={courseAction}
         />
       ) : result.status === 'invalid_code' ? (
-        <ErrorState title={t('invalidCodeTitle')} description={t('invalidCodeDescription')} />
+        <ErrorState
+          titleAs="h1"
+          title={t('invalidCodeTitle')}
+          description={t('invalidCodeDescription')}
+        />
       ) : result.status === 'rate_limited' ? (
-        <ErrorState title={t('rateLimitedTitle')} description={t('rateLimitedDescription')} />
+        <ErrorState
+          titleAs="h1"
+          title={t('rateLimitedTitle')}
+          description={t('rateLimitedDescription')}
+        />
       ) : (
-        <ErrorState title={t('loadError')} description={t('loadErrorDescription')} />
+        <ErrorState titleAs="h1" title={t('loadError')} description={t('loadErrorDescription')} />
       )}
     </div>
   );
