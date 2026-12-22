@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 import { getArticlesServer, type ArticleCardDto } from '@/entities/article';
 import { getLandingPagesServer } from '@/entities/site';
 import { getTopicsServer } from '@/entities/topic';
@@ -12,8 +13,6 @@ import {
 } from '@/shared/config';
 import { LOCALES } from '@/shared/i18n';
 import { buildLocalePath } from '@/shared/lib';
-
-export const revalidate = 3600;
 
 const SITEMAP_ARTICLES_CAP = 200;
 
@@ -78,6 +77,7 @@ async function fetchAllPublishedArticles(): Promise<ArticleCardDto[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const base = DEFAULT_SITE_URL.replace(/\/+$/, '');
 
   const [topicsResult, articles, landingsResult] = await Promise.all([

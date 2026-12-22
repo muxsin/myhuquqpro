@@ -39,7 +39,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `app/[locale]/(public)/landing/[slug]/page.tsx` | Legacy `.html` rewrite target (ISR `uz` only, `dynamicParams = false`, `WebPage`/`LegalService` + `BreadcrumbList` JSON-LD) rendering `LandingView` |
 | `app/[locale]/(public)/admin/**` | `layout.tsx` (`RequireAdmin`, `AdminShell`, noindex), `/admin` redirects to `/admin/users`; one `page.tsx` per section (users, pro-codes, questions, topics, lectures, articles + `new` + `[id]`, videos, cheatsheet, laws, legal-english, consulting, landing-pages, shop, ticker, audit-log) rendering `Admin*View` |
 | `app/[locale]/dev/page.tsx` | Standalone owner route outside `(public)` shell (`buildMetadata`, `DevPage`) |
-| `app/{sitemap,robots,manifest}.ts` | `sitemap.ts` (ISR 3600 s, `sitemap` tag, sections/topics/articles/6 `.html` landings), `robots.ts` (disallows `/api/`, `/admin*`, `/profil*`, `/test/`, `/natija*`, `/duel*`), `manifest.ts` (`/manifest.webmanifest`) |
+| `app/{sitemap,robots,manifest}.ts` | `sitemap.ts` (request-time, fetches cached 3600 s with `sitemap` tag, sections/topics/articles/6 `.html` landings), `robots.ts` (disallows `/api/`, `/admin*`, `/profil*`, `/test/`, `/natija*`, `/duel*`), `manifest.ts` (`/manifest.webmanifest`) |
 | `app/page-metadata.test.ts` | Vitest verifying every `app/**/page.tsx` exports `metadata`/`generateMetadata` (`noindex` on `/admin/`, `[...rest]`) |
 | `app/api/revalidate/route.ts` | `POST /api/revalidate`: timing-safe `x-revalidate-secret`, Zod `{ tags }`, `revalidateTag` |
 

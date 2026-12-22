@@ -4,13 +4,15 @@ import type * as SiteEntityModule from '@/entities/site';
 import type * as TopicEntityModule from '@/entities/topic';
 import { LANDING_SLUGS, SITEMAP_CACHE_TAG } from '@/shared/config';
 
-const { getTopicsServerMock, getArticlesServerMock, getLandingPagesServerMock } = vi.hoisted(
-  () => ({
+const { connectionMock, getTopicsServerMock, getArticlesServerMock, getLandingPagesServerMock } =
+  vi.hoisted(() => ({
+    connectionMock: vi.fn(),
     getTopicsServerMock: vi.fn(),
     getArticlesServerMock: vi.fn(),
     getLandingPagesServerMock: vi.fn(),
-  }),
-);
+  }));
+
+vi.mock('next/server', () => ({ connection: connectionMock }));
 
 vi.mock('@/entities/topic', async (importOriginal) => {
   const actual = await importOriginal<typeof TopicEntityModule>();
@@ -36,7 +38,9 @@ vi.mock('@/entities/site', async (importOriginal) => {
   };
 });
 
-import sitemap, { revalidate } from './sitemap';
+import * as sitemapRoute from './sitemap';
+
+const sitemap = sitemapRoute.default;
 
 describe('app/sitemap', () => {
   beforeEach(() => {
@@ -49,9 +53,18 @@ describe('app/sitemap', () => {
     vi.clearAllMocks();
   });
 
-  it('uses static revalidate = 3600 and emits static, topic, paginated article, and landing URLs', async () => {
-    expect(revalidate).toBe(3600);
+  it('is never prerendered: waits for a request before reading the API', async () => {
+    connectionMock.mockRejectedValueOnce(new Error('prerender'));
 
+    await expect(sitemap()).rejects.toThrow('prerender');
+
+    expect(sitemapRoute).not.toHaveProperty('revalidate');
+    expect(getTopicsServerMock).not.toHaveBeenCalled();
+    expect(getArticlesServerMock).not.toHaveBeenCalled();
+    expect(getLandingPagesServerMock).not.toHaveBeenCalled();
+  });
+
+  it('emits static, topic, paginated article, and landing URLs', async () => {
     getTopicsServerMock.mockResolvedValueOnce({
       topics: [
         {

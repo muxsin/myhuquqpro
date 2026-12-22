@@ -28,10 +28,12 @@ Every issue found while testing `https://myhuquqpro.uz` on 2026-12-22 (release `
 - [x] 404 page and other single-message screens have no `h1`
 - [x] uz menu says "Cheatsheet", the page says "Shpargalka"
 - [x] Help pill covers card text on phones and the footer logo at 1440
+- [x] Sitemap built in Actions had no topic or article URLs for up to an hour after a deploy: now rendered per request
 
 ## 4. Open, owner
 
-- GitHub deploy secrets and the `production` environment (limited to `main`) were set on 2026-12-22; the owner runs the one-time server install, then `DEPLOY_ENABLED=true`.
+- Deploys from GitHub work since 2026-12-22 (first release `488a6b6`, 1m14s).
+- Rate limits: server-side rendering shares one API bucket (120/min) and nginx `location /` has no `limit_req`; needs an architect decision.
 - Database content (topics, ticker, articles) is Uzbek only, so ru and en pages show Uzbek content.
 - `/video` is empty; Google sign-in is hidden until `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set.
 
