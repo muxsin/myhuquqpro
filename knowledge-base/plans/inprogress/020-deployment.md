@@ -11,7 +11,7 @@ updated: 2026-12-14
 
 ## 1. Goal
 
-A push to `main` that passes CI ships a release to the VPS with migrations, health check and automatic rollback; nightly backups and failure alerts run. Server setup is [020-deployment-server.md](020-deployment-server.md).
+A push to `main` (checked by the local pre-push gate) ships a release to the VPS with migrations, health check and automatic rollback; nightly backups and failure alerts run. Server setup is [020-deployment-server.md](020-deployment-server.md).
 
 ## 2. Spec and decisions
 
@@ -22,8 +22,8 @@ A push to `main` that passes CI ships a release to the VPS with migrations, heal
 
 ## 3. Approach
 
-- CI builds everything; the server never runs `npm`. Artifact: `backend/dist` + production `node_modules` (built on `ubuntu-24.04`, same glibc as the VPS, so `argon2` binaries match) and Next `standalone` + `.next/static` + `public`.
-- `deploy.yml` (on push to `main`, `concurrency: deploy`, no cancel) calls `ci.yml` (`workflow_call`), then streams `release.tar.zst` over SSH as user `deploy`. `authorized_keys` forces `command="/usr/local/lib/myhuquqpro/receive-release.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding`. The script reads the SHA from `SSH_ORIGINAL_COMMAND` (must match `^[0-9a-f]{40}$`) and the tarball from stdin (max 300 MB).
+- GitHub Actions builds everything; the server never runs `npm`. Artifact: `backend/dist` + production `node_modules` (built on `ubuntu-24.04`, same glibc as the VPS, so `argon2` binaries match) and Next `standalone` + `.next/static` + `public`.
+- `deploy.yml` (on push to `main`, `concurrency: deploy`, no cancel) builds, then streams `release.tar.zst` over SSH as user `deploy`. `authorized_keys` forces `command="/usr/local/lib/myhuquqpro/receive-release.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding`. The script reads the SHA from `SSH_ORIGINAL_COMMAND` (must match `^[0-9a-f]{40}$`) and the tarball from stdin (max 300 MB).
 - `release.sh` (run by `receive-release`): unpack to `releases/<sha>`; link `shared/uploads`; run migrations with `/etc/myhuquqpro/api.env`; `ln -sfn` to a temp link then `mv -T` onto `current`; `sudo systemctl restart myhuquqpro-api myhuquqpro-web`; poll `http://127.0.0.1:4000/api/health/ready` and `http://127.0.0.1:3000/` for 60 s; on failure switch back to the previous release, restart, alert, exit 1; keep the last 5 releases.
 - Migrations are forward-only and must stay compatible with the previous release (expand, then contract in a later release), so a code rollback never needs a schema rollback.
 - Alerts: `notify-telegram.sh` (bot token and chat id from `/etc/myhuquqpro/ops.env`) used by release failure and by `OnFailure=` of the backup unit. Uptime: external monitor on `/api/health/ready` and `/` every 60 s (set up in the server plan).
@@ -63,7 +63,7 @@ One-time move of a database created by the old server step 10 (as `postgres`; th
 | `deploy/scripts/{receive-release,release,rollback,backup,backup-weekly,notify-telegram}.sh` | deploy | new |
 | `deploy/sudoers/myhuquqpro-deploy`, `deploy/journald/myhuquqpro.conf` | deploy | new |
 | `deploy/README.md`, `deploy/restore-drill.md` | deploy | new |
-| `.github/workflows/deploy.yml`, `.github/workflows/ci.yml` | root | new, add `workflow_call` |
+| `.github/workflows/deploy.yml` | root | new |
 | `backend/package.json` | backend | `db:migrate:prod` runs compiled migrator |
 | `backend/src/core/config/migrate-env.ts`, `backend/src/core/db/migrate.ts`, `backend/drizzle.config.ts`, `backend/.env.example` | backend | new, edit (ADR 0018) |
 | `backend/src/core/db/roles.db.test.ts` | backend | new |
@@ -91,7 +91,7 @@ One-time move of a database created by the old server step 10 (as `postgres`; th
 - A failed migration stops the release before the symlink switch; the old release keeps serving.
 - Brotli needs an extra nginx module; if not packaged for the VPS Ubuntu release, gzip only.
 - Deviation: backups run as `postgres` (peer auth, no password) instead of `myhuquqpro`; the dump file is still mode 600.
-- `nginx -t` and `systemd-analyze verify` run in CI job `deploy-configs`; receive-release tests are `deploy/tests/receive-release.test.sh`.
+- Since plan 024: `nginx -t` and `systemd-analyze verify` run only on the server before installing a config; receive-release tests (`deploy/tests/receive-release.test.sh`) and shellcheck run in `scripts/gate.sh`.
 - ISR cache moved to `shared/next-cache/<sha>` (linked into each release), so it is removed with the release, not shipped in it.
 - Scripts live in root-owned `/usr/local/lib/myhuquqpro`, not under `/srv`, so a deploy-key holder cannot swap the script `postgres` runs nightly (security review).
 - Resolved by ADR 0018: migrations run as `myhuquqpro_owner` over peer auth; the app role owns nothing and cannot disable the `audit_log` trigger.

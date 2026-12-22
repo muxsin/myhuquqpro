@@ -26,13 +26,13 @@ One table per area. One row per file or folder, one short line of purpose. Group
 | `.prettierignore` | Skips `legacy/`, seed content and all Markdown (padded tables cost tokens) |
 | `.secretlintrc.json` | Recommended secretlint rules; `legacy/` ignored |
 | `scripts/verify.sh` | `all` or `changed`: typecheck, lint, tests (related in `changed`), build per existing project; pass stamps in `.git/verify-pass/`, repo lock |
-| `scripts/gate.sh` | Push gate: verify + `npm audit --omit=dev --audit-level=high` + E2E mapped by `front/e2e/spec-map.txt`; `GATE=full git push` runs everything |
+| `scripts/gate.sh` | Push gate: verify + `npm audit --omit=dev --audit-level=high` + E2E mapped by `front/e2e/spec-map.txt`; shellcheck + `receive-release` tests when a `deploy/` or `scripts/` `.sh` changed; `GATE=full git push` runs everything, including Lighthouse |
+| `scripts/lighthouse.sh` | Lighthouse budgets against local production builds with a throwaway seeded database |
 | `scripts/check-push-refs.sh` | Pre-push: pushes to `main` allowed; deleting or rewriting `main` refused |
 | `scripts/seo/check-legacy-urls.sh` | Checks 6 `.html` landings (200, no redirect, canonical), `/foo.html` 404, verification file, `robots.txt`, `sitemap.xml`, manifest, icons |
 | `scripts/check-dev-frame.sh` | Checks `https://www.muxsinjon.uz/dev` returns 200 without `X-Frame-Options` or restrictive CSP `frame-ancestors` |
 | `scripts/lib/verify-common.sh` | Lock, tree hash, stamps, changed files since the last pass |
-| `.github/workflows/ci.yml` | `workflow_call` (called by `deploy.yml`) and PRs: commitlint on the pushed range; typecheck, lint, build, audit per existing project; `deploy-configs` job (`nginx -t`, `systemd-analyze verify`, shellcheck, `deploy/tests`); `lighthouse` job (Postgres 18 + Redis 8, seeded, LHCI mobile budgets) |
-| `.github/workflows/deploy.yml` | On push to `main`: runs `ci.yml`, then, if production variable `DEPLOY_ENABLED` is `true`, builds the release on `ubuntu-24.04` and streams it over SSH. See [deployment](../architecture/deployment.md) |
+| `.github/workflows/deploy.yml` | Build and ship only: on push to `main` (not docs-only or e2e-only) or by hand, if repository variable `DEPLOY_ENABLED` is `true`. See [deployment](../architecture/deployment.md) |
 | `deploy/` | VPS configs and runbook: `README.md`, `restore-drill.md`, `vps-agent-prompt.md`, `nginx/` (site + `snippets/proxy.conf`), `systemd/` (api, web, backup and weekly units and timers, `notify@`), `env/{api,web,ops,migrate}.env.example`, `postgres/roles.sql` (role grants, ADR 0018), `scripts/` (`receive-release`, `release`, `rollback`, `backup`, `backup-weekly`, `notify-telegram`, `lib`), `sudoers/`, `journald/`, `tests/receive-release.test.sh` |
 | `legacy/` | Old static site, frozen; denied to agents |
 

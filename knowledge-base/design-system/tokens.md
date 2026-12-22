@@ -57,5 +57,5 @@ Digits in scores and timers use `tabular-nums`.
 
 - Radius: `sm` 6, `md` 8, `control` 10, `xl` 14, `card` 20, pill.
 - Cards: border, no shadow. Shadows only on `popover` (`0 2px 10px rgb(0 0 0/.1)`) and `toast` (`0 4px 20px rgb(0 0 0/.08)`).
-- Spacing: 4 px grid. Page gutter 16 (phone), 24 (tablet), 32 (desktop). Max content width 1200; reading width 720.
+- Spacing: 4 px grid. Page gutter 16 (phone), 24 (tablet), 32 (desktop). Max content width 1520; reading width 720.
 - Breakpoints: 390 phone, 768 tablet, 1024 desktop, 1440 wide.

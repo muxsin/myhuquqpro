@@ -4,7 +4,7 @@
 
 ```
 ┌ SiteHeader card: logo · nav · UZ RU EN · Kirish ┐
-├ page content (max 1200, cards on canvas, 16–32 gutters)
+├ page content (max 1520, cards on canvas, 16–32 gutters)
 └ SiteFooter
   MobileTabBar fixed at the bottom on phones
 ```

@@ -27,3 +27,4 @@ Order follows dependencies. Each row is one plan in `idea/`, built through the [
 | 021 | Launch | Cutover from the legacy host, checks, announcement (+ server plan) | 020 |
 | 022 | Live duel file split | Split oversized live gateway, duels service, socket auth, use-live-duel | 014 |
 | 023 | Test db prefix (idea) | Per-process db name prefix so parallel vitest runs stop dropping each other's databases | 002 |
+| 024 | Live fixes | Issues found testing the live domain: deploy workflow, headers, layout and UI fixes | 020 |

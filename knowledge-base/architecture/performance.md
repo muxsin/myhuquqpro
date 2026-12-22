@@ -20,7 +20,7 @@ Target: 20–50 concurrent users normally, ~1000 at peak, on one VPS. Budgets ar
 - Pagination everywhere (keyset for long lists). No unbounded queries.
 - Question sets for a quiz are picked in one query (`loadCachedQuestionPool` + Fisher-Yates shuffle in app memory).
 - Fonts self-hosted/subsetted (`latin`, `cyrillic`) with `display: swap`; images through `next/image`; no client-side Tailwind CDN; `next/dynamic` for deferred UI (`Toaster`, header user/mobile menus).
-- CI runs Lighthouse CI (`front/lighthouserc.json`, mobile preset, 3-run median across 10 public URLs against seeded production servers) on every push to `main`.
+- `GATE=full git push` runs Lighthouse CI through `scripts/lighthouse.sh` (`front/lighthouserc.json`, mobile preset, 3-run median across 10 public URLs; local production builds, throwaway seeded database).
 - Node: one API process is enough; Next runs `next start` with output `standalone`.
 
 ## Load testing

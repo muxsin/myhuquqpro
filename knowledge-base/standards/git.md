@@ -11,4 +11,4 @@
 | ---------- | ---- |
 | pre-commit | block env files; secretlint; Prettier + ESLint on staged files; typecheck of changed projects |
 | commit-msg | commitlint |
-| pre-push   | refuse deleting or rewriting `main`; clean tree; `scripts/gate.sh changed`: typecheck, lint, related tests, build, audit, mapped E2E |
+| pre-push   | refuse deleting or rewriting `main`; clean tree; `scripts/gate.sh changed`: typecheck, lint, related tests, build, audit, mapped E2E, script checks when `deploy/` or `scripts/` shell files changed |

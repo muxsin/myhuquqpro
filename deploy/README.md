@@ -25,7 +25,7 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
 
 1. Install configs as root:
    - `install -m 755 deploy/scripts/*.sh /usr/local/lib/myhuquqpro/` (lib.sh too).
-   - `cp deploy/systemd/* /etc/systemd/system/ && systemctl daemon-reload`.
+   - `cp deploy/systemd/* /etc/systemd/system/ && systemd-analyze verify /etc/systemd/system/myhuquqpro-* && systemctl daemon-reload`.
    - `cp deploy/nginx/myhuquqpro.conf /etc/nginx/sites-available/` and link it into `sites-enabled`; `cp deploy/nginx/snippets/proxy.conf /etc/nginx/snippets/myhuquqpro-proxy.conf`; `nginx -t && systemctl reload nginx`. For staging, replace `myhuquqpro.uz` with `staging.myhuquqpro.uz` and drop the `www` server.
    - `install -m 440 deploy/sudoers/myhuquqpro-deploy /etc/sudoers.d/ && visudo -c`.
    - `cp deploy/journald/myhuquqpro.conf /etc/systemd/journald.conf.d/ && systemctl restart systemd-journald`.
@@ -34,14 +34,14 @@ One Ubuntu 24.04 VPS ([ADR 0013](../knowledge-base/decisions/0013-vps-deployment
    `command="/usr/local/lib/myhuquqpro/receive-release.sh",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA...`
 4. GitHub, environment `production`:
    - secrets `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (private key), `DEPLOY_KNOWN_HOSTS` (`ssh-keyscan -t ed25519 <host>`, checked against the server's own fingerprint);
-   - variables `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SOCKET_URL` (all `https://staging.myhuquqpro.uz` until launch), `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`;
+   - variables `NEXT_PUBLIC_SITE_URL` (`https://staging.myhuquqpro.uz` until launch), `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (`deploy.yml` fixes `NEXT_PUBLIC_API_URL=/api`; the socket is same-origin);
    - repository variable (not environment) `DEPLOY_ENABLED=true`: the job condition is read before the environment loads.
 5. Push to `main` (or re-run the Deploy workflow). After the first release: `systemctl enable --now myhuquqpro-api myhuquqpro-web`; the backup timers are enabled at install.
 6. Seeds: the release ships no seeds or `tsx`. From a source checkout at the released sha, `cd backend && npm ci --ignore-scripts`, then as `myhuquqpro`: `node --env-file=/etc/myhuquqpro/api.env node_modules/.bin/tsx seed/seed-content.ts`. Owner account: once, the same with `seed/seed-owner.ts` and `OWNER_EMAIL`/`OWNER_PASSWORD` in `api.env`; then remove both and restart the API.
 
 ## Routine release
 
-Push to `main`. CI passes, the release is built and sent; `release.sh` unpacks, migrates, switches `current`, restarts and polls `/api/health/ready` and `/` for 60 s. Failure rolls back to the previous release and sends a Telegram alert. Five releases are kept.
+Push to `main` (checks run in the local pre-push gate) or run the Deploy workflow by hand; docs-only and e2e-only pushes do not deploy. The release is built and sent; `release.sh` unpacks, migrates, switches `current`, restarts and polls `/api/health/ready` and `/` for 60 s. Failure rolls back to the previous release and sends a Telegram alert. Five releases are kept.
 
 Migrations are forward-only and compatible with the previous release: add first, remove in a later release. After a health-check rollback the old code runs on the new schema, so every migration review checks this. A failed migration stops the release before the switch.
 
