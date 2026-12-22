@@ -105,7 +105,7 @@ export function TopicsView({ initialTopics }: TopicsViewProps) {
             role="status"
             aria-busy="true"
             aria-label={tCommon('loading')}
-            className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+            className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
           >
             {Array.from({ length: 6 }, (_, idx) => (
               <Skeleton key={idx} className="h-44 w-full rounded-card" />
@@ -120,7 +120,7 @@ export function TopicsView({ initialTopics }: TopicsViewProps) {
         ) : topics.length === 0 ? (
           <EmptyState title={t('topicsEmpty')} />
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {topics.map((topic) => (
               <TopicCard
                 key={topic.id}

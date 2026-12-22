@@ -19,7 +19,7 @@ describe('app pipeline', () => {
     const res = await request(app).get('/api/health/live');
     expect(res.headers['x-powered-by']).toBeUndefined();
     expect(res.headers['x-content-type-options']).toBe('nosniff');
-    expect(res.headers['strict-transport-security']).toBeDefined();
+    expect(res.headers['strict-transport-security']).toBe('max-age=31536000');
   });
 
   it('generates a server request id and ignores the client one', async () => {

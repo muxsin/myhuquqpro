@@ -10,7 +10,12 @@ import { createGoogleVerifier } from './core/auth/google.js';
 import type { GoogleVerifier } from './core/auth/google.js';
 import { createAuthGuards } from './core/auth/guards.js';
 import type { RedisHandle } from './core/cache/redis.js';
-import { API_PREFIX, RATE_LIMIT_WINDOW_MS, REQUEST_ID_HEADER } from './core/config/constants.js';
+import {
+  API_PREFIX,
+  HSTS_MAX_AGE_SECONDS,
+  RATE_LIMIT_WINDOW_MS,
+  REQUEST_ID_HEADER,
+} from './core/config/constants.js';
 import type { Env } from './core/config/env.js';
 import type { DbHandle } from './core/db/client.js';
 import { createErrorHandler } from './core/http/error-handler.js';
@@ -120,7 +125,11 @@ export function createApp({
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY);
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      strictTransportSecurity: { maxAge: HSTS_MAX_AGE_SECONDS, includeSubDomains: false },
+    }),
+  );
   app.use(
     pinoHttp({
       logger,

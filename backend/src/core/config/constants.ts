@@ -1,6 +1,7 @@
 export const API_PREFIX = '/api';
 
 export const JSON_BODY_LIMIT = '100kb';
+export const HSTS_MAX_AGE_SECONDS = 31_536_000;
 
 export const RATE_LIMIT_WINDOW_MS = 60_000;
 export const RATE_LIMIT_STORE_TIMEOUT_MS = 300;
