@@ -152,7 +152,9 @@ test.describe('Practice and notebook flows', () => {
 
     await finishAttemptViaDialog(page);
 
-    await expect(page.getByText('Natija', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Natija', exact: true }),
+    ).toBeVisible();
     await expect(page.getByText('/ 25')).toBeVisible();
     await expect(page.getByText(/^Baho:/)).toBeVisible();
     await expect(page.getByLabel('Tangalar: 0')).toHaveText('0');
@@ -225,7 +227,9 @@ test.describe('Practice and notebook flows', () => {
 
     const attemptId = await finishAttemptViaDialog(page);
 
-    await expect(page.getByText('Natija', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Natija', exact: true }),
+    ).toBeVisible();
     await expect(page.getByText(/^Baho:/)).toBeVisible();
 
     const reviewRadioGroup = page.getByRole('radiogroup', { name: 'Savollar tahlili' });
@@ -317,7 +321,9 @@ test.describe('Practice and notebook flows', () => {
     }
 
     const firstAttemptId = await finishAttemptViaDialog(page);
-    await expect(page.getByText('Natija', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Natija', exact: true }),
+    ).toBeVisible();
 
     await page.getByRole('button', { name: 'Qayta ishlash' }).click();
     await expect(page).toHaveURL(/\/test\/[^/]+$/);

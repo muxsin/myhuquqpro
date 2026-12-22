@@ -249,7 +249,9 @@ test.describe('National exam flow', () => {
     await confirmDialog.getByRole('button', { name: 'Yakunlash' }).click();
 
     await expect(page).toHaveURL(new RegExp(`/natija/${firstAttemptId}$`));
-    await expect(page.getByText('Imtihon natijasi', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Imtihon natijasi', exact: true }),
+    ).toBeVisible();
 
     const reviewSection = page.locator('section').filter({ hasText: 'Savollar tahlili' });
     await expect(reviewSection.getByText('Y-1 · Test').first()).toBeVisible();
@@ -361,6 +363,8 @@ test.describe('National exam flow', () => {
 
     await expect(page).toHaveURL(new RegExp(`/natija/${secondAttemptId}$`), { timeout: 10_000 });
     await expect(page.getByText('Imtihon vaqti tugadi')).toBeVisible();
-    await expect(page.getByText('Imtihon natijasi', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Imtihon natijasi', exact: true }),
+    ).toBeVisible();
   });
 });

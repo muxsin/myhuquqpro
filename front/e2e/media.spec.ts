@@ -615,7 +615,9 @@ test.describe('Media and reference pages', () => {
     await confirmDialog.getByRole('button', { name: 'Yakunlash' }).click();
 
     await expect(page).toHaveURL(new RegExp(`/natija/${attemptId}$`));
-    await expect(page.getByText('Natija', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Natija', exact: true }),
+    ).toBeVisible();
     await expect(page.getByText('15 / 15', { exact: true })).toBeVisible();
     await expect(page.getByText('100%', { exact: true })).toBeVisible();
     await expect(page.getByText(/^Baho:/)).toBeVisible();

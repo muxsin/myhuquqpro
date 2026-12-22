@@ -201,7 +201,7 @@ test.describe('Link duels (Plan 013)', () => {
     ] as const) {
       await page.goto(path);
       await expectNoIndexMeta(page);
-      await expect(page.getByText(promptTitle)).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: promptTitle })).toBeVisible();
       const loginLink = page.locator('main').getByRole('link', { name: signInLabel });
       await expect(loginLink).toBeVisible();
       await expect(loginLink).toHaveAttribute('href', new RegExp(`next=.*${fakeSlug}`));
@@ -313,7 +313,9 @@ test.describe('Link duels (Plan 013)', () => {
     try {
       await opponentPage.goto(`/duel/${slug}`);
       await expectNoIndexMeta(opponentPage);
-      await expect(opponentPage.getByText('Duelga kirish uchun tizimga kiring')).toBeVisible();
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: 'Duelga kirish uchun tizimga kiring' }),
+      ).toBeVisible();
 
       await opponentPage.locator('main').getByRole('link', { name: 'Kirish' }).click();
       await expect(opponentPage).toHaveURL(new RegExp(`/kirish\\?next=.*${slug}`));
@@ -323,7 +325,9 @@ test.describe('Link duels (Plan 013)', () => {
       await opponentPage.getByRole('button', { name: 'Kirish' }).click();
 
       await expect(opponentPage).toHaveURL(new RegExp(`/duel/${slug}$`));
-      await expect(opponentPage.getByText(`${p1Name} sizni duelga chorladi`)).toBeVisible();
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: `${p1Name} sizni duelga chorladi` }),
+      ).toBeVisible();
       await expect(opponentPage.getByText('20 / 25', { exact: true })).toBeVisible();
       await expect(opponentPage.locator('main').getByText(/^\d{2}:\d{2}$/)).toBeVisible();
       await expectNoHorizontalOverflow(opponentPage);
@@ -355,7 +359,9 @@ test.describe('Link duels (Plan 013)', () => {
         await thirdPage.getByRole('button', { name: 'Kirish' }).click();
         await expect(thirdPage).toHaveURL(new RegExp(`/duel/${slug}$`));
 
-        await expect(thirdPage.getByText('Duel band qilingan')).toBeVisible();
+        await expect(
+          thirdPage.getByRole('heading', { level: 1, name: 'Duel band qilingan' }),
+        ).toBeVisible();
         await expect(thirdPage.getByRole('button', { name: 'Qabul qilish' })).toHaveCount(0);
         await expectNoHorizontalOverflow(thirdPage);
       } finally {
@@ -388,7 +394,9 @@ test.describe('Link duels (Plan 013)', () => {
       await expect(opponentPage.getByText('15 / 25', { exact: true }).first()).toBeVisible();
 
       await opponentPage.goto(`/duel/${slug}`);
-      await expect(opponentPage.getByText('Raqib gʻalaba qozondi')).toBeVisible();
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: 'Raqib gʻalaba qozondi' }),
+      ).toBeVisible();
       await expect(opponentPage.getByText(`${p2Name} (Siz)`)).toBeVisible();
       await expect(opponentPage.getByText('Gʻalaba', { exact: true })).toBeVisible();
       await expect(opponentPage.getByText('Magʻlubiyat', { exact: true }).first()).toBeVisible();
@@ -399,7 +407,9 @@ test.describe('Link duels (Plan 013)', () => {
         [`/en/duel/${slug}`, 'Opponent won'],
       ] as const) {
         await opponentPage.goto(localePath);
-        await expect(opponentPage.getByText(drawOrLossHeading)).toBeVisible();
+        await expect(
+          opponentPage.getByRole('heading', { level: 1, name: drawOrLossHeading }),
+        ).toBeVisible();
         await expectNoHorizontalOverflow(opponentPage);
       }
 
@@ -415,7 +425,9 @@ test.describe('Link duels (Plan 013)', () => {
     }
 
     await page.reload();
-    await expect(page.getByText('Siz gʻalaba qozondingiz')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Siz gʻalaba qozondingiz' }),
+    ).toBeVisible();
     await expect(page.getByText(`${p1Name} (Siz)`)).toBeVisible();
     await expect(page.getByText('20 / 25', { exact: true })).toBeVisible();
     await expect(page.getByText('15 / 25', { exact: true })).toBeVisible();
@@ -453,7 +465,9 @@ test.describe('Link duels (Plan 013)', () => {
 
     await page.goto(`/duel/${created.slug}`);
     await expectNoIndexMeta(page);
-    await expect(page.getByText('Duel muddati tugagan')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Duel muddati tugagan' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Yangi duel yaratish' })).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });
@@ -515,7 +529,7 @@ test.describe('Live duels (Plan 014)', () => {
 
     await expect(page).toHaveURL(new RegExp(`/duel/${slug}$`));
     await expectNoIndexMeta(page);
-    await expect(page.getByText('Jonli duel xonasi')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Jonli duel xonasi' })).toBeVisible();
     await expect(page.getByText(`${p1Name} (Siz)`)).toBeVisible();
     await expect(page.getByText('Kutilmoqda').first()).toBeVisible();
     await expect(page.getByLabel('Duel havolasi')).toHaveValue(new RegExp(`/duel/${slug}$`));
@@ -532,7 +546,9 @@ test.describe('Live duels (Plan 014)', () => {
     try {
       await opponentPage.goto(`/duel/${slug}`);
       await expectNoIndexMeta(opponentPage);
-      await expect(opponentPage.getByText('Duelga kirish uchun tizimga kiring')).toBeVisible();
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: 'Duelga kirish uchun tizimga kiring' }),
+      ).toBeVisible();
 
       await opponentPage.locator('main').getByRole('link', { name: 'Kirish' }).click();
       await expect(opponentPage).toHaveURL(new RegExp(`/kirish\\?next=.*${slug}`));
@@ -541,7 +557,9 @@ test.describe('Live duels (Plan 014)', () => {
       await opponentPage.getByRole('button', { name: 'Kirish' }).click();
 
       await expect(opponentPage).toHaveURL(new RegExp(`/duel/${slug}$`));
-      await expect(opponentPage.getByText(`${p1Name} sizni duelga chorladi`)).toBeVisible();
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: `${p1Name} sizni duelga chorladi` }),
+      ).toBeVisible();
       await expectNoHorizontalOverflow(opponentPage);
 
       const [joinRes] = await Promise.all([
@@ -553,7 +571,9 @@ test.describe('Live duels (Plan 014)', () => {
       const joined = (await joinRes.json()) as { slug: string; attemptId: string | null };
       expect(joined.attemptId).toBeNull();
 
-      await expect(opponentPage.getByText('Jonli duel xonasi')).toBeVisible();
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: 'Jonli duel xonasi' }),
+      ).toBeVisible();
       await expect(opponentPage.getByText(`${p2Name} (Siz)`)).toBeVisible();
       await expect(page.getByText(p2Name)).toBeVisible();
       await expect(opponentPage.getByText(p1Name)).toBeVisible();
@@ -565,8 +585,12 @@ test.describe('Live duels (Plan 014)', () => {
 
       await opponentPage.getByRole('button', { name: 'Tayyorman' }).click();
 
-      await expect(page.getByText('Duel boshlanmoqda')).toBeVisible();
-      await expect(opponentPage.getByText('Duel boshlanmoqda')).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Duel boshlanmoqda' }),
+      ).toBeVisible();
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: 'Duel boshlanmoqda' }),
+      ).toBeVisible();
 
       // Countdown (3 s) transitions automatically to round 1/25
       await expect(page.getByText('1 / 25')).toBeVisible({ timeout: 10_000 });
@@ -602,11 +626,13 @@ test.describe('Live duels (Plan 014)', () => {
       await expect(leaveDialog).toBeVisible();
       await leaveDialog.getByRole('button', { name: 'Chiqish' }).click();
 
-      await expect(opponentPage.getByText('Raqib gʻalaba qozondi')).toBeVisible({
-        timeout: 10_000,
-      });
+      await expect(
+        opponentPage.getByRole('heading', { level: 1, name: 'Raqib gʻalaba qozondi' }),
+      ).toBeVisible({ timeout: 10_000 });
       await expect(opponentPage.getByText('Magʻlubiyat', { exact: true }).first()).toBeVisible();
-      await expect(page.getByText('Siz gʻalaba qozondingiz')).toBeVisible({ timeout: 10_000 });
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Siz gʻalaba qozondingiz' }),
+      ).toBeVisible({ timeout: 10_000 });
       await expect(page.getByText('Gʻalaba', { exact: true }).first()).toBeVisible();
       await expectNoHorizontalOverflow(page);
       await expectNoHorizontalOverflow(opponentPage);
@@ -623,7 +649,7 @@ test.describe('Live duels (Plan 014)', () => {
         [`/en/duel/${slug}`, 'You won'],
       ] as const) {
         await page.goto(localePath);
-        await expect(page.getByText(winHeading)).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: winHeading })).toBeVisible();
         await expectNoHorizontalOverflow(page);
       }
     } finally {
@@ -678,14 +704,16 @@ test.describe('Live duels (Plan 014)', () => {
     const created = (await createRes.json()) as { slug: string };
 
     await expect(page).toHaveURL(new RegExp(`/duel/${created.slug}$`));
-    await expect(page.getByText('Jonli duel xonasi')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Jonli duel xonasi' })).toBeVisible();
 
     const expireRes = await request.post(`${E2E_API_ORIGIN}/__e2e/expire-duel/${created.slug}`);
     expect(expireRes.status()).toBe(200);
 
     await page.goto(`/duel/${created.slug}`);
     await expectNoIndexMeta(page);
-    await expect(page.getByText('Duel muddati tugagan')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Duel muddati tugagan' }),
+    ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Yangi duel yaratish' })).toBeVisible();
     await expectNoHorizontalOverflow(page);
   });

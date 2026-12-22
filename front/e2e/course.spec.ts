@@ -432,10 +432,14 @@ test.describe('Staged course and certificates', () => {
     }
 
     await page.goto('/sertifikat/MHP-2345-6789');
-    await expect(page.getByText('Sertifikat topilmadi')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Sertifikat topilmadi' }),
+    ).toBeVisible();
 
     await page.goto('/sertifikat/invalid-code');
-    await expect(page.getByText('Sertifikat kodi notoʻgʻri')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Sertifikat kodi notoʻgʻri' }),
+    ).toBeVisible();
 
     await page.goto('/profil');
     await expect(page.getByText('Sertifikatlar')).toBeVisible();
