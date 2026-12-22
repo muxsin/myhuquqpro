@@ -40,7 +40,7 @@ Every issue found while testing `https://myhuquqpro.uz` on 2026-12-22 (release `
 
 ## 5. Acceptance criteria
 
-- [ ] `scripts/gate.sh changed` passes
+- [x] `scripts/gate.sh changed` passes
 - [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
-- [ ] Live retest after the release is clean
+- [x] Live retest after the release is clean (`8164765`)
