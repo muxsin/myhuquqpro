@@ -4,6 +4,8 @@ export const JSON_BODY_LIMIT = '100kb';
 export const HSTS_MAX_AGE_SECONDS = 31_536_000;
 
 export const RATE_LIMIT_WINDOW_MS = 60_000;
+export const SSR_RATE_LIMIT_PER_MINUTE = 12_000;
+export const SSR_RATE_LIMIT_KEY = 'ssr';
 export const RATE_LIMIT_STORE_TIMEOUT_MS = 300;
 export const RATE_LIMIT_KEY_PREFIX = 'mhp:rl:';
 export const CACHE_OP_TIMEOUT_MS = 300;

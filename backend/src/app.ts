@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import type { Express } from 'express';
+import { ipKeyGenerator } from 'express-rate-limit';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { createAdminDomains, createGlobalJsonParser } from './app.admin-domains.js';
@@ -15,12 +16,15 @@ import {
   HSTS_MAX_AGE_SECONDS,
   RATE_LIMIT_WINDOW_MS,
   REQUEST_ID_HEADER,
+  SSR_RATE_LIMIT_KEY,
+  SSR_RATE_LIMIT_PER_MINUTE,
 } from './core/config/constants.js';
 import type { Env } from './core/config/env.js';
 import type { DbHandle } from './core/db/client.js';
 import { createErrorHandler } from './core/http/error-handler.js';
 import { notFound } from './core/http/not-found.js';
 import { createRateLimit } from './core/http/rate-limit.js';
+import { isSsrRequest } from './core/http/ssr-request.js';
 import { serializeError, serializeRequest } from './core/logger/logger.js';
 import type { Logger } from './core/logger/logger.js';
 import { createMailer } from './core/mail/mailer.js';
@@ -149,10 +153,15 @@ export function createApp({
   app.use(
     createRateLimit({
       name: 'global',
-      limit: env.RATE_LIMIT_PER_MINUTE,
+      limit: (req) =>
+        isSsrRequest(req, env.TRUST_PROXY) ? SSR_RATE_LIMIT_PER_MINUTE : env.RATE_LIMIT_PER_MINUTE,
       windowMs: RATE_LIMIT_WINDOW_MS,
       redis,
       logger,
+      keyGenerator: (req) =>
+        isSsrRequest(req, env.TRUST_PROXY)
+          ? SSR_RATE_LIMIT_KEY
+          : `ip:${ipKeyGenerator(req.ip ?? '0.0.0.0')}`,
     }),
   );
   app.use(createGlobalJsonParser());

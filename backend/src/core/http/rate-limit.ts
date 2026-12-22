@@ -8,7 +8,7 @@ import { AppError } from './app-error.js';
 
 export type RateLimitOptions = {
   name: string;
-  limit: number;
+  limit: Options['limit'];
   windowMs: number;
   redis: RedisHandle | null;
   logger: Logger;
