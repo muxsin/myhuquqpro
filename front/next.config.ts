@@ -29,6 +29,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ['lucide-react', 'radix-ui'],
   },
   images: {
+    localPatterns: [],
     remotePatterns: [
       { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/*/hqdefault.jpg' },
     ],

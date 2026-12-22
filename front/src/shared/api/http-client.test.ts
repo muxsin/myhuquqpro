@@ -182,4 +182,14 @@ describe('httpClient', () => {
     expect(new Headers(init.headers).get('Accept-Language')).toBe('en');
     expect(init.next).toEqual({ revalidate: 300, tags: ['topics'] });
   });
+
+  it('sends only Accept and Accept-Language on a cached serverFetch', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('[]', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await serverFetch('/topics', { locale: 'ru', revalidate: 300, tags: ['topics'] });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect([...new Headers(init.headers).keys()]).toEqual(['accept', 'accept-language']);
+  });
 });
