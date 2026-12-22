@@ -1,0 +1,14 @@
+[myhuquqpro-flood]
+enabled = true
+filter = nginx-limit-req
+backend = auto
+logpath = /var/log/nginx/error.log
+port = http,https
+banaction = nftables[type=multiport, blocktype=drop]
+ignoreip = 127.0.0.0/8 ::1 77.216.173.138 2a02:c207:2380:8370::1
+maxretry = 1000
+maxmatches = 5
+findtime = 1m
+bantime = 1h
+bantime.increment = true
+bantime.maxtime = 1w
