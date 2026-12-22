@@ -78,6 +78,10 @@ mapfile -t old < <(
 )
 for stale in "${old[@]}"; do
   [ "$stale" = "$sha" ] && continue
-  rm -rf "${RELEASES:?}/$stale" "${ROOT:?}/shared/next-cache/$stale"
-  log "removed release $stale"
+  if rm -rf "${ROOT:?}/shared/next-cache/$stale" && rm -rf "${RELEASES:?}/$stale"; then
+    log "removed release $stale"
+  else
+    log "could not remove release $stale"
+    notify "Release ${sha:0:12} is live, but old release ${stale:0:12} could not be removed."
+  fi
 done

@@ -17,7 +17,7 @@ Restart=on-failure
 RestartSec=2
 TimeoutStopSec=20
 MemoryMax=768M
-UMask=0027
+UMask=0007
 
 ReadWritePaths=/srv/myhuquqpro/shared/next-cache
 NoNewPrivileges=yes

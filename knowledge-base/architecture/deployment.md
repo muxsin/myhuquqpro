@@ -27,7 +27,7 @@ nginx: page requests are limited per IP (`conf.d/myhuquqpro-limits.conf`, 429 ov
 1. All checks run in the local pre-push gate (`scripts/gate.sh`); `nginx -t` and `systemd-analyze verify` run only on the server before installing a config.
 2. `deploy.yml` (push to `main` except docs-only or e2e-only, or by hand), only when the repository variable `DEPLOY_ENABLED` is `true`: build backend and front in parallel on `ubuntu-24.04` and upload to `/srv/myhuquqpro/releases/<sha>` over SSH (forced-command deploy key).
 3. Run migrations as `myhuquqpro_owner` with `/etc/myhuquqpro/migrate.env` (ADR 0018), switch `current` symlink, restart both units, check `/api/health/ready`. On failure, switch back.
-4. ISR cache lives in `/srv/myhuquqpro/shared/next-cache/<sha>`, linked as the release's `.next/cache`; removed with the release.
+4. ISR cache lives in `/srv/myhuquqpro/shared/next-cache/<sha>`, linked as the release's `.next/cache`; removed with the release. The web unit uses `UMask=0007` so `deploy` can delete the folders Next creates; a failed cleanup alerts but does not fail the release.
 
 ## Backups
 
