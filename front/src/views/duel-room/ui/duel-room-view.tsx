@@ -3,6 +3,7 @@
 import { ArrowLeft, RefreshCw, Swords } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
+import { useCallback, useState } from 'react';
 import { DuelStatusBadge, formatDuration, useDuel } from '@/entities/duel';
 import { useSession } from '@/entities/session';
 import { JoinDuelButton } from '@/features/join-duel';
@@ -49,6 +50,8 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
   const duelQuery = useDuel(slug, {
     enabled: isValidSlug && Boolean(user),
   });
+  const [finishedLiveSlug, setFinishedLiveSlug] = useState<string | null>(null);
+  const handleLiveFinish = useCallback(() => setFinishedLiveSlug(slug), [slug]);
 
   if (!isValidSlug) {
     return (
@@ -111,6 +114,20 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
           </CardContent>
         </Card>
       </section>
+    );
+  }
+
+  const liveDuel = duelQuery.data?.mode === 'live' && duelQuery.data.me ? duelQuery.data : null;
+  const isLiveActive =
+    !duelQuery.isError && (liveDuel?.status === 'waiting' || liveDuel?.status === 'in_progress');
+
+  if (liveDuel && (isLiveActive || finishedLiveSlug === slug)) {
+    return (
+      <DuelLiveRoom
+        duel={liveDuel}
+        onFinish={handleLiveFinish}
+        renderResult={(finishedDuel) => <DuelResult duel={finishedDuel} titleAs="h1" />}
+      />
     );
   }
 
@@ -229,15 +246,6 @@ export function DuelRoomView({ slug }: DuelRoomViewProps) {
   }
 
   if (duel.mode === 'live') {
-    if (duel.me !== null) {
-      return (
-        <DuelLiveRoom
-          duel={duel}
-          renderResult={(finishedDuel) => <DuelResult duel={finishedDuel} titleAs="h1" />}
-        />
-      );
-    }
-
     if (duel.status === 'in_progress' || seat2 !== null) {
       return (
         <section className="mx-auto w-full max-w-3xl space-y-6">

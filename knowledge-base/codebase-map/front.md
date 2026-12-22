@@ -63,7 +63,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/exam-intro/` | `ExamIntroView`: national exam format, grading scale, `ProLock` (with `ProOffer`) / guest prompt, active exam resume, start action |
 | `src/views/quiz/` | `QuizView`: active attempt runner (duel `1v1` title, `ExamBar`, `QuestionCard`, keyboard shortcuts, finish) |
 | `src/views/result/` | `ResultView`: `DuelResult` / `ShareDuelBox` (when duel), `ResultSummary`, retry/notebook actions, certificate banner (`course_s3` >= 90%), `AttemptReview` |
-| `src/views/{duel,duel-room}/` | `DuelView` (`?legacy=1`, `DuelInvite`, `MyDuelsList`) and `DuelRoomView` (auth prompt, waiting/share, invite/join, in-progress, lazy `DuelLiveRoom`, `DuelResult`, expired/abandoned/taken) |
+| `src/views/{duel,duel-room}/` | `DuelView` (`?legacy=1`, `DuelInvite`, `MyDuelsList`) and `DuelRoomView` (auth prompt, waiting/share, invite/join, in-progress, lazy `DuelLiveRoom` (stays mounted after a live finish so the forfeit notice survives the refetch), `DuelResult`, expired/abandoned/taken) |
 | `src/views/{notebook,results-history}/` | `NotebookView` (`RequireAuth`, `NotebookList`) and `ResultsHistoryView` (`RequireAuth`, cursor-paginated attempts) |
 | `src/views/{course-list,course-workspace,certificate-verify}/` | `CourseListView` (12 topic cards), `CourseWorkspaceView` (`LectureBody`, `MarkLectureReadButton`, `CourseStages`), `CertificateVerifyView` (`CertificateSheet`) |
 | `src/views/{pro,shop}/` | `ProView` (`ProOffer`, `BuyProWithCoinsCard`) and `ShopView` (`?category=`, `ShopItemCard` grid, `OrderDialog`) |

@@ -2,7 +2,7 @@
 
 import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import {
   DuelStatusBadge,
   formatDuration,
@@ -34,6 +34,7 @@ import { ReconnectBanner } from './reconnect-banner';
 export type DuelLiveRoomProps = Readonly<{
   duel: DuelViewResponse;
   renderResult?: ((duel: DuelViewResponse) => ReactNode) | undefined;
+  onFinish?: (() => void) | undefined;
   className?: string | undefined;
 }>;
 
@@ -61,11 +62,18 @@ function toFinishedDuelView(
   };
 }
 
-export function DuelLiveRoom({ duel, renderResult, className }: DuelLiveRoomProps) {
+export function DuelLiveRoom({ duel, renderResult, onFinish, className }: DuelLiveRoomProps) {
   const t = useTranslations('duel');
   const tCommon = useTranslations('common');
 
   const live = useLiveDuel(duel.slug, duel.questionCount);
+  const isFinished = live.phase === 'finished' && live.finished !== null;
+
+  useEffect(() => {
+    if (isFinished) {
+      onFinish?.();
+    }
+  }, [isFinished, onFinish]);
 
   const opponent =
     live.mySeat !== null ? (live.seats.find((seat) => seat.seat !== live.mySeat) ?? null) : null;

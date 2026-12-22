@@ -54,6 +54,7 @@ Server → client:
 ## Client and load test
 
 - Front: `useLiveDuel` maps `duel:error` codes to `duel.errors.live*` messages (`widgets/duel-live/model/live-error-key.ts`). On `io server disconnect` it refreshes the session and reconnects, or shows `auth_error`.
+- After a live finish `DuelRoomView` keeps `DuelLiveRoom` mounted, so the forfeit notice survives the refetch. A reload shows the plain `DuelResult`: the API returns no finish reason.
 - Tests: `tests/helpers/live-gateway-rig.ts` and `live.gateway.resilience.test.ts` (Postgres/Redis failures, timer retry).
 - Load (50 concurrent pairs, local only): in `backend/` run `E2E_TRUST_PROXY=1 npm run e2e:server` (`TRUST_PROXY` 0 or 1, default 0; 1 lets the script's `x-forwarded-for` give each player its own IP for the per-IP limits), then `DUEL_PAIRS=50 npx tsx load/live-duel.ts`. Last run: 50 pairs, 0 failures, p95 about 1.2 s (mostly argon2 register).
 

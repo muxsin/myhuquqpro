@@ -29,6 +29,7 @@ Every issue found while testing `https://myhuquqpro.uz` on 2026-12-22 (release `
 - [x] uz menu says "Cheatsheet", the page says "Shpargalka"
 - [x] Help pill covers card text on phones and the footer logo at 1440
 - [x] Sitemap built in Actions had no topic or article URLs for up to an hour after a deploy: now rendered per request
+- [x] Live duel forfeit notice vanished when the finished duel was refetched: the live room now stays mounted after a live finish (a reload still loses the notice, the API returns no finish reason)
 
 ## 4. Open, owner
 

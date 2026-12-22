@@ -637,6 +637,10 @@ test.describe('Live duels (Plan 014)', () => {
         page.getByRole('heading', { level: 1, name: 'Siz gʻalaba qozondingiz' }),
       ).toBeVisible({ timeout: 10_000 });
       await expect(page.getByText('Gʻalaba', { exact: true }).first()).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expect(
+        page.getByText('Raqib duelni tark etgani uchun siz gʻolib boʻldingiz.'),
+      ).toBeVisible();
       await expectNoHorizontalOverflow(page);
       await expectNoHorizontalOverflow(opponentPage);
 
