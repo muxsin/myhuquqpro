@@ -1,12 +1,19 @@
 name: Deploy
 
-# Every push to main runs CI. When the production environment variable DEPLOY_ENABLED is true,
-# a passing CI builds the release on ubuntu-24.04 (same glibc as the VPS) and streams it to the
-# server, where receive-release.sh migrates, switches and health-checks it.
+# Build and ship only. Typecheck, lint, tests, audit, E2E and script checks run locally in the
+# pre-push gate (scripts/gate.sh). When the repository variable DEPLOY_ENABLED is true, a push to
+# main builds the release on ubuntu-24.04 (same glibc as the VPS) and streams it to the server,
+# where receive-release.sh migrates, switches and health-checks it.
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'knowledge-base/**'
+      - '.claude/**'
+      - 'front/e2e/**'
+  workflow_dispatch:
 
 concurrency:
   group: deploy
@@ -16,16 +23,12 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    uses: ./.github/workflows/ci.yml
-
   release:
     name: Build and ship release
-    needs: ci
-    if: vars.DEPLOY_ENABLED == 'true'
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment: production
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -36,25 +39,29 @@ jobs:
             backend/package-lock.json
             front/package-lock.json
 
-      - name: Build backend
-        working-directory: backend
-        run: |
-          npm ci --no-audit --no-fund
-          npm run build
-          npm prune --omit=dev --no-audit --no-fund
-
-      - name: Build front
-        working-directory: front
+      - name: Build backend and front
         env:
           API_INTERNAL_URL: http://127.0.0.1:4000/api
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
-          NEXT_PUBLIC_SOCKET_URL: ${{ vars.NEXT_PUBLIC_SOCKET_URL }}
+          NEXT_PUBLIC_API_URL: /api
           NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
         run: |
-          npm ci --no-audit --no-fund
-          npm run build
+          (
+            cd backend
+            npm ci --no-audit --no-fund
+            npm run build
+            npm prune --omit=dev --no-audit --no-fund
+          ) &
+          backend_pid=$!
+          (
+            cd front
+            npm ci --no-audit --no-fund
+            npm run build
+          ) &
+          front_pid=$!
+          wait "$backend_pid"
+          wait "$front_pid"
 
       - name: Pack release
         run: |

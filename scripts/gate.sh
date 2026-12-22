@@ -2,8 +2,9 @@
 # The push gate (Husky pre-push).
 #
 #   scripts/gate.sh changed   # every push: verify changed, audit, E2E for the changed screens
-#                             # (front/e2e/spec-map.txt), desktop width only
-#   scripts/gate.sh full      # verify all, audit, every E2E spec at every width
+#                             # (front/e2e/spec-map.txt), desktop width only; shellcheck and
+#                             # receive-release tests when a deploy/ or scripts/ script changed
+#   scripts/gate.sh full      # verify all, audit, every E2E spec at every width, Lighthouse
 #
 # `GATE=full git push` runs the full gate on a push. The gate holds the verify lock, and a state
 # that already passed the same gate is not checked again.
@@ -56,6 +57,16 @@ for p in front backend; do
     (cd "$p" && npm audit --omit=dev --audit-level=high)
   fi
 done
+
+if [ "$mode" = full ] || grep -qE '^(deploy|scripts)/.*\.sh$' <<<"$files"; then
+  if ! command -v shellcheck >/dev/null; then
+    echo "gate: shellcheck is missing (brew install shellcheck)" >&2
+    exit 1
+  fi
+  echo "> scripts: shellcheck, receive-release tests"
+  shellcheck -x -S warning deploy/scripts/*.sh deploy/tests/*.sh scripts/*.sh
+  bash deploy/tests/receive-release.test.sh
+fi
 
 # Specs to run for the changed front files: "ALL", or one spec file name per line.
 e2e_specs() {
@@ -112,6 +123,7 @@ if [ ! -f front/package.json ] || [ ! -d front/e2e ]; then
 elif [ "$mode" = full ]; then
   echo "> E2E: every spec, every width"
   run_e2e
+  bash scripts/lighthouse.sh
 else
   specs="$(e2e_specs | sort -u)"
   if [ -z "$specs" ]; then
