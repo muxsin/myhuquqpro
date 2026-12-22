@@ -26,6 +26,7 @@ type DiagnosticsTracker = {
   consoleErrors: string[];
   pageErrors: string[];
   failedRequests: string[];
+  cancellableGetPath?: string | undefined;
 };
 
 function isExpectedGuestAuthPath(rawUrl: string): boolean {
@@ -65,7 +66,9 @@ function attachDiagnostics(page: Page, tracker: DiagnosticsTracker): void {
       errorText === 'net::ERR_ABORTED' &&
       (request.url().includes('_rsc=') ||
         request.url().includes('/api/attempts/active') ||
-        isExpectedGuestAuthPath(request.url()))
+        isExpectedGuestAuthPath(request.url()) ||
+        (request.method() === 'GET' &&
+          new URL(request.url()).pathname === tracker.cancellableGetPath))
     ) {
       return;
     }
@@ -639,9 +642,11 @@ test.describe('Live duels (Plan 014)', () => {
 
       const viewResultLink = page.getByRole('link', { name: 'Natijani koʻrish' });
       await expect(viewResultLink).toHaveAttribute('href', /\/natija\/[^/]+$/);
+      tracker.cancellableGetPath = `/api/duels/${slug}`;
       await viewResultLink.click();
       await expect(page).toHaveURL(/\/natija\/[^/]+$/);
       await expect(page.getByText('Siz gʻalaba qozondingiz')).toBeVisible();
+      tracker.cancellableGetPath = undefined;
       await expectNoHorizontalOverflow(page);
 
       for (const [localePath, winHeading] of [
