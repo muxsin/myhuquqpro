@@ -23,7 +23,7 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     mobileNavLabel: 'Mobil navigatsiya',
     openMenuLabel: 'Menyuni ochish',
     moreLabel: 'Koʻproq',
-    moreItems: ['Cheatsheet', 'Legal English', 'Maslahat', 'Doʻkon'],
+    moreItems: ['Shpargalka', 'Legal English', 'Maslahat', 'Doʻkon'],
     selectLanguageLabel: 'Tilni tanlash',
     subtitle: 'Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar',
     startTest: 'Testni boshlash',

@@ -103,7 +103,7 @@ describe('SiteHeader', () => {
     await user.keyboard('{Escape}');
 
     await user.click(screen.getByRole('button', { name: 'Koʻproq' }));
-    expect(await screen.findByRole('menuitem', { name: 'Cheatsheet' })).toHaveAttribute(
+    expect(await screen.findByRole('menuitem', { name: 'Shpargalka' })).toHaveAttribute(
       'href',
       '/shpargalka',
     );
