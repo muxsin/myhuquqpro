@@ -38,6 +38,7 @@ Layers and rules: [architecture/backend.md](../architecture/backend.md). Paths r
 | `src/core/http/error-handler.ts` | Maps body-parser errors (413, 400, 415) and AppError; anything else logged 500 with generic message |
 | `src/core/http/validate.ts` | `validate({ params, query, body })`: Zod parse, 422 `VALIDATION_ERROR` with issues, replaces parsed parts |
 | `src/core/http/not-found.ts` | 404 `NOT_FOUND` |
+| `src/core/http/ssr-request.ts` | `isSsrRequest(req, trustProxy)`: picks the server-rendering rate limit bucket |
 | `src/core/http/rate-limit.ts` | `createRateLimit()`: express-rate-limit, draft-8 headers, 429 `RATE_LIMITED` |
 | `src/core/http/require-same-origin.ts` | `createRequireSameOrigin(appUrl)`: enforces `Origin` matching `APP_URL` (403 `FORBIDDEN`) |
 | `src/core/http/graceful-shutdown.ts` | `createShutdown()`: close HTTP then closers (Redis), timeout, exit code |
