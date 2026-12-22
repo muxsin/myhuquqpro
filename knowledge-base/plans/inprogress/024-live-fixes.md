@@ -24,20 +24,20 @@ Every issue found while testing `https://myhuquqpro.uz` on 2026-12-22 (release `
 - [x] API sent a second HSTS policy with `includeSubDomains`
 - [x] Port 80 and `www` answers show the nginx version (needs the new config installed on the server)
 - [x] Actions run took 7 min and repeated local checks: only build and ship stay
-- [ ] Container max width 1520 px (owner request)
-- [ ] 404 page and other single-message screens have no `h1`
-- [ ] uz menu says "Cheatsheet", the page says "Shpargalka"
-- [ ] Help pill covers card text on phones and the footer logo at 1440
+- [x] Container max width 1520 px (owner request)
+- [x] 404 page and other single-message screens have no `h1`
+- [x] uz menu says "Cheatsheet", the page says "Shpargalka"
+- [x] Help pill covers card text on phones and the footer logo at 1440
 
 ## 4. Open, owner
 
-- GitHub has no deploy secrets, `production` environment or `DEPLOY_ENABLED`; the live release was installed by hand.
+- GitHub deploy secrets and the `production` environment (limited to `main`) were set on 2026-12-22; the owner runs the one-time server install, then `DEPLOY_ENABLED=true`.
 - Database content (topics, ticker, articles) is Uzbek only, so ru and en pages show Uzbek content.
 - `/video` is empty; Google sign-in is hidden until `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set.
 
 ## 5. Acceptance criteria
 
 - [ ] `scripts/gate.sh changed` passes
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
 - [ ] Live retest after the release is clean
