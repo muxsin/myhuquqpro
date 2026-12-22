@@ -27,6 +27,7 @@ done
 
 trap cleanup EXIT
 createdb "$db"
+unset MIGRATION_DATABASE_URL
 pg_user="$(psql -h 127.0.0.1 -d postgres -Atc "select current_user")"
 export DATABASE_URL="postgres://$pg_user@127.0.0.1:5432/$db"
 export REDIS_URL=redis://127.0.0.1:6379/15

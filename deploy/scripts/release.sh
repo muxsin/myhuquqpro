@@ -32,6 +32,10 @@ if [ ! -f "$staging/backend/dist/server.js" ] || [ ! -f "$staging/front/server.j
 fi
 
 ln -sfn "$ROOT/shared/uploads" "$staging/uploads"
+if [ -L "$ROOT/shared/next-cache/$sha" ]; then
+  log "$ROOT/shared/next-cache/$sha is a symlink, refusing"
+  exit 5
+fi
 mkdir -p "$ROOT/shared/next-cache/$sha"
 chmod 2770 "$ROOT/shared/next-cache/$sha"
 rm -rf "$staging/front/.next/cache"

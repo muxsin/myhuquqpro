@@ -12,6 +12,10 @@ while read -r _local_ref local_sha remote_ref remote_sha; do
     echo "pre-push: never delete main." >&2
     exit 1
   fi
+  if [ "$local_sha" != "$(git rev-parse HEAD)" ]; then
+    echo "pre-push: check out the commit you push to main; the gate checks only the working tree." >&2
+    exit 1
+  fi
   [ "$remote_sha" = "$ZERO" ] && continue
   if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
     echo "pre-push: origin/main has commits you do not have. Run git pull --rebase first." >&2
