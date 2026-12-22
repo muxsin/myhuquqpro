@@ -130,12 +130,12 @@ else
     echo "> E2E skipped: no front change reaches a screen"
   elif grep -qx ALL <<<"$specs"; then
     echo "> E2E: every spec, desktop (a shared front file changed)"
-    run_e2e --project desktop
+    run_e2e --project=desktop
   else
     echo "> E2E: $(tr '\n' ' ' <<<"$specs")(desktop)"
     filters=()
     while IFS= read -r spec; do filters+=("e2e/${spec//./\\.}\$"); done <<<"$specs"
-    run_e2e --project desktop "${filters[@]}"
+    run_e2e --project=desktop "${filters[@]}"
   fi
 fi
 
