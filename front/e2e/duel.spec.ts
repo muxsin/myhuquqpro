@@ -139,7 +139,7 @@ async function answerCurrentMcq(
 }
 
 async function finishAttemptViaDialog(page: Page): Promise<string> {
-  await page.getByRole('button', { name: 'Testni yakunlash' }).click();
+  await page.getByRole('button', { name: 'Testni yakunlash', exact: true }).click();
   const confirmDialog = page.getByRole('alertdialog');
   await expect(confirmDialog).toBeVisible();
   await confirmDialog.getByRole('button', { name: 'Yakunlash' }).click();
@@ -624,7 +624,7 @@ test.describe('Live duels (Plan 014)', () => {
       await expect(opponentPage.getByText('3 / 25')).toBeVisible({ timeout: 6_000 });
 
       // Opponent leaves (forfeit) -> both settle and see result + /natija/[attemptId] link
-      await opponentPage.getByRole('button', { name: 'Chiqish' }).click();
+      await opponentPage.getByRole('button', { name: 'Chiqish', exact: true }).click();
       const leaveDialog = opponentPage.getByRole('alertdialog');
       await expect(leaveDialog).toBeVisible();
       await leaveDialog.getByRole('button', { name: 'Chiqish' }).click();

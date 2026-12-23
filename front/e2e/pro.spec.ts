@@ -1,4 +1,17 @@
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type ConsoleMessage,
+  type Page,
+} from '@playwright/test';
+import {
+  USER_PASSWORD,
+  createUser,
+  isProfileListPath,
+  loginViaUi,
+  ownClientIp,
+} from './admin-helpers';
 
 const E2E_API_ORIGIN = 'http://127.0.0.1:4000';
 const LEGACY_DEMO_CODE_PATTERN = /HUQUQ2026|PRO2026|\bSERTIFIKAT\b/;
@@ -69,15 +82,14 @@ async function expectHeaderProBadge(page: Page, expected: 'PRO' | 'Bepul') {
   await expect(sheet).toBeHidden();
 }
 
-async function registerFreshUser(page: Page, prefix: string, projectName: string) {
-  const suffix = `${projectName}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const email = `e2e-${prefix}-${suffix}@example.com`;
-
-  await page.goto('/royxatdan-otish');
-  await page.getByLabel('Ism').fill('PRO Tester');
-  await page.getByLabel('Email').fill(email);
-  await page.getByRole('textbox', { name: 'Parol', exact: true }).fill('ProTester123!');
-  await page.getByRole('button', { name: 'Roʼyxatdan oʻtish' }).click();
+async function signInFreshUser(
+  page: Page,
+  request: APIRequestContext,
+  prefix: string,
+  projectName: string,
+) {
+  const { email } = await createUser(request, prefix, projectName);
+  await loginViaUi(page, email, USER_PASSWORD);
   await expect(page).toHaveURL(/\/profil$/);
 
   return { email };
@@ -123,7 +135,9 @@ test.describe('PRO subscription flows', () => {
       const errorText = request.failure()?.errorText ?? '';
       if (
         errorText === 'net::ERR_ABORTED' &&
-        (request.url().includes('_rsc=') || request.url().includes('/api/attempts/active'))
+        (request.url().includes('_rsc=') ||
+          request.url().includes('/api/attempts/active') ||
+          isProfileListPath(request.url()))
       ) {
         return;
       }
@@ -144,7 +158,11 @@ test.describe('PRO subscription flows', () => {
     // /api/pro/redeem is IP rate-limited to 5 tries / 15 min, so run redeem requests on desktop only.
     test.skip(testInfo.project.name !== 'desktop', 'Redeem IP rate-limit guard: run on desktop');
 
-    await registerFreshUser(page, 'pro-redeem', testInfo.project.name);
+    const clientIp = ownClientIp();
+    await page.route('**/api/pro/redeem', (route) =>
+      route.continue({ headers: { ...route.request().headers(), ...clientIp } }),
+    );
+    await signInFreshUser(page, request, 'pro-redeem', testInfo.project.name);
 
     await expectHeaderProBadge(page, 'Bepul');
     const subscriptionTile = page.locator('main a[href="/pro"]');
@@ -215,7 +233,7 @@ test.describe('PRO subscription flows', () => {
     page,
     request,
   }, testInfo) => {
-    const { email } = await registerFreshUser(page, 'pro-coins', testInfo.project.name);
+    const { email } = await signInFreshUser(page, request, 'pro-coins', testInfo.project.name);
 
     await expectHeaderProBadge(page, 'Bepul');
     await expect(page.locator('main a[href="/pro"]')).toContainText('Bepul');

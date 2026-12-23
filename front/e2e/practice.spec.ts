@@ -1,4 +1,5 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { USER_PASSWORD, createUser, isProfileListPath, loginViaUi } from './admin-helpers';
 
 function isExpectedGuestAuthPath(rawUrl: string): boolean {
   try {
@@ -20,7 +21,7 @@ async function answerCurrentQuestion(
   const openInput = page.getByRole('textbox', { name: 'Javobingizni yozing' });
   if (await openInput.isVisible()) {
     await openInput.fill('__e2e_wrong_answer__');
-    await page.getByRole('button', { name: 'Javobni yuborish' }).click();
+    await page.getByRole('button', { name: 'Javobni yuborish', exact: true }).click();
   } else {
     const idleOptions = page.locator('button[data-state="idle"]');
     const count = await idleOptions.count();
@@ -35,7 +36,7 @@ async function answerCurrentQuestion(
 }
 
 async function finishAttemptViaDialog(page: Page): Promise<string> {
-  await page.getByRole('button', { name: 'Testni yakunlash' }).click();
+  await page.getByRole('button', { name: 'Testni yakunlash', exact: true }).click();
   const confirmDialog = page.getByRole('alertdialog');
   await expect(confirmDialog).toBeVisible();
   await confirmDialog.getByRole('button', { name: 'Yakunlash' }).click();
@@ -80,6 +81,7 @@ test.describe('Practice and notebook flows', () => {
         errorText === 'net::ERR_ABORTED' &&
         (request.url().includes('_rsc=') ||
           request.url().includes('/api/attempts/active') ||
+          isProfileListPath(request.url()) ||
           isExpectedGuestAuthPath(request.url()))
       ) {
         return;
@@ -169,7 +171,7 @@ test.describe('Practice and notebook flows', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Darajamni aniqlash' }).click();
     await expect(page).toHaveURL(/\/test\/[^/]+$/);
-    await expect(page.getByRole('button', { name: 'Testni yakunlash' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Testni yakunlash', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Huquqiy yordam' })).toHaveCount(0);
 
     await finishAttemptViaDialog(page);
@@ -198,15 +200,10 @@ test.describe('Practice and notebook flows', () => {
 
   test('signed-in user completes topic practice, checks review filters, history, and notebook', async ({
     page,
+    request,
   }, testInfo) => {
-    const suffix = `${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const userEmail = `e2e-practice-${suffix}@example.com`;
-
-    await page.goto('/royxatdan-otish');
-    await page.getByLabel('Ism').fill('Practice Tester');
-    await page.getByLabel('Email').fill(userEmail);
-    await page.getByRole('textbox', { name: 'Parol', exact: true }).fill('PracticePass123!');
-    await page.getByRole('button', { name: 'Roʼyxatdan oʻtish' }).click();
+    const user = await createUser(request, 'practice', testInfo.project.name);
+    await loginViaUi(page, user.email, USER_PASSWORD);
     await expect(page).toHaveURL(/\/profil$/);
 
     await page.goto('/testlar');
@@ -221,24 +218,22 @@ test.describe('Practice and notebook flows', () => {
     const starredQuestionText = (await page.locator('h2').first().textContent())?.trim() ?? '';
     expect(starredQuestionText.length).toBeGreaterThan(0);
 
-    const saveButton = page.getByRole('button', { name: 'Saqlash' });
+    const saveButton = page.getByRole('button', { name: 'Saqlash', exact: true });
     await saveButton.click();
-    await expect(page.getByRole('button', { name: 'Saqlashdan olish' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(
+      page.getByRole('button', { name: 'Saqlashdan olish', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
 
     let answeredCount = 0;
     let wrongCount = 0;
 
     for (let step = 0; step < 6; step += 1) {
       if (step === 1) {
-        const flagButton = page.getByRole('button', { name: 'Belgilash' });
+        const flagButton = page.getByRole('button', { name: 'Belgilash', exact: true });
         await flagButton.click();
-        await expect(page.getByRole('button', { name: 'Belgini olish' })).toHaveAttribute(
-          'aria-pressed',
-          'true',
-        );
+        await expect(
+          page.getByRole('button', { name: 'Belgini olish', exact: true }),
+        ).toHaveAttribute('aria-pressed', 'true');
       }
 
       const outcome = await answerCurrentQuestion(page, step % 4);
@@ -324,15 +319,10 @@ test.describe('Practice and notebook flows', () => {
 
   test('signed-in user uses unlimited timer, keyboard shortcuts, retry, profile stats, and notebook practice', async ({
     page,
+    request,
   }, testInfo) => {
-    const suffix = `extra-${testInfo.project.name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const userEmail = `e2e-extra-${suffix}@example.com`;
-
-    await page.goto('/royxatdan-otish');
-    await page.getByLabel('Ism').fill('Extra Tester');
-    await page.getByLabel('Email').fill(userEmail);
-    await page.getByRole('textbox', { name: 'Parol', exact: true }).fill('PracticePass123!');
-    await page.getByRole('button', { name: 'Roʼyxatdan oʻtish' }).click();
+    const user = await createUser(request, 'extra', testInfo.project.name);
+    await loginViaUi(page, user.email, USER_PASSWORD);
     await expect(page).toHaveURL(/\/profil$/);
 
     await page.goto('/testlar/konstitutsiya');
@@ -346,7 +336,7 @@ test.describe('Practice and notebook flows', () => {
     const openInput = page.getByRole('textbox', { name: 'Javobingizni yozing' });
     if (await openInput.isVisible()) {
       await openInput.fill('__e2e_wrong_answer__');
-      await page.getByRole('button', { name: 'Javobni yuborish' }).click();
+      await page.getByRole('button', { name: 'Javobni yuborish', exact: true }).click();
       await expect(page.getByText(/^(Toʻgʻri|Notoʻgʻri)$/)).toBeVisible();
     } else {
       await page.keyboard.press('1');

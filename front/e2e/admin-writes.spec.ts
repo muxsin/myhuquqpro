@@ -8,6 +8,7 @@ import {
   createUser,
   expectClean,
   newApiContext,
+  ownClientIp,
   uniqueSuffix,
   watchPage,
   type PageWatch,
@@ -69,12 +70,12 @@ test.describe('admin writes', () => {
     expect(await list.text()).not.toContain(createdBody.code);
 
     const user = await createUser(request, 'redeem', testInfo.project.name);
-    const userCtx = await apiLogin(user.email, USER_PASSWORD);
+    const userCtx = await apiLogin(user.email, USER_PASSWORD, ownClientIp());
     const redeem = await userCtx.post('/api/pro/redeem', { data: { code: createdBody.code } });
     expect(redeem.status()).toBe(200);
 
     const second = await createUser(request, 'redeem2', testInfo.project.name);
-    const secondCtx = await apiLogin(second.email, USER_PASSWORD);
+    const secondCtx = await apiLogin(second.email, USER_PASSWORD, ownClientIp());
     const again = await secondCtx.post('/api/pro/redeem', { data: { code: createdBody.code } });
     expect(again.status()).toBe(422);
 
@@ -82,7 +83,11 @@ test.describe('admin writes', () => {
     await secondCtx.dispose();
   });
 
-  test('import 3 questions: dry run then confirm', async () => {
+  test('import 3 questions: dry run then confirm', async ({ request }, testInfo) => {
+    const importer = await createUser(request, 'importer', testInfo.project.name, 'admin');
+    await admin.dispose();
+    admin = await apiLogin(importer.email, USER_PASSWORD);
+
     const topicsRes = await admin.get('/api/topics');
     expect(topicsRes.status()).toBe(200);
     const { topics } = (await topicsRes.json()) as { topics: { id: string }[] };

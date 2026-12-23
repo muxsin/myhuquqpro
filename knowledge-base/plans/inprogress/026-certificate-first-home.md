@@ -60,17 +60,18 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 
 ## 6. Acceptance criteria
 
-- [ ] `bash scripts/verify.sh changed` passes
-- [ ] Every demo has at least 2 questions from each topic with enough active questions; short topics are topped up from others
-- [ ] A guest gets from home to a grade, weak topics and an order dialog without signing in
-- [ ] `h1` and the level check button visible without scrolling at 1440 and 390
-- [ ] Shop and articles in one tap from every public page; header fits at 1024 in uz, ru, en
-- [ ] No weak topics: next steps point to the exam; no related article: that link is absent
-- [ ] uz/ru/en, 1440/768/390, no console errors, within the Lighthouse budget
-- [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
+- [x] `bash scripts/verify.sh changed` passes
+- [x] Every demo has at least 2 questions from each topic with enough active questions; short topics are topped up from others
+- [x] A guest gets from home to a grade, weak topics and an order dialog without signing in
+- [x] `h1` and the level check button visible without scrolling at 1440 and 390
+- [x] Shop and articles in one tap from every public page; header fits at 1024 in uz, ru, en
+- [x] No weak topics: next steps point to the exam; no related article: that link is absent
+- [x] uz/ru/en, 1440/768/390, no console errors, within the Lighthouse budget
+- [x] `code-reviewer` SHIP · `security-reviewer` SECURE
 - [x] knowledge-base and codebase map updated
 
 ## 7. Risks and notes
 
 - Only 3 articles exist, for 2 of 12 topics. The article link on results stays rare until the other 10 topics have one.
 - Two questions per topic is a hint, not a measurement; copy must not claim more.
+- Follow-up, low: `DeferredSelect` ignores printable keys before its first opening.

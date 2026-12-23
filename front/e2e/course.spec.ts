@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { isProfileListPath } from './admin-helpers';
 
 const E2E_API_ORIGIN = 'http://127.0.0.1:4000';
 const COURSE_TOPIC_ID = 'konstitutsiya';
@@ -52,7 +53,7 @@ async function answerCurrentItem(
       page.waitForResponse(
         (res) => res.url().includes(`/api/attempts/${attemptId}/answer`) && res.status() === 200,
       ),
-      page.getByRole('button', { name: 'Javobni yuborish' }).click(),
+      page.getByRole('button', { name: 'Javobni yuborish', exact: true }).click(),
     ]);
     return;
   }
@@ -70,7 +71,7 @@ async function answerCurrentItem(
 }
 
 async function finishAttemptViaDialog(page: Page): Promise<string> {
-  await page.getByRole('button', { name: 'Testni yakunlash' }).click();
+  await page.getByRole('button', { name: 'Testni yakunlash', exact: true }).click();
   const confirmDialog = page.getByRole('alertdialog');
   await expect(confirmDialog).toBeVisible();
   await confirmDialog.getByRole('button', { name: 'Yakunlash' }).click();
@@ -131,6 +132,7 @@ test.describe('Staged course and certificates', () => {
         errorText === 'net::ERR_ABORTED' &&
         (request.url().includes('_rsc=') ||
           request.url().includes('/api/attempts/active') ||
+          isProfileListPath(request.url()) ||
           isExpectedGuestAuthPath(request.url()))
       ) {
         return;

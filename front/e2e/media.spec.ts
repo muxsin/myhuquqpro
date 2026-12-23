@@ -609,7 +609,7 @@ test.describe('Media and reference pages', () => {
       }
     }
 
-    await page.getByRole('button', { name: 'Testni yakunlash' }).click();
+    await page.getByRole('button', { name: 'Testni yakunlash', exact: true }).click();
     const confirmDialog = page.getByRole('alertdialog');
     await expect(confirmDialog).toBeVisible();
     await confirmDialog.getByRole('button', { name: 'Yakunlash' }).click();

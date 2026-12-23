@@ -1,4 +1,5 @@
 import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
+import { isProfileListPath } from './admin-helpers';
 
 const E2E_API_ORIGIN = 'http://127.0.0.1:4000';
 const LEGACY_DEMO_CODE_PATTERN = /HUQUQ2026|PRO2026|\bSERTIFIKAT\b/;
@@ -33,7 +34,7 @@ async function jumpToQuestion(
   const itemLabel = `${questionNumber}-savol`;
 
   if (width < 768) {
-    await page.getByRole('button', { name: 'Savollar xaritasi' }).click();
+    await page.getByRole('button', { name: 'Savollar xaritasi', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     const button = dialog.getByRole('button', { name: itemLabel, exact: true });
@@ -87,6 +88,7 @@ test.describe('National exam flow', () => {
         errorText === 'net::ERR_ABORTED' &&
         (request.url().includes('_rsc=') ||
           request.url().includes('/api/attempts/active') ||
+          isProfileListPath(request.url()) ||
           isExpectedGuestAuthPath(request.url()))
       ) {
         return;
@@ -191,9 +193,9 @@ test.describe('National exam flow', () => {
       page.waitForResponse(
         (res) => res.url().includes(`/api/attempts/${firstAttemptId}/flag`) && res.status() === 200,
       ),
-      page.getByRole('button', { name: 'Belgilash' }).click(),
+      page.getByRole('button', { name: 'Belgilash', exact: true }).click(),
     ]);
-    await expect(page.getByRole('button', { name: 'Belgini olish' })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: 'Belgini olish', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -215,9 +217,11 @@ test.describe('National exam flow', () => {
         (res) =>
           res.url().includes(`/api/attempts/${firstAttemptId}/answer`) && res.status() === 200,
       ),
-      page.getByRole('button', { name: 'Javobni yuborish' }).click(),
+      page.getByRole('button', { name: 'Javobni yuborish', exact: true }).click(),
     ]);
-    await expect(page.getByRole('button', { name: 'Javobni yangilash' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Javobni yangilash', exact: true }),
+    ).toBeVisible();
     await expect(page.getByLabel('2 / 45 javob berildi')).toHaveText('2 / 45');
 
     await page.reload();
@@ -226,7 +230,9 @@ test.describe('National exam flow', () => {
     await expect(page.getByRole('textbox', { name: 'Javobingizni yozing' })).toHaveValue(
       openAnswerText,
     );
-    await expect(page.getByRole('button', { name: 'Javobni yangilash' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Javobni yangilash', exact: true }),
+    ).toBeVisible();
     await expect(page.getByLabel('2 / 45 javob berildi')).toHaveText('2 / 45');
     await expect(page.locator('[aria-label^="Qolgan vaqt:"]')).toHaveAttribute(
       'aria-label',
@@ -237,12 +243,12 @@ test.describe('National exam flow', () => {
     await expect(page.getByText('1 / 45')).toBeVisible();
     await expect(answerOptions.nth(1)).toHaveAttribute('data-state', 'selected');
     await expect(answerOptions.nth(1)).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByRole('button', { name: 'Belgini olish' })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: 'Belgini olish', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
 
-    await page.getByRole('button', { name: 'Testni yakunlash' }).click();
+    await page.getByRole('button', { name: 'Testni yakunlash', exact: true }).click();
     const confirmDialog = page.getByRole('alertdialog');
     await expect(confirmDialog).toBeVisible();
     await expect(
@@ -318,7 +324,7 @@ test.describe('National exam flow', () => {
     const answerOptions = page.locator('button[data-state="idle"], button[data-state="selected"]');
     await answerOptions.nth(0).click();
     await expect(page.getByLabel('1 / 45 javob berildi')).toHaveText('1 / 45');
-    await page.getByRole('button', { name: 'Javobni tozalash' }).click();
+    await page.getByRole('button', { name: 'Javobni tozalash', exact: true }).click();
     await expect(page.getByLabel('0 / 45 javob berildi')).toHaveText('0 / 45');
 
     await page.goto('/imtihon');

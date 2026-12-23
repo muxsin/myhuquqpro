@@ -66,7 +66,7 @@ import {
 const E2E_DB_NAME = 'mhp_e2e';
 const E2E_API_HOST = '127.0.0.1';
 const E2E_API_PORT = 4000;
-const E2E_RATE_LIMIT_PER_MINUTE = 1000;
+const E2E_RATE_LIMIT_PER_MINUTE = 10_000;
 const E2E_TRUST_PROXY = z.coerce
   .number()
   .int()
@@ -87,6 +87,7 @@ const createUserBodySchema = z.object({
   email: z.email().trim().toLowerCase(),
   password: z.string().min(PASSWORD_MIN_LENGTH).max(PASSWORD_MAX_LENGTH),
   name: z.string().trim().min(2).max(60),
+  role: z.enum(['user', 'admin']).default('user'),
 });
 
 const createProCodeBodySchema = z.object({
@@ -113,6 +114,7 @@ const seedVideoBodySchema = z.object({
 });
 
 const attemptIdParamSchema = z.uuid();
+const clientIpSchema = z.ipv4();
 
 function nonEmpty(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -268,6 +270,14 @@ async function start(): Promise<void> {
   const outerApp = express();
   outerApp.disable('x-powered-by');
 
+  outerApp.use((req, _res, next) => {
+    const clientIp = clientIpSchema.safeParse(req.headers['x-e2e-client-ip']);
+    if (clientIp.success) {
+      Object.defineProperty(req, 'ip', { value: clientIp.data, configurable: true });
+    }
+    next();
+  });
+
   outerApp.get('/__e2e/health', (_req, res) => {
     res.set('Cache-Control', 'no-store').status(200).json({ ok: true });
   });
@@ -315,6 +325,7 @@ async function start(): Promise<void> {
             email: parsed.data.email,
             passwordHash,
             name: parsed.data.name,
+            role: parsed.data.role,
           })
           .returning({
             id: users.id,

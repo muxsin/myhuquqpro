@@ -31,15 +31,31 @@ function isExpectedConsoleError(message: ConsoleMessage): boolean {
   return isExpectedGuestAuth(message.text(), message.location().url);
 }
 
-export async function newApiContext(): Promise<APIRequestContext> {
+export function isProfileListPath(rawUrl: string): boolean {
+  const { pathname } = new URL(rawUrl);
+  return pathname === '/api/me/duels' || pathname === '/api/me/certificates';
+}
+
+export function ownClientIp(): Record<string, string> {
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  return { 'x-e2e-client-ip': `10.${octet()}.${octet()}.${octet()}` };
+}
+
+export async function newApiContext(
+  headers: Record<string, string> = {},
+): Promise<APIRequestContext> {
   return playwrightRequest.newContext({
     baseURL: APP_ORIGIN,
-    extraHTTPHeaders: { Origin: APP_ORIGIN },
+    extraHTTPHeaders: { Origin: APP_ORIGIN, ...headers },
   });
 }
 
-export async function apiLogin(email: string, password: string): Promise<APIRequestContext> {
-  const ctx = await newApiContext();
+export async function apiLogin(
+  email: string,
+  password: string,
+  headers?: Record<string, string>,
+): Promise<APIRequestContext> {
+  const ctx = await newApiContext(headers);
   const res = await ctx.post('/api/auth/login', { data: { email, password } });
   expect(res.status()).toBe(200);
   return ctx;
@@ -49,10 +65,11 @@ export async function createUser(
   request: APIRequestContext,
   prefix: string,
   projectName: string,
+  role: 'user' | 'admin' = 'user',
 ): Promise<{ id: string; email: string }> {
   const email = `e2e-${prefix}-${uniqueSuffix(projectName)}@example.com`;
   const res = await request.post(`${E2E_API_ORIGIN}/__e2e/create-user`, {
-    data: { email, password: USER_PASSWORD, name: 'Admin Spec User' },
+    data: { email, password: USER_PASSWORD, name: 'Admin Spec User', role },
   });
   expect(res.status()).toBe(201);
   const body = (await res.json()) as { id: string; email: string };

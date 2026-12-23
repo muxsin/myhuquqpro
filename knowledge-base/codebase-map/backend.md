@@ -100,7 +100,7 @@ Admin files per module: `<domain>.admin.{routes,schema,repository,service,contro
 | Path | Purpose |
 | ---- | ------- |
 | `scripts/extract-legacy.ts` | One-time acorn AST extractor from `legacy/` into `seed/content/*.json` |
-| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, live Socket.IO gateway, `E2E_TRUST_PROXY` (0 or 1, local only), mocked Google verifier, memory mail transport, revalidator (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId,seed-video,videos,expire-duel/:slug}`) |
+| `scripts/e2e-server.ts` | `npm run e2e:server`: isolated `mhp_e2e` DB, seeded content + dev accounts, live Socket.IO gateway, `E2E_TRUST_PROXY` (0 or 1, local only), `x-e2e-client-ip` header (own per-IP limit bucket per test), mocked Google verifier, memory mail transport, revalidator (`/__e2e/{health,last-mail,grant-pro,create-pro-code,grant-coins,set-name,attempt-answers/:attemptId,seed-video,videos,expire-duel/:slug}`) |
 | `load/lib/{config,auth,flows}.js` | Shared k6 config, spread batch login helper, and browse/practice/exam/link-duel flow helpers |
 | `load/{browse,practice,exam-finish,link-duel,peak-1000}.js` | k6 load scenarios (100 VU browse/practice, 50 PRO exam, 50 link-duel pairs, 1000 VU mixed peak) |
 | `load/live-duel.ts` | Socket.IO load test for 50 concurrent live-duel pairs (create, join, ready, 25 rounds, settle) |

@@ -44,11 +44,11 @@ test('admin sees the users table', async ({ page, request }, testInfo) => {
 
   await page.goto('/admin');
   await expect(page).toHaveURL(/\/admin\/users/);
+
+  const search = page.getByRole('searchbox');
+  await search.fill(OWNER_EMAIL);
   await expect(page.getByText(OWNER_EMAIL).first()).toBeVisible();
 
-  const search = page.getByRole('searchbox').first();
-  if (await search.count()) {
-    await search.fill(user.email);
-    await expect(page.getByText(user.email)).toBeVisible();
-  }
+  await search.fill(user.email);
+  await expect(page.getByText(user.email)).toBeVisible();
 });
