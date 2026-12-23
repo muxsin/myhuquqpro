@@ -35,6 +35,7 @@ export {
 export { useArticles, type UseArticlesOptions } from './model/use-articles';
 export { ArticleCard, type ArticleCardProps } from './ui/article-card';
 export { ArticleMeta, type ArticleMetaProps } from './ui/article-meta';
+export { ArticleServiceCard, type ArticleServiceCardProps } from './ui/article-service-card';
 export { CategoryBadge, type CategoryBadgeProps } from './ui/category-badge';
 export {
   ADMIN_ARTICLES_PAGE_SIZE,

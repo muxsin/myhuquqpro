@@ -283,6 +283,9 @@ test.describe('Articles list and reader flows', () => {
     const telegramLink = page.locator(`main a[href="${TELEGRAM_URL}"]`);
     await expect(telegramLink).toBeVisible();
     await expect(telegramLink).toHaveText('Telegramda yozish');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Maqolangizni saytda joylang' }),
+    ).toBeVisible();
 
     await expect(
       page.locator('main').getByRole('button', {
@@ -440,6 +443,14 @@ test.describe('Articles list and reader flows', () => {
 
     const copiedText = await page.evaluate(() => navigator.clipboard.readText());
     expect(copiedText).toBe(`${CANONICAL_ORIGIN}/maqolalar/${article.slug}`);
+
+    const materials = page.getByRole('region', { name: 'Tayyorlov materiallari' });
+    await expect(materials.getByRole('heading', { level: 3 })).toHaveCount(3);
+    await materials.getByRole('button', { name: 'Buyurtma berish' }).first().click();
+    const orderDialog = page.getByRole('dialog');
+    await expect(orderDialog).toBeVisible();
+    await orderDialog.getByRole('button', { name: 'Yopish' }).first().click();
+    await expect(orderDialog).toBeHidden();
 
     const practiceButton = page.getByRole('button', { name: 'Mavzu boʻyicha test' });
     await expect(practiceButton).toBeVisible();

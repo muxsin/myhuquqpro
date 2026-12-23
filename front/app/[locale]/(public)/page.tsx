@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { getArticlesServer, type ArticleListResponse } from '@/entities/article';
 import { getLeaderboardServer, type LeaderboardResponse } from '@/entities/attempt';
+import { getShopItemsServer, type ShopResponse } from '@/entities/shop-item';
 import { getTopicsServer, type TopicsResponse } from '@/entities/topic';
 import { ROUTES } from '@/shared/config';
 import { routing } from '@/shared/i18n';
@@ -49,12 +51,17 @@ export default async function LocaleHomePage({ params, searchParams }: LocaleHom
 
   setRequestLocale(locale);
 
-  const [topicsResult, leaderboardResult, resolvedSearchParams, t] = await Promise.all([
-    getTopicsServer({ locale }).catch((): TopicsResponse | undefined => undefined),
-    getLeaderboardServer({ locale }).catch((): LeaderboardResponse | undefined => undefined),
-    searchParams,
-    getTranslations({ locale, namespace: 'home' }),
-  ]);
+  const [topicsResult, leaderboardResult, shopResult, articlesResult, resolvedSearchParams, t] =
+    await Promise.all([
+      getTopicsServer({ locale }).catch((): TopicsResponse | undefined => undefined),
+      getLeaderboardServer({ locale }).catch((): LeaderboardResponse | undefined => undefined),
+      getShopItemsServer({ locale }).catch((): ShopResponse | undefined => undefined),
+      getArticlesServer({ locale, size: 3 }).catch(
+        (): ArticleListResponse | undefined => undefined,
+      ),
+      searchParams,
+      getTranslations({ locale, namespace: 'home' }),
+    ]);
 
   const homeDescription = t('metaDescription');
 
@@ -66,6 +73,8 @@ export default async function LocaleHomePage({ params, searchParams }: LocaleHom
         initialTopics={topicsResult?.topics}
         initialLeaderboard={leaderboardResult}
         initialQuery={resolveInitialQuery(resolvedSearchParams.q)}
+        materials={shopResult?.items}
+        articles={articlesResult?.items}
       />
     </>
   );

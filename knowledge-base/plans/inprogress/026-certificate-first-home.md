@@ -40,10 +40,10 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 - [x] `feat: show exam and shop in navigation`
 - [x] `feat: add certificate level to session user` (best demo or exam; `bestGrade` also counts single-topic practice)
 - [x] `feat: lead home with level check` (hero states, scale, metadata)
-- [ ] `feat: add materials block` (`widgets/shop-picks`: home, article page)
-- [ ] `feat: suggest next steps on results`
-- [ ] `feat: show articles and paid service on home`
-- [ ] `test: cover level check flow` (guest: home, check, result, order dialog)
+- [x] `feat: add materials block` (`widgets/shop-picks`: home, article page)
+- [x] `feat: suggest next steps on results`
+- [x] `feat: show articles and paid service on home`
+- [x] `test: cover level check flow` (guest: home, check, result, order dialog)
 - [ ] `docs: describe level check and materials`
 
 ## 5. Files

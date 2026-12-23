@@ -22,6 +22,8 @@ type LocaleHomeCase = {
   faqTitle: string;
   leaderboardTitle: string;
   leaderboardEmpty: string;
+  materialsTitle: string;
+  articlesTitle: string;
   devHref: string;
 };
 
@@ -40,6 +42,8 @@ const LOCALE_CASES: readonly LocaleHomeCase[] = [
     faqTitle: 'Koʻp soʻraladigan savollar',
     leaderboardTitle: 'Respublika reytingi',
     leaderboardEmpty: 'Reytingda hali natijalar yoʻq.',
+    materialsTitle: 'Tayyorlov materiallari',
+    articlesTitle: 'Soʻnggi maqolalar',
     devHref: '/dev',
   },
   {
@@ -56,6 +60,8 @@ const LOCALE_CASES: readonly LocaleHomeCase[] = [
     faqTitle: 'Частые вопросы',
     leaderboardTitle: 'Рейтинг республики',
     leaderboardEmpty: 'В рейтинге пока нет результатов.',
+    materialsTitle: 'Материалы для подготовки',
+    articlesTitle: 'Новые статьи',
     devHref: '/ru/dev',
   },
   {
@@ -72,6 +78,8 @@ const LOCALE_CASES: readonly LocaleHomeCase[] = [
     faqTitle: 'Frequently asked questions',
     leaderboardTitle: 'Leaderboard',
     leaderboardEmpty: 'No results on the leaderboard yet.',
+    materialsTitle: 'Study materials',
+    articlesTitle: 'Latest articles',
     devHref: '/en/dev',
   },
 ];
@@ -228,7 +236,20 @@ test.describe('Home and site chrome', () => {
       const bodyText = await page.evaluate(() => document.body.innerText);
       expect(bodyText).not.toMatch(/HUQUQ2026|PRO2026|\bSERTIFIKAT\b/);
       expect(bodyText).not.toMatch(/Ekspertlar/i);
-      expect(await page.locator('time').count()).toBe(0);
+      const materials = page.getByRole('region', { name: item.materialsTitle });
+      await expect(materials.getByRole('heading', { level: 3 })).toHaveCount(4);
+      const articles = page.getByRole('region', { name: item.articlesTitle });
+      await expect(articles.locator('article, a[href*="/maqolalar/"]')).toHaveCount(3);
+      await expect(articles.locator('a[href="https://t.me/Nodirbek_Jalilov"]')).toBeVisible();
+
+      const sectionTitles = await page.getByRole('heading', { level: 2 }).allTextContents();
+      const order = [item.materialsTitle, item.topicGridTitle, item.articlesTitle].map((title) =>
+        sectionTitles.indexOf(title),
+      );
+      expect(order[0]).toBeGreaterThanOrEqual(0);
+      expect([...order].sort((left, right) => left - right)).toEqual(order);
+
+      expect(await page.locator('time').count()).toBe(await articles.locator('time').count());
 
       const footer = page.getByRole('contentinfo');
       await expect(

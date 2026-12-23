@@ -3,17 +3,15 @@
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Suspense, useState } from 'react';
-import { ArticleCard, useArticles, type ArticleListResponse } from '@/entities/article';
-import { ArticleCategoryFilter } from '@/features/filter-articles';
 import {
-  ARTICLE_PAID_SERVICE_PRICE_UZS,
-  CONTACTS,
-  normalizeArticleCategoryFilter,
-  ROUTES,
-  type ArticleFilterKey,
-} from '@/shared/config';
+  ArticleCard,
+  ArticleServiceCard,
+  useArticles,
+  type ArticleListResponse,
+} from '@/entities/article';
+import { ArticleCategoryFilter } from '@/features/filter-articles';
+import { normalizeArticleCategoryFilter, ROUTES, type ArticleFilterKey } from '@/shared/config';
 import { Link } from '@/shared/i18n';
-import { formatThinSpace } from '@/shared/lib';
 import { Button, EmptyState, ErrorState, Skeleton } from '@/shared/ui';
 
 export type ArticlesViewProps = Readonly<{
@@ -102,18 +100,9 @@ export function ArticlesView({ initialData, initialCategory = 'all' }: ArticlesV
       <div className="space-y-2">
         <h1 className="text-h2 text-foreground">{t('title')}</h1>
         <p className="text-body-s text-muted-foreground">{t('subtitle')}</p>
-        <p className="text-body2-s text-muted-foreground">
-          {t('paidServiceLabel', { price: formatThinSpace(ARTICLE_PAID_SERVICE_PRICE_UZS) })}{' '}
-          <a
-            href={CONTACTS.telegramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-primary underline underline-offset-4 hover:text-primary-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring rounded-sm"
-          >
-            {t('paidServiceAction')}
-          </a>
-        </p>
       </div>
+
+      <ArticleServiceCard layout="banner" titleAs="h2" />
 
       <Suspense fallback={<ArticlesGridSkeleton loadingLabel={tCommon('loading')} />}>
         <ArticlesCatalog initialData={initialData} initialCategory={initialCategory} />

@@ -15,6 +15,9 @@ src/widgets/home-test-entry/ home.spec.ts
 src/widgets/quick-stats/ home.spec.ts
 src/widgets/topic-grid/ home.spec.ts
 src/widgets/home-faq/ home.spec.ts
+src/widgets/home-articles/ home.spec.ts
+src/widgets/shop-picks/ home.spec.ts articles.spec.ts practice.spec.ts
+src/widgets/result-next-steps/ practice.spec.ts
 src/widgets/sections-hub/ home.spec.ts
 src/entities/session/ auth.spec.ts
 src/features/auth-by-email/ auth.spec.ts
