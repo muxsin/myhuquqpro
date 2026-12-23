@@ -44,7 +44,7 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 - [x] `feat: suggest next steps on results`
 - [x] `feat: show articles and paid service on home`
 - [x] `test: cover level check flow` (guest: home, check, result, order dialog)
-- [ ] `docs: describe level check and materials`
+- [x] `docs: describe level check and materials`
 
 ## 5. Files
 
@@ -68,7 +68,7 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 - [ ] No weak topics: next steps point to the exam; no related article: that link is absent
 - [ ] uz/ru/en, 1440/768/390, no console errors, within the Lighthouse budget
 - [ ] `code-reviewer` SHIP · `security-reviewer` SECURE
-- [ ] knowledge-base and codebase map updated
+- [x] knowledge-base and codebase map updated
 
 ## 7. Risks and notes
 

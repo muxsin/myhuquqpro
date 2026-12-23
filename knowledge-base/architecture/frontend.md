@@ -38,7 +38,8 @@ front/
 
 ## Session
 
-- `entities/session` holds `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `rank`, `attemptsCount`, `bestPercent`, `bestGrade`) from `GET /api/auth/me` via TanStack Query (`useSession`). Never tokens.
+- `entities/session` holds `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `rank`, `attemptsCount`, `bestPercent`, `bestGrade`, `level`) from `GET /api/auth/me` via TanStack Query (`useSession`). Never tokens.
+- `level` ([ADR 0019](../decisions/0019-certificate-level.md)) goes stale after an attempt: finishing one, or the quiz opening a finished or expired one, invalidates `sessionKeys.me()`.
 - Guards: `RequireAuth`, `RequireAdmin`, `GuestOnly`. Pages that need a user render a skeleton until the session loads.
 
 ## i18n

@@ -9,8 +9,19 @@
   MobileTabBar fixed at the bottom on phones
 ```
 
-- Nav: Testlar, Kurs, Duel, Maqolalar, Media, Ko'proq (dropdown: Cheatsheet, Legal English, Maslahat, Do'kon). Active item: primary-soft pill.
+- Nav: Imtihon, Testlar, Kurs, Maqolalar, Do'kon, Ko'proq (dropdown: Duel, Video, Audio, Shpargalka, Legal English, Maslahat). Active item: primary-soft pill.
 - Pages do not repeat the page title in the header.
+
+## Home
+
+Order: level check hero, stats, materials, topics (timer select in the heading), latest articles + paid service card, search, DTM calculator + leaderboard, sections hub, FAQ. A failed shop or article fetch hides that block only.
+
+- Hero, no level: heading, level check button, exam button, grade scale with DTM points.
+- Hero, with level: best grade marked on the scale, percent to the next grade, mistakes link. At A+ the exam button leads.
+
+## Result page
+
+Demo, practice, exam: under the summary, "Keyingi qadam" (up to 3 topics under 70% with a topic test and the related article if any; none weak → exam link), then 3 materials, then the review.
 
 ## Admin shell
 
