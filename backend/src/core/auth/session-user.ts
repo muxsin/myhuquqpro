@@ -1,7 +1,11 @@
 import { z } from 'zod';
+import { ATTEMPT_GRADES } from '../attempts/policy.js';
+import { findUserLevel } from '../attempts/user-level.js';
+import type { UserLevel } from '../attempts/user-level.js';
 import { APP_LOCALES, DEFAULT_LOCALE } from '../config/constants.js';
 import type { AppLocale } from '../config/constants.js';
 import { RANK_KEYS, getRankForXp } from '../config/ranks.js';
+import type { Executor } from '../db/tx.js';
 import type { AuthUser } from './active-user.js';
 
 export const sessionRankSchema = z.object({
@@ -27,11 +31,17 @@ export const sessionUserSchema = z.object({
   attemptsCount: z.number().int().nonnegative(),
   bestPercent: z.number().nullable(),
   bestGrade: z.string().nullable(),
+  level: z
+    .object({
+      percent: z.number().int().min(0).max(100),
+      grade: z.enum(ATTEMPT_GRADES),
+    })
+    .nullable(),
 });
 
 export type SessionUser = z.infer<typeof sessionUserSchema>;
 
-export function toSessionUser(user: AuthUser): SessionUser {
+export function toSessionUser(user: AuthUser, level: UserLevel | null): SessionUser {
   const locale: AppLocale = (APP_LOCALES as readonly string[]).includes(user.locale)
     ? (user.locale as AppLocale)
     : DEFAULT_LOCALE;
@@ -49,5 +59,10 @@ export function toSessionUser(user: AuthUser): SessionUser {
     attemptsCount: user.attemptsCount,
     bestPercent: user.bestPercent,
     bestGrade: user.bestGrade,
+    level,
   };
+}
+
+export async function loadSessionUser(executor: Executor, user: AuthUser): Promise<SessionUser> {
+  return toSessionUser(user, await findUserLevel(executor, user.id));
 }

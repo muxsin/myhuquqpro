@@ -1,8 +1,8 @@
 import type { AuthUser } from '../../core/auth/active-user.js';
+import { loadSessionUser } from '../../core/auth/session-user.js';
 import type { RootDatabase } from '../../core/db/tx.js';
 import { AppError } from '../../core/http/app-error.js';
 import { updateActiveUserProfile } from './users.repository.js';
-import { toSessionUser } from './users.schema.js';
 import type { SessionUser, UpdateMeBody } from './users.schema.js';
 
 export type UsersServiceDeps = {
@@ -10,7 +10,7 @@ export type UsersServiceDeps = {
 };
 
 export type UsersService = {
-  getMe(user: AuthUser): SessionUser;
+  getMe(user: AuthUser): Promise<SessionUser>;
   updateMe(user: AuthUser, input: UpdateMeBody): Promise<SessionUser>;
 };
 
@@ -22,11 +22,11 @@ export function assertNotOwnerTarget(user: { isOwner: boolean }): void {
 
 export function createUsersService({ db }: UsersServiceDeps): UsersService {
   return {
-    getMe: (user) => toSessionUser(user),
+    getMe: (user) => loadSessionUser(db, user),
 
     updateMe: async (user, input) => {
       if (input.name === undefined && input.locale === undefined) {
-        return toSessionUser(user);
+        return loadSessionUser(db, user);
       }
 
       const updated = await updateActiveUserProfile(db, user.id, {
@@ -36,7 +36,7 @@ export function createUsersService({ db }: UsersServiceDeps): UsersService {
       if (!updated) {
         throw new AppError('UNAUTHORIZED', 'Authentication required');
       }
-      return toSessionUser(updated);
+      return loadSessionUser(db, updated);
     },
   };
 }

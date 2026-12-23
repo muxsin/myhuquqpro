@@ -11,7 +11,7 @@ Base `/api`. JSON. Errors `{ error: { code, message, details? } }`. Auth by cook
 | POST `/auth/google` | guest | `{ credential }` (Google ID token) → `SessionUser` |
 | POST `/auth/refresh` · `/auth/logout` | any | rotate · revoke (`{ ok: true }`) |
 | POST `/auth/password/forgot` · `/auth/password/reset` | guest | `{ email }` → `{ ok: true }` · `{ token, password }` → `{ ok: true }` |
-| GET `/auth/me` | user | `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `rank`, `attemptsCount`, `bestPercent`, `bestGrade`) |
+| GET `/auth/me` | user | `SessionUser` (`id`, `email`, `name`, `role`, `isOwner`, `locale`, `proUntil`, `coins`, `xp`, `rank`, `attemptsCount`, `bestPercent`, `bestGrade`, `level`); `level`: `{ percent, grade } \| null`, the best finished `demo` or `exam` attempt, retries excluded, `grade` incl. `not_ready` |
 | PATCH `/me` | user | `{ name?, locale? }` → `SessionUser` |
 | GET `/me/results?cursor` | user | finished attempts newest first, 20/page (`{ items, nextCursor }`) |
 | GET `/me/notebook?tab&page&size` | user | `tab=wrong\|saved`, `page`, `size` ≤ 50 → `{ items, counts: { wrong, saved }, page, size }` (keys redacted if unattempted or in an active attempt) |

@@ -7,7 +7,7 @@ import {
   revokeRefreshFamilyByToken,
   rotateRefreshToken,
 } from '../../core/auth/refresh.js';
-import { toSessionUser } from '../../core/auth/session-user.js';
+import { loadSessionUser, toSessionUser } from '../../core/auth/session-user.js';
 import type { SessionUser } from '../../core/auth/session-user.js';
 import { generateOpaqueToken, hashToken, signAccessToken } from '../../core/auth/tokens.js';
 import { writeAudit } from '../../core/audit/write-audit.js';
@@ -143,7 +143,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
         const accessToken = await signUserAccessToken(result.user, currentTime);
         return {
-          user: toSessionUser(result.user),
+          user: toSessionUser(result.user, null),
           accessToken,
           refreshToken: result.refreshToken,
         };
@@ -208,7 +208,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
       const accessToken = await signUserAccessToken(found, currentTime);
       return {
-        user: toSessionUser(found),
+        user: await loadSessionUser(deps.db, found),
         accessToken,
         refreshToken: refresh.token,
       };
@@ -365,7 +365,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
       const accessToken = await signUserAccessToken(outcome.user, currentTime);
       return {
-        user: toSessionUser(outcome.user),
+        user: await loadSessionUser(deps.db, outcome.user),
         accessToken,
         refreshToken: outcome.refreshToken,
       };

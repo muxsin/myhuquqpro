@@ -29,20 +29,23 @@ function makeTestApp() {
 describe('toSessionUser', () => {
   it('maps AuthUser fields to SessionUser with ISO proUntil and valid locale fallback', () => {
     const proUntil = new Date('2026-06-01T12:00:00Z');
-    const dto = toSessionUser({
-      id: 'u-1',
-      email: 'ali@example.uz',
-      name: 'Ali',
-      role: 'admin',
-      isOwner: true,
-      locale: 'ru',
-      proUntil,
-      coins: 500,
-      xp: 1200,
-      attemptsCount: 4,
-      bestPercent: 95,
-      bestGrade: 'A+',
-    });
+    const dto = toSessionUser(
+      {
+        id: 'u-1',
+        email: 'ali@example.uz',
+        name: 'Ali',
+        role: 'admin',
+        isOwner: true,
+        locale: 'ru',
+        proUntil,
+        coins: 500,
+        xp: 1200,
+        attemptsCount: 4,
+        bestPercent: 95,
+        bestGrade: 'A+',
+      },
+      { percent: 64, grade: 'B' },
+    );
     expect(sessionUserSchema.parse(dto)).toEqual({
       id: 'u-1',
       email: 'ali@example.uz',
@@ -64,22 +67,27 @@ describe('toSessionUser', () => {
       attemptsCount: 4,
       bestPercent: 95,
       bestGrade: 'A+',
+      level: { percent: 64, grade: 'B' },
     });
 
-    const fallback = toSessionUser({
-      id: 'u-2',
-      email: null,
-      name: 'Vali',
-      role: 'user',
-      isOwner: false,
-      locale: 'de',
-      proUntil: null,
-      coins: 0,
-      xp: 0,
-      attemptsCount: 0,
-      bestPercent: null,
-      bestGrade: null,
-    });
+    const fallback = toSessionUser(
+      {
+        id: 'u-2',
+        email: null,
+        name: 'Vali',
+        role: 'user',
+        isOwner: false,
+        locale: 'de',
+        proUntil: null,
+        coins: 0,
+        xp: 0,
+        attemptsCount: 0,
+        bestPercent: null,
+        bestGrade: null,
+      },
+      null,
+    );
+    expect(fallback.level).toBeNull();
     expect(fallback.locale).toBe('uz');
     expect(fallback.proUntil).toBeNull();
     expect(fallback.rank).toEqual({
@@ -91,20 +99,23 @@ describe('toSessionUser', () => {
       nextLabel: 'Stajyor',
     });
 
-    const emptyNameDto = toSessionUser({
-      id: 'u-3',
-      email: null,
-      name: '',
-      role: 'user',
-      isOwner: false,
-      locale: 'uz',
-      proUntil: null,
-      coins: 0,
-      xp: 0,
-      attemptsCount: 0,
-      bestPercent: null,
-      bestGrade: null,
-    });
+    const emptyNameDto = toSessionUser(
+      {
+        id: 'u-3',
+        email: null,
+        name: '',
+        role: 'user',
+        isOwner: false,
+        locale: 'uz',
+        proUntil: null,
+        coins: 0,
+        xp: 0,
+        attemptsCount: 0,
+        bestPercent: null,
+        bestGrade: null,
+      },
+      null,
+    );
     expect(sessionUserSchema.parse(emptyNameDto).name).toBe('');
   });
 });

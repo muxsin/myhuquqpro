@@ -99,12 +99,12 @@ describe('assertNotOwnerTarget', () => {
 });
 
 describe('users service (unit)', () => {
-  it('returns SessionUser on getMe and no-op updateMe without querying DB', async () => {
+  it('returns SessionUser on getMe and the same on a no-op updateMe', async () => {
     const db = fakeRootDb();
     const service = createUsersService({ db });
     const user = makeAuthUser({ proUntil: new Date('2026-12-01T00:00:00.000Z') });
 
-    const me = service.getMe(user);
+    const me = await service.getMe(user);
     expect(me.id).toBe(ACTIVE_USER_ID);
     expect(me.proUntil).toBe('2026-12-01T00:00:00.000Z');
 

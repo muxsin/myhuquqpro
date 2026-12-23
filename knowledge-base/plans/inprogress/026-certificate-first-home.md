@@ -26,7 +26,7 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 
 - **Level check = demo.** Same kind, 25 questions, free, guests included. The policy now draws evenly: 2 per topic, the 25th from any topic; unseen first within a topic.
 - **Hero, new visitor:** `h1` "Huquqshunoslik milliy sertifikatiga tayyorlaning", button "Darajamni aniqlash", second link to the exam. Beside it the grade scale with DTM points, from the calculator constants moved to `shared/config`.
-- **Hero, signed in with a result:** best grade on the same scale, points to the next grade, buttons to repeat the check and to open the exam.
+- **Hero, signed in with a result:** `level` (best demo or exam) on the same scale, points to the next grade, buttons to repeat the check and to open the exam.
 - **Result page (demo, practice, exam):** "Keyingi qadam" under the summary: up to 3 weakest topics under 70% with a topic test button each and the related article if there is one; then 3 materials (`Test bazasi`, `Kitob`, by position) with price and `OrderDialog`.
 - **Article page:** the same materials block at the end, since search visitors land there.
 - **Home order:** hero, stats, materials, topics, latest articles with the paid service card, search, DTM and leaderboard, hub, FAQ. The service card also replaces the grey line on `/maqolalar`.
@@ -38,6 +38,7 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 
 - [x] `feat: draw demo questions evenly from topics` (core-developer)
 - [x] `feat: show exam and shop in navigation`
+- [x] `feat: add certificate level to session user` (best demo or exam; `bestGrade` also counts single-topic practice)
 - [ ] `feat: lead home with level check` (hero states, scale, metadata)
 - [ ] `feat: add materials block` (`widgets/shop-picks`: home, article page)
 - [ ] `feat: suggest next steps on results`

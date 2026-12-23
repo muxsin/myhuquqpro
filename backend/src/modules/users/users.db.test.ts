@@ -102,6 +102,7 @@ describe('GET /api/auth/me & PATCH /api/me (postgres)', () => {
       attemptsCount: 3,
       bestPercent: 88,
       bestGrade: 'B+',
+      level: null,
     });
   });
 

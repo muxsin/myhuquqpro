@@ -10,9 +10,9 @@ export type UsersController = {
 
 export function createUsersController(service: UsersService): UsersController {
   return {
-    getMe: (req, res) => {
+    getMe: async (req, res) => {
       const user = getAuthUser(req);
-      res.status(200).json(service.getMe(user));
+      res.status(200).json(await service.getMe(user));
     },
 
     updateMe: async (req, res) => {
