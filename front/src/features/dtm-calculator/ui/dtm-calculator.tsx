@@ -10,8 +10,8 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  DeferredSelect,
   Input,
-  SelectField,
 } from '@/shared/ui';
 import { calcDtmScore, DTM_MANDATORY_MAX, DTM_SECOND_SUBJECT_MAX } from '../model/calc-dtm-score';
 
@@ -30,6 +30,7 @@ function parseInputScore(raw: string): number {
 
 export function DtmCalculator({ className }: DtmCalculatorProps) {
   const t = useTranslations('dtmCalculator');
+  const gradeId = useId();
   const secondId = useId();
   const mandatoryId = useId();
   const [grade, setGrade] = useState<DtmGrade>('A+');
@@ -62,13 +63,27 @@ export function DtmCalculator({ className }: DtmCalculatorProps) {
 
       <CardContent className="space-y-4">
         <div className="grid grid-cols-1 gap-4">
-          <SelectField
-            label={t('gradeLabel')}
-            helperText={t('gradeHelper')}
-            value={grade}
-            options={gradeOptions}
-            onValueChange={handleGradeChange}
-          />
+          <div className="w-full">
+            <label
+              id={`${gradeId}-label`}
+              htmlFor={gradeId}
+              className="mb-1.5 block text-label-m text-foreground"
+            >
+              {t('gradeLabel')}
+            </label>
+            <DeferredSelect
+              id={gradeId}
+              aria-labelledby={`${gradeId}-label`}
+              aria-describedby={`${gradeId}-helper`}
+              className="h-12"
+              value={grade}
+              options={gradeOptions}
+              onValueChange={handleGradeChange}
+            />
+            <p id={`${gradeId}-helper`} className="mt-1.5 text-label-s text-muted-foreground">
+              {t('gradeHelper')}
+            </p>
+          </div>
 
           <div className="w-full">
             <label htmlFor={secondId} className="mb-1.5 block text-label-m text-foreground">

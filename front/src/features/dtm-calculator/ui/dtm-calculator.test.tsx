@@ -33,7 +33,7 @@ describe('DtmCalculator', () => {
     expect(screen.getByText('156.0')).toBeInTheDocument();
 
     await user.click(screen.getByRole('combobox', { name: uzMessages.dtmCalculator.gradeLabel }));
-    await user.click(screen.getByRole('option', { name: 'C (51)' }));
+    await user.click(await screen.findByRole('option', { name: 'C (51)' }));
     expect(screen.getByText('114.0')).toBeInTheDocument();
   });
 

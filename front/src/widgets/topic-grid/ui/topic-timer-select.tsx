@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import { TIMER_CHOICES, type TimerChoice } from '@/entities/attempt';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui';
+import { DeferredSelect } from '@/shared/ui';
 
 export type TopicTimerSelectProps = Readonly<{
   value: TimerChoice;
@@ -26,18 +26,16 @@ export function TopicTimerSelect({ value, onChange }: TopicTimerSelectProps) {
       <span id={labelId} className="text-label-m text-muted-foreground">
         {t('timerLabel')}
       </span>
-      <Select value={String(value)} onValueChange={handleChange}>
-        <SelectTrigger aria-labelledby={labelId} className="w-36">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {TIMER_CHOICES.map((minutes) => (
-            <SelectItem key={minutes} value={String(minutes)}>
-              {minutes === 0 ? t('timerUnlimited') : t('timerMinutes', { minutes })}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <DeferredSelect
+        value={String(value)}
+        onValueChange={handleChange}
+        aria-labelledby={labelId}
+        className="w-36"
+        options={TIMER_CHOICES.map((minutes) => ({
+          value: String(minutes),
+          label: minutes === 0 ? t('timerUnlimited') : t('timerMinutes', { minutes }),
+        }))}
+      />
     </div>
   );
 }

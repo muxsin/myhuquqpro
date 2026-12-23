@@ -27,6 +27,7 @@ export { Checkbox, type CheckboxProps } from './checkbox';
 export { ConfirmDialog, type ConfirmDialogProps } from './confirm-dialog';
 export { DataTable, type DataTableColumn, type DataTableProps } from './data-table';
 export { DataTablePagination, type DataTablePaginationProps } from './data-table-pagination';
+export { DeferredSelect, type DeferredSelectProps } from './deferred-select';
 export { DetailList, type DetailListItem, type DetailListProps } from './detail-list';
 export {
   Dialog,
