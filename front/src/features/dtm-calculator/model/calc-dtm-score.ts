@@ -1,14 +1,4 @@
-export const DTM_GRADES = ['A+', 'A', 'B+', 'B', 'C+', 'C'] as const;
-export type DtmGrade = (typeof DTM_GRADES)[number];
-
-export const DTM_GRADE_SCORES: Readonly<Record<DtmGrade, number>> = {
-  'A+': 93,
-  A: 93,
-  'B+': 79,
-  B: 70,
-  'C+': 60,
-  C: 51,
-};
+import { DTM_GRADE_SCORES, type DtmGrade } from '@/shared/config';
 
 export const DTM_SECOND_SUBJECT_MAX = 63;
 export const DTM_MANDATORY_MAX = 33;

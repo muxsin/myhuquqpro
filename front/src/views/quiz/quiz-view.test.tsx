@@ -135,12 +135,12 @@ describe('views/quiz', () => {
     expect(useAttemptPositionStore.getState().positions[activeAttempt.id]).toBe(1);
   });
 
-  it('redirects to /natija/[attemptId] when attempt is already finished', async () => {
+  it('redirects to /natija/[attemptId] and refetches the session for a closed attempt', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(sessionKeys.me(), null);
     client.setQueryData(attemptKeys.detail(activeAttempt.id), {
       ...activeAttempt,
-      status: 'finished',
+      status: 'expired',
     });
 
     render(
@@ -152,6 +152,7 @@ describe('views/quiz', () => {
     );
 
     await waitFor(() => expect(replaceMock).toHaveBeenCalledWith(`/natija/${activeAttempt.id}`));
+    expect(client.getQueryState(sessionKeys.me())?.isInvalidated).toBe(true);
   });
 
   it('preserves initial saved state from item.isSaved on refresh', () => {

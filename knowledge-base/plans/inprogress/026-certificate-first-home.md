@@ -39,7 +39,7 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 - [x] `feat: draw demo questions evenly from topics` (core-developer)
 - [x] `feat: show exam and shop in navigation`
 - [x] `feat: add certificate level to session user` (best demo or exam; `bestGrade` also counts single-topic practice)
-- [ ] `feat: lead home with level check` (hero states, scale, metadata)
+- [x] `feat: lead home with level check` (hero states, scale, metadata)
 - [ ] `feat: add materials block` (`widgets/shop-picks`: home, article page)
 - [ ] `feat: suggest next steps on results`
 - [ ] `feat: show articles and paid service on home`

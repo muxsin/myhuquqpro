@@ -51,6 +51,7 @@ const loggedInUser: SessionUser = {
   attemptsCount: 0,
   bestPercent: null,
   bestGrade: null,
+  level: null,
 };
 
 function renderLoginForm(client: QueryClient) {

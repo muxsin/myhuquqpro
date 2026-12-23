@@ -8,14 +8,21 @@ import { Link } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
 import { Button, EmptyState, ErrorState, Skeleton } from '@/shared/ui';
 import { TopicPracticeButton } from './topic-practice-button';
+import { TopicTimerSelect } from './topic-timer-select';
 
 export type TopicGridProps = Readonly<{
   initialTopics?: readonly TopicSummary[] | undefined;
   timerMinutes?: TimerChoice | undefined;
+  onTimerChange?: ((value: TimerChoice) => void) | undefined;
   className?: string | undefined;
 }>;
 
-export function TopicGrid({ initialTopics, timerMinutes = 30, className }: TopicGridProps) {
+export function TopicGrid({
+  initialTopics,
+  timerMinutes = 30,
+  onTimerChange,
+  className,
+}: TopicGridProps) {
   const t = useTranslations('topicGrid');
   const tPractice = useTranslations('practice');
   const tCommon = useTranslations('common');
@@ -28,9 +35,14 @@ export function TopicGrid({ initialTopics, timerMinutes = 30, className }: Topic
     <section className={cn('space-y-4', className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-h2 text-foreground">{t('title')}</h2>
-        <Button asChild variant="outline" size="sm">
-          <Link href={ROUTES.tests}>{t('allTopics')}</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          {onTimerChange ? (
+            <TopicTimerSelect value={timerMinutes} onChange={onTimerChange} />
+          ) : null}
+          <Button asChild variant="outline">
+            <Link href={ROUTES.tests}>{t('allTopics')}</Link>
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (

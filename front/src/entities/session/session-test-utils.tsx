@@ -25,6 +25,7 @@ export const sampleUser: SessionUser = {
   attemptsCount: 4,
   bestPercent: 85,
   bestGrade: 'A',
+  level: null,
 };
 
 export function createTestWrapper(client: QueryClient) {

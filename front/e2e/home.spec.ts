@@ -11,7 +11,7 @@ const DEV_PASSWORD = 'DevPassword123!';
 type LocaleHomeCase = {
   locale: 'uz' | 'ru' | 'en';
   path: string;
-  subtitle: string;
+  title: string;
   demoButton: string;
   examButton: string;
   topicsValue: string;
@@ -29,9 +29,9 @@ const LOCALE_CASES: readonly LocaleHomeCase[] = [
   {
     locale: 'uz',
     path: '/',
-    subtitle: 'Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar',
-    demoButton: 'Bepul demo test (25 savol)',
-    examButton: 'Milliy sertifikat imtihoni (45 savol • 90 daq)',
+    title: 'Huquqshunoslik milliy sertifikatiga tayyorlaning',
+    demoButton: 'Darajamni aniqlash',
+    examButton: 'Milliy sertifikat imtihoni',
     topicsValue: '12 ta mavzu',
     topicGridTitle: 'Huquq mavzulari',
     searchTitle: 'Sayt boʻyicha qidiruv',
@@ -45,9 +45,9 @@ const LOCALE_CASES: readonly LocaleHomeCase[] = [
   {
     locale: 'ru',
     path: '/ru',
-    subtitle: 'Тесты, экзамен и уроки по праву Узбекистана',
-    demoButton: 'Бесплатный демо-тест (25 вопросов)',
-    examButton: 'Национальный сертификат (45 вопросов • 90 мин)',
+    title: 'Подготовьтесь к национальному сертификату по праву',
+    demoButton: 'Узнать мой уровень',
+    examButton: 'Экзамен на сертификат',
     topicsValue: '12 тем',
     topicGridTitle: 'Темы права',
     searchTitle: 'Поиск по сайту',
@@ -61,9 +61,9 @@ const LOCALE_CASES: readonly LocaleHomeCase[] = [
   {
     locale: 'en',
     path: '/en',
-    subtitle: 'Tests, exam simulator, and lessons on Uzbekistan law',
-    demoButton: 'Free demo test (25 questions)',
-    examButton: 'National exam (45 questions • 90 min)',
+    title: 'Prepare for the national certificate in law',
+    demoButton: 'Check my level',
+    examButton: 'Certificate exam',
     topicsValue: '12 topics',
     topicGridTitle: 'Law topics',
     searchTitle: 'Search site',
@@ -207,9 +207,9 @@ test.describe('Home and site chrome', () => {
       await page.goto(item.path, { waitUntil: 'networkidle' });
 
       await expect(page.locator('html')).toHaveAttribute('lang', item.locale);
-      await expect(page.getByRole('heading', { level: 1, name: 'MyHuquqPro' })).toBeVisible();
-      await expect(page.getByText(item.subtitle)).toBeVisible();
-      await expect(page.getByRole('button', { name: item.demoButton })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: item.title })).toBeInViewport();
+      await expect(page.getByRole('table')).toBeVisible();
+      await expect(page.getByRole('button', { name: item.demoButton })).toBeInViewport();
       await expect(page.getByRole('button', { name: item.examButton })).toBeVisible();
       await expect(page.getByText(item.topicsValue)).toBeVisible();
       await expect(
@@ -239,7 +239,7 @@ test.describe('Home and site chrome', () => {
     });
   }
 
-  test('home test entry: default timer 30, exam opens ProLock without promo codes, demo creates attempt', async ({
+  test('home hero: exam opens ProLock without promo codes, level check creates a 30 minute demo', async ({
     page,
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
@@ -247,9 +247,7 @@ test.describe('Home and site chrome', () => {
     const timerSelect = page.getByRole('combobox', { name: 'Vaqt chegarasi' });
     await expect(timerSelect).toHaveText('30 daqiqa');
 
-    await page
-      .getByRole('button', { name: 'Milliy sertifikat imtihoni (45 savol • 90 daq)' })
-      .click();
+    await page.getByRole('button', { name: 'Milliy sertifikat imtihoni', exact: true }).click();
     const proDialog = page.getByRole('dialog');
     await expect(proDialog).toBeVisible();
     await expect(proDialog.getByText('PRO obuna')).toBeVisible();
@@ -267,7 +265,7 @@ test.describe('Home and site chrome', () => {
       (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/attempts',
     );
 
-    await page.getByRole('button', { name: 'Bepul demo test (25 savol)' }).click();
+    await page.getByRole('button', { name: 'Darajamni aniqlash' }).click();
 
     const attemptReq = await attemptRequestPromise;
     expect(attemptReq.postDataJSON()).toEqual({ kind: 'demo', timerMinutes: 30 });
@@ -553,6 +551,27 @@ test.describe('Home and site chrome', () => {
     await expect(page.getByRole('link', { name: 'Huquqiy yordam' })).toHaveCount(0);
   });
 
+  test('server HTML shows the hero heading and level check without JavaScript', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: test.info().project.use.viewport ?? null,
+    });
+    const page = await context.newPage();
+    await page.goto(APP_ORIGIN);
+
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Huquqshunoslik milliy sertifikatiga tayyorlaning',
+      }),
+    ).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Darajamni aniqlash' })).toBeInViewport();
+
+    await context.close();
+  });
+
   test('footer copies donate card number to clipboard', async ({ page }) => {
     await page.addInitScript(() => {
       const copied: string[] = [];
@@ -604,9 +623,7 @@ test.describe('Home and site chrome', () => {
       await expect(page.locator('header').getByRole('link', { name: 'Bepul' })).toBeVisible();
     }
 
-    await page
-      .getByRole('button', { name: 'Milliy sertifikat imtihoni (45 savol • 90 daq)' })
-      .click();
+    await page.getByRole('button', { name: 'Milliy sertifikat imtihoni', exact: true }).click();
     await expect(page.getByRole('dialog').getByText('PRO obuna')).toBeVisible();
     await page.getByRole('dialog').getByRole('button', { name: 'Yopish' }).first().click();
 
@@ -625,9 +642,7 @@ test.describe('Home and site chrome', () => {
       ).toBeVisible();
     }
 
-    await page
-      .getByRole('link', { name: 'Milliy sertifikat imtihoni (45 savol • 90 daq)' })
-      .click();
+    await page.getByRole('link', { name: 'Milliy sertifikat imtihoni', exact: true }).click();
     await expect(page).toHaveURL(/\/imtihon$/);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
@@ -642,7 +657,7 @@ test.describe('Home and site chrome', () => {
       }
     });
 
-    await page.getByRole('button', { name: 'Bepul demo test (25 savol)' }).dblclick();
+    await page.getByRole('button', { name: 'Darajamni aniqlash' }).dblclick();
     await expect(page).toHaveURL(/\/test\/[0-9a-f-]+$/);
     expect(attemptPosts).toBe(1);
   });

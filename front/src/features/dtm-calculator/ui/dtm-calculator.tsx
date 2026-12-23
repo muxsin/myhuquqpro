@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
+import { DTM_GRADE_SCORES, DTM_GRADES, type DtmGrade } from '@/shared/config';
 import { cn } from '@/shared/lib';
 import {
   Card,
@@ -12,14 +13,7 @@ import {
   Input,
   SelectField,
 } from '@/shared/ui';
-import {
-  calcDtmScore,
-  DTM_GRADE_SCORES,
-  DTM_GRADES,
-  DTM_MANDATORY_MAX,
-  DTM_SECOND_SUBJECT_MAX,
-  type DtmGrade,
-} from '../model/calc-dtm-score';
+import { calcDtmScore, DTM_MANDATORY_MAX, DTM_SECOND_SUBJECT_MAX } from '../model/calc-dtm-score';
 
 export type DtmCalculatorProps = Readonly<{
   className?: string | undefined;

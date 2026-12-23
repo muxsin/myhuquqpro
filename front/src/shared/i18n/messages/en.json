@@ -96,12 +96,8 @@
     }
   },
   "home": {
-    "metaTitle": "MyHuquqPro — Uzbekistan law tests, national exam simulator, and course",
-    "metaDescription": "Practice tests on Uzbekistan law, national certificate exam simulator, staged course, 1v1 duels, and legal articles.",
-    "title": "MyHuquqPro",
-    "subtitle": "Tests, exam simulator, and lessons on Uzbekistan law",
-    "startTest": "Start test",
-    "openCourse": "Study course"
+    "metaTitle": "MyHuquqPro — National certificate in law preparation",
+    "metaDescription": "Check your approximate level for free with 25 questions. Certificate exam, topic tests, course and articles."
   },
   "homeFaq": {
     "title": "Frequently asked questions",
@@ -131,8 +127,20 @@
     }
   },
   "homeTestEntry": {
-    "demoButton": "Free demo test (25 questions)",
-    "examButton": "National exam (45 questions • 90 min)",
+    "title": "Prepare for the national certificate in law",
+    "subtitle": "Answer 25 questions to see your approximate level and weak topics.",
+    "checkButton": "Check my level",
+    "recheckButton": "Check my level again",
+    "examButton": "Certificate exam",
+    "guestNote": "Free, no sign-up needed",
+    "bestGradeTitle": "Your best grade: {grade}",
+    "nextGradeText": "{percent}% more to reach {grade}.",
+    "notReadyText": "{percent}% more to reach C.",
+    "topGradeText": "This is the top grade. Now test yourself on the exam.",
+    "gradeHeader": "Grade",
+    "pointsHeader": "DTM points",
+    "yourGrade": "Your grade",
+    "mistakesLink": "Work on my mistakes",
     "examProReason": "The national certificate exam is available for PRO members only."
   },
   "quickStats": {
@@ -143,8 +151,7 @@
     "bestResultLabel": "Best score",
     "planLabel": "Plan",
     "guestPrompt": "Sign in to save your attempts and track your progress.",
-    "signInAction": "Sign in",
-    "startAction": "Start test"
+    "signInAction": "Sign in"
   },
   "topicGrid": {
     "title": "Law topics",

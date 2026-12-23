@@ -19,9 +19,13 @@ export function HomePracticeSection({ initialTopics }: HomePracticeSectionProps)
 
   return (
     <div className="space-y-8">
-      <HomeTestEntry timerMinutes={timerMinutes} onTimerChange={setTimerMinutes} />
+      <HomeTestEntry />
       <QuickStats topicsCount={topics.length} />
-      <TopicGrid initialTopics={initialTopics} timerMinutes={timerMinutes} />
+      <TopicGrid
+        initialTopics={initialTopics}
+        timerMinutes={timerMinutes}
+        onTimerChange={setTimerMinutes}
+      />
     </div>
   );
 }

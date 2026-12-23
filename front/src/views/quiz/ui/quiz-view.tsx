@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
@@ -12,6 +12,7 @@ import {
   type AttemptView,
 } from '@/entities/attempt';
 import { useDuel } from '@/entities/duel';
+import { sessionKeys } from '@/entities/session';
 import { useFinishAttempt } from '@/features/finish-attempt';
 import { ROUTES } from '@/shared/config';
 import { useRouter } from '@/shared/i18n';
@@ -25,6 +26,7 @@ export type QuizViewProps = Readonly<{
 
 export function QuizView({ attemptId }: QuizViewProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const t = useTranslations('testsViews.quiz');
   const tPractice = useTranslations('practice');
   const tCommon = useTranslations('common');
@@ -53,9 +55,10 @@ export function QuizView({ attemptId }: QuizViewProps) {
 
   useEffect(() => {
     if (attempt && (attempt.status === 'finished' || attempt.status === 'expired')) {
+      void queryClient.invalidateQueries({ queryKey: sessionKeys.me() });
       router.replace(ROUTES.result(attempt.id));
     }
-  }, [attempt, router]);
+  }, [attempt, queryClient, router]);
 
   const isExamMode = attempt?.mode === 'exam';
 

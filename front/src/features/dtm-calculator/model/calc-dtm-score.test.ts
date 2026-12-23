@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { DTM_GRADE_SCORES, DTM_GRADES } from '@/shared/config';
 import {
   calcDtmScore,
-  DTM_GRADE_SCORES,
-  DTM_GRADES,
   DTM_MANDATORY_MAX,
   DTM_SECOND_SUBJECT_MAX,
   DTM_TOTAL_MAX,

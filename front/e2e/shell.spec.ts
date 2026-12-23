@@ -11,8 +11,7 @@ type LocaleCase = {
   moreItems: readonly string[];
   tabItems: readonly string[];
   selectLanguageLabel: string;
-  subtitle: string;
-  startTest: string;
+  title: string;
   signIn: string;
   footerSectionsTitle: string;
 };
@@ -29,8 +28,7 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     moreItems: ['Duel', 'Video', 'Audio', 'Shpargalka', 'Legal English', 'Maslahat'],
     tabItems: ['Bosh sahifa', 'Testlar', 'Maqolalar', 'Doʻkon', 'Profil'],
     selectLanguageLabel: 'Tilni tanlash',
-    subtitle: 'Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar',
-    startTest: 'Testni boshlash',
+    title: 'Huquqshunoslik milliy sertifikatiga tayyorlaning',
     signIn: 'Kirish',
     footerSectionsTitle: 'Boʻlimlar',
   },
@@ -45,8 +43,7 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     moreItems: ['Дуэль', 'Видео', 'Аудио', 'Шпаргалка', 'Legal English', 'Консультация'],
     tabItems: ['Главная', 'Тесты', 'Статьи', 'Магазин', 'Профиль'],
     selectLanguageLabel: 'Выбор языка',
-    subtitle: 'Тесты, экзамен и уроки по праву Узбекистана',
-    startTest: 'Начать тест',
+    title: 'Подготовьтесь к национальному сертификату по праву',
     signIn: 'Войти',
     footerSectionsTitle: 'Разделы',
   },
@@ -61,8 +58,7 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     moreItems: ['Duel', 'Video', 'Audio', 'Cheatsheet', 'Legal English', 'Consulting'],
     tabItems: ['Home', 'Tests', 'Articles', 'Shop', 'Profile'],
     selectLanguageLabel: 'Select language',
-    subtitle: 'Tests, exam simulator, and lessons on Uzbekistan law',
-    startTest: 'Start test',
+    title: 'Prepare for the national certificate in law',
     signIn: 'Sign in',
     footerSectionsTitle: 'Sections',
   },
@@ -134,9 +130,7 @@ test.describe('Site shell', () => {
       await page.goto(item.path, { waitUntil: 'networkidle' });
 
       await expect(page.locator('html')).toHaveAttribute('lang', item.locale);
-      await expect(page.getByRole('heading', { level: 1, name: 'MyHuquqPro' })).toBeVisible();
-      await expect(page.getByText(item.subtitle)).toBeVisible();
-      await expect(page.getByRole('link', { name: item.startTest })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: item.title })).toBeVisible();
 
       const layoutAudit = await page.evaluate(async () => {
         await document.fonts.ready;
@@ -250,7 +244,9 @@ test.describe('Site shell', () => {
 
     await expect(page).toHaveURL(/\/ru\?topic=constitutions&page=2$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-    await expect(page.getByText('Тесты, экзамен и уроки по праву Узбекистана')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Подготовьтесь к национальному сертификату по праву',
+    );
 
     await openMobileMenuIfNeeded('Открыть меню');
 
@@ -263,9 +259,9 @@ test.describe('Site shell', () => {
 
     await expect(page).toHaveURL(/\/en\?topic=constitutions&page=2$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(
-      page.getByText('Tests, exam simulator, and lessons on Uzbekistan law'),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Prepare for the national certificate in law',
+    );
 
     await openMobileMenuIfNeeded('Open menu');
 
@@ -278,8 +274,8 @@ test.describe('Site shell', () => {
 
     await expect(page).toHaveURL(/\/\?topic=constitutions&page=2$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
-    await expect(
-      page.getByText('Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar'),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Huquqshunoslik milliy sertifikatiga tayyorlaning',
+    );
   });
 });

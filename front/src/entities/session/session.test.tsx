@@ -39,6 +39,13 @@ describe('entities/session', () => {
 
   it('validates SessionUserSchema and rejects malformed payloads', () => {
     expect(SessionUserSchema.parse(sampleUser)).toEqual(sampleUser);
+    expect(SessionUserSchema.parse({ ...sampleUser, level: undefined }).level).toBeNull();
+    expect(
+      SessionUserSchema.parse({ ...sampleUser, level: { percent: 12, grade: 'not_ready' } }).level,
+    ).toEqual({ percent: 12, grade: 'not_ready' });
+    expect(() =>
+      SessionUserSchema.parse({ ...sampleUser, level: { percent: 12, grade: 'D' } }),
+    ).toThrow();
     expect(
       SessionUserSchema.parse({
         ...sampleUser,

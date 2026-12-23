@@ -60,10 +60,7 @@ describe('QuickStats', () => {
       'href',
       '/kirish',
     );
-    expect(screen.getByRole('link', { name: uzMessages.quickStats.startAction })).toHaveAttribute(
-      'href',
-      '/testlar',
-    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
     expect(screen.queryByText(uzMessages.quickStats.attemptsLabel)).not.toBeInTheDocument();
     expect(screen.queryByText(uzMessages.quickStats.bestResultLabel)).not.toBeInTheDocument();
   });
@@ -75,7 +72,7 @@ describe('QuickStats', () => {
     expect(screen.getByText(uzMessages.quickStats.attemptsLabel)).toBeInTheDocument();
     expect(screen.getByText('14')).toBeInTheDocument();
     expect(screen.getByText('92%')).toBeInTheDocument();
-    expect(screen.getByText('A+')).toBeInTheDocument();
+    expect(screen.queryByText('A+')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'PRO' })).toHaveAttribute('href', '/pro');
   });
 

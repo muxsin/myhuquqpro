@@ -65,6 +65,7 @@ const googleUser: SessionUser = {
   attemptsCount: 0,
   bestPercent: null,
   bestGrade: null,
+  level: null,
 };
 
 function renderGoogleButton(client: QueryClient, clientId?: string) {

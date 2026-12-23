@@ -67,6 +67,7 @@ export {
   type AudioSpeechRate,
 } from './constants';
 export { CONTACTS, OFFICIAL_SOURCES, type OfficialSource } from './contacts';
+export { DTM_GRADE_SCORES, DTM_GRADES, GRADE_MIN_PERCENT, type DtmGrade } from './grades';
 export { buildCspHeader, generateNonce, type BuildCspOptions } from './csp';
 export { LEGACY_ARTICLE_SLUGS, resolveLegacyHashTarget } from './legacy';
 export { RANK_KEYS, RankInfoSchema, type RankInfo, type RankKey } from './rank-schema';

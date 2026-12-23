@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RankInfoSchema } from '@/shared/config';
+import { DTM_GRADES, RankInfoSchema } from '@/shared/config';
 import { LOCALES } from '@/shared/i18n';
 
 export const UserRoleSchema = z.enum(['user', 'admin']);
@@ -7,6 +7,13 @@ export type UserRole = z.infer<typeof UserRoleSchema>;
 
 export const SessionRankSchema = RankInfoSchema;
 export type SessionRank = z.infer<typeof SessionRankSchema>;
+
+export const SessionLevelSchema = z.object({
+  percent: z.number().int().min(0).max(100),
+  grade: z.enum([...DTM_GRADES, 'not_ready']),
+});
+
+export type SessionLevel = z.infer<typeof SessionLevelSchema>;
 
 export const SessionUserSchema = z.object({
   id: z.string().min(1),
@@ -22,9 +29,14 @@ export const SessionUserSchema = z.object({
   attemptsCount: z.number().int().nonnegative(),
   bestPercent: z.number().nullable(),
   bestGrade: z.string().nullable(),
+  level: SessionLevelSchema.nullable().default(null),
 });
 
-export type SessionUser = z.infer<typeof SessionUserSchema>;
+type ParsedSessionUser = z.infer<typeof SessionUserSchema>;
+
+export type SessionUser = Omit<ParsedSessionUser, 'level'> & {
+  level?: ParsedSessionUser['level'] | undefined;
+};
 
 export const LoginInputSchema = z.object({
   email: z.string().trim().email(),

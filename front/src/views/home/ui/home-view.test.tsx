@@ -67,7 +67,7 @@ describe('HomeView', () => {
     renderHomeView('mehnat');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: uzMessages.home.title }),
+      screen.getByRole('heading', { level: 1, name: uzMessages.homeTestEntry.title }),
     ).toBeInTheDocument();
     expect(screen.getByText('1 ta mavzu')).toBeInTheDocument();
     expect(screen.getByText('Konstitutsiyaviy huquq')).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe('HomeView', () => {
     expect(screen.queryByText(/Toshkent/i)).not.toBeInTheDocument();
   });
 
-  it('shares selected timerMinutes between HomeTestEntry and TopicGrid practice button', async () => {
+  it('applies the timer chosen beside the topics to topic practice', async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
       if (init?.method === 'POST' && url.endsWith('/attempts')) {

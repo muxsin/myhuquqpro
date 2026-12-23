@@ -96,12 +96,8 @@
     }
   },
   "home": {
-    "metaTitle": "MyHuquqPro — Huquq fanidan testlar, milliy sertifikat va darslar",
-    "metaDescription": "Oʻzbekiston huquqi boʻyicha mavzu testlari, milliy sertifikat imtihoni simulyatori, oʻquv kursi, 1v1 duel va maqolalar.",
-    "title": "MyHuquqPro",
-    "subtitle": "Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar",
-    "startTest": "Testni boshlash",
-    "openCourse": "Oʻquv kursi"
+    "metaTitle": "MyHuquqPro — Huquqshunoslik milliy sertifikatiga tayyorgarlik",
+    "metaDescription": "25 ta savol bilan taxminiy darajangizni bepul aniqlang. Milliy sertifikat imtihoni, mavzu testlari, oʻquv kursi va maqolalar."
   },
   "homeFaq": {
     "title": "Koʻp soʻraladigan savollar",
@@ -131,8 +127,20 @@
     }
   },
   "homeTestEntry": {
-    "demoButton": "Bepul demo test (25 savol)",
-    "examButton": "Milliy sertifikat imtihoni (45 savol • 90 daq)",
+    "title": "Huquqshunoslik milliy sertifikatiga tayyorlaning",
+    "subtitle": "25 ta savolga javob bering, taxminiy darajangiz va zaif mavzularingizni koʻring.",
+    "checkButton": "Darajamni aniqlash",
+    "recheckButton": "Darajamni qayta tekshirish",
+    "examButton": "Milliy sertifikat imtihoni",
+    "guestNote": "Bepul, roʻyxatdan oʻtish shart emas",
+    "bestGradeTitle": "Eng yaxshi darajangiz: {grade}",
+    "nextGradeText": "{grade} uchun yana {percent}% kerak.",
+    "notReadyText": "C darajasi uchun yana {percent}% kerak.",
+    "topGradeText": "Bu eng yuqori daraja. Endi imtihonda oʻzingizni sinang.",
+    "gradeHeader": "Daraja",
+    "pointsHeader": "DTM balli",
+    "yourGrade": "Sizning darajangiz",
+    "mistakesLink": "Xatolarim ustida ishlash",
     "examProReason": "Milliy sertifikat imtihoni faqat PRO foydalanuvchilar uchun ochiq."
   },
   "quickStats": {
@@ -143,8 +151,7 @@
     "bestResultLabel": "Eng yaxshi natija",
     "planLabel": "Obuna",
     "guestPrompt": "Natijalaringiz va reytingni saqlash uchun tizimga kiring.",
-    "signInAction": "Kirish",
-    "startAction": "Testni boshlash"
+    "signInAction": "Kirish"
   },
   "topicGrid": {
     "title": "Huquq mavzulari",

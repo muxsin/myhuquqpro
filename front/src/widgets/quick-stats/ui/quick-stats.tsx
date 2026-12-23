@@ -6,7 +6,7 @@ import { isPro, ProBadge } from '@/entities/user';
 import { ROUTES } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { cn, formatThinSpace } from '@/shared/lib';
-import { Badge, Button, Card, CardContent, Skeleton } from '@/shared/ui';
+import { Button, Card, CardContent, Skeleton } from '@/shared/ui';
 
 export type QuickStatsProps = Readonly<{
   topicsCount: number;
@@ -15,13 +15,10 @@ export type QuickStatsProps = Readonly<{
 
 export function QuickStats({ topicsCount, className }: QuickStatsProps) {
   const t = useTranslations('quickStats');
-  const tPractice = useTranslations('practice');
   const tCommon = useTranslations('common');
   const { user, isLoading } = useSession();
 
   const hasPro = isPro(user);
-  const bestGradeLabel =
-    user?.bestGrade === 'not_ready' ? tPractice('gradeNotReady') : (user?.bestGrade ?? null);
 
   return (
     <section aria-label={t('regionLabel')} className={cn('w-full', className)}>
@@ -67,16 +64,9 @@ export function QuickStats({ topicsCount, className }: QuickStatsProps) {
           <Card>
             <CardContent className="space-y-1 p-5">
               <p className="text-label-m text-muted-foreground">{t('bestResultLabel')}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-h3 text-foreground tabular-nums">
-                  {user.bestPercent !== null ? `${user.bestPercent}%` : '—'}
-                </p>
-                {bestGradeLabel ? (
-                  <Badge variant="info" size="sm">
-                    {bestGradeLabel}
-                  </Badge>
-                ) : null}
-              </div>
+              <p className="text-h3 text-foreground tabular-nums">
+                {user.bestPercent !== null ? `${user.bestPercent}%` : '—'}
+              </p>
             </CardContent>
           </Card>
 
@@ -109,9 +99,6 @@ export function QuickStats({ topicsCount, className }: QuickStatsProps) {
               <div className="flex shrink-0 flex-wrap gap-2">
                 <Button asChild size="sm">
                   <Link href={ROUTES.login}>{t('signInAction')}</Link>
-                </Button>
-                <Button asChild variant="outline" size="sm">
-                  <Link href={ROUTES.tests}>{t('startAction')}</Link>
                 </Button>
               </div>
             </CardContent>
