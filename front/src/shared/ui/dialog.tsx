@@ -1,5 +1,6 @@
 'use client';
 
+import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
@@ -73,13 +74,20 @@ export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
   return <div className={cn('flex flex-col gap-1.5 pr-8', className)} {...props} />;
 }
 
-export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
-      {...props}
-    />
-  );
+const dialogFooterVariants = cva('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', {
+  variants: {
+    sticky: {
+      true: 'sticky -bottom-6 -mx-6 -mb-6 rounded-b-card border-t border-border bg-card px-6 py-3',
+    },
+  },
+});
+
+export function DialogFooter({
+  className,
+  sticky,
+  ...props
+}: ComponentProps<'div'> & VariantProps<typeof dialogFooterVariants>) {
+  return <div className={cn(dialogFooterVariants({ sticky }), className)} {...props} />;
 }
 
 export function DialogTitle({ className, ...props }: ComponentProps<typeof DialogPrimitive.Title>) {

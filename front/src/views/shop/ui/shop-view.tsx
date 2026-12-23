@@ -50,7 +50,7 @@ function ShopCatalog({ initialData, initialCategory = 'all' }: ShopViewProps) {
 
   const [activeFilter, setActiveFilter] = useState<ShopFilterSlug>(resolvedUrlFilter);
   const [prevUrlParam, setPrevUrlParam] = useState<string | null>(urlCategoryParam);
-  const [selectedItem, setSelectedItem] = useState<ShopItem | null>(null);
+  const [order, setOrder] = useState<{ item: ShopItem; trigger: HTMLButtonElement } | null>(null);
 
   if (urlCategoryParam !== prevUrlParam) {
     setPrevUrlParam(urlCategoryParam);
@@ -112,17 +112,22 @@ function ShopCatalog({ initialData, initialCategory = 'all' }: ShopViewProps) {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filteredItems.map((item) => (
-            <ShopItemCard key={item.id} item={item} onOrder={setSelectedItem} />
+            <ShopItemCard
+              key={item.id}
+              item={item}
+              onOrder={(picked, trigger) => setOrder({ item: picked, trigger })}
+            />
           ))}
         </div>
       )}
 
       <OrderDialog
-        item={selectedItem}
-        open={selectedItem !== null}
+        item={order?.item ?? null}
+        returnFocusTo={order?.trigger}
+        open={order !== null}
         onOpenChange={(open) => {
           if (!open) {
-            setSelectedItem(null);
+            setOrder(null);
           }
         }}
       />

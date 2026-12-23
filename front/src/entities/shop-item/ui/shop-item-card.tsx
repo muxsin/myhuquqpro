@@ -27,7 +27,7 @@ const CATEGORY_BADGE_VARIANTS: Readonly<Record<ShopCategory, BadgeProps['variant
 
 export type ShopItemCardProps = Readonly<{
   item: ShopItem;
-  onOrder?: ((item: ShopItem) => void) | undefined;
+  onOrder?: ((item: ShopItem, trigger: HTMLButtonElement) => void) | undefined;
   className?: string | undefined;
 }>;
 
@@ -42,7 +42,7 @@ export function ShopItemCard({ item, onOrder, className }: ShopItemCardProps) {
   return (
     <Card className={cn('flex h-full flex-col justify-between', className)}>
       <CardHeader className="gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col items-start gap-2">
           <Badge variant={CATEGORY_BADGE_VARIANTS[item.category]} size="sm">
             {t(getShopCategoryLabelKey(item.category))}
           </Badge>
@@ -57,7 +57,12 @@ export function ShopItemCard({ item, onOrder, className }: ShopItemCardProps) {
       <CardContent className="pt-0" />
 
       <CardFooter className="pt-0">
-        <Button type="button" variant="soft" className="w-full" onClick={() => onOrder?.(item)}>
+        <Button
+          type="button"
+          variant="soft"
+          className="w-full"
+          onClick={(event) => onOrder?.(item, event.currentTarget)}
+        >
           <span>{t('orderButton')}</span>
           <ArrowRight className="size-4" aria-hidden="true" />
         </Button>

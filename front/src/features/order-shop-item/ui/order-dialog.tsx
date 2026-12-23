@@ -23,9 +23,10 @@ export type OrderDialogProps = Readonly<{
   item: ShopItem | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  returnFocusTo?: HTMLElement | null | undefined;
 }>;
 
-export function OrderDialog({ item, open, onOpenChange }: OrderDialogProps) {
+export function OrderDialog({ item, open, onOpenChange, returnFocusTo }: OrderDialogProps) {
   const locale = useLocale();
   const t = useTranslations('shop');
   const tCommon = useTranslations('common');
@@ -62,7 +63,16 @@ export function OrderDialog({ item, open, onOpenChange }: OrderDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={tCommon('close')} className="max-h-[90vh] overflow-y-auto">
+      <DialogContent
+        closeLabel={tCommon('close')}
+        className="flex max-h-[90vh] flex-col overflow-y-auto"
+        onCloseAutoFocus={(event) => {
+          if (returnFocusTo) {
+            event.preventDefault();
+            returnFocusTo.focus();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t('orderDialog.title')}</DialogTitle>
           <DialogDescription>
@@ -135,7 +145,7 @@ export function OrderDialog({ item, open, onOpenChange }: OrderDialogProps) {
           />
         </div>
 
-        <DialogFooter>
+        <DialogFooter sticky>
           <DialogClose asChild>
             <Button type="button" variant="outline">
               {t('orderDialog.cancelButton')}

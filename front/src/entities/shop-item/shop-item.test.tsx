@@ -152,7 +152,7 @@ describe('entities/shop-item', () => {
     expect(screen.getByText('PDF va DOCX formatda savollar')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: uzMessages.shop.orderButton }));
-    expect(onOrder).toHaveBeenCalledWith(sampleItems[0]);
+    expect(onOrder).toHaveBeenCalledWith(sampleItems[0], expect.any(HTMLButtonElement));
 
     rerender(
       <NextIntlClientProvider locale="ru" messages={ruMessages}>

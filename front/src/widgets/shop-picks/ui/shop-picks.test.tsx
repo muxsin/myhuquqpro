@@ -56,6 +56,12 @@ describe('ShopPicks', () => {
     await user.click(screen.getAllByRole('button', { name: uzMessages.shop.orderButton })[0]!);
 
     expect(await screen.findByRole('dialog')).toHaveTextContent('Material tests');
+
+    await user.keyboard('{Escape}');
+
+    await vi.waitFor(() =>
+      expect(screen.getAllByRole('button', { name: uzMessages.shop.orderButton })[0]).toHaveFocus(),
+    );
   });
 
   it('renders nothing when there is no material to show', () => {

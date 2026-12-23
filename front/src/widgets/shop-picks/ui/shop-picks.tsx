@@ -23,7 +23,7 @@ export type ShopPicksProps = Readonly<{
 
 export function ShopPicks({ items, limit, compact = false }: ShopPicksProps) {
   const t = useTranslations('shopPicks');
-  const [selectedItem, setSelectedItem] = useState<ShopItem | null>(null);
+  const [order, setOrder] = useState<{ item: ShopItem; trigger: HTMLButtonElement } | null>(null);
   const picks = pickMaterials(items, limit);
 
   if (picks.length === 0) {
@@ -51,12 +51,21 @@ export function ShopPicks({ items, limit, compact = false }: ShopPicksProps) {
         )}
       >
         {picks.map((item) => (
-          <ShopItemCard key={item.id} item={item} onOrder={setSelectedItem} />
+          <ShopItemCard
+            key={item.id}
+            item={item}
+            onOrder={(picked, trigger) => setOrder({ item: picked, trigger })}
+          />
         ))}
       </div>
 
-      {selectedItem ? (
-        <OrderDialog item={selectedItem} open onOpenChange={() => setSelectedItem(null)} />
+      {order ? (
+        <OrderDialog
+          item={order.item}
+          returnFocusTo={order.trigger}
+          open
+          onOpenChange={() => setOrder(null)}
+        />
       ) : null}
     </section>
   );
