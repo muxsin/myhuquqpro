@@ -153,6 +153,23 @@
     "guestPrompt": "Natijalaringiz va reytingni saqlash uchun tizimga kiring.",
     "signInAction": "Kirish"
   },
+  "shopPicks": {
+    "title": "Tayyorlov materiallari",
+    "allLink": "Barcha materiallar"
+  },
+  "homeArticles": {
+    "title": "Soʻnggi maqolalar",
+    "allLink": "Barcha maqolalar"
+  },
+  "nextSteps": {
+    "title": "Keyingi qadam",
+    "weakLead": "Bu testda 70% dan past chiqqan mavzular. Savollar kam boʻlgani uchun mavzu testi bilan tekshiring.",
+    "score": "{correct} / {total} toʻgʻri",
+    "topicTest": "Mavzu testi",
+    "readArticle": "Maqolani oʻqish",
+    "noWeak": "Bu testda 70% dan past mavzu chiqmadi. Milliy sertifikat imtihonida oʻzingizni sinab koʻring.",
+    "examLink": "Imtihonga oʻtish"
+  },
   "topicGrid": {
     "title": "Huquq mavzulari",
     "allTopics": "Barcha mavzular",
@@ -407,6 +424,7 @@
     },
     "scoreLabel": "Natija",
     "gradeLabel": "Baho",
+    "estimatedGradeLabel": "Taxminiy daraja",
     "gradeNotReady": "Tayyor emas",
     "coinsEarnedLabel": "Tangalar",
     "xpEarnedLabel": "XP",
@@ -691,7 +709,8 @@
     },
     "emptyTitle": "Bu boʻlimda hozircha maqolalar yoʻq.",
     "loadError": "Maqolalarni yuklab boʻlmadi. Qayta urinib koʻring.",
-    "paidServiceLabel": "Maqola joylashtirish xizmati ({price} soʻm)",
+    "paidServiceTitle": "Maqolangizni saytda joylang",
+    "paidServicePrice": "{price} soʻm",
     "paidServiceAction": "Telegramda yozish",
     "readMore": "Oʻqish",
     "readingMinutes": "{minutes} daqiqa",

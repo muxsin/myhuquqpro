@@ -153,6 +153,23 @@
     "guestPrompt": "Войдите, чтобы сохранять результаты и следить за прогрессом.",
     "signInAction": "Войти"
   },
+  "shopPicks": {
+    "title": "Материалы для подготовки",
+    "allLink": "Все материалы"
+  },
+  "homeArticles": {
+    "title": "Новые статьи",
+    "allLink": "Все статьи"
+  },
+  "nextSteps": {
+    "title": "Следующий шаг",
+    "weakLead": "Темы, где в этом тесте меньше 70%. Вопросов было мало, поэтому проверьте себя тестом по теме.",
+    "score": "Верно: {correct} / {total}",
+    "topicTest": "Тест по теме",
+    "readArticle": "Читать статью",
+    "noWeak": "В этом тесте нет тем с результатом ниже 70%. Проверьте себя на экзамене на сертификат.",
+    "examLink": "Перейти к экзамену"
+  },
   "topicGrid": {
     "title": "Темы права",
     "allTopics": "Все темы",
@@ -407,6 +424,7 @@
     },
     "scoreLabel": "Результат",
     "gradeLabel": "Оценка",
+    "estimatedGradeLabel": "Примерный уровень",
     "gradeNotReady": "Не готов",
     "coinsEarnedLabel": "Монеты",
     "xpEarnedLabel": "XP",
@@ -691,7 +709,8 @@
     },
     "emptyTitle": "В этом разделе пока нет статей.",
     "loadError": "Не удалось загрузить статьи. Попробуйте ещё раз.",
-    "paidServiceLabel": "Публикация авторской статьи ({price} сум)",
+    "paidServiceTitle": "Опубликуйте свою статью на сайте",
+    "paidServicePrice": "{price} сум",
     "paidServiceAction": "Написать в Telegram",
     "readMore": "Читать",
     "readingMinutes": "{minutes} мин",

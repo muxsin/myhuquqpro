@@ -10,6 +10,7 @@ import {
   type ArticleCardDto,
   type ArticleDetail,
 } from '@/entities/article';
+import type { ShopItem } from '@/entities/shop-item';
 import { CopyLinkButton } from '@/features/copy-link';
 import { useStartAttempt } from '@/features/start-attempt';
 import { ARTICLE_CATEGORIES, ROUTES } from '@/shared/config';
@@ -18,13 +19,15 @@ import { cn } from '@/shared/lib';
 import { Button } from '@/shared/ui';
 import { ArticleBody } from '@/widgets/article-body';
 import { RelatedArticles } from '@/widgets/related-articles';
+import { ShopPicks } from '@/widgets/shop-picks';
 
 export type ArticleViewProps = Readonly<{
   article: ArticleDetail;
   related: readonly ArticleCardDto[];
+  materials?: readonly ShopItem[] | undefined;
 }>;
 
-export function ArticleView({ article, related }: ArticleViewProps) {
+export function ArticleView({ article, related, materials = [] }: ArticleViewProps) {
   const locale = useLocale() as AppLocale;
   const t = useTranslations('articles');
 
@@ -112,6 +115,8 @@ export function ArticleView({ article, related }: ArticleViewProps) {
           </aside>
         ) : null}
       </div>
+
+      <ShopPicks items={materials} limit={3} compact />
 
       <RelatedArticles articles={related} />
     </div>

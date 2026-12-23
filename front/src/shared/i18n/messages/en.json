@@ -153,6 +153,23 @@
     "guestPrompt": "Sign in to save your attempts and track your progress.",
     "signInAction": "Sign in"
   },
+  "shopPicks": {
+    "title": "Study materials",
+    "allLink": "All materials"
+  },
+  "homeArticles": {
+    "title": "Latest articles",
+    "allLink": "All articles"
+  },
+  "nextSteps": {
+    "title": "Next step",
+    "weakLead": "Topics below 70% in this test. There were only a few questions, so check them with a topic test.",
+    "score": "{correct} / {total} correct",
+    "topicTest": "Topic test",
+    "readArticle": "Read the article",
+    "noWeak": "No topic in this test was below 70%. Try the certificate exam.",
+    "examLink": "Go to the exam"
+  },
   "topicGrid": {
     "title": "Law topics",
     "allTopics": "All topics",
@@ -407,6 +424,7 @@
     },
     "scoreLabel": "Score",
     "gradeLabel": "Grade",
+    "estimatedGradeLabel": "Estimated level",
     "gradeNotReady": "Not ready",
     "coinsEarnedLabel": "Coins",
     "xpEarnedLabel": "XP",
@@ -691,7 +709,8 @@
     },
     "emptyTitle": "No articles in this category yet.",
     "loadError": "Could not load articles. Try again.",
-    "paidServiceLabel": "Article publication service ({price} UZS)",
+    "paidServiceTitle": "Publish your article on the site",
+    "paidServicePrice": "{price} UZS",
     "paidServiceAction": "Message on Telegram",
     "readMore": "Read",
     "readingMinutes": "{minutes} min",

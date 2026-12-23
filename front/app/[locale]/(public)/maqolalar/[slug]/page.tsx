@@ -10,6 +10,7 @@ import {
   serializeJsonLd,
   truncateMetaDescription,
 } from '@/entities/article';
+import { getShopItemsServer, type ShopResponse } from '@/entities/shop-item';
 import { ApiError } from '@/shared/api';
 import {
   ARTICLE_JOURNAL_TITLE,
@@ -91,7 +92,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
 
   setRequestLocale(locale);
 
-  const data = await loadArticle(slug, locale);
+  const [data, shopResult] = await Promise.all([
+    loadArticle(slug, locale),
+    getShopItemsServer({ locale }).catch((): ShopResponse | undefined => undefined),
+  ]);
   if (!data) {
     notFound();
   }
@@ -107,7 +111,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   return (
     <>
       <script type="application/ld+json">{serializeJsonLd(jsonLd)}</script>
-      <ArticleView article={data.article} related={data.related} />
+      <ArticleView article={data.article} related={data.related} materials={shopResult?.items} />
     </>
   );
 }
