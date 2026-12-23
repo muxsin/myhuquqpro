@@ -63,7 +63,19 @@ describe('HelpButton', () => {
     );
   });
 
-  it.each(['/admin', '/admin/users', '/dev', '/dev/preview'])(
+  it('stays on the topic list, whose path only looks like a test attempt', () => {
+    usePathnameMock.mockReturnValue('/testlar/konstitutsiya');
+
+    render(
+      <NextIntlClientProvider locale="uz" messages={uzMessages}>
+        <HelpButton />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByRole('link', { name: uzMessages.helpButton.label })).toBeInTheDocument();
+  });
+
+  it.each(['/admin', '/admin/users', '/dev', '/dev/preview', '/test/attempt-1'])(
     'returns null on hidden route %s',
     (route) => {
       usePathnameMock.mockReturnValue(route);

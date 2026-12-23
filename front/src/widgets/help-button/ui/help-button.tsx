@@ -11,7 +11,8 @@ function isHiddenRoute(pathname: string): boolean {
     pathname === ROUTES.admin ||
     pathname.startsWith(`${ROUTES.admin}/`) ||
     pathname === ROUTES.dev ||
-    pathname.startsWith(`${ROUTES.dev}/`)
+    pathname.startsWith(`${ROUTES.dev}/`) ||
+    pathname.startsWith(ROUTES.testAttempt(''))
   );
 }
 

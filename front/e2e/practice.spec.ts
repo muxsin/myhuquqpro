@@ -169,6 +169,8 @@ test.describe('Practice and notebook flows', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Darajamni aniqlash' }).click();
     await expect(page).toHaveURL(/\/test\/[^/]+$/);
+    await expect(page.getByRole('button', { name: 'Testni yakunlash' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Huquqiy yordam' })).toHaveCount(0);
 
     await finishAttemptViaDialog(page);
     await expect(page.getByText(/^Taxminiy daraja:/)).toBeVisible();
@@ -184,6 +186,7 @@ test.describe('Practice and notebook flows', () => {
     await expect(dialog).toContainText('Buyurtma');
     await dialog.getByRole('button', { name: 'Yopish' }).first().click();
     await expect(dialog).toBeHidden();
+    await expect(materials.getByRole('button', { name: 'Buyurtma berish' }).first()).toBeFocused();
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
