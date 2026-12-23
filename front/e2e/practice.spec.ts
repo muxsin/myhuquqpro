@@ -78,7 +78,9 @@ test.describe('Practice and notebook flows', () => {
       const errorText = request.failure()?.errorText ?? '';
       if (
         errorText === 'net::ERR_ABORTED' &&
-        (request.url().includes('_rsc=') || request.url().includes('/api/attempts/active'))
+        (request.url().includes('_rsc=') ||
+          request.url().includes('/api/attempts/active') ||
+          isExpectedGuestAuthPath(request.url()))
       ) {
         return;
       }
@@ -156,9 +158,39 @@ test.describe('Practice and notebook flows', () => {
       page.getByRole('heading', { level: 1, name: 'Natija', exact: true }),
     ).toBeVisible();
     await expect(page.getByText('/ 25')).toBeVisible();
-    await expect(page.getByText(/^Baho:/)).toBeVisible();
+    await expect(page.getByText(/^Taxminiy daraja:/)).toBeVisible();
     await expect(page.getByLabel('Tangalar: 0')).toHaveText('0');
     await expect(page.getByText('+0 XP')).toBeVisible();
+  });
+
+  test('guest goes from home to a level check, weak topics and a material order', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Darajamni aniqlash' }).click();
+    await expect(page).toHaveURL(/\/test\/[^/]+$/);
+
+    await finishAttemptViaDialog(page);
+    await expect(page.getByText(/^Taxminiy daraja:/)).toBeVisible();
+
+    await expect(page.getByRole('heading', { level: 2, name: 'Keyingi qadam' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mavzu testi' })).toHaveCount(3);
+
+    const materials = page.getByRole('region', { name: 'Tayyorlov materiallari' });
+    await expect(materials.getByRole('button', { name: 'Buyurtma berish' })).toHaveCount(3);
+    await materials.getByRole('button', { name: 'Buyurtma berish' }).first().click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('Buyurtma');
+    await dialog.getByRole('button', { name: 'Yopish' }).first().click();
+    await expect(dialog).toBeHidden();
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+
+    await page.getByRole('button', { name: 'Mavzu testi' }).first().click();
+    await expect(page).toHaveURL(/\/test\/[^/]+$/);
   });
 
   test('signed-in user completes topic practice, checks review filters, history, and notebook', async ({

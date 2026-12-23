@@ -1,22 +1,18 @@
 'use client';
 
-import { ArrowLeft, Award } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { attemptKeys, getAttempt, type AttemptView } from '@/entities/attempt';
-import { useMyCertificates } from '@/entities/certificate';
 import { DuelStatusBadge, useDuel } from '@/entities/duel';
-import { DownloadCertificateButtons } from '@/features/download-certificate';
 import { ShareDuelBox } from '@/features/share-duel';
 import { COURSE_S3_PASS_PERCENT, ROUTES } from '@/shared/config';
 import { Link, useRouter } from '@/shared/i18n';
 import {
-  Badge,
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   ErrorState,
@@ -24,7 +20,10 @@ import {
 } from '@/shared/ui';
 import { AttemptReview } from '@/widgets/attempt-review';
 import { DuelResult } from '@/widgets/duel-result';
+import { ResultNextSteps } from '@/widgets/result-next-steps';
 import { ResultSummary } from '@/widgets/result-summary';
+import { LiveShopPicks } from '@/widgets/shop-picks';
+import { CertificateBanner } from './certificate-banner';
 
 export type ResultViewProps = Readonly<{
   attemptId: string;
@@ -60,13 +59,6 @@ export function ResultView({ attemptId }: ResultViewProps) {
     attempt.certificateCode
       ? attempt.certificateCode
       : null;
-
-  const { items: myCertificates } = useMyCertificates({
-    enabled: Boolean(certificateCode),
-  });
-  const matchingCertificate = certificateCode
-    ? (myCertificates.find((item) => item.publicCode === certificateCode) ?? null)
-    : null;
 
   useEffect(() => {
     if (attempt && attempt.status === 'active') {
@@ -132,6 +124,8 @@ export function ResultView({ attemptId }: ResultViewProps) {
           : t('backToTopics');
 
   const duel = duelQuery.data;
+  const showNextSteps =
+    attempt.kind === 'demo' || attempt.kind === 'practice' || attempt.kind === 'exam';
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
@@ -178,31 +172,13 @@ export function ResultView({ attemptId }: ResultViewProps) {
 
       <ResultSummary attempt={attempt} />
 
-      {certificateCode ? (
-        <Card className="border-accent/40 bg-accent-soft/40">
-          <CardHeader className="space-y-2 pb-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Award className="size-5 text-accent" aria-hidden="true" />
-                <CardTitle>{t('certificateIssuedTitle')}</CardTitle>
-              </div>
-              <Badge variant="accent" className="tabular-nums">
-                {certificateCode}
-              </Badge>
-            </div>
-            <CardDescription className="text-foreground">
-              {t('certificateIssuedDescription')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-2 pt-0">
-            <Button asChild size="sm">
-              <Link href={ROUTES.certificate(certificateCode)}>{t('viewCertificate')}</Link>
-            </Button>
-            {matchingCertificate ? (
-              <DownloadCertificateButtons certificate={matchingCertificate} />
-            ) : null}
-          </CardContent>
-        </Card>
+      {certificateCode ? <CertificateBanner code={certificateCode} /> : null}
+
+      {showNextSteps ? (
+        <>
+          <ResultNextSteps breakdown={attempt.topicBreakdown ?? []} />
+          <LiveShopPicks />
+        </>
       ) : null}
 
       <AttemptReview items={attempt.items} />

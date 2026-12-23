@@ -123,8 +123,10 @@ describe('views/result', () => {
     await user.click(screen.getByRole('button', { name: uzMessages.practice.retryButton }));
 
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/test/${retryAttempt.id}`));
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toEqual({
+    const retryCall = (fetchMock.mock.calls as [string, RequestInit | undefined][]).find(
+      ([, init]) => init?.method === 'POST',
+    );
+    expect(JSON.parse(String(retryCall?.[1]?.body))).toEqual({
       kind: 'practice',
       topicId: 'constitution',
       timerMinutes: 45,
@@ -216,8 +218,10 @@ describe('views/result', () => {
     await user.click(screen.getByRole('button', { name: uzMessages.practice.retryButton }));
     await waitFor(() => expect(pushMock).toHaveBeenCalledWith(`/test/${retryAttempt.id}`));
 
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toEqual({
+    const retryCall = (fetchMock.mock.calls as [string, RequestInit | undefined][]).find(
+      ([, init]) => init?.method === 'POST',
+    );
+    expect(JSON.parse(String(retryCall?.[1]?.body))).toEqual({
       kind: 'exam',
       retryOf: examResult.id,
     });

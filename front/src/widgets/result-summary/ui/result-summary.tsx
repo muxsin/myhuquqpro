@@ -36,7 +36,7 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
             {attempt.kind === 'exam' ? t('examResultTitle') : t('scoreLabel')}
           </CardTitle>
           <Badge variant={gradeVariant}>
-            {t('gradeLabel')}: {gradeLabel}
+            {attempt.kind === 'demo' ? t('estimatedGradeLabel') : t('gradeLabel')}: {gradeLabel}
           </Badge>
         </div>
       </CardHeader>

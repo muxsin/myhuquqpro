@@ -85,7 +85,9 @@ test.describe('National exam flow', () => {
       const errorText = request.failure()?.errorText ?? '';
       if (
         errorText === 'net::ERR_ABORTED' &&
-        (request.url().includes('_rsc=') || request.url().includes('/api/attempts/active'))
+        (request.url().includes('_rsc=') ||
+          request.url().includes('/api/attempts/active') ||
+          isExpectedGuestAuthPath(request.url()))
       ) {
         return;
       }
