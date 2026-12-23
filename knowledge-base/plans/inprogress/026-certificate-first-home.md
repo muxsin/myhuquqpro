@@ -36,7 +36,7 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 
 ## 4. Steps
 
-- [ ] `feat: draw demo questions evenly from topics` (core-developer)
+- [x] `feat: draw demo questions evenly from topics` (core-developer)
 - [ ] `feat: show exam and shop in navigation`
 - [ ] `feat: lead home with level check` (hero states, scale, metadata)
 - [ ] `feat: add materials block` (`widgets/shop-picks`: home, article page)

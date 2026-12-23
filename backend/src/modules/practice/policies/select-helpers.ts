@@ -25,12 +25,19 @@ export function buildSelectedItems(
   seenIds: readonly string[],
   limit: number,
 ): SelectedAttemptItem[] {
-  const typeById = new Map(pool.map((item) => [item.id, item.type]));
   const pickedIds = selectUnseenFirst(
     pool.map((item) => item.id),
     seenIds,
     limit,
   );
+  return toSelectedItems(pool, pickedIds);
+}
+
+export function toSelectedItems(
+  pool: readonly SelectableQuestion[],
+  pickedIds: readonly string[],
+): SelectedAttemptItem[] {
+  const typeById = new Map(pool.map((item) => [item.id, item.type]));
   return pickedIds.map((questionId) => ({
     questionId,
     optionOrder: typeById.get(questionId) === 'mcq' ? shuffleOptionOrder() : null,

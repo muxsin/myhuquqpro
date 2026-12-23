@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createCache } from '../cache/cache.js';
-import { CACHE_TTL, questionIdsCacheKey } from '../cache/keys.js';
+import { CACHE_TTL, questionIdsCacheKey, questionTopicsCacheKey } from '../cache/keys.js';
 import type { RedisHandle } from '../cache/redis.js';
 import type { Question } from '../db/schema/content.js';
 import type { Logger } from '../logger/logger.js';
@@ -10,13 +10,21 @@ export type QuestionPoolItem = {
   type: Question['type'];
 };
 
-export const questionPoolSchema = z.array(
-  z
-    .object({
-      id: z.string().min(1),
-      type: z.enum(['mcq', 'open']),
-    })
-    .strict(),
+export type TopicQuestionPoolItem = QuestionPoolItem & {
+  topicId: string | null;
+};
+
+const questionPoolItemSchema = z
+  .object({
+    id: z.string().min(1),
+    type: z.enum(['mcq', 'open']),
+  })
+  .strict();
+
+export const questionPoolSchema = z.array(questionPoolItemSchema);
+
+export const topicQuestionPoolSchema = z.array(
+  questionPoolItemSchema.extend({ topicId: z.string().min(1).nullable() }),
 );
 
 export type QuestionPoolCacheDeps = {
@@ -25,13 +33,42 @@ export type QuestionPoolCacheDeps = {
   cacheTimeoutMs?: number | undefined;
 };
 
-export async function loadCachedQuestionPool(options: {
+export function loadCachedQuestionPool(options: {
   deps: QuestionPoolCacheDeps;
   topicId: string;
   bank: string;
   loadFromDb: () => Promise<QuestionPoolItem[]>;
 }): Promise<QuestionPoolItem[]> {
   const { deps, topicId, bank, loadFromDb } = options;
+  return loadCachedPool({
+    deps,
+    key: questionIdsCacheKey(topicId, bank),
+    schema: questionPoolSchema,
+    loadFromDb,
+  });
+}
+
+export function loadCachedTopicQuestionPool(options: {
+  deps: QuestionPoolCacheDeps;
+  bank: string;
+  loadFromDb: () => Promise<TopicQuestionPoolItem[]>;
+}): Promise<TopicQuestionPoolItem[]> {
+  const { deps, bank, loadFromDb } = options;
+  return loadCachedPool({
+    deps,
+    key: questionTopicsCacheKey(bank),
+    schema: topicQuestionPoolSchema,
+    loadFromDb,
+  });
+}
+
+async function loadCachedPool<T extends QuestionPoolItem>(options: {
+  deps: QuestionPoolCacheDeps;
+  key: string;
+  schema: z.ZodType<T[]>;
+  loadFromDb: () => Promise<T[]>;
+}): Promise<T[]> {
+  const { deps, key, schema, loadFromDb } = options;
   if (!deps.redis || !deps.logger) {
     return loadFromDb();
   }
@@ -41,9 +78,9 @@ export async function loadCachedQuestionPool(options: {
     timeoutMs: deps.cacheTimeoutMs,
   });
   return cache.getOrSet({
-    key: questionIdsCacheKey(topicId, bank),
+    key,
     ttlSeconds: CACHE_TTL.questionIds,
-    schema: questionPoolSchema,
+    schema,
     fn: loadFromDb,
     shouldCache: (items) => items.length > 0,
   });

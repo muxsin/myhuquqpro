@@ -4,7 +4,12 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import type { AttemptPolicy } from '../../core/attempts/policy.js';
 import { signAccessToken, hashToken } from '../../core/auth/tokens.js';
-import { CACHE_KEYS, CACHE_TTL, questionIdsCacheKey } from '../../core/cache/keys.js';
+import {
+  CACHE_KEYS,
+  CACHE_TTL,
+  questionIdsCacheKey,
+  questionTopicsCacheKey,
+} from '../../core/cache/keys.js';
 import {
   ACCESS_COOKIE_NAME,
   DEV_JWT_ACCESS_SECRET,
@@ -961,7 +966,7 @@ describe('practice attempts engine (postgres)', () => {
     expect(guestAttempt.items.every((item) => item.isSaved === false)).toBe(true);
   });
 
-  it('caches practice and demo question pools ({ id, type }[] only) in Redis and falls back when Redis fails', async () => {
+  it('caches practice and demo question pools without answer keys in Redis and falls back when Redis fails', async () => {
     const topic = await insertTopic(t.db, { id: 'pool_cache_topic' });
     await seedTopicQuestions(topic.id, 3);
     const redisClient = new FakeRedisClient();
@@ -971,7 +976,7 @@ describe('practice attempts engine (postgres)', () => {
     });
 
     const practiceKey = questionIdsCacheKey(topic.id, 'practice');
-    const demoKey = questionIdsCacheKey('all', 'practice');
+    const demoKey = questionTopicsCacheKey('practice');
 
     const p1 = await request(app)
       .post('/api/attempts')
@@ -990,6 +995,11 @@ describe('practice attempts engine (postgres)', () => {
     const d1 = await request(app).post('/api/attempts').send({ kind: 'demo' });
     expect(d1.status).toBe(201);
     expect(redisClient.ttlExArgs.get(demoKey)).toBe(CACHE_TTL.questionIds);
+    const cachedDemo = JSON.parse(redisClient.values.get(demoKey)!) as Record<string, unknown>[];
+    expect(cachedDemo).toHaveLength(3);
+    for (const entry of cachedDemo) {
+      expect(Object.keys(entry).sort()).toEqual(['id', 'topicId', 'type']);
+    }
 
     redisClient.mode = 'fail';
     const fallback = await request(app)

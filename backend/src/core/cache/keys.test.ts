@@ -10,6 +10,7 @@ import {
   examPoolCacheKey,
   landingCacheKey,
   questionIdsCacheKey,
+  questionTopicsCacheKey,
   searchCacheKey,
 } from './keys.js';
 
@@ -33,6 +34,7 @@ describe('cache keys', () => {
     expect(questionIdsCacheKey('konstitutsiya', 'practice')).toBe(
       'mhp:questions:ids:konstitutsiya:practice',
     );
+    expect(questionTopicsCacheKey('practice')).toBe('mhp:questions:ids:all:practice:topics');
     expect(examPoolCacheKey('y1')).toBe('mhp:exams:pool:y1');
     expect(articleListCacheKey('uz', undefined, 1, 20)).toBe('mhp:articles:list:uz:all:1:20');
     expect(articleListCacheKey('ru', 'mehnat-huquqi', 2, 10)).toBe(

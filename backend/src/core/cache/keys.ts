@@ -43,6 +43,10 @@ export function questionIdsCacheKey(topicId: string, bank: string): string {
   return `${CACHE_PREFIXES.questionIds}${topicId}:${bank}`;
 }
 
+export function questionTopicsCacheKey(bank: string): string {
+  return `${CACHE_PREFIXES.questionIds}all:${bank}:topics`;
+}
+
 export function examPoolCacheKey(part: ExamPoolPart): string {
   return `${CACHE_PREFIXES.examPool}${part}`;
 }

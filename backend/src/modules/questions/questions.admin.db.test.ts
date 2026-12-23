@@ -5,7 +5,12 @@ import { auditCount, buildAdminRig, ORIGIN } from '../../../tests/helpers/admin-
 import { insertTopic } from '../../../tests/helpers/db-fixtures.js';
 import { errorBody } from '../../../tests/helpers/http.js';
 import { useTestDb } from '../../../tests/setup/db.js';
-import { CACHE_KEYS, CACHE_PREFIXES, questionIdsCacheKey } from '../../core/cache/keys.js';
+import {
+  CACHE_KEYS,
+  CACHE_PREFIXES,
+  questionIdsCacheKey,
+  questionTopicsCacheKey,
+} from '../../core/cache/keys.js';
 import { auditLog } from '../../core/db/schema/audit.js';
 import { questions, scenarioSets } from '../../core/db/schema/content.js';
 import {
@@ -75,7 +80,7 @@ describe('admin questions crud (postgres)', () => {
         .set('Origin', ORIGIN);
     rig.redis.values.set(`${CACHE_PREFIXES.examPool}y1`, '[]');
     rig.redis.values.set(questionIdsCacheKey('mehnat', 'practice'), '[]');
-    rig.redis.values.set(questionIdsCacheKey('all', 'practice'), '[]');
+    rig.redis.values.set(questionTopicsCacheKey('practice'), '[]');
     rig.redis.values.set(CACHE_KEYS.topicsList, '{}');
 
     const xss = '<script>alert(1)</script>';

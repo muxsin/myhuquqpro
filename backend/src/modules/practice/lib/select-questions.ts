@@ -1,1 +1,1 @@
-export { selectUnseenFirst } from '../../../core/attempts/select-questions.js';
+export { selectEvenlyByTopic, selectUnseenFirst } from '../../../core/attempts/select-questions.js';
