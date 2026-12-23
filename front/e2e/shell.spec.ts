@@ -7,7 +7,9 @@ type LocaleCase = {
   mobileNavLabel: string;
   openMenuLabel: string;
   moreLabel: string;
+  primaryItems: readonly string[];
   moreItems: readonly string[];
+  tabItems: readonly string[];
   selectLanguageLabel: string;
   subtitle: string;
   startTest: string;
@@ -23,7 +25,9 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     mobileNavLabel: 'Mobil navigatsiya',
     openMenuLabel: 'Menyuni ochish',
     moreLabel: 'Koʻproq',
-    moreItems: ['Shpargalka', 'Legal English', 'Maslahat', 'Doʻkon'],
+    primaryItems: ['Imtihon', 'Testlar', 'Kurs', 'Maqolalar', 'Doʻkon'],
+    moreItems: ['Duel', 'Video', 'Audio', 'Shpargalka', 'Legal English', 'Maslahat'],
+    tabItems: ['Bosh sahifa', 'Testlar', 'Maqolalar', 'Doʻkon', 'Profil'],
     selectLanguageLabel: 'Tilni tanlash',
     subtitle: 'Oʻzbekiston huquqi boʻyicha testlar, imtihon va darslar',
     startTest: 'Testni boshlash',
@@ -37,7 +41,9 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     mobileNavLabel: 'Мобильная навигация',
     openMenuLabel: 'Открыть меню',
     moreLabel: 'Ещё',
-    moreItems: ['Шпаргалка', 'Legal English', 'Консультация', 'Магазин'],
+    primaryItems: ['Экзамен', 'Тесты', 'Курс', 'Статьи', 'Магазин'],
+    moreItems: ['Дуэль', 'Видео', 'Аудио', 'Шпаргалка', 'Legal English', 'Консультация'],
+    tabItems: ['Главная', 'Тесты', 'Статьи', 'Магазин', 'Профиль'],
     selectLanguageLabel: 'Выбор языка',
     subtitle: 'Тесты, экзамен и уроки по праву Узбекистана',
     startTest: 'Начать тест',
@@ -51,7 +57,9 @@ const LOCALE_CASES: readonly LocaleCase[] = [
     mobileNavLabel: 'Mobile navigation',
     openMenuLabel: 'Open menu',
     moreLabel: 'More',
-    moreItems: ['Cheatsheet', 'Legal English', 'Consulting', 'Shop'],
+    primaryItems: ['Exam', 'Tests', 'Course', 'Articles', 'Shop'],
+    moreItems: ['Duel', 'Video', 'Audio', 'Cheatsheet', 'Legal English', 'Consulting'],
+    tabItems: ['Home', 'Tests', 'Articles', 'Shop', 'Profile'],
     selectLanguageLabel: 'Select language',
     subtitle: 'Tests, exam simulator, and lessons on Uzbekistan law',
     startTest: 'Start test',
@@ -169,6 +177,8 @@ test.describe('Site shell', () => {
         await expect(mobileTabBar).toBeHidden();
         await expect(page.locator('header').getByRole('link', { name: item.signIn })).toBeVisible();
 
+        await expect(headerNav.getByRole('link')).toHaveText([...item.primaryItems]);
+
         const moreButton = headerNav.getByRole('button', { name: item.moreLabel });
         await moreButton.click();
         await expect(page.getByRole('menu')).toBeVisible();
@@ -186,8 +196,8 @@ test.describe('Site shell', () => {
         await menuButton.click();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
-        for (const menuItem of item.moreItems) {
-          await expect(dialog.getByRole('link', { name: menuItem })).toBeVisible();
+        for (const menuItem of [...item.primaryItems, ...item.moreItems]) {
+          await expect(dialog.getByRole('link', { name: menuItem, exact: true })).toBeVisible();
         }
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
@@ -197,11 +207,13 @@ test.describe('Site shell', () => {
         await expect(mobileTabBar).toBeVisible();
         await expect(page.locator('header').getByRole('link', { name: item.signIn })).toBeHidden();
 
+        await expect(mobileTabBar.getByRole('link')).toHaveText([...item.tabItems]);
+
         await menuButton.click();
         const dialog = page.getByRole('dialog');
         await expect(dialog).toBeVisible();
-        for (const menuItem of item.moreItems) {
-          await expect(dialog.getByRole('link', { name: menuItem })).toBeVisible();
+        for (const menuItem of [...item.primaryItems, ...item.moreItems]) {
+          await expect(dialog.getByRole('link', { name: menuItem, exact: true })).toBeVisible();
         }
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();

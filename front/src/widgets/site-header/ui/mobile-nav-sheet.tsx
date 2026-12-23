@@ -17,12 +17,7 @@ import {
   SheetTitle,
   Skeleton,
 } from '@/shared/ui';
-import {
-  isRouteActive,
-  MEDIA_NAV_ITEMS,
-  MORE_NAV_ITEMS,
-  PRIMARY_NAV_ITEMS,
-} from '../model/nav-items';
+import { isRouteActive, MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from '../model/nav-items';
 
 export type MobileNavSheetProps = Readonly<{
   open: boolean;
@@ -53,7 +48,7 @@ export function MobileNavSheet({
         </SheetHeader>
 
         <div className="flex flex-col gap-1">
-          {[...PRIMARY_NAV_ITEMS, ...MEDIA_NAV_ITEMS, ...MORE_NAV_ITEMS].map((item) => {
+          {[...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS].map((item) => {
             const active = isRouteActive(pathname, item.href);
             return (
               <Link

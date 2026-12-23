@@ -47,6 +47,11 @@ export function SiteFooter() {
             <h2 className="text-label-m text-foreground">{tFooter('sectionsTitle')}</h2>
             <ul className="flex flex-col gap-2 text-body2-s text-muted-foreground">
               <li>
+                <Link href={ROUTES.exam} className={FOOTER_LINK_CLASS}>
+                  {tNav('exam')}
+                </Link>
+              </li>
+              <li>
                 <Link href={ROUTES.tests} className={FOOTER_LINK_CLASS}>
                   {tNav('tests')}
                 </Link>
@@ -59,6 +64,11 @@ export function SiteFooter() {
               <li>
                 <Link href={ROUTES.articles} className={FOOTER_LINK_CLASS}>
                   {tNav('articles')}
+                </Link>
+              </li>
+              <li>
+                <Link href={ROUTES.shop} className={FOOTER_LINK_CLASS}>
+                  {tNav('shop')}
                 </Link>
               </li>
               <li>

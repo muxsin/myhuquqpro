@@ -37,17 +37,22 @@ export function HeaderUserMenu({ user }: HeaderUserMenuProps) {
 
   return (
     <>
-      <CoinBalance coins={user.coins} size="sm" variant="soft" className="hidden md:inline-flex" />
+      <CoinBalance
+        coins={user.coins}
+        size="sm"
+        variant="soft"
+        className="hidden md:inline-flex lg:hidden xl:inline-flex"
+      />
       <RankBadge
         icon={user.rank.icon}
         label={user.rank.label}
         size="sm"
         variant="neutral"
-        className="hidden xl:inline-flex"
+        className="hidden 2xl:inline-flex"
       />
       <Link
         href={ROUTES.pro}
-        className="hidden rounded-pill focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:inline-flex"
+        className="hidden rounded-pill focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:inline-flex lg:hidden xl:inline-flex"
       >
         <ProBadge active={hasPro} size="sm" />
       </Link>

@@ -14,7 +14,7 @@ vi.mock('@/shared/i18n', async () => {
 });
 
 describe('MobileTabBar', () => {
-  it('renders 4 items and marks active section', () => {
+  it('renders 5 items and marks active section', () => {
     render(
       <NextIntlClientProvider locale="uz" messages={uzMessages}>
         <MobileTabBar />
@@ -24,6 +24,14 @@ describe('MobileTabBar', () => {
     expect(screen.getByRole('link', { name: 'Bosh sahifa' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Testlar' })).toHaveAttribute('href', '/testlar');
     expect(screen.getByRole('link', { name: 'Maqolalar' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Doʻkon' })).toHaveAttribute('href', '/dokon');
     expect(screen.getByRole('link', { name: 'Profil' })).toHaveAttribute('href', '/profil');
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Bosh sahifa',
+      'Testlar',
+      'Maqolalar',
+      'Doʻkon',
+      'Profil',
+    ]);
   });
 });

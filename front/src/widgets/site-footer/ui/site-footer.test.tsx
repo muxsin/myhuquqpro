@@ -38,6 +38,14 @@ describe('SiteFooter', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: uzMessages.footer.sectionsTitle }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: uzMessages.nav.exam })).toHaveAttribute(
+      'href',
+      ROUTES.exam,
+    );
+    expect(screen.getByRole('link', { name: uzMessages.nav.shop })).toHaveAttribute(
+      'href',
+      ROUTES.shop,
+    );
     expect(screen.getByRole('link', { name: uzMessages.nav.tests })).toHaveAttribute(
       'href',
       ROUTES.tests,

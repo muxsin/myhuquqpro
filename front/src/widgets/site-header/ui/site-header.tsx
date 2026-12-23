@@ -10,12 +10,7 @@ import { ROUTES } from '@/shared/config';
 import { Link, usePathname } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
 import { Button, Logo, Skeleton } from '@/shared/ui';
-import {
-  isRouteActive,
-  MEDIA_NAV_ITEMS,
-  MORE_NAV_ITEMS,
-  PRIMARY_NAV_ITEMS,
-} from '../model/nav-items';
+import { isRouteActive, MORE_NAV_ITEMS, PRIMARY_NAV_ITEMS } from '../model/nav-items';
 import { HeaderNavMenu } from './header-nav-menu';
 
 const HeaderUserMenu = dynamic(
@@ -38,7 +33,6 @@ export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, isLoading } = useSession();
 
-  const isMediaActive = MEDIA_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
   const isMoreActive = MORE_NAV_ITEMS.some((item) => isRouteActive(pathname, item.href));
 
   return (
@@ -68,7 +62,6 @@ export function SiteHeader() {
               );
             })}
 
-            <HeaderNavMenu label={t('media')} items={MEDIA_NAV_ITEMS} isActive={isMediaActive} />
             <HeaderNavMenu label={t('more')} items={MORE_NAV_ITEMS} isActive={isMoreActive} />
           </nav>
         </div>

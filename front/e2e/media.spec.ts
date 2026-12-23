@@ -686,11 +686,14 @@ test.describe('Media and reference pages', () => {
       }
 
       if (getViewportWidth(page) >= 1024) {
-        const mediaBtn = page.locator('header nav').getByRole('button', { name: /Media|Медиа/ });
-        await mediaBtn.click();
+        const moreBtn = page
+          .locator('header nav')
+          .getByRole('button', { name: /Koʻproq|Ещё|More/ });
+        await moreBtn.click();
         const menu = page.getByRole('menu');
         await expect(menu).toBeVisible();
-        await expect(menu.getByRole('menuitem')).toHaveCount(2);
+        await expect(menu.locator('a[href$="/video"]')).toBeVisible();
+        await expect(menu.locator('a[href$="/audio"]')).toBeVisible();
         await page.keyboard.press('Escape');
       }
     });
