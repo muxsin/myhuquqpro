@@ -1,7 +1,7 @@
 ---
 id: 026
 title: Lead with a certificate level check that sells materials
-status: inprogress
+status: done
 depends: [007, 010, 011, 016]
 created: 2026-12-23
 updated: 2026-12-23
@@ -75,3 +75,4 @@ A visitor opens the site, sees it is about the national certificate in law, and 
 - Only 3 articles exist, for 2 of 12 topics. The article link on results stays rare until the other 10 topics have one.
 - Two questions per topic is a hint, not a measurement; copy must not claim more.
 - Follow-up, low: `DeferredSelect` ignores printable keys before its first opening.
+- Shipped in `e3205cd..27414b0`; checked on the live site 2026-12-23.
