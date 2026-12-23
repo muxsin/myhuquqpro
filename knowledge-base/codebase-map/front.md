@@ -62,7 +62,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | `src/views/{topics,topic}/` | `TopicsView` (active resume, demo, exam link, topics, `LeaderboardList`) and `TopicDetailView` (`StartAttemptForm`) |
 | `src/views/exam-intro/` | `ExamIntroView`: national exam format, grading scale, `ProLock` (with `ProOffer`) / guest prompt, active exam resume, start action |
 | `src/views/quiz/` | `QuizView`: active attempt runner (duel `1v1` title, `ExamBar`, `QuestionCard`, keyboard shortcuts, finish) |
-| `src/views/result/` | `ResultView`: `DuelResult` / `ShareDuelBox` (when duel), `ResultSummary`, retry/notebook actions, `CertificateBanner` (`course_s3` >= 90%), `ResultNextSteps` + `LiveShopPicks` (demo, practice, exam), `AttemptReview` |
+| `src/views/result/` | `ResultView`: `DuelResult` / `ShareDuelBox` (when duel), `ResultSummary`, retry/notebook actions, `CertificateBanner` (`course_s3` >= 90%), `ResultNextSteps` + `LiveShopPicks` + `TopicBreakdownCard` (demo, practice, exam; other kinds keep the breakdown inside the summary), `AttemptReview` |
 | `src/views/{duel,duel-room}/` | `DuelView` (`?legacy=1`, `DuelInvite`, `MyDuelsList`) and `DuelRoomView` (auth prompt, waiting/share, invite/join, in-progress, lazy `DuelLiveRoom` (stays mounted after a live finish so the forfeit notice survives the refetch), `DuelResult`, expired/abandoned/taken) |
 | `src/views/{notebook,results-history}/` | `NotebookView` (`RequireAuth`, `NotebookList`) and `ResultsHistoryView` (`RequireAuth`, cursor-paginated attempts) |
 | `src/views/{course-list,course-workspace,certificate-verify}/` | `CourseListView` (12 topic cards), `CourseWorkspaceView` (`LectureBody`, `MarkLectureReadButton`, `CourseStages`), `CertificateVerifyView` (`CertificateSheet`) |
@@ -81,7 +81,7 @@ Layers and rules: [architecture/frontend.md](../architecture/frontend.md). Paths
 | Path | Purpose |
 | --- | --- |
 | `src/widgets/{site-header,site-footer,mobile-tab-bar}/` | `SiteHeader` (`Logo`, `nav-items.ts`, `HeaderNavMenu`, lazy `HeaderUserMenu` & `MobileNavSheet`, `LanguageSwitch`), `SiteFooter` (`OFFICIAL_SOURCES`, `CONTACTS`, `CopyCardButton`, `/dev`), `MobileTabBar` (5 bottom tabs `< md`) |
-| `src/widgets/{news-ticker,help-button}/` | `NewsTicker` (40 px/s CSS marquee, pause, reduced-motion, safe `http(s)://` links) and `HelpButton` (floating Telegram bottom-left, hidden on `/admin`/`/dev`) |
+| `src/widgets/{news-ticker,help-button}/` | `NewsTicker` (40 px/s CSS marquee, pause, reduced-motion, safe `http(s)://` links) and `HelpButton` (floating Telegram bottom-left, hidden on `/admin`/`/dev`/`/test/*`) |
 | `src/widgets/{home-test-entry,quick-stats,topic-grid,home-faq,sections-hub}/` | `HomeTestEntry` (level check hero: `model/level-state.ts`, `GradeScale`, `LevelCopy`, `HeroSizer`; 30 min demo, lazy `HomeExamProLock`), `QuickStats`, `TopicGrid` (`TopicCard`, `TopicPracticeButton`, `TopicTimerSelect`), `HomeFaq` (4 items + `FAQPage` JSON-LD via `buildFaqJsonLd`), `SectionsHub` (10 cards) |
 | `src/widgets/{shop-picks,result-next-steps,home-articles}/` | `ShopPicks` (`Test bazasi`/`Kitob` by position, `OrderDialog`) and client `LiveShopPicks`; `ResultNextSteps` (up to 3 topics under 70%: topic test + related article, else exam link); `HomeArticles` (3 latest + `ArticleServiceCard`) |
 | `src/widgets/{question-card,exam-bar}/` | `QuestionCard` (scenario, MCQ/open, explanation, flag/save), `ExamBar`, `ExamTimer` (server-synced, warning < 5 min), `QuestionMap` (28px squares) |

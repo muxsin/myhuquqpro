@@ -98,6 +98,21 @@ describe('views/result next steps', () => {
     ).toBeInTheDocument();
   });
 
+  it('puts next steps and materials before the topic breakdown', () => {
+    renderResult('demo');
+
+    expect(
+      screen
+        .getAllByRole('heading', { level: 2 })
+        .slice(0, 3)
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      uzMessages.nextSteps.title,
+      uzMessages.shopPicks.title,
+      uzMessages.practice.topicBreakdownTitle,
+    ]);
+  });
+
   it('calls the demo grade approximate', () => {
     vi.stubGlobal(
       'fetch',
@@ -115,5 +130,8 @@ describe('views/result next steps', () => {
     expect(screen.queryByText(uzMessages.nextSteps.title)).not.toBeInTheDocument();
     expect(screen.queryByText(uzMessages.shopPicks.title)).not.toBeInTheDocument();
     expect(screen.getByText(/^Baho:/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 3, name: uzMessages.practice.topicBreakdownTitle }),
+    ).toBeInTheDocument();
   });
 });

@@ -93,10 +93,10 @@ export function HomeTestEntry({ className }: HomeTestEntryProps) {
   return (
     <Card className={cn('w-full', className)}>
       <div className="grid grid-cols-1 gap-8 p-6 md:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
-        <div className="relative grid lg:col-span-7">
+        <div className="relative grid min-w-0 grid-cols-1 lg:col-span-7">
           {level.kind === 'new' ? null : <HeroSizer {...newCopy} />}
 
-          <div className="col-start-1 row-start-1 space-y-6 self-center">
+          <div className="col-start-1 row-start-1 min-w-0 space-y-6">
             <LevelCopy {...copy} />
 
             <div className="space-y-3">

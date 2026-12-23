@@ -74,6 +74,7 @@
   --container-content: 95rem;
   --container-reading: 45rem;
 
+  --breakpoint-xs: 22.5rem;
   --breakpoint-wide: 120rem;
 }
 

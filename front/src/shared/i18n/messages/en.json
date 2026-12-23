@@ -163,11 +163,11 @@
   },
   "nextSteps": {
     "title": "Next step",
-    "weakLead": "Topics below 70% in this test. There were only a few questions, so check them with a topic test.",
+    "weakLead": "Topics below {percent}% in this test. There were only a few questions, so check them with a topic test.",
     "score": "{correct} / {total} correct",
     "topicTest": "Topic test",
     "readArticle": "Read the article",
-    "noWeak": "No topic in this test was below 70%. Try the certificate exam.",
+    "noWeak": "No topic in this test was below {percent}%. Try the certificate exam.",
     "examLink": "Go to the exam"
   },
   "topicGrid": {

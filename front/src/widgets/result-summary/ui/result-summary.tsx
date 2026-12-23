@@ -1,22 +1,23 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { TIMER_CHOICES, type AttemptView, type TimerChoice } from '@/entities/attempt';
 import { CoinBalance } from '@/entities/user';
 import { StartAttemptForm } from '@/features/start-attempt';
-import { cn, formatThinSpace, pickI18nText } from '@/shared/lib';
-import { Badge, Card, CardContent, CardHeader, CardTitle, Progress } from '@/shared/ui';
+import { cn, formatThinSpace } from '@/shared/lib';
+import { Badge, Card, CardContent, CardHeader, CardTitle } from '@/shared/ui';
+import { TopicBreakdown } from './topic-breakdown';
 
 const RING_RADIUS = 48;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export type ResultSummaryProps = Readonly<{
   attempt: AttemptView;
+  showBreakdown?: boolean | undefined;
   className?: string | undefined;
 }>;
 
-export function ResultSummary({ attempt, className }: ResultSummaryProps) {
-  const locale = useLocale();
+export function ResultSummary({ attempt, showBreakdown = true, className }: ResultSummaryProps) {
   const t = useTranslations('practice');
 
   const percent = attempt.percent ?? 0;
@@ -112,30 +113,9 @@ export function ResultSummary({ attempt, className }: ResultSummaryProps) {
           ) : null}
         </div>
 
-        {attempt.topicBreakdown && attempt.topicBreakdown.length > 0 ? (
-          <div className="space-y-3 border-t border-border pt-4">
-            <h3 className="text-subtitle-m text-foreground">{t('topicBreakdownTitle')}</h3>
-            <div className="space-y-3">
-              {attempt.topicBreakdown.map((item, idx) => {
-                const topicLabel = item.topicName
-                  ? pickI18nText(item.topicName, locale)
-                  : t('scoreLabel');
-                const tone =
-                  item.percent >= 70 ? 'success' : item.percent >= 50 ? 'warning' : 'destructive';
-
-                return (
-                  <div key={item.topicId ?? `topic-${idx}`} className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-body2-s">
-                      <span className="truncate text-foreground">{topicLabel}</span>
-                      <span className="shrink-0 text-muted-foreground tabular-nums">
-                        {item.correctCount} / {item.totalCount} ({item.percent}%)
-                      </span>
-                    </div>
-                    <Progress value={item.percent} tone={tone} aria-label={topicLabel} />
-                  </div>
-                );
-              })}
-            </div>
+        {showBreakdown && attempt.topicBreakdown && attempt.topicBreakdown.length > 0 ? (
+          <div className="border-t border-border pt-4">
+            <TopicBreakdown items={attempt.topicBreakdown} />
           </div>
         ) : null}
       </CardContent>

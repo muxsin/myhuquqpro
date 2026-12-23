@@ -122,7 +122,7 @@ describe('HomeView', () => {
     renderHomeView();
 
     await user.click(screen.getByRole('combobox', { name: uzMessages.practice.timerLabel }));
-    await user.click(screen.getByRole('option', { name: '15 daqiqa' }));
+    await user.click(await screen.findByRole('option', { name: '15 daqiqa' }));
 
     await user.click(screen.getByRole('button', { name: uzMessages.topicGrid.practiceButton }));
 

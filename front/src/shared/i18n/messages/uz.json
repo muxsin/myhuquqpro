@@ -163,11 +163,11 @@
   },
   "nextSteps": {
     "title": "Keyingi qadam",
-    "weakLead": "Bu testda 70% dan past chiqqan mavzular. Savollar kam boʻlgani uchun mavzu testi bilan tekshiring.",
+    "weakLead": "Bu testda {percent}% dan past chiqqan mavzular. Savollar kam boʻlgani uchun mavzu testi bilan tekshiring.",
     "score": "{correct} / {total} toʻgʻri",
     "topicTest": "Mavzu testi",
     "readArticle": "Maqolani oʻqish",
-    "noWeak": "Bu testda 70% dan past mavzu chiqmadi. Milliy sertifikat imtihonida oʻzingizni sinab koʻring.",
+    "noWeak": "Bu testda {percent}% dan past mavzu chiqmadi. Milliy sertifikat imtihonida oʻzingizni sinab koʻring.",
     "examLink": "Imtihonga oʻtish"
   },
   "topicGrid": {

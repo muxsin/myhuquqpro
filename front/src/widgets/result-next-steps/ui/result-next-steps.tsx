@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import type { TopicBreakdownItem } from '@/entities/attempt';
-import { ROUTES } from '@/shared/config';
+import { ROUTES, WEAK_TOPIC_PERCENT } from '@/shared/config';
 import { Link } from '@/shared/i18n';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/ui';
 import { getKnownTopics, getWeakTopics } from '../model/weak-topics';
@@ -26,7 +26,9 @@ export function ResultNextSteps({ breakdown }: ResultNextStepsProps) {
     <Card>
       <CardHeader>
         <CardTitle as="h2">{t('title')}</CardTitle>
-        <CardDescription>{weak.length > 0 ? t('weakLead') : t('noWeak')}</CardDescription>
+        <CardDescription>
+          {t(weak.length > 0 ? 'weakLead' : 'noWeak', { percent: WEAK_TOPIC_PERCENT })}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {weak.length > 0 ? (

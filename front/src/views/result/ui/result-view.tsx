@@ -21,7 +21,7 @@ import {
 import { AttemptReview } from '@/widgets/attempt-review';
 import { DuelResult } from '@/widgets/duel-result';
 import { ResultNextSteps } from '@/widgets/result-next-steps';
-import { ResultSummary } from '@/widgets/result-summary';
+import { ResultSummary, TopicBreakdownCard } from '@/widgets/result-summary';
 import { LiveShopPicks } from '@/widgets/shop-picks';
 import { CertificateBanner } from './certificate-banner';
 
@@ -170,7 +170,7 @@ export function ResultView({ attemptId }: ResultViewProps) {
         ) : null
       ) : null}
 
-      <ResultSummary attempt={attempt} />
+      <ResultSummary attempt={attempt} showBreakdown={!showNextSteps} />
 
       {certificateCode ? <CertificateBanner code={certificateCode} /> : null}
 
@@ -178,6 +178,7 @@ export function ResultView({ attemptId }: ResultViewProps) {
         <>
           <ResultNextSteps breakdown={attempt.topicBreakdown ?? []} />
           <LiveShopPicks />
+          <TopicBreakdownCard items={attempt.topicBreakdown ?? []} />
         </>
       ) : null}
 

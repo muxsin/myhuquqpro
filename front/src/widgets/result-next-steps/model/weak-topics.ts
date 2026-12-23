@@ -1,8 +1,6 @@
 import type { TopicBreakdownItem } from '@/entities/attempt';
+import { WEAK_TOPIC_LIMIT, WEAK_TOPIC_PERCENT } from '@/shared/config';
 import type { I18nText } from '@/shared/lib';
-
-const WEAK_TOPIC_PERCENT = 70;
-const WEAK_TOPIC_LIMIT = 3;
 
 export type KnownTopic = TopicBreakdownItem & { topicId: string; topicName: I18nText };
 

@@ -7,10 +7,10 @@ Shared kit in `front/src/shared/ui/`, ported from the owner's reference kit and 
 | Group      | Components |
 | ---------- | ---------- |
 | Actions    | `Button` (default, soft, secondary, accent, destructive, ghost, outline, link; sizes lg 46, default 40, sm 32, icon variants; `loading` keeps width; off = `aria-disabled` + reason tooltip) |
-| Fields     | `TextField` (floating label, 48px), `PasswordField`, `TextAreaField`, `Select`, `SelectField`, `Checkbox`, `SearchInput` (debounced 500 ms), `Input` |
+| Fields     | `TextField` (floating label, 48px), `PasswordField`, `TextAreaField`, `Select`, `SelectField`, `DeferredSelect` (same look as `Select`, loads it on first use; for public pages with a script budget), `Checkbox`, `SearchInput` (debounced 500 ms), `Input` |
 | Switching  | `Tabs`, `LocaleTabs` (one panel per locale for uz/ru/en form fields), `SegmentedControl`, `DropdownMenu`, `Popover`, `Tooltip`, `Sheet` (`size="wide"` for admin edit forms), `MoveButtons` (up/down icon pair for ordered lists; caller supplies both `aria-label`s) |
 | Data       | `Card` (`CardTitle` `as` sets the heading level), `Badge` (success, warning, destructive, info, neutral, accent, solid), `Progress`, `DataTable` + `DataTablePagination` (admin), `TruncatedText`, `DetailList`, `Avatar`, `Separator` |
-| Feedback   | `Toaster` (sonner), `Dialog`, `AlertDialog`, `ConfirmDialog`, `FormError`, `EmptyState`, `ErrorState`, `Skeleton` |
+| Feedback   | `Toaster` (sonner), `Dialog` (`DialogFooter sticky` keeps actions in view when the content scrolls), `AlertDialog`, `ConfirmDialog`, `FormError`, `EmptyState`, `ErrorState`, `Skeleton` |
 | Admin shell| `Sidebar`, `Toolbar`, `FilterPanel` |
 | Brand      | `Logo` (wordmark "MyHuquq" + green "Pro"; mark for favicon) |
 
