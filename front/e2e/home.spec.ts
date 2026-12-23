@@ -233,6 +233,13 @@ test.describe('Home and site chrome', () => {
 
       await auditLayout(page);
 
+      if (getViewportWidth(page) >= 768) {
+        const fontSize = (element: Element) => parseFloat(getComputedStyle(element).fontSize);
+        expect(await page.getByRole('heading', { level: 1 }).evaluate(fontSize)).toBeGreaterThan(
+          await page.getByRole('heading', { level: 2 }).first().evaluate(fontSize),
+        );
+      }
+
       const bodyText = await page.evaluate(() => document.body.innerText);
       expect(bodyText).not.toMatch(/HUQUQ2026|PRO2026|\bSERTIFIKAT\b/);
       expect(bodyText).not.toMatch(/Ekspertlar/i);
